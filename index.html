@@ -2,8 +2,8 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sylkin — Community & Real-Time Spaces</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sylkin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,14 +19,14 @@
           },
           colors: {
             paradise: {
-              void: '#05070a',
-              rail: '#070a0f',
-              sidebar: '#0b0f17',
-              chat: '#0e131d',
-              card: '#131a27',
-              elevated: '#182132',
-              hover: '#1f2b40',
-              border: '#1e293b',
+              void: '#06080d',
+              rail: '#090c12',
+              sidebar: '#0e121b',
+              chat: '#131823',
+              card: '#19202e',
+              elevated: '#1f2738',
+              hover: '#263045',
+              border: '#232c3d',
               glow: '#10b981',
               teal: '#14b8a6',
               cyan: '#22d3ee',
@@ -37,35 +37,31 @@
     }
   </script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      background-color: #05070a;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      background-color: #06080d;
       color: #e2e8f0;
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
       overflow: hidden;
       margin: 0;
+      padding: 0;
     }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(45, 212, 191, 0.22); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.45); }
 
-    .paradise-ambient {
-      background:
-        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.08), transparent 36%),
-        radial-gradient(circle at 88% 85%, rgba(34, 211, 238, 0.07), transparent 40%),
-        #05070a;
-    }
-
     .server-pill {
-      transition: height 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      transition: height 0.18s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease;
     }
     .server-btn:hover .server-pill { height: 20px; opacity: 1; }
-    .server-btn.active .server-pill { height: 34px; opacity: 1; }
+    .server-btn.active .server-pill { height: 36px; opacity: 1; }
     .server-btn {
-      transition: border-radius 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-radius 0.18s ease, background-color 0.18s ease, color 0.18s ease;
     }
-    .server-btn:hover, .server-btn.active { border-radius: 15px; }
+    .server-btn:hover, .server-btn.active { border-radius: 16px; }
 
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 0.45; }
@@ -117,16 +113,33 @@
       color: transparent !important;
       animation: shinySweep 2.8s linear infinite, prismShift 5s linear infinite;
     }
+
+    /* Discord-style reply spine */
+    .discord-reply-spine {
+      width: 24px;
+      height: 12px;
+      border-left: 2px solid #475569;
+      border-top: 2px solid #475569;
+      border-top-left-radius: 6px;
+      margin-left: 16px;
+      margin-right: 6px;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .safe-pb {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col select-none paradise-ambient">
-  <div id="toast-container" class="fixed top-4 right-4 z-[130] flex flex-col gap-2 pointer-events-none"></div>
+<body class="flex flex-col select-none">
+  <div id="toast-container" class="fixed top-3 right-3 z-[150] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
   <!-- AUTHENTICATION GATEWAY -->
-  <div id="auth-screen" class="fixed inset-0 z-50 paradise-ambient flex items-center justify-center p-4 overflow-y-auto">
-    <div class="relative w-full max-w-md bg-paradise-sidebar/95 backdrop-blur-2xl border border-emerald-500/20 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] p-7 sm:p-8">
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-500 p-[1px] shadow-lg shadow-emerald-500/25 mb-3.5">
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-paradise-void flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-md bg-paradise-sidebar border border-paradise-border rounded-3xl shadow-2xl p-6 sm:p-8 my-auto">
+      <div class="flex flex-col items-center text-center mb-5">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-500 p-[1px] shadow-lg shadow-emerald-500/20 mb-3">
           <div class="w-full h-full rounded-2xl bg-paradise-void flex items-center justify-center">
             <svg class="w-7 h-7 text-emerald-400" viewBox="0 0 24 24" fill="none">
               <path d="M12 3C7.5 3 4 6.8 4 11.2c0 3.1 1.7 5.8 4.3 7.2L7 21l3.6-1.4c.5.1.9.1 1.4.1 4.5 0 8-3.8 8-8.5S16.5 3 12 3Z" stroke="currentColor" stroke-width="1.8"/>
@@ -134,38 +147,35 @@
             </svg>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-2xl font-extrabold tracking-tight text-white">Sylkin</h1>
-          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 rounded-full">Paradise</span>
-        </div>
-        <p class="text-xs text-slate-400 mt-1.5">Sanctuary for real-time communities • <span class="text-teal-400 font-mono">sylkin.cfd</span></p>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">Welcome back to Sylkin</h1>
+        <p class="text-xs text-slate-400 mt-1">Real-time servers, voice channels & communities • <span class="text-emerald-400 font-mono">sylkin.cfd</span></p>
       </div>
 
-      <div class="grid grid-cols-2 gap-1 p-1 bg-paradise-void rounded-xl border border-paradise-border mb-5">
+      <div class="grid grid-cols-2 gap-1 p-1 bg-paradise-void rounded-xl border border-paradise-border mb-4">
         <button id="tab-signin" type="button" class="py-2 text-xs font-bold uppercase tracking-wider rounded-lg bg-paradise-elevated text-white shadow transition">Sign In</button>
-        <button id="tab-signup" type="button" class="py-2 text-xs font-bold uppercase tracking-wider rounded-lg text-slate-400 hover:text-white transition">Create Account</button>
+        <button id="tab-signup" type="button" class="py-2 text-xs font-bold uppercase tracking-wider rounded-lg text-slate-400 hover:text-white transition">Register</button>
       </div>
 
-      <form id="auth-form" class="space-y-3.5">
+      <form id="auth-form" class="space-y-3">
         <div id="field-display-name" class="hidden">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Display Name</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Display Name</label>
           <input id="auth-display-name" type="text" maxlength="24" placeholder="e.g. Aurelia"
             class="w-full px-3.5 py-2.5 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400 transition" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Email</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Email</label>
           <input id="auth-email" type="email" required placeholder="you@sylkin.cfd"
             class="w-full px-3.5 py-2.5 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400 transition" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Password</label>
           <input id="auth-password" type="password" required minlength="6" placeholder="••••••••"
             class="w-full px-3.5 py-2.5 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400 transition" />
         </div>
         <p id="auth-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></p>
         <button id="auth-submit-btn" type="submit"
-          class="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition">
-          Enter Sanctuary
+          class="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm rounded-xl shadow-lg transition">
+          Log In
         </button>
       </form>
 
@@ -193,12 +203,12 @@
         </div>
       </div>
 
-      <div class="relative my-5">
+      <div class="relative my-4">
         <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-paradise-border"></div></div>
         <div class="relative flex justify-center text-[11px] uppercase tracking-wider"><span class="px-2.5 bg-paradise-sidebar text-slate-500">or continue with</span></div>
       </div>
 
-      <div class="space-y-2.5">
+      <div class="space-y-2">
         <button id="google-signin-btn" type="button"
           class="w-full py-2.5 px-4 bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm rounded-xl flex items-center justify-center gap-2.5 shadow transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24">
@@ -212,17 +222,11 @@
 
         <div class="grid grid-cols-2 gap-2">
           <button id="phone-signin-btn" type="button"
-            class="py-2.5 px-3 bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-slate-200 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
+            class="py-2 px-3 bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-slate-200 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition">
             Phone SMS
           </button>
           <button id="guest-signin-btn" type="button"
-            class="py-2.5 px-3 bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-slate-200 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition">
-            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+            class="py-2 px-3 bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-slate-200 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition">
             Guest Access
           </button>
         </div>
@@ -230,30 +234,32 @@
     </div>
   </div>
 
-  <!-- MAIN WORKSPACE SHELL -->
-  <div id="app-shell" class="hidden flex-1 flex h-full w-full overflow-hidden relative">
-    <div id="mobile-backdrop" class="fixed inset-0 bg-black/75 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+  <!-- MAIN DISCORD-EXACT WORKSPACE SHELL (Adapts cleanly between Mobile Drawer & Desktop 3-Column Mode) -->
+  <div id="app-shell" class="hidden flex-1 flex h-[100dvh] w-full overflow-hidden relative bg-paradise-chat">
+    <!-- Mobile Navigation Backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 bg-black/75 z-30 hidden md:hidden backdrop-blur-xs"></div>
 
-    <!-- LEFT NAVIGATION DRAWER -->
-    <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-full transform -translate-x-full lg:relative lg:translate-x-0 transition-transform duration-200 ease-out">
-      <nav aria-label="Realms" class="w-[72px] bg-paradise-rail border-r border-paradise-border/80 flex flex-col items-center py-3.5 gap-2.5 shrink-0 overflow-y-auto">
+    <!-- LEFT NAVIGATION DRAWER (Fixed Drawer on Mobile <768px; Always-Open Docked Columns on Desktop >=768px) -->
+    <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-[312px] max-w-[88vw] md:w-auto md:max-w-none transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-200 ease-out shrink-0 shadow-2xl md:shadow-none">
+      <!-- SERVER RAIL (72px) -->
+      <nav aria-label="Servers" class="w-[72px] bg-paradise-rail border-r border-paradise-border/70 flex flex-col items-center py-3 gap-2 shrink-0 overflow-y-auto">
         <div class="relative flex items-center justify-center w-full">
-          <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-emerald-400 rounded-r-full"></span>
+          <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-white rounded-r-full"></span>
           <button id="btn-dm-mode" title="Direct Messages"
-            class="server-btn w-12 h-12 rounded-[24px] bg-paradise-elevated hover:bg-emerald-500/20 border border-paradise-border text-slate-200 hover:text-emerald-300 flex items-center justify-center shadow-md relative">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            class="server-btn w-12 h-12 rounded-[24px] bg-paradise-card hover:bg-emerald-500 text-slate-200 hover:text-slate-950 flex items-center justify-center shadow relative">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3C7.5 3 4 6.8 4 11.2c0 3.1 1.7 5.8 4.3 7.2L7 21l3.6-1.4c.5.1.9.1 1.4.1 4.5 0 8-3.8 8-8.5S16.5 3 12 3Z" stroke="currentColor" stroke-width="2"/>
             </svg>
           </button>
         </div>
 
-        <div class="w-7 h-[1px] bg-paradise-border my-0.5"></div>
-        <div id="server-list" class="flex flex-col items-center gap-2.5 w-full"></div>
+        <div class="w-8 h-[2px] bg-paradise-border rounded-full my-0.5"></div>
+        <div id="server-list" class="flex flex-col items-center gap-2 w-full"></div>
 
         <div class="relative flex items-center justify-center w-full mt-0.5">
-          <button id="btn-open-server-modal" title="Create or Join Realm"
-            class="server-btn w-12 h-12 rounded-[24px] bg-paradise-card hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 flex items-center justify-center border border-dashed border-emerald-500/35 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button id="btn-open-server-modal" title="Add a Server"
+            class="server-btn w-12 h-12 rounded-[24px] bg-paradise-card hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
           </button>
@@ -261,108 +267,191 @@
 
         <div class="mt-auto pt-3 flex flex-col items-center gap-2">
           <button id="btn-rail-membership" title="Sylkin Memberships"
-            class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-cyan-500/15 hover:from-emerald-500/30 hover:to-cyan-500/30 border border-emerald-400/35 text-emerald-300 flex items-center justify-center shadow transition">
+            class="w-12 h-12 rounded-[24px] hover:rounded-[16px] bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 hover:from-emerald-500 hover:to-cyan-500 text-emerald-300 hover:text-slate-950 flex items-center justify-center border border-emerald-400/30 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-              <path d="M4 17h16l-1.5-9-4.5 3.5L12 6l-2 5.5L5.5 8 4 17Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M4 20h16" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M4 17h16l-1.5-9-4.5 3.5L12 6l-2 5.5L5.5 8 4 17Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
             </svg>
           </button>
-          <span class="text-[9px] font-bold tracking-[0.2em] uppercase text-emerald-400/75">SYLKIN</span>
         </div>
       </nav>
 
-      <!-- CHANNEL / DM SIDEBAR -->
-      <aside class="w-60 bg-paradise-sidebar border-r border-paradise-border/80 flex flex-col h-full shrink-0">
-        <div class="h-14 px-4 border-b border-paradise-border/80 flex items-center justify-between shrink-0 bg-paradise-sidebar/95">
+      <!-- CHANNEL / DM SIDEBAR (240px on Desktop, flex-1 inside mobile drawer) -->
+      <aside class="flex-1 md:w-60 bg-paradise-sidebar border-r border-paradise-border/70 flex flex-col h-full min-w-0">
+        <!-- Server Header -->
+        <div class="h-12 px-4 border-b border-paradise-border/80 flex items-center justify-between shrink-0 hover:bg-paradise-elevated/40 transition">
           <div class="min-w-0">
-            <h2 id="sidebar-header-title" class="font-bold text-white text-sm tracking-tight truncate">Sylkin Sanctuary</h2>
-            <p id="sidebar-header-subtitle" class="text-[11px] text-emerald-400/90 font-mono truncate">sylkin.cfd</p>
+            <h2 id="sidebar-header-title" class="font-bold text-white text-[15px] tracking-tight truncate">Sylkin Sanctuary</h2>
+            <p id="sidebar-header-subtitle" class="text-[10px] text-slate-400 font-mono truncate">SYLKIN-HUB</p>
           </div>
-          <button id="btn-copy-invite" title="Copy Invite Code"
-            class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-300 hover:bg-paradise-elevated transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-            </svg>
-          </button>
+          <div class="flex items-center gap-1">
+            <button id="btn-copy-invite" title="Invite People"
+              class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-paradise-elevated transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+            </button>
+            <button id="btn-close-mobile-drawer" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+          </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto px-2.5 py-3.5 space-y-4">
-          <div id="channels-section">
-            <div class="flex items-center justify-between px-2 mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Channels</span>
-              <button id="btn-new-channel" title="New Channel"
-                class="text-slate-400 hover:text-emerald-300 p-0.5 rounded hover:bg-paradise-elevated transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
-              </button>
+        <!-- Channels List -->
+        <div class="flex-1 overflow-y-auto px-2 py-3 space-y-4">
+          <div id="channels-section" class="space-y-4">
+            <!-- Text Channels Category -->
+            <div>
+              <div class="flex items-center justify-between px-2 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  Text Channels
+                </span>
+                <button id="btn-new-channel" title="Create Channel"
+                  class="text-slate-400 hover:text-white p-0.5 rounded hover:bg-paradise-elevated transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+              <div id="channel-list" class="space-y-0.5"></div>
             </div>
-            <div id="channel-list" class="space-y-0.5"></div>
+
+            <!-- Voice Channels Category (Discord-Exact) -->
+            <div>
+              <div class="flex items-center justify-between px-2 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                  Voice Channels
+                </span>
+                <button id="btn-new-voice-channel" title="Create Voice Channel"
+                  class="text-slate-400 hover:text-white p-0.5 rounded hover:bg-paradise-elevated transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+              <div id="voice-channel-list" class="space-y-1"></div>
+            </div>
           </div>
 
           <div id="dm-section" class="hidden">
             <div class="flex items-center justify-between px-2 mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Direct Messages</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Direct Messages</span>
             </div>
             <div id="dm-user-list" class="space-y-1"></div>
           </div>
         </div>
 
-        <!-- User Identity Dock -->
-        <div class="p-2.5 bg-paradise-void/90 border-t border-paradise-border/80 flex items-center justify-between gap-2 shrink-0">
-          <button id="btn-open-profile" class="flex items-center gap-2.5 min-w-0 flex-1 p-1.5 rounded-xl hover:bg-paradise-elevated transition text-left">
-            <div class="relative shrink-0">
-              <div id="current-user-avatar" class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-bold text-sm shadow overflow-hidden">
-                S
-              </div>
-              <span id="current-user-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-paradise-void"></span>
+        <!-- Discord-Exact Voice Connection Bar -->
+        <div id="voice-connected-panel" class="hidden px-3 py-2 bg-[#0a0e14] border-t border-paradise-border/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-emerald-400 font-bold text-xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Voice Connected</span>
             </div>
-            <div class="min-w-0 flex-1">
-              <div id="current-user-name" class="text-sm font-semibold text-white truncate">Member</div>
-              <div id="current-user-status-text" class="text-[11px] text-slate-400 truncate">Online</div>
-            </div>
-          </button>
-          <button id="btn-profile-gear" title="Profile & Appearance"
-            class="p-2 rounded-xl text-slate-400 hover:text-emerald-300 hover:bg-paradise-elevated transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <div id="voice-connected-channel-name" class="text-[11px] text-slate-400 truncate">Lounge / Sylkin</div>
+          </div>
+          <button id="btn-disconnect-voice" title="Disconnect"
+            class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 8l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M5 3a2 2 0 00-2 2v1c0 8.284 6.716 15 15 15h1a2 2 0 002-2v-3.28a1 1 0 00-.684-.948l-4.493-1.498a1 1 0 00-1.21.502l-1.13 2.257a11.042 11.042 0 01-5.516-5.517l2.257-1.128a1 1 0 00.502-1.21L9.228 3.683A1 1 0 008.279 3H5z" />
             </svg>
           </button>
+        </div>
+
+        <!-- Discord-Exact Bottom User Dock (Avatar + Mute + Deafen + User Settings) -->
+        <div class="p-2 bg-[#090c12] border-t border-paradise-border/80 flex items-center justify-between gap-1 shrink-0">
+          <button id="btn-open-profile" class="flex items-center gap-2 min-w-0 flex-1 p-1 rounded-lg hover:bg-paradise-elevated transition text-left">
+            <div class="relative shrink-0">
+              <div id="current-user-avatar" class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-bold text-xs shadow overflow-hidden">
+                S
+              </div>
+              <span id="current-user-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#090c12]"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="current-user-name" class="text-xs font-bold text-white truncate">Member</div>
+              <div id="current-user-status-text" class="text-[10px] text-slate-400 truncate">Online</div>
+            </div>
+          </button>
+
+          <div class="flex items-center shrink-0">
+            <button id="btn-toggle-mute" title="Mute"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-paradise-elevated transition">
+              <svg id="icon-mic" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+            <button id="btn-toggle-deafen" title="Deafen"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-paradise-elevated transition">
+              <svg id="icon-headset" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0118 0v6M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z" />
+              </svg>
+            </button>
+            <button id="btn-profile-gear" title="User Settings"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-paradise-elevated transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
         </div>
       </aside>
     </div>
 
     <!-- MAIN CHAT STAGE -->
-    <main class="flex-1 flex flex-col min-w-0 bg-paradise-chat/90 h-full relative">
-      <header class="h-14 px-4 sm:px-5 border-b border-paradise-border/80 flex items-center justify-between gap-3 shrink-0 bg-paradise-chat/95 backdrop-blur-md">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button id="btn-mobile-menu" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-300 hover:bg-paradise-elevated">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <main class="flex-1 flex flex-col min-w-0 bg-paradise-chat h-[100dvh] relative">
+      <!-- Top Channel Bar -->
+      <header class="h-12 px-3 sm:px-4 border-b border-paradise-border/80 flex items-center justify-between gap-2 shrink-0 bg-paradise-chat z-10">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-mobile-menu" class="md:hidden p-1.5 -ml-1 rounded-lg text-slate-300 hover:bg-paradise-elevated">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span id="header-channel-icon" class="text-emerald-400 font-bold text-lg">#</span>
-          <h1 id="header-channel-name" class="font-bold text-white text-[15px] truncate">welcome</h1>
-          <span class="hidden sm:inline-block h-4 w-[1px] bg-paradise-border mx-1"></span>
-          <p id="header-channel-topic" class="hidden sm:block text-xs text-slate-400 truncate">Welcome to Sylkin Sanctuary.</p>
+          <span id="header-channel-icon" class="text-slate-400 font-bold text-lg">#</span>
+          <h1 id="header-channel-name" class="font-bold text-white text-sm sm:text-[15px] truncate">welcome</h1>
+          <span class="hidden lg:inline-block h-4 w-[1px] bg-paradise-border mx-1"></span>
+          <p id="header-channel-topic" class="hidden lg:block text-xs text-slate-400 truncate">Welcome to Sylkin Sanctuary.</p>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button id="btn-header-membership"
-            class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold flex items-center gap-1.5 transition">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="header-tier-label">Memberships</span>
           </button>
-          <div class="relative hidden md:block">
-            <input id="message-search" type="text" placeholder="Search..."
-              class="w-40 focus:w-52 transition-all px-3 py-1.5 pl-8 bg-paradise-void border border-paradise-border rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+
+          <!-- Pinned Messages Button (Discord-Exact) -->
+          <div class="relative">
+            <button id="btn-toggle-pins" title="Pinned Messages"
+              class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-paradise-elevated transition relative">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span id="pins-badge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 text-slate-950 text-[9px] font-extrabold flex items-center justify-center">0</span>
+            </button>
+            <div id="pinned-messages-popover" class="hidden absolute right-0 top-10 z-40 w-80 max-w-[92vw] bg-paradise-sidebar border border-paradise-border rounded-2xl shadow-2xl p-3">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-paradise-border">
+                <span class="text-xs font-extrabold text-white">Pinned Messages</span>
+                <button id="btn-close-pins" class="text-xs text-slate-400 hover:text-white">✕</button>
+              </div>
+              <div id="pinned-messages-list" class="space-y-2 max-h-72 overflow-y-auto text-xs text-slate-400">
+                No pinned messages in this channel yet.
+              </div>
+            </div>
+          </div>
+
+          <!-- Search Input (Desktop) -->
+          <div class="relative hidden sm:block">
+            <input id="message-search" type="text" placeholder="Search"
+              class="w-32 lg:w-44 focus:w-52 transition-all px-2.5 py-1 pl-7 bg-paradise-void border border-paradise-border rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2 top-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
-          <button id="btn-toggle-members" title="Members"
-            class="p-2 rounded-xl text-slate-300 hover:text-white bg-paradise-elevated/70 hover:bg-paradise-elevated border border-paradise-border transition">
+
+          <!-- Toggle Members Sidebar -->
+          <button id="btn-toggle-members" title="Show Member List"
+            class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-paradise-elevated transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
@@ -371,92 +460,101 @@
       </header>
 
       <!-- Scrollable Feed -->
-      <div id="messages-scroll-area" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-1 select-text">
-        <div id="channel-welcome-hero" class="pb-6 mb-5 border-b border-paradise-border/70">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-xl font-bold mb-3 shadow-inner">
+      <div id="messages-scroll-area" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-1 select-text">
+        <div id="channel-welcome-hero" class="pb-5 mb-4 border-b border-paradise-border/70">
+          <div class="w-12 h-12 rounded-full bg-paradise-elevated flex items-center justify-center text-white text-2xl font-bold mb-3">
             #
           </div>
-          <h2 id="hero-channel-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Welcome to #welcome</h2>
-          <p id="hero-channel-desc" class="text-sm text-slate-400 mt-1">Beginning of the conversation in this channel.</p>
+          <h2 id="hero-channel-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Welcome to #welcome!</h2>
+          <p id="hero-channel-desc" class="text-xs sm:text-sm text-slate-400 mt-1">This is the start of the #welcome channel.</p>
         </div>
-        <div id="messages-list" class="space-y-2.5"></div>
+        <div id="messages-list" class="space-y-1"></div>
       </div>
 
       <!-- Typing Indicator -->
-      <div id="typing-indicator-bar" class="h-6 px-6 flex items-center gap-2 text-xs text-slate-400 shrink-0">
+      <div id="typing-indicator-bar" class="h-5 px-4 sm:px-5 flex items-center gap-2 text-[11px] text-slate-400 shrink-0">
         <div id="typing-indicator-content" class="hidden items-center gap-2">
           <span class="flex items-center gap-1">
             <span class="typing-dot w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span class="typing-dot w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span class="typing-dot w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           </span>
-          <span id="typing-names" class="font-semibold text-slate-300">Someone</span>
+          <span id="typing-names" class="font-bold text-slate-300">Someone</span>
           <span>is typing...</span>
         </div>
       </div>
 
       <!-- Reply Preview -->
-      <div id="reply-preview-bar" class="hidden mx-4 sm:mx-6 px-3.5 py-2 bg-paradise-elevated border border-b-0 border-paradise-border rounded-t-xl flex items-center justify-between text-xs">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-emerald-400 font-semibold">Replying to</span>
+      <div id="reply-preview-bar" class="hidden mx-3 sm:mx-5 px-3 py-1.5 bg-paradise-elevated border border-b-0 border-paradise-border rounded-t-xl flex items-center justify-between text-xs">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-slate-400">Replying to</span>
           <span id="reply-target-author" class="font-bold text-white shrink-0">User</span>
           <span id="reply-target-snippet" class="text-slate-400 truncate">Message...</span>
         </div>
-        <button id="btn-cancel-reply" type="button" class="text-slate-400 hover:text-white p-1">✕</button>
+        <button id="btn-cancel-reply" type="button" class="text-slate-400 hover:text-white p-0.5">✕</button>
       </div>
 
       <!-- Message Composer -->
-      <div class="px-4 sm:px-6 pb-4 pt-1 shrink-0 relative">
-        <!-- Compact Emoji Picker -->
-        <div id="composer-emoji-popover" class="hidden absolute bottom-20 right-4 sm:right-6 z-30 bg-paradise-elevated/98 backdrop-blur-xl border border-paradise-border rounded-2xl shadow-2xl p-3 w-72 max-w-[calc(100vw-2rem)]">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Emojis</span>
-            <button id="btn-close-emoji-pop" type="button" class="text-xs text-slate-400 hover:text-white">✕</button>
+      <div class="px-3 sm:px-5 safe-pb pt-1 shrink-0 relative">
+        <!-- MASSIVE CATEGORIZED EMOJI PICKER POPOVER (250+ Emojis + Custom Sylkin Emblems) -->
+        <div id="composer-emoji-popover" class="hidden absolute bottom-16 right-3 sm:right-5 z-30 bg-paradise-sidebar border border-paradise-border rounded-2xl shadow-2xl p-3 w-[330px] max-w-[calc(100vw-1.5rem)]">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <input id="composer-emoji-search" type="text" placeholder="Search 250+ emojis..."
+              class="flex-1 px-2.5 py-1.5 bg-paradise-void border border-paradise-border rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button id="btn-close-emoji-pop" type="button" class="text-xs text-slate-400 hover:text-white px-1.5">✕</button>
           </div>
-          <div id="composer-sticker-grid" class="grid grid-cols-6 gap-1.5 max-h-48 overflow-y-auto"></div>
+          <div id="composer-emoji-tabs" class="flex items-center gap-1 mb-2 overflow-x-auto pb-1 text-[11px]"></div>
+          <div id="composer-sticker-grid" class="grid grid-cols-8 gap-1 max-h-52 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- Live Keyword GIF Search Popover -->
-        <div id="composer-gif-popover" class="hidden absolute bottom-20 right-4 sm:right-14 z-30 bg-paradise-elevated/98 backdrop-blur-xl border border-paradise-border rounded-2xl shadow-2xl p-3.5 w-80 sm:w-96 max-w-[calc(100vw-2rem)]">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">GIFs</span>
-            <button id="btn-close-chat-gif" type="button" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+        <!-- INFINITE GIF ENGINE POPOVER (Tenor + Giphy Multi-Provider + Categories + Load More) -->
+        <div id="composer-gif-popover" class="hidden absolute bottom-16 right-3 sm:right-12 z-30 bg-paradise-sidebar border border-paradise-border rounded-2xl shadow-2xl p-3 w-[350px] sm:w-[400px] max-w-[calc(100vw-1.5rem)]">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="relative flex-1">
+              <input id="chat-gif-search-input" type="text" placeholder="Search infinite GIFs..."
+                class="w-full px-3 py-1.5 pl-8 bg-paradise-void border border-paradise-border rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <button id="btn-close-chat-gif" type="button" class="text-xs text-slate-400 hover:text-white px-1.5">✕</button>
           </div>
-          <div class="relative mb-2.5">
-            <input id="chat-gif-search-input" type="text" placeholder="Search any GIF (e.g. paradise, cat, happy, anime)..."
-              class="w-full px-3 py-2 pl-8 bg-paradise-void border border-paradise-border rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+          <div id="gif-category-chips" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1.5 text-[11px]"></div>
+          <div id="chat-gif-scroll" class="max-h-64 overflow-y-auto pr-0.5 space-y-2">
+            <div id="chat-gif-grid" class="grid grid-cols-2 gap-1.5"></div>
+            <button id="btn-load-more-gifs" type="button"
+              class="w-full py-2 rounded-xl bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-xs font-bold text-cyan-300 transition">
+              Load More GIFs
+            </button>
           </div>
-          <div id="chat-gif-grid" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- Compact Per-Message Reaction Picker -->
-        <div id="message-reaction-popover" class="hidden fixed z-50 bg-paradise-elevated/98 backdrop-blur-xl border border-paradise-border rounded-2xl shadow-2xl p-2.5 w-64">
-          <div class="flex items-center justify-between mb-1.5 px-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">React</span>
-            <button id="btn-close-msg-react-popover" type="button" class="text-xs text-slate-400 hover:text-white">✕</button>
+        <!-- MASSIVE PER-MESSAGE REACTION PICKER POPOVER -->
+        <div id="message-reaction-popover" class="hidden fixed z-50 bg-paradise-sidebar border border-paradise-border rounded-2xl shadow-2xl p-2.5 w-[310px] max-w-[calc(100vw-1.5rem)]">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <input id="react-emoji-search" type="text" placeholder="Search reaction..."
+              class="flex-1 px-2.5 py-1 bg-paradise-void border border-paradise-border rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button id="btn-close-msg-react-popover" type="button" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
           </div>
-          <div id="msg-react-sticker-grid" class="grid grid-cols-6 gap-1"></div>
+          <div id="msg-react-sticker-grid" class="grid grid-cols-8 gap-1 max-h-48 overflow-y-auto"></div>
         </div>
 
-        <form id="message-form" class="bg-paradise-card border border-paradise-border focus-within:border-emerald-500/60 rounded-2xl px-3.5 py-2.5 flex items-end gap-2 shadow-xl transition">
-          <textarea id="message-input" rows="1" maxlength="1500" placeholder="Message #welcome..."
-            class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-36 py-1 leading-relaxed"></textarea>
+        <form id="message-form" class="bg-paradise-card border border-paradise-border focus-within:border-emerald-500/60 rounded-xl px-3 py-2 flex items-end gap-1.5 sm:gap-2 shadow-lg transition">
+          <textarea id="message-input" rows="1" maxlength="4000" placeholder="Message #welcome"
+            class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none max-h-32 py-1 leading-snug min-w-0"></textarea>
           <button id="btn-toggle-chat-gif" type="button" title="Search GIFs"
-            class="px-2.5 py-1.5 rounded-xl bg-paradise-void hover:bg-cyan-500/15 border border-paradise-border hover:border-cyan-400/50 text-cyan-300 font-extrabold text-[11px] tracking-wider transition shrink-0">
+            class="px-2 py-1.5 rounded-lg bg-paradise-elevated hover:bg-cyan-500/20 text-cyan-300 font-extrabold text-[11px] tracking-wider transition shrink-0">
             GIF
           </button>
           <button id="btn-toggle-emoji" type="button" title="Emojis"
-            class="p-2 rounded-xl text-slate-400 hover:text-emerald-300 hover:bg-paradise-elevated transition shrink-0">
+            class="p-1.5 rounded-lg text-slate-300 hover:text-amber-300 hover:bg-paradise-elevated transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </button>
           <button id="btn-send-message" type="submit" title="Send"
-            class="p-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 shadow transition shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            class="p-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </button>
@@ -464,22 +562,26 @@
       </div>
     </main>
 
-    <!-- RIGHT MEMBER LIST SIDEBAR -->
-    <aside id="members-sidebar" class="w-60 bg-paradise-sidebar border-l border-paradise-border/80 hidden xl:flex flex-col h-full shrink-0 overflow-y-auto p-3 space-y-5">
+    <!-- RIGHT MEMBER LIST SIDEBAR (Docked on Desktop >=1024px, Slide-over Drawer on Mobile/Tablet) -->
+    <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-60 bg-paradise-sidebar border-l border-paradise-border/80 hidden lg:flex flex-col h-[100dvh] shrink-0 overflow-y-auto p-3 space-y-4 shadow-2xl lg:relative lg:shadow-none">
+      <div class="flex items-center justify-between lg:hidden pb-2 border-b border-paradise-border">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Server Members</span>
+        <button id="btn-close-members-mobile" class="text-xs text-slate-400 hover:text-white p-1">✕</button>
+      </div>
       <div>
-        <h3 class="px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-400 mb-2">Members — <span id="member-count">0</span></h3>
+        <h3 class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Online — <span id="member-count">0</span></h3>
         <div id="members-list" class="space-y-1"></div>
       </div>
     </aside>
   </div>
 
-  <!-- MODAL: INTERACTIVE IMAGE CROPPER & FRAMER -->
+  <!-- MODAL: INTERACTIVE IMAGE CROPPER -->
   <div id="image-cropper-modal" class="fixed inset-0 z-[90] bg-black/85 hidden items-center justify-center p-4 backdrop-blur-md">
     <div class="bg-paradise-sidebar border border-emerald-500/30 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 id="cropper-title" class="text-base font-extrabold text-white">Adjust & Crop Image</h3>
-          <p class="text-xs text-slate-400">Drag image to reposition and use slider to zoom</p>
+          <p class="text-xs text-slate-400">Drag to reposition and slide to zoom</p>
         </div>
         <button id="btn-cancel-crop" type="button" class="w-8 h-8 rounded-full bg-paradise-elevated text-slate-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
@@ -541,28 +643,28 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE OR JOIN REALM -->
+  <!-- MODAL: CREATE OR JOIN SERVER -->
   <div id="server-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 backdrop-blur-xs">
     <div class="bg-paradise-sidebar border border-paradise-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-white">Add a Realm</h3>
+        <h3 class="text-lg font-bold text-white">Create or Join a Server</h3>
         <button data-close-modal="server-modal" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
       <form id="create-server-form" class="space-y-3 mb-5">
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Create New Realm</label>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Create New Server</label>
         <div class="flex gap-2">
           <input id="new-server-icon" type="text" maxlength="2" value="✦"
             class="w-14 text-center px-2 py-2 bg-paradise-void border border-paradise-border rounded-xl text-lg text-emerald-300 focus:outline-none focus:border-emerald-400" />
-          <input id="new-server-name" type="text" required maxlength="32" placeholder="Realm name"
+          <input id="new-server-name" type="text" required maxlength="32" placeholder="Server name"
             class="flex-1 px-3.5 py-2 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400" />
         </div>
         <button type="submit" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl transition">
-          Create Realm
+          Create Server
         </button>
       </form>
       <div class="border-t border-paradise-border pt-4">
         <form id="join-server-form" class="space-y-2.5">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Join via Invite Code</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Join with an Invite</label>
           <div class="flex gap-2">
             <input id="join-invite-code" type="text" required placeholder="SYLKIN-HUB"
               class="flex-1 px-3.5 py-2 bg-paradise-void border border-paradise-border rounded-xl text-sm font-mono uppercase text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400" />
@@ -575,7 +677,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE CHANNEL -->
+  <!-- MODAL: CREATE CHANNEL (TEXT OR VOICE) -->
   <div id="channel-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 backdrop-blur-xs">
     <div class="bg-paradise-sidebar border border-paradise-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -583,11 +685,21 @@
         <button data-close-modal="channel-modal" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
       <form id="create-channel-form" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-paradise-void border border-paradise-border cursor-pointer">
+            <input type="radio" name="channel-type" value="text" checked class="accent-emerald-400" />
+            <span class="text-xs font-bold text-white"># Text</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-paradise-void border border-paradise-border cursor-pointer">
+            <input type="radio" name="channel-type" value="voice" class="accent-emerald-400" />
+            <span class="text-xs font-bold text-white">🔊 Voice</span>
+          </label>
+        </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Channel Name</label>
           <div class="flex items-center bg-paradise-void border border-paradise-border rounded-xl px-3">
-            <span class="text-emerald-400 font-bold mr-1.5">#</span>
-            <input id="new-channel-name" type="text" required maxlength="28" placeholder="lounge"
+            <span class="text-slate-400 font-bold mr-1.5">#</span>
+            <input id="new-channel-name" type="text" required maxlength="28" placeholder="new-channel"
               class="w-full py-2.5 bg-transparent text-sm text-white placeholder-slate-600 focus:outline-none" />
           </div>
         </div>
@@ -603,13 +715,13 @@
     </div>
   </div>
 
-  <!-- MODAL: PROFILE & APPEARANCE STUDIO -->
+  <!-- MODAL: PROFILE & APPEARANCE STUDIO (Static Image Upload & Crop Only - GIF Banner & GIF PFP Removed) -->
   <div id="profile-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
-    <div class="bg-paradise-sidebar border border-paradise-border rounded-3xl w-full max-w-lg p-6 shadow-2xl my-auto">
+    <div class="bg-paradise-sidebar border border-paradise-border rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 class="text-lg font-extrabold text-white">Profile & Appearance</h3>
-          <p class="text-xs text-slate-400">Customize your avatar, banner, typography, and identity</p>
+          <h3 class="text-lg font-extrabold text-white">User Settings & Profile</h3>
+          <p class="text-xs text-slate-400">Customize your avatar, banner, name style & status</p>
         </div>
         <button data-close-modal="profile-modal" class="w-8 h-8 rounded-full bg-paradise-elevated hover:bg-paradise-hover text-slate-300 flex items-center justify-center">✕</button>
       </div>
@@ -619,19 +731,15 @@
           <div id="profile-preview-banner" class="h-24 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 relative bg-cover bg-center">
             <div class="absolute bottom-2 right-2 flex items-center gap-1.5">
               <label for="banner-file-input"
-                class="px-2.5 py-1 rounded-lg bg-black/70 hover:bg-black/90 text-white text-[11px] font-semibold cursor-pointer backdrop-blur-xs border border-white/15 transition">
-                Upload Banner
+                class="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/90 text-white text-[11px] font-semibold cursor-pointer border border-white/15 transition">
+                Change Banner
               </label>
-              <button id="btn-open-banner-gif-picker" type="button"
-                class="px-2.5 py-1 rounded-lg bg-cyan-500/90 hover:bg-cyan-400 text-slate-950 text-[11px] font-bold cursor-pointer transition">
-                GIF Banner
-              </button>
               <button id="btn-remove-banner" type="button" title="Reset Banner"
-                class="px-2 py-1 rounded-lg bg-black/70 hover:bg-rose-600/80 text-slate-200 text-[11px] font-semibold transition">
+                class="px-2 py-1 rounded-lg bg-black/75 hover:bg-rose-600/80 text-slate-200 text-[11px] font-semibold transition">
                 ✕
               </button>
             </div>
-            <input id="banner-file-input" type="file" accept="image/*" class="hidden" />
+            <input id="banner-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
           </div>
 
           <div class="p-4 pt-3 flex items-center gap-4">
@@ -646,40 +754,21 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </label>
-              <input id="pfp-file-input" type="file" accept="image/*" class="hidden" />
+              <input id="pfp-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
             </div>
 
             <div class="min-w-0 flex-1">
               <div id="profile-live-name-preview" class="text-lg font-bold text-white truncate">Member</div>
               <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <label for="pfp-file-input" class="px-2.5 py-1 rounded-lg bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-xs font-semibold text-emerald-300 cursor-pointer transition">
-                  Upload & Crop
+                  Upload & Crop Avatar
                 </label>
-                <button id="btn-open-pfp-gif-picker" type="button"
-                  class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-300 transition">
-                  Search GIF Avatar
-                </button>
                 <button id="btn-remove-pfp" type="button" class="px-2 py-1 rounded-lg bg-paradise-elevated hover:bg-rose-500/20 border border-paradise-border text-xs font-medium text-slate-400 hover:text-rose-300 transition">
                   Reset
                 </button>
               </div>
             </div>
           </div>
-        </div>
-
-        <div id="profile-gif-picker-drawer" class="hidden p-3.5 rounded-2xl bg-paradise-void border border-cyan-500/40 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span id="profile-gif-drawer-title" class="text-xs font-bold uppercase tracking-wider text-cyan-300">Search GIFs</span>
-            <button id="btn-close-profile-gif-drawer" type="button" class="text-xs text-slate-400 hover:text-white">✕</button>
-          </div>
-          <div class="relative">
-            <input id="profile-gif-search-input" type="text" placeholder="Type any word to search GIFs (e.g. aurora, wolf, neon)..."
-              class="w-full px-3 py-1.5 pl-8 bg-paradise-sidebar border border-paradise-border rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <div id="profile-gif-grid" class="grid grid-cols-4 gap-2 max-h-44 overflow-y-auto"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -689,18 +778,18 @@
               class="w-full px-3.5 py-2 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white focus:outline-none focus:border-emerald-400" />
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Presence</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Online Status</label>
             <select id="profile-status" class="w-full px-3.5 py-2 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white focus:outline-none focus:border-emerald-400">
-              <option value="online">Online</option>
-              <option value="idle">Idle</option>
-              <option value="dnd">Do Not Disturb</option>
+              <option value="online">🟢 Online</option>
+              <option value="idle">🌙 Idle</option>
+              <option value="dnd">⛔ Do Not Disturb</option>
             </select>
           </div>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-paradise-void/90 border border-paradise-border space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Typography & Name Style</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Membership Perks & Name Effects</span>
             <button id="btn-open-membership-from-profile" type="button"
               class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25 transition">
               Tier: <span id="profile-plan-badge">Free</span>
@@ -709,7 +798,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Font Family</label>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Name Font ($2+)</label>
               <select id="profile-name-font" class="w-full px-3 py-2 bg-paradise-sidebar border border-paradise-border rounded-xl text-xs text-white focus:outline-none focus:border-emerald-400">
                 <option value="font-sylkin-sans">Plus Jakarta Sans</option>
                 <option value="font-sylkin-bubbly">Fredoka Rounded</option>
@@ -721,27 +810,27 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Accent Color</label>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Name Color ($2+)</label>
               <div id="name-color-picker" class="flex flex-wrap gap-1.5 pt-0.5"></div>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-1">
             <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-paradise-sidebar border border-paradise-border cursor-pointer">
-              <span class="text-xs font-medium text-slate-200">Luminous Glint</span>
+              <span class="text-xs font-medium text-slate-200">Luminous Glint ($2+)</span>
               <input id="profile-name-shiny" type="checkbox" class="accent-emerald-400 w-4 h-4" />
             </label>
             <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-paradise-sidebar border border-paradise-border cursor-pointer">
-              <span class="text-xs font-medium text-slate-200">Aurora Shift</span>
+              <span class="text-xs font-medium text-slate-200">Aurora Shift ($5+)</span>
               <input id="profile-name-shifting" type="checkbox" class="accent-cyan-400 w-4 h-4" />
             </label>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Bio & Age</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">About Me & Age</label>
           <div class="grid grid-cols-3 gap-2">
-            <input id="profile-bio" type="text" maxlength="90" placeholder="Wandering the canopy..."
+            <input id="profile-bio" type="text" maxlength="190" placeholder="Custom status or bio..."
               class="col-span-2 px-3.5 py-2 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400" />
             <input id="profile-age" type="number" min="13" max="120" placeholder="Age"
               class="px-3 py-2 bg-paradise-void border border-paradise-border rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400" />
@@ -750,7 +839,7 @@
 
         <div class="flex items-center justify-between gap-3 pt-1">
           <button id="btn-sign-out" type="button" class="px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-semibold text-sm rounded-xl transition">
-            Sign Out
+            Log Out
           </button>
           <button type="submit" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm rounded-xl shadow transition">
             Save Changes
@@ -760,86 +849,98 @@
     </div>
   </div>
 
-  <!-- MODAL: SYLKIN MEMBERSHIPS ($2 / $5 / $10) -->
+  <!-- MODAL: EXPANDED SYLKIN MEMBERSHIPS ($2 / $5 / $10 — Rich Tier Progression) -->
   <div id="membership-modal" class="fixed inset-0 z-[65] bg-black/80 hidden items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
-    <div class="bg-paradise-sidebar border border-paradise-border rounded-3xl w-full max-w-3xl p-6 sm:p-8 shadow-2xl my-auto">
+    <div class="bg-paradise-sidebar border border-paradise-border rounded-3xl w-full max-w-4xl p-5 sm:p-8 shadow-2xl my-auto">
       <div class="flex items-start justify-between gap-4 mb-6">
         <div>
-          <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Sylkin Memberships</span>
-          <h3 class="text-2xl font-extrabold text-white mt-1.5">Elevate Your Sanctuary Identity</h3>
-          <p class="text-xs text-slate-400 mt-1">Monthly plans in USD. Switch or cancel anytime.</p>
+          <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Sylkin Nitro & Memberships</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1.5">Unlock More Perks With Every Tier</h3>
+          <p class="text-xs text-slate-400 mt-1">Higher tiers unlock dramatically deeper customization, message limits, badges, and server powers.</p>
         </div>
         <button data-close-modal="membership-modal" class="w-8 h-8 rounded-full bg-paradise-elevated hover:bg-paradise-hover text-slate-300 flex items-center justify-center shrink-0">✕</button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- TIER 1: $2/MO -->
         <div class="p-5 rounded-2xl bg-paradise-void border border-paradise-border flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-bold text-emerald-300">Member</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 uppercase font-bold">Core</span>
+              <span class="text-base font-extrabold text-emerald-300">Member</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 uppercase font-bold">Starter</span>
             </div>
-            <div class="mt-3 flex items-baseline gap-1">
+            <div class="mt-2.5 flex items-baseline gap-1">
               <span class="text-3xl font-extrabold text-white">$2</span>
               <span class="text-xs text-slate-400">/ month</span>
             </div>
             <ul class="mt-4 space-y-2 text-xs text-slate-300">
-              <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Custom Name Fonts</li>
-              <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Custom Accent Colors</li>
-              <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Luminous Name Glint</li>
-              <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Member Profile Badge</li>
+              <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span><strong>7 Custom Name Fonts</strong> (Royal, Cyber, Script, Bubbly)</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span><strong>Custom Name Colors</strong> across all servers & DMs</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span><strong>Luminous Name Glint</strong> shimmer effect</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span><strong>2,500-Character</strong> extended messages (up from 1,500)</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span><strong>Member Profile Badge</strong> & custom avatar crop</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span> <span><strong>Create up to 5 Custom Servers</strong></span></li>
             </ul>
           </div>
           <button data-select-plan="member"
             class="mt-6 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
-            Select Member — $2/mo
+            Subscribe Member — $2/mo
           </button>
         </div>
 
-        <div class="p-5 rounded-2xl bg-gradient-to-b from-cyan-950/45 to-paradise-void border-2 border-cyan-400/50 flex flex-col justify-between relative shadow-lg shadow-cyan-500/10">
-          <span class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Popular</span>
+        <!-- TIER 2: $5/MO -->
+        <div class="p-5 rounded-2xl bg-gradient-to-b from-cyan-950/45 to-paradise-void border-2 border-cyan-400/60 flex flex-col justify-between relative shadow-lg shadow-cyan-500/10">
+          <span class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Most Popular</span>
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-bold text-cyan-300">Sylkin Plus</span>
+              <span class="text-base font-extrabold text-cyan-300">Sylkin Plus</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 uppercase font-bold">Plus</span>
             </div>
-            <div class="mt-3 flex items-baseline gap-1">
+            <div class="mt-2.5 flex items-baseline gap-1">
               <span class="text-3xl font-extrabold text-white">$5</span>
               <span class="text-xs text-slate-400">/ month</span>
             </div>
             <ul class="mt-4 space-y-2 text-xs text-slate-200">
-              <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Everything in Member ($2)</li>
-              <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Animated GIF Avatars</li>
-              <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Animated GIF Banners</li>
-              <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Aurora Color-Shifting Name</li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">✓</span> <span><strong>Everything in Member ($2/mo)</strong></span></li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">✓</span> <span><strong>Custom Profile Banner Upload</strong> with interactive cropper</span></li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">✓</span> <span><strong>Aurora Prism Name Shift</strong> dynamic gradient animation</span></li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">✓</span> <span><strong>3,500-Character</strong> super messages & extended bio</span></li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">✓</span> <span><strong>Pin Messages</strong> in any text channel</span></li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">✓</span> <span><strong>High-Bitrate Voice Channels</strong> + Plus Badge</span></li>
+              <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">✓</span> <span><strong>Create up to 15 Custom Servers</strong></span></li>
             </ul>
           </div>
           <button data-select-plan="plus"
             class="mt-6 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-xs shadow transition">
-            Select Plus — $5/mo
+            Subscribe Plus — $5/mo
           </button>
         </div>
 
-        <div class="p-5 rounded-2xl bg-paradise-void border border-amber-400/40 flex flex-col justify-between">
+        <!-- TIER 3: $10/MO -->
+        <div class="p-5 rounded-2xl bg-gradient-to-b from-amber-950/35 to-paradise-void border-2 border-amber-400/50 flex flex-col justify-between relative">
+          <span class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Max Perks</span>
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-bold text-amber-300">Sylkin Premium</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 uppercase font-bold">VIP</span>
+              <span class="text-base font-extrabold text-amber-300">Sylkin Premium</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 uppercase font-bold">Sovereign</span>
             </div>
-            <div class="mt-3 flex items-baseline gap-1">
+            <div class="mt-2.5 flex items-baseline gap-1">
               <span class="text-3xl font-extrabold text-white">$10</span>
               <span class="text-xs text-slate-400">/ month</span>
             </div>
-            <ul class="mt-4 space-y-2 text-xs text-slate-300">
-              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Everything in Plus ($5)</li>
-              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Full GIF Avatar & Banner Studio</li>
-              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Sovereign VIP Badge</li>
-              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Priority Supporter Spotlight</li>
+            <ul class="mt-4 space-y-2 text-xs text-slate-200">
+              <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">✓</span> <span><strong>Everything in Sylkin Plus ($5/mo)</strong></span></li>
+              <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">✓</span> <span><strong>Dual Shiny + Aurora Prism</strong> combined name shader</span></li>
+              <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">✓</span> <span><strong>VIP Gold Crown Emblem</strong> next to your name in chat</span></li>
+              <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">✓</span> <span><strong>Priority Member List Spotlight</strong> pinned at top of online list</span></li>
+              <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">✓</span> <span><strong>4,000-Character</strong> maximum Nitro-grade messages</span></li>
+              <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">✓</span> <span><strong>Golden Message Accent Border</strong> on your chat messages</span></li>
+              <li class="flex items-start gap-2"><span class="text-amber-400 font-bold">✓</span> <span><strong>Unlimited Servers & Channels</strong> + VIP Support</span></li>
             </ul>
           </div>
           <button data-select-plan="premium"
-            class="mt-6 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
-            Select Premium — $10/mo
+            class="mt-6 w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
+            Subscribe Premium — $10/mo
           </button>
         </div>
       </div>
@@ -851,12 +952,12 @@
     </div>
   </div>
 
-  <!-- MODAL: MEMBER PROFILE CARD -->
+  <!-- MODAL: MEMBER PROFILE CARD (Discord-Style Popout) -->
   <div id="member-view-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4 backdrop-blur-sm">
     <div class="bg-[#0d121c] border border-paradise-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div id="view-member-banner" class="h-28 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 relative bg-cover bg-center">
         <button data-close-modal="member-view-modal"
-          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center text-sm transition backdrop-blur-xs">
+          class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-sm transition">
           ✕
         </button>
       </div>
@@ -884,7 +985,7 @@
           </div>
 
           <div class="border-t border-paradise-border/70 pt-2.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">About</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">About Me</div>
             <p id="view-member-bio" class="text-sm text-slate-200 leading-relaxed">Sanctuary Member</p>
           </div>
 
@@ -895,8 +996,8 @@
         </div>
 
         <button id="btn-start-dm-from-modal"
-          class="mt-4 w-full py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/15 transition">
-          Direct Message
+          class="mt-4 w-full py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm rounded-xl shadow transition">
+          Message
         </button>
       </div>
     </div>
@@ -958,7 +1059,11 @@
       activeServerId: 'sylkin-hub',
       activeChannelId: 'welcome',
       activeDmPartnerId: null,
+      activeVoiceChannel: null,
+      isMuted: false,
+      isDeafened: false,
       replyTo: null,
+      editingMsgId: null,
       searchQuery: '',
       authMode: 'signin',
       unsubMessages: null,
@@ -967,8 +1072,11 @@
       selectedMemberForModal: null,
       pendingAvatarDataUrl: null,
       pendingBannerDataUrl: null,
-      profileGifTarget: 'avatar',
       activeReactTargetMsgId: null,
+      activeEmojiCategory: 'all',
+      gifSearchQuery: 'trending',
+      gifPageOffset: 0,
+      gifItems: [],
       confirmationResult: null,
       cropTarget: 'avatar',
       cropImageObj: null,
@@ -985,7 +1093,7 @@
       '#818cf8', '#c084fc', '#f472b6', '#fbbf24'
     ];
 
-    // Compact Custom Vector Emblems (Icon-only inline & compact reaction pills)
+    // Custom Sylkin Vector Emblems (Compact Icon-Only)
     const SYLKIN_EMBLEMS = {
       ':lynx_mint:': {
         label: 'Lynx Mint',
@@ -1017,73 +1125,131 @@
       },
       ':crystal_orb:': {
         label: 'Crystal Orb',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><polygon points="12,2 19,8 19,16 12,22 5,16 5,8" fill="#a855f7" fill-opacity="0.32" stroke="#c084fc" stroke-width="1.8"/><line x1="12" y1="2" x2="12" y2="22" stroke="#e9d5ff" stroke-width="1.2" stroke-opacity="0.6"/></svg>`
-      },
-      ':firefly_glow:': {
-        label: 'Firefly Glow',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><circle cx="12" cy="12" r="5" fill="#84cc16" fill-opacity="0.38" stroke="#a3e635" stroke-width="1.9"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#bef264" stroke-width="1.8" stroke-linecap="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><polygon points="12,2 19,8 19,16 12,22 5,16 5,8" fill="#a855f7" fill-opacity="0.32" stroke="#c084fc" stroke-width="1.8"/></svg>`
       },
       ':sylkin_crown:': {
         label: 'Sylkin Crown',
         svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M4 17h16l-1.5-9-4.5 3.5L12 6l-2 5.5L5.5 8 4 17Z" fill="#eab308" fill-opacity="0.35" stroke="#facc15" stroke-width="1.8" stroke-linejoin="round"/></svg>`
-      },
-      ':mist_wave:': {
-        label: 'Mist Wave',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M3 9c3-2 6 2 9 0s6 2 9 0M3 15c3-2 6 2 9 0s6 2 9 0" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>`
-      },
-      ':prism_wing:': {
-        label: 'Prism Wing',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M12 12C9 6 4 5 4 9c0 3 4 4 8 3Zm0 0c3-6 8-7 8-3 0 3-4 4-8 3Zm0 0c-2 4-5 7-3 8 2 1 3-3 3-8Zm0 0c2 4 5 7 3 8-2 1-3-3-3-8Z" fill="#d946ef" fill-opacity="0.35" stroke="#e879f9" stroke-width="1.6"/></svg>`
       }
     };
 
-    const QUICK_BAR_EMBLEMS = [':lynx_mint:', ':canopy_heart:', ':aurelia_star:', ':paradise_lotus:'];
-
-    const FALLBACK_GIFS = [
-      { title: 'Paradise Waterfall', tags: 'paradise nature waterfall forest oasis', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2h5b2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/t7Qb8655Z1VfBGr5XB/giphy.gif' },
-      { title: 'Aurora Sanctuary', tags: 'aurora sky northern lights paradise night', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNXJ4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7aD2saalBwwftBIY/giphy.gif' },
-      { title: 'Cosmic Nebula', tags: 'space stars galaxy nebula universe', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2Z4cGF5b3B5Y2s0c3V2ZGd0d2R5aG5qY3J1dG9xM2h6Z2F3eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/U3qYN8S0j3bpK/giphy.gif' },
-      { title: 'Friendly Wave', tags: 'hi hello wave welcome', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW50a2l0b3R4aG1xZ2o5a2x1a3B6d3U4Z2x6eG5nNnA3aHh6ZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oriO0OEd9QIDdllqo/giphy.gif' },
-      { title: 'Vibing Cat', tags: 'cat music vibe dance cute', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnR4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/GeimqsH0TLDt4tScGw/giphy.gif' },
-      { title: 'Neon Horizon', tags: 'neon synthwave cyber grid glow', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3d2cmN4cGFyY3J4Z2R1cW13d3N5eW54b2Z5bTZ5b2Z5bTZ5biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/26tn33aiTi1jkl6H6/giphy.gif' },
-      { title: 'Celebration Sparks', tags: 'party confetti celebrate hype happy', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHR4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0MYt5jPR6QX5pnqM/giphy.gif' },
-      { title: 'Mind Blown', tags: 'wow epic reaction amazed', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJ4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT0xeJpnrWC4XWblEk/giphy.gif' }
+    // MASSIVE 250+ EMOJI & REACTION LIBRARY
+    const EMOJI_CATEGORIES = {
+      all: { label: 'All', emojis: [] },
+      smileys: {
+        label: '😀 Faces',
+        emojis: [
+          '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😙',
+          '🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬',
+          '🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸',
+          '😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱',
+          '😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','💩','🤡','👹','👺','👻','👽','👾','🤖'
+        ]
+      },
+      hearts: {
+        label: '❤️ Vibes',
+        emojis: [
+          '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️',
+          '✨','💫','🌟','⭐','🔥','💥','💢','💦','💨','💯','🎉','🎊','🎈','🎁','🏆','🥇','🥈','🥉','🏅','🎖️',
+          '👍','👎','👏','🙌','👐','🤲','🤝','🙏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👋','🤚','🖐️','✋','🖖','💪','🫶','❤️‍🔥'
+        ]
+      },
+      nature: {
+        label: '🌿 Nature',
+        emojis: [
+          '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧',
+          '🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦟','🐢','🐍','🦎',
+          '🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🐘','🦛','🦏',
+          '🌸','💮','🏵️','🌹','🥀','🌺','🌻','🌼','🌷','🌱','🌲','🌳','🌴','🌵','🌾','🌿','☘️','🍀','🍁','🍂','🍃','🍄','🌙','⭐','🌈','☀️','⚡','❄️','🌊'
+        ]
+      },
+      food: {
+        label: '🍕 Food',
+        emojis: [
+          '🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🥑','🥦',
+          '🌶️','🌽','🥕','🧄','🧅','🥔','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🥞','🧇','🥓','🥩','🍗','🍖',
+          '🌭','🍔','🍟','🍕','🥪','🥙','🌮','🌯','🥗','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🍤','🍙','🍚','🍘',
+          '🍦','🍧','🍨','🍩','🍪','🎂','🍰','🧁','🥧','🍫','🍬','🍭','🍮','🍯','☕','🍵','🧋','🥤','🧃','🍹','🥂','🍻'
+        ]
+      },
+      objects: {
+        label: '🎮 Gaming',
+        emojis: [
+          '🎮','🕹️','🎲','♟️','🎯','🎳','🎰','🧩','🎧','🎤','🎵','🎶','🎸','🎹','🥁','🎺','🎻','🎬','🎨','🖌️',
+          '📱','💻','⌨️','🖥️','🖨️','🖱️','💾','💿','📷','📸','📹','🎥','📺','📻','⏰','⏳','💡','🔦','🕯️','💎',
+          '🔮','🪄','🧿','🛡️','⚔️','🗡️','🏹','🚀','🛸','🛰️','✈️','🚗','🏎️','🏍️','🚲','⛵','⚓','🗺️',' compass','🏰','🏯','🗽','🗼'
+        ]
+      }
+    };
+    EMOJI_CATEGORIES.all.emojis = [
+      ...EMOJI_CATEGORIES.smileys.emojis,
+      ...EMOJI_CATEGORIES.hearts.emojis,
+      ...EMOJI_CATEGORIES.nature.emojis,
+      ...EMOJI_CATEGORIES.food.emojis,
+      ...EMOJI_CATEGORIES.objects.emojis
     ];
 
-    async function searchGifsByKeyword(query) {
-      const q = (query || '').trim() || 'bioluminescent forest paradise';
+    const QUICK_REACTIONS = ['🔥', '❤️', '😂', '👍', ':lynx_mint:'];
+    const GIF_CATEGORIES = ['Trending', 'Reactions', 'Anime', 'Gaming', 'Cats', 'Celebration', 'Chill', 'Paradise', 'Funny', 'Meme'];
+
+    // INFINITE MULTI-PROVIDER GIF ENGINE (Tenor + Giphy Public Endpoints with Pagination)
+    async function fetchInfiniteGifs(query, offset = 0) {
+      const q = (query || 'trending').trim();
+      const results = [];
+
+      // 1. Tenor Public Search / Trending
       try {
-        const endpoint = `https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=16&media_filter=minimal`;
-        const res = await fetch(endpoint);
+        const tenorPos = offset > 0 ? `&pos=${offset * 12}` : '';
+        const tenorUrl = q.toLowerCase() === 'trending'
+          ? `https://g.tenor.com/v1/trending?key=LIVDSRZULELA&limit=12&media_filter=minimal${tenorPos}`
+          : `https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=12&media_filter=minimal${tenorPos}`;
+        const res = await fetch(tenorUrl);
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.results) && data.results.length > 0) {
-            return data.results.map(item => {
-              const media = item.media?.[0] || {};
-              const url = media.tinygif?.url || media.gif?.url || '';
-              const fullUrl = media.gif?.url || url;
-              return { title: item.content_description || q, previewUrl: url, url: fullUrl };
-            }).filter(x => x.url);
+          if (Array.isArray(data.results)) {
+            for (const item of data.results) {
+              const m = item.media?.[0] || {};
+              const url = m.gif?.url || m.tinygif?.url;
+              const previewUrl = m.tinygif?.url || url;
+              if (url) results.push({ title: item.content_description || q, previewUrl, url });
+            }
           }
         }
-      } catch (err) {}
-      const lower = q.toLowerCase();
-      const filtered = FALLBACK_GIFS.filter(g => g.title.toLowerCase().includes(lower) || g.tags.toLowerCase().includes(lower));
-      const list = filtered.length > 0 ? filtered : FALLBACK_GIFS;
-      return list.map(g => ({ title: g.title, previewUrl: g.url, url: g.url }));
+      } catch (e) {}
+
+      // 2. Giphy Public Beta Key Endpoint (ensures infinite results even if one provider throttles)
+      try {
+        const giphyOffset = offset * 12;
+        const giphyUrl = q.toLowerCase() === 'trending'
+          ? `https://api.giphy.com/v1/gifs/trending?api_key=dc6zaTOxFJmzC&limit=12&offset=${giphyOffset}&rating=pg-13`
+          : `https://api.giphy.com/v1/gifs/search?api_key=dc6zaTOxFJmzC&q=${encodeURIComponent(q)}&limit=12&offset=${giphyOffset}&rating=pg-13`;
+        const res = await fetch(giphyUrl);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.data)) {
+            for (const g of data.data) {
+              const url = g.images?.downsized?.url || g.images?.original?.url;
+              const previewUrl = g.images?.fixed_width_small?.url || url;
+              if (url) results.push({ title: g.title || q, previewUrl, url });
+            }
+          }
+        }
+      } catch (e) {}
+
+      return results;
     }
 
     function showToast(text, type = 'info') {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
       const borderClass = type === 'error' ? 'border-rose-500/40 text-rose-200' : 'border-emerald-500/40 text-emerald-100';
-      el.className = `px-4 py-2.5 rounded-xl bg-paradise-elevated border ${borderClass} shadow-2xl text-xs font-semibold backdrop-blur-md transition-all duration-300`;
+      el.className = `px-3.5 py-2 rounded-xl bg-paradise-elevated border ${borderClass} shadow-2xl text-xs font-semibold backdrop-blur-md transition-all duration-300`;
       el.textContent = text;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3000);
+      }, 2800);
     }
 
     function isPaidMember(plan) {
@@ -1091,6 +1257,9 @@
     }
     function isPlusOrPremium(plan) {
       return plan === 'plus' || plan === 'premium';
+    }
+    function isPremium(plan) {
+      return plan === 'premium';
     }
 
     function getNameStyleProps(userObj) {
@@ -1154,8 +1323,8 @@
       const titleEl = document.getElementById('cropper-title');
       if (target === 'banner') {
         titleEl.textContent = 'Crop & Position Banner';
-        viewport.style.width = '320px';
-        viewport.style.height = '120px';
+        viewport.style.width = '300px';
+        viewport.style.height = '112px';
         viewport.style.borderRadius = '16px';
       } else {
         titleEl.textContent = 'Crop & Position Avatar';
@@ -1230,7 +1399,6 @@
       return canvas.toDataURL('image/jpeg', 0.88);
     }
 
-    // Compact Inline Icon Only (zero text labels or bulky pill wrappers)
     function renderInlineEmblemHtml(code) {
       const item = SYLKIN_EMBLEMS[code];
       if (!item) return escapeHtml(code);
@@ -1242,7 +1410,7 @@
       const gifUrlMatch = text.match(/^(https?:\/\/\S+\.(?:gif|webp)(?:\?\S*)?|https?:\/\/media\d*\.giphy\.com\/\S+|https?:\/\/media\.tenor\.com\/\S+|https?:\/\/c\.tenor\.com\/\S+)$/i);
       if (gifUrlMatch) {
         const safeUrl = escapeHtml(gifUrlMatch[1]);
-        return `<div class="mt-1.5"><img src="${safeUrl}" alt="GIF" loading="lazy" class="max-w-xs sm:max-w-sm max-h-64 rounded-2xl border border-paradise-border shadow-lg object-contain bg-paradise-void" /></div>`;
+        return `<div class="mt-1"><img src="${safeUrl}" alt="GIF" loading="lazy" class="max-w-[260px] sm:max-w-xs max-h-60 rounded-xl border border-paradise-border shadow object-contain bg-paradise-void" /></div>`;
       }
 
       const escaped = escapeHtml(rawText || '');
@@ -1250,7 +1418,7 @@
         if (SYLKIN_EMBLEMS[full]) return renderInlineEmblemHtml(full);
         return full;
       });
-      return `<p class="text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed mt-0.5">${withEmblems}</p>`;
+      return `<p class="text-[14px] text-slate-200 whitespace-pre-wrap break-words leading-snug mt-0.5">${withEmblems}</p>`;
     }
 
     function pubCol(name) {
@@ -1280,20 +1448,13 @@
             ownerId: 'system',
             createdAt: Date.now() + 1
           });
-          await setDoc(pubDoc('sylkin_servers', 'gaming-lounge'), {
-            name: 'Starlight Lounge',
-            icon: '❖',
-            inviteCode: 'LOUNGE',
-            ownerId: 'system',
-            createdAt: Date.now() + 2
-          });
           const defaultChannels = [
-            { id: 'welcome', serverId: 'sylkin-hub', name: 'welcome', topic: 'Sanctuary arrivals and introductions.' },
-            { id: 'general', serverId: 'sylkin-hub', name: 'general', topic: 'Open conversations across Sylkin.' },
-            { id: 'creations', serverId: 'sylkin-hub', name: 'creations', topic: 'Share art, builds, and discoveries.' },
-            { id: 'off-topic', serverId: 'sylkin-hub', name: 'off-topic', topic: 'Late-night discussions and chill vibes.' },
-            { id: 'showcase', serverId: 'creative-corner', name: 'showcase', topic: 'Visual works and creative showcases.' },
-            { id: 'party-up', serverId: 'gaming-lounge', name: 'party-up', topic: 'Find teammates and group sessions.' }
+            { id: 'welcome', serverId: 'sylkin-hub', type: 'text', name: 'welcome', topic: 'Sanctuary arrivals and introductions.' },
+            { id: 'general', serverId: 'sylkin-hub', type: 'text', name: 'general', topic: 'Open conversations across Sylkin.' },
+            { id: 'media-share', serverId: 'sylkin-hub', type: 'text', name: 'media-share', topic: 'Share GIFs, memes, and highlights.' },
+            { id: 'voice-lounge', serverId: 'sylkin-hub', type: 'voice', name: 'General Lounge', topic: 'Hangout voice channel' },
+            { id: 'voice-gaming', serverId: 'sylkin-hub', type: 'voice', name: 'Squad Voice', topic: 'Gaming & chill voice' },
+            { id: 'showcase', serverId: 'creative-corner', type: 'text', name: 'showcase', topic: 'Creative showcases.' }
           ];
           for (const ch of defaultChannels) {
             await setDoc(pubDoc('sylkin_channels', ch.id), { ...ch, createdAt: Date.now() });
@@ -1372,7 +1533,14 @@
       onSnapshot(pubCol('sylkin_users'), (snapshot) => {
         const list = [];
         snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
+        // Premium VIPs pinned at top just like Discord Boosters/VIPs
+        list.sort((a, b) => {
+          const rank = { premium: 0, plus: 1, member: 2, free: 3 };
+          const ra = rank[a.membershipTier || 'free'] ?? 3;
+          const rb = rank[b.membershipTier || 'free'] ?? 3;
+          if (ra !== rb) return ra - rb;
+          return (a.displayName || '').localeCompare(b.displayName || '');
+        });
         state.users = list;
         const me = list.find(u => u.uid === state.user.uid);
         if (me) {
@@ -1408,6 +1576,7 @@
         msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         state.messages = msgs;
         renderMessages();
+        renderPinnedMessages();
       });
 
       state.unsubTyping = onSnapshot(pubCol('sylkin_typing'), (snapshot) => {
@@ -1448,7 +1617,7 @@
 
       renderAvatarContent(avatar, state.profile, 'S');
       const styleProps = getNameStyleProps(state.profile);
-      nameEl.className = `text-sm font-semibold truncate ${styleProps.className}`;
+      nameEl.className = `text-xs font-bold truncate ${styleProps.className}`;
       nameEl.setAttribute('style', styleProps.styleAttr);
       nameEl.textContent = state.profile.displayName || 'Member';
 
@@ -1458,24 +1627,35 @@
         dnd: { color: 'bg-rose-500', label: 'Do Not Disturb' }
       };
       const st = statusMap[state.profile.status] || statusMap.online;
-      statusDot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${st.color} border-2 border-paradise-void`;
+      statusDot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${st.color} border-2 border-[#090c12]`;
       const tier = (state.profile.membershipTier || 'free').toUpperCase();
       statusText.textContent = tier === 'FREE' ? st.label : `${st.label} • ${tier}`;
-      if (headerTier) headerTier.textContent = tier === 'FREE' ? 'Memberships' : `${tier}`;
+      if (headerTier) headerTier.textContent = tier === 'FREE' ? 'Memberships' : tier;
+
+      // Dynamic composer maxlength based on membership tier
+      const msgInput = document.getElementById('message-input');
+      if (msgInput) {
+        if (tier === 'PREMIUM') msgInput.maxLength = 4000;
+        else if (tier === 'PLUS') msgInput.maxLength = 3500;
+        else if (tier === 'MEMBER') msgInput.maxLength = 2500;
+        else msgInput.maxLength = 1500;
+      }
     }
 
     function renderServers() {
       const container = document.getElementById('server-list');
       const dmBtn = document.getElementById('btn-dm-mode');
       dmBtn.classList.toggle('active', state.activeMode === 'dm');
-      dmBtn.classList.toggle('border-emerald-400/60', state.activeMode === 'dm');
+      dmBtn.classList.toggle('bg-emerald-500', state.activeMode === 'dm');
+      dmBtn.classList.toggle('text-slate-950', state.activeMode === 'dm');
+
       container.innerHTML = state.servers.map(srv => {
         const isActive = state.activeMode === 'server' && state.activeServerId === srv.id;
         return `
           <div class="relative flex items-center justify-center w-full">
-            <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-emerald-400 rounded-r-full"></span>
+            <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-white rounded-r-full"></span>
             <button data-server-id="${srv.id}" title="${srv.name}"
-              class="server-btn ${isActive ? 'active bg-gradient-to-br from-emerald-500 to-cyan-500 text-slate-950 shadow-lg shadow-emerald-500/20' : 'bg-paradise-card hover:bg-paradise-elevated border border-paradise-border text-emerald-300'} w-12 h-12 rounded-[24px] flex items-center justify-center text-lg font-extrabold">
+              class="server-btn ${isActive ? 'active bg-emerald-500 text-slate-950 shadow-md' : 'bg-paradise-card hover:bg-emerald-500 text-slate-200 hover:text-slate-950'} w-12 h-12 rounded-[24px] flex items-center justify-center text-lg font-extrabold">
               ${srv.icon || srv.name.charAt(0).toUpperCase()}
             </button>
           </div>
@@ -1485,8 +1665,8 @@
         btn.addEventListener('click', () => {
           state.activeMode = 'server';
           state.activeServerId = btn.dataset.serverId;
-          const serverChannels = state.channels.filter(c => c.serverId === state.activeServerId);
-          if (serverChannels.length > 0) state.activeChannelId = serverChannels[0].id;
+          const serverTextChannels = state.channels.filter(c => c.serverId === state.activeServerId && (c.type || 'text') === 'text');
+          if (serverTextChannels.length > 0) state.activeChannelId = serverTextChannels[0].id;
           renderServers();
           renderChannels();
           subscribeToActiveRoom();
@@ -1520,13 +1700,17 @@
       headerSub.textContent = activeSrv.inviteCode || 'SYLKIN';
 
       const listEl = document.getElementById('channel-list');
-      const filtered = state.channels.filter(c => c.serverId === state.activeServerId);
-      listEl.innerHTML = filtered.map(ch => {
+      const voiceEl = document.getElementById('voice-channel-list');
+      const serverChannels = state.channels.filter(c => c.serverId === state.activeServerId);
+      const textChannels = serverChannels.filter(c => (c.type || 'text') === 'text');
+      const voiceChannels = serverChannels.filter(c => c.type === 'voice');
+
+      listEl.innerHTML = textChannels.map(ch => {
         const active = ch.id === state.activeChannelId;
         return `
           <button data-channel-id="${ch.id}"
-            class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-sm font-medium transition ${active ? 'bg-paradise-elevated text-white border border-emerald-500/25 shadow-xs' : 'text-slate-400 hover:text-slate-200 hover:bg-paradise-elevated/50'}">
-            <span class="${active ? 'text-emerald-400' : 'text-slate-600'} font-bold text-base">#</span>
+            class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm font-medium transition ${active ? 'bg-paradise-elevated text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-paradise-elevated/50'}">
+            <span class="${active ? 'text-slate-200' : 'text-slate-500'} font-bold text-base">#</span>
             <span class="truncate">${ch.name}</span>
           </button>
         `;
@@ -1543,14 +1727,49 @@
         });
       });
 
-      const activeCh = filtered.find(c => c.id === state.activeChannelId) || filtered[0];
+      // Render Voice Channels (Discord-Style)
+      voiceEl.innerHTML = voiceChannels.map(vc => {
+        const connected = state.activeVoiceChannel?.id === vc.id;
+        return `
+          <div>
+            <button data-voice-id="${vc.id}"
+              class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm font-medium transition ${connected ? 'bg-emerald-500/15 text-emerald-300' : 'text-slate-400 hover:text-slate-200 hover:bg-paradise-elevated/50'}">
+              <svg class="w-4 h-4 shrink-0 ${connected ? 'text-emerald-400' : 'text-slate-500'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <span class="truncate">${escapeHtml(vc.name)}</span>
+            </button>
+            ${connected && state.profile ? `
+              <div class="pl-7 pr-2 py-1 flex items-center gap-2 text-xs text-slate-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-emerald-400/30"></span>
+                <span class="truncate font-semibold">${escapeHtml(state.profile.displayName)}</span>
+                ${state.isMuted ? '<span class="text-[10px] text-rose-400">🔇</span>' : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      voiceEl.querySelectorAll('[data-voice-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vc = voiceChannels.find(v => v.id === btn.dataset.voiceId);
+          if (!vc) return;
+          state.activeVoiceChannel = vc;
+          document.getElementById('voice-connected-panel').classList.remove('hidden');
+          document.getElementById('voice-connected-channel-name').textContent = `${vc.name} / ${activeSrv.name}`;
+          renderChannels();
+          showToast(`Connected to 🔊 ${vc.name}`);
+        });
+      });
+
+      const activeCh = textChannels.find(c => c.id === state.activeChannelId) || textChannels[0];
       if (activeCh) {
         document.getElementById('header-channel-icon').textContent = '#';
         document.getElementById('header-channel-name').textContent = activeCh.name;
         document.getElementById('header-channel-topic').textContent = activeCh.topic || '';
-        document.getElementById('hero-channel-title').textContent = `Welcome to #${activeCh.name}`;
-        document.getElementById('hero-channel-desc').textContent = activeCh.topic || 'Beginning of the conversation.';
-        document.getElementById('message-input').placeholder = `Message #${activeCh.name}...`;
+        document.getElementById('hero-channel-title').textContent = `Welcome to #${activeCh.name}!`;
+        document.getElementById('hero-channel-desc').textContent = activeCh.topic || `This is the start of the #${activeCh.name} channel.`;
+        document.getElementById('message-input').placeholder = `Message #${activeCh.name}`;
       }
     }
 
@@ -1571,7 +1790,7 @@
         const styleProps = getNameStyleProps(u);
         return `
           <button data-dm-uid="${u.uid}"
-            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium transition ${active ? 'bg-paradise-elevated text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-paradise-elevated/50'}">
+            class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm font-medium transition ${active ? 'bg-paradise-elevated text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-paradise-elevated/50'}">
             <div class="w-7 h-7 rounded-full flex items-center justify-center text-slate-950 text-xs font-bold shrink-0 overflow-hidden" style="background-color: ${u.avatarColor || '#10b981'}">
               ${avatarInner}
             </div>
@@ -1595,8 +1814,8 @@
         document.getElementById('header-channel-name').textContent = partner.displayName;
         document.getElementById('header-channel-topic').textContent = partner.bio || '';
         document.getElementById('hero-channel-title').textContent = partner.displayName;
-        document.getElementById('hero-channel-desc').textContent = 'Direct conversation.';
-        document.getElementById('message-input').placeholder = `Message @${partner.displayName}...`;
+        document.getElementById('hero-channel-desc').textContent = `This is the beginning of your direct message history with ${partner.displayName}.`;
+        document.getElementById('message-input').placeholder = `Message @${partner.displayName}`;
       }
     }
 
@@ -1647,9 +1866,10 @@
           ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />`
           : (u.displayName || 'M').charAt(0).toUpperCase();
         const styleProps = getNameStyleProps(u);
+        const crown = isPremium(u.membershipTier) ? `<span class="text-amber-400 text-xs" title="Sylkin Premium VIP">👑</span>` : '';
         return `
           <button data-member-uid="${u.uid}"
-            class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-paradise-elevated transition text-left">
+            class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-paradise-elevated transition text-left">
             <div class="relative shrink-0">
               <div class="w-8 h-8 rounded-full flex items-center justify-center text-slate-950 text-xs font-bold overflow-hidden" style="background-color: ${u.avatarColor || '#10b981'}">
                 ${avatarInner}
@@ -1657,7 +1877,10 @@
               <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${dot} border-2 border-paradise-sidebar"></span>
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-sm font-medium truncate ${styleProps.className}" style="${styleProps.styleAttr}">${escapeHtml(u.displayName)}</div>
+              <div class="flex items-center gap-1">
+                <span class="text-sm font-medium truncate ${styleProps.className}" style="${styleProps.styleAttr}">${escapeHtml(u.displayName)}</span>
+                ${crown}
+              </div>
               <div class="text-[11px] text-slate-500 truncate">${escapeHtml(u.bio || 'Member')}</div>
             </div>
           </button>
@@ -1683,10 +1906,32 @@
       return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
+    function renderPinnedMessages() {
+      const pinned = state.messages.filter(m => m.pinned);
+      const badge = document.getElementById('pins-badge');
+      const listEl = document.getElementById('pinned-messages-list');
+      if (pinned.length > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = String(pinned.length);
+        listEl.innerHTML = pinned.map(m => `
+          <div class="p-2.5 rounded-xl bg-paradise-void border border-paradise-border space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">${escapeHtml(m.authorName)}</span>
+              <span class="text-[10px] text-slate-500">${formatTime(m.createdAt)}</span>
+            </div>
+            <div class="text-slate-200 break-words">${formatMessageBodyHtml(m.text)}</div>
+          </div>
+        `).join('');
+      } else {
+        badge.classList.add('hidden');
+        listEl.innerHTML = `<p class="py-4 text-center text-slate-500">No pinned messages in this channel yet.</p>`;
+      }
+    }
+
     function renderMessages() {
       const listEl = document.getElementById('messages-list');
       const scrollArea = document.getElementById('messages-scroll-area');
-      const wasAtBottom = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight < 120;
+      const wasAtBottom = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight < 140;
       const q = state.searchQuery.toLowerCase();
       const visible = q
         ? state.messages.filter(m => (m.text || '').toLowerCase().includes(q) || (m.authorName || '').toLowerCase().includes(q))
@@ -1708,67 +1953,83 @@
         const avatarInner = liveUser.avatarUrl
           ? `<img src="${liveUser.avatarUrl}" class="w-full h-full object-cover" />`
           : (liveUser.displayName || 'S').charAt(0).toUpperCase();
+        const vipCrown = isPremium(liveUser.membershipTier) ? `<span title="Sylkin Premium VIP" class="text-amber-400 text-xs">👑</span>` : '';
+        const vipBorder = isPremium(liveUser.membershipTier) ? 'border-l-2 border-amber-400/50 pl-2' : '';
 
-        // Compact single-row reaction pills (icon + count only, matching 🔥 1 scale)
+        // Compact single-row reaction pills (icon + count only)
         const reactions = msg.reactions || {};
         const reactionHtml = Object.entries(reactions)
           .filter(([_, users]) => Array.isArray(users) && users.length > 0)
           .map(([code, users]) => {
             const reacted = state.user && users.includes(state.user.uid);
             const item = SYLKIN_EMBLEMS[code];
-            const iconHtml = item ? item.svg : `<span>${escapeHtml(code)}</span>`;
+            const iconHtml = item ? item.svg : `<span class="text-sm leading-none">${escapeHtml(code)}</span>`;
             const titleText = item ? item.label : code;
             return `
               <button data-react-msg="${msg.id}" data-react-emoji="${escapeHtml(code)}" title="${escapeHtml(titleText)}"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs whitespace-nowrap border transition ${reacted ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-paradise-elevated border-paradise-border text-slate-300 hover:border-slate-500'}">
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs whitespace-nowrap border transition ${reacted ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-paradise-elevated/90 border-paradise-border text-slate-300 hover:border-slate-500'}">
                 ${iconHtml}
                 <span class="font-bold text-[11px] leading-none">${users.length}</span>
               </button>
             `;
           }).join('');
 
+        // Discord-style curved reply spine above avatar
         const replyHtml = msg.replyTo ? `
-          <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-1 pl-2 border-l-2 border-emerald-400/60">
-            <span class="font-semibold text-emerald-300">@${escapeHtml(msg.replyTo.authorName)}</span>
-            <span class="truncate max-w-xs">${escapeHtml(msg.replyTo.text)}</span>
+          <div class="flex items-center text-xs text-slate-400 mb-0.5">
+            <div class="discord-reply-spine"></div>
+            <span class="font-semibold text-slate-300 mr-1.5">@${escapeHtml(msg.replyTo.authorName)}</span>
+            <span class="truncate max-w-[200px] sm:max-w-md text-slate-400">${escapeHtml(msg.replyTo.text)}</span>
           </div>
         ` : '';
 
         return `
-          <div class="group relative flex items-start gap-3 p-2 -mx-2 rounded-xl hover:bg-paradise-elevated/40 transition">
-            <button data-open-author="${msg.authorId}" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-950 font-bold text-sm shrink-0 mt-0.5 shadow overflow-hidden"
-              style="background-color: ${liveUser.avatarColor || '#10b981'}">
-              ${avatarInner}
-            </button>
-            <div class="min-w-0 flex-1">
-              ${replyHtml}
-              <div class="flex items-baseline gap-2 flex-wrap">
-                <button data-open-author="${msg.authorId}" class="font-semibold text-sm hover:underline ${styleProps.className}" style="${styleProps.styleAttr}">
-                  ${escapeHtml(liveUser.displayName || 'Member')}
-                </button>
-                ${isPaidMember(liveUser.membershipTier) ? `<span class="px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 rounded">${liveUser.membershipTier}</span>` : ''}
-                <span class="text-[11px] text-slate-500">${formatTime(msg.createdAt)}</span>
+          <div class="group relative py-1.5 px-2 -mx-2 rounded-lg hover:bg-paradise-elevated/45 transition ${msg.pinned ? 'bg-amber-500/5' : ''}">
+            ${replyHtml}
+            <div class="flex items-start gap-3 ${vipBorder}">
+              <button data-open-author="${msg.authorId}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-950 font-bold text-sm shrink-0 mt-0.5 shadow overflow-hidden"
+                style="background-color: ${liveUser.avatarColor || '#10b981'}">
+                ${avatarInner}
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                  <button data-open-author="${msg.authorId}" class="font-semibold text-[15px] hover:underline ${styleProps.className}" style="${styleProps.styleAttr}">
+                    ${escapeHtml(liveUser.displayName || 'Member')}
+                  </button>
+                  ${vipCrown}
+                  ${isPaidMember(liveUser.membershipTier) ? `<span class="px-1.5 py-0.2 text-[9px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 rounded">${liveUser.membershipTier}</span>` : ''}
+                  <span class="text-[11px] text-slate-500">${formatTime(msg.createdAt)}</span>
+                  ${msg.edited ? `<span class="text-[10px] text-slate-500">(edited)</span>` : ''}
+                  ${msg.pinned ? `<span class="text-[10px] text-amber-400">📌</span>` : ''}
+                </div>
+                ${formatMessageBodyHtml(msg.text)}
+                ${reactionHtml ? `<div class="flex flex-wrap items-center gap-1 mt-1.5">${reactionHtml}</div>` : ''}
               </div>
-              ${formatMessageBodyHtml(msg.text)}
-              ${reactionHtml ? `<div class="flex flex-wrap items-center gap-1 mt-1.5">${reactionHtml}</div>` : ''}
             </div>
-            <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center gap-0.5 bg-paradise-elevated/95 border border-paradise-border rounded-xl px-1 py-0.5 shadow-xl shrink-0">
-              ${QUICK_BAR_EMBLEMS.map(code => `
-                <button data-react-msg="${msg.id}" data-react-emoji="${code}" title="${SYLKIN_EMBLEMS[code].label}"
-                  class="hover:bg-paradise-hover p-1 rounded-lg transition">${SYLKIN_EMBLEMS[code].svg}</button>
-              `).join('')}
-              <button data-open-react-picker="${msg.id}" title="More Reactions"
-                class="hover:bg-paradise-hover px-1.5 py-0.5 rounded-lg text-xs font-bold text-emerald-300 transition">+</button>
+
+            <!-- Discord-Style Floating Action Toolbar (Top-Right on Hover/Tap) -->
+            <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center gap-0.5 bg-paradise-sidebar border border-paradise-border rounded-lg px-1 py-0.5 shadow-xl absolute -top-3 right-2 z-10">
+              ${QUICK_REACTIONS.map(code => {
+                const item = SYLKIN_EMBLEMS[code];
+                return `<button data-react-msg="${msg.id}" data-react-emoji="${code}" title="${item ? item.label : code}"
+                  class="hover:bg-paradise-elevated p-1 rounded text-sm leading-none transition">${item ? item.svg : code}</button>`;
+              }).join('')}
+              <button data-open-react-picker="${msg.id}" title="Add Reaction"
+                class="hover:bg-paradise-elevated px-1.5 py-1 rounded text-xs font-bold text-slate-300 hover:text-white transition">+</button>
               <button data-reply-msg="${msg.id}" title="Reply"
-                class="p-1 text-slate-400 hover:text-emerald-300 rounded-lg hover:bg-paradise-hover transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                class="p-1 text-slate-300 hover:text-white rounded hover:bg-paradise-elevated transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
                 </svg>
               </button>
+              <button data-pin-msg="${msg.id}" title="${msg.pinned ? 'Unpin' : 'Pin Message'}"
+                class="p-1 text-slate-300 hover:text-amber-300 rounded hover:bg-paradise-elevated transition text-xs">
+                📌
+              </button>
               ${isOwn ? `
                 <button data-delete-msg="${msg.id}" title="Delete"
-                  class="p-1 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-paradise-hover transition">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  class="p-1 text-slate-300 hover:text-rose-400 rounded hover:bg-paradise-elevated transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
                 </button>
@@ -1795,9 +2056,11 @@
           state.activeReactTargetMsgId = btn.dataset.openReactPicker;
           const pop = document.getElementById('message-reaction-popover');
           const rect = btn.getBoundingClientRect();
-          pop.style.top = `${Math.max(16, Math.min(window.innerHeight - 200, rect.bottom + 6))}px`;
-          pop.style.left = `${Math.max(16, Math.min(window.innerWidth - 270, rect.left - 180))}px`;
+          pop.style.top = `${Math.max(12, Math.min(window.innerHeight - 230, rect.bottom + 6))}px`;
+          pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 320, rect.left - 220))}px`;
           pop.classList.remove('hidden');
+          document.getElementById('react-emoji-search').value = '';
+          renderReactionPickerGrid('');
         });
       });
 
@@ -1812,13 +2075,24 @@
         });
       });
 
+      listEl.querySelectorAll('[data-pin-msg]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const target = state.messages.find(m => m.id === btn.dataset.pinMsg);
+          if (!target) return;
+          try {
+            await updateDoc(pubDoc('sylkin_messages', target.id), { pinned: !target.pinned });
+            showToast(target.pinned ? 'Message unpinned' : 'Message pinned to channel');
+          } catch (e) {}
+        });
+      });
+
       listEl.querySelectorAll('[data-delete-msg]').forEach(btn => {
         btn.addEventListener('click', async () => {
           try {
             await deleteDoc(pubDoc('sylkin_messages', btn.dataset.deleteMsg));
-            showToast('Message removed');
+            showToast('Message deleted');
           } catch (err) {
-            showToast('Could not remove message', 'error');
+            showToast('Could not delete message', 'error');
           }
         });
       });
@@ -1859,6 +2133,7 @@
         authorShifting: Boolean(state.profile.nameShifting),
         text,
         reactions: {},
+        pinned: false,
         createdAt: Date.now()
       };
       if (state.replyTo) {
@@ -1911,6 +2186,69 @@
       document.getElementById('mobile-backdrop').classList.add('hidden');
     }
 
+    function renderComposerEmojiGrid(filterText = '') {
+      const grid = document.getElementById('composer-sticker-grid');
+      const msgInput = document.getElementById('message-input');
+      const q = filterText.trim().toLowerCase();
+
+      const customItems = Object.entries(SYLKIN_EMBLEMS)
+        .filter(([code, item]) => !q || item.label.toLowerCase().includes(q) || code.includes(q))
+        .map(([code, item]) => `
+          <button type="button" data-insert-emoji="${code}" title="${item.label}"
+            class="flex items-center justify-center p-1.5 rounded-lg hover:bg-paradise-elevated transition">
+            ${item.svg}
+          </button>
+        `);
+
+      const catList = q ? EMOJI_CATEGORIES.all.emojis : (EMOJI_CATEGORIES[state.activeEmojiCategory]?.emojis || EMOJI_CATEGORIES.all.emojis);
+      const standardItems = catList.map(emo => `
+        <button type="button" data-insert-emoji="${emo}"
+          class="flex items-center justify-center p-1 rounded-lg hover:bg-paradise-elevated text-lg leading-none transition">
+          ${emo}
+        </button>
+      `);
+
+      grid.innerHTML = [...customItems, ...standardItems].join('');
+      grid.querySelectorAll('[data-insert-emoji]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.insertEmoji;
+          const pad = val.startsWith(':') ? ' ' : '';
+          msgInput.value += (msgInput.value && pad && !msgInput.value.endsWith(' ') ? ' ' : '') + val + pad;
+          msgInput.focus();
+        });
+      });
+    }
+
+    function renderReactionPickerGrid(filterText = '') {
+      const grid = document.getElementById('msg-react-sticker-grid');
+      const q = filterText.trim().toLowerCase();
+
+      const customItems = Object.entries(SYLKIN_EMBLEMS)
+        .filter(([code, item]) => !q || item.label.toLowerCase().includes(q) || code.includes(q))
+        .map(([code, item]) => `
+          <button type="button" data-pick-reaction="${code}" title="${item.label}"
+            class="flex items-center justify-center p-1.5 rounded-lg hover:bg-paradise-elevated transition">
+            ${item.svg}
+          </button>
+        `);
+
+      const standardItems = EMOJI_CATEGORIES.all.emojis.map(emo => `
+        <button type="button" data-pick-reaction="${emo}"
+          class="flex items-center justify-center p-1 rounded-lg hover:bg-paradise-elevated text-lg leading-none transition">
+          ${emo}
+        </button>
+      `);
+
+      grid.innerHTML = [...customItems, ...standardItems].join('');
+      grid.querySelectorAll('[data-pick-reaction]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const targetId = state.activeReactTargetMsgId;
+          document.getElementById('message-reaction-popover').classList.add('hidden');
+          if (targetId) await toggleReaction(targetId, btn.dataset.pickReaction);
+        });
+      });
+    }
+
     function setupUIEvents() {
       const tabSignin = document.getElementById('tab-signin');
       const tabSignup = document.getElementById('tab-signup');
@@ -1922,7 +2260,7 @@
         tabSignin.className = 'py-2 text-xs font-bold uppercase tracking-wider rounded-lg bg-paradise-elevated text-white shadow transition';
         tabSignup.className = 'py-2 text-xs font-bold uppercase tracking-wider rounded-lg text-slate-400 hover:text-white transition';
         fieldName.classList.add('hidden');
-        submitBtn.textContent = 'Enter Sanctuary';
+        submitBtn.textContent = 'Log In';
       });
 
       tabSignup.addEventListener('click', () => {
@@ -2033,11 +2371,42 @@
         showToast(`Invite copied: ${code}`);
       });
 
+      // Voice Mute / Deafen / Disconnect Controls
+      document.getElementById('btn-toggle-mute').addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        document.getElementById('btn-toggle-mute').classList.toggle('text-rose-400', state.isMuted);
+        renderChannels();
+        showToast(state.isMuted ? 'Microphone muted' : 'Microphone unmuted');
+      });
+      document.getElementById('btn-toggle-deafen').addEventListener('click', () => {
+        state.isDeafened = !state.isDeafened;
+        if (state.isDeafened) state.isMuted = true;
+        document.getElementById('btn-toggle-deafen').classList.toggle('text-rose-400', state.isDeafened);
+        document.getElementById('btn-toggle-mute').classList.toggle('text-rose-400', state.isMuted);
+        renderChannels();
+        showToast(state.isDeafened ? 'Deafened' : 'Undeafened');
+      });
+      document.getElementById('btn-disconnect-voice').addEventListener('click', () => {
+        state.activeVoiceChannel = null;
+        document.getElementById('voice-connected-panel').classList.add('hidden');
+        renderChannels();
+        showToast('Disconnected from voice');
+      });
+
+      // Pinned Messages Popover
+      document.getElementById('btn-toggle-pins').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('pinned-messages-popover').classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-pins').addEventListener('click', () => {
+        document.getElementById('pinned-messages-popover').classList.add('hidden');
+      });
+
       const msgInput = document.getElementById('message-input');
       const msgForm = document.getElementById('message-form');
       msgInput.addEventListener('input', () => {
         msgInput.style.height = 'auto';
-        msgInput.style.height = Math.min(msgInput.scrollHeight, 140) + 'px';
+        msgInput.style.height = Math.min(msgInput.scrollHeight, 128) + 'px';
         broadcastTypingState(true);
         clearTimeout(state.typingTimeout);
         state.typingTimeout = setTimeout(() => broadcastTypingState(false), 3000);
@@ -2064,36 +2433,31 @@
         renderReplyBar();
       });
 
-      // Compact Icon-Only Grids for Composer & Reaction Popovers
-      const emblemEntries = Object.entries(SYLKIN_EMBLEMS);
-      const stickerGrid = document.getElementById('composer-sticker-grid');
-      stickerGrid.innerHTML = emblemEntries.map(([code, item]) => `
-        <button type="button" data-emblem-code="${code}" title="${item.label}"
-          class="flex items-center justify-center p-2 rounded-xl bg-paradise-void hover:bg-paradise-hover border border-paradise-border transition">
-          ${item.svg}
+      // Emoji Category Tabs & Search
+      const emojiTabsEl = document.getElementById('composer-emoji-tabs');
+      emojiTabsEl.innerHTML = Object.entries(EMOJI_CATEGORIES).map(([key, cat]) => `
+        <button type="button" data-emoji-cat="${key}"
+          class="px-2 py-1 rounded-md font-bold whitespace-nowrap transition ${key === 'all' ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:text-white'}">
+          ${cat.label}
         </button>
       `).join('');
-      stickerGrid.querySelectorAll('button').forEach(btn => {
+      emojiTabsEl.querySelectorAll('[data-emoji-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
-          msgInput.value += (msgInput.value && !msgInput.value.endsWith(' ') ? ' ' : '') + btn.dataset.emblemCode + ' ';
-          msgInput.focus();
-          document.getElementById('composer-emoji-popover').classList.add('hidden');
+          state.activeEmojiCategory = btn.dataset.emojiCat;
+          emojiTabsEl.querySelectorAll('button').forEach(b => {
+            b.className = 'px-2 py-1 rounded-md font-bold whitespace-nowrap transition text-slate-400 hover:text-white';
+          });
+          btn.className = 'px-2 py-1 rounded-md font-bold whitespace-nowrap transition bg-emerald-500/20 text-emerald-300';
+          renderComposerEmojiGrid(document.getElementById('composer-emoji-search').value);
         });
       });
 
-      const msgReactGrid = document.getElementById('msg-react-sticker-grid');
-      msgReactGrid.innerHTML = emblemEntries.map(([code, item]) => `
-        <button type="button" data-pick-reaction="${code}" title="${item.label}"
-          class="flex items-center justify-center p-1.5 rounded-lg bg-paradise-void hover:bg-paradise-hover border border-paradise-border transition">
-          ${item.svg}
-        </button>
-      `).join('');
-      msgReactGrid.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const targetId = state.activeReactTargetMsgId;
-          document.getElementById('message-reaction-popover').classList.add('hidden');
-          if (targetId) await toggleReaction(targetId, btn.dataset.pickReaction);
-        });
+      renderComposerEmojiGrid('');
+      document.getElementById('composer-emoji-search').addEventListener('input', (e) => {
+        renderComposerEmojiGrid(e.target.value);
+      });
+      document.getElementById('react-emoji-search').addEventListener('input', (e) => {
+        renderReactionPickerGrid(e.target.value);
       });
 
       document.getElementById('btn-toggle-emoji').addEventListener('click', () => {
@@ -2107,18 +2471,49 @@
         document.getElementById('message-reaction-popover').classList.add('hidden');
       });
 
-      // Live Keyword GIF Search in Chat
+      // INFINITE GIF SEARCH & CATEGORY CHIPS
+      const catChipsEl = document.getElementById('gif-category-chips');
+      catChipsEl.innerHTML = GIF_CATEGORIES.map(cat => `
+        <button type="button" data-gif-cat="${cat}"
+          class="px-2.5 py-1 rounded-full bg-paradise-void hover:bg-cyan-500/20 border border-paradise-border text-slate-300 hover:text-cyan-200 font-semibold whitespace-nowrap transition">
+          ${cat}
+        </button>
+      `).join('');
+      catChipsEl.querySelectorAll('[data-gif-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const term = btn.dataset.gifCat;
+          document.getElementById('chat-gif-search-input').value = term === 'Trending' ? '' : term;
+          runInfiniteGifSearch(term, true);
+        });
+      });
+
       let chatGifDebounce = null;
-      async function populateChatGifSearch(query = 'bioluminescent paradise') {
+      async function runInfiniteGifSearch(query = 'trending', reset = true) {
         const grid = document.getElementById('chat-gif-grid');
-        grid.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">Searching GIFs...</div>`;
-        const results = await searchGifsByKeyword(query);
-        grid.innerHTML = results.map(g => `
+        if (reset) {
+          state.gifSearchQuery = (query || 'trending').trim();
+          state.gifPageOffset = 0;
+          state.gifItems = [];
+          grid.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">Loading infinite GIFs...</div>`;
+        } else {
+          state.gifPageOffset += 1;
+        }
+
+        const batch = await fetchInfiniteGifs(state.gifSearchQuery, state.gifPageOffset);
+        state.gifItems = reset ? batch : [...state.gifItems, ...batch];
+
+        if (state.gifItems.length === 0) {
+          grid.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">No GIFs found. Try another keyword.</div>`;
+          return;
+        }
+
+        grid.innerHTML = state.gifItems.map(g => `
           <button type="button" data-send-gif-url="${g.url}"
             class="group relative rounded-xl overflow-hidden border border-paradise-border hover:border-cyan-400 bg-paradise-void h-24 transition">
             <img src="${g.previewUrl}" alt="${escapeHtml(g.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />
           </button>
         `).join('');
+
         grid.querySelectorAll('[data-send-gif-url]').forEach(btn => {
           btn.addEventListener('click', async () => {
             document.getElementById('composer-gif-popover').classList.add('hidden');
@@ -2134,7 +2529,7 @@
         if (!pop.classList.contains('hidden')) {
           const input = document.getElementById('chat-gif-search-input');
           input.focus();
-          populateChatGifSearch(input.value || 'bioluminescent paradise');
+          runInfiniteGifSearch(input.value || 'trending', true);
         }
       });
       document.getElementById('btn-close-chat-gif').addEventListener('click', () => {
@@ -2142,7 +2537,10 @@
       });
       document.getElementById('chat-gif-search-input').addEventListener('input', (e) => {
         clearTimeout(chatGifDebounce);
-        chatGifDebounce = setTimeout(() => populateChatGifSearch(e.target.value), 320);
+        chatGifDebounce = setTimeout(() => runInfiniteGifSearch(e.target.value || 'trending', true), 300);
+      });
+      document.getElementById('btn-load-more-gifs').addEventListener('click', () => {
+        runInfiniteGifSearch(state.gifSearchQuery, false);
       });
 
       document.getElementById('message-search').addEventListener('input', (e) => {
@@ -2158,7 +2556,8 @@
         if (!name) return;
         const inviteCode = `${name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
         const srvDoc = await addDoc(pubCol('sylkin_servers'), { name, icon, inviteCode, ownerId: state.user.uid, createdAt: Date.now() });
-        const chDoc = await addDoc(pubCol('sylkin_channels'), { serverId: srvDoc.id, name: 'general', topic: `Welcome to ${name}`, createdAt: Date.now() });
+        const chDoc = await addDoc(pubCol('sylkin_channels'), { serverId: srvDoc.id, type: 'text', name: 'general', topic: `Welcome to ${name}`, createdAt: Date.now() });
+        await addDoc(pubCol('sylkin_channels'), { serverId: srvDoc.id, type: 'voice', name: 'General Voice', topic: 'Voice channel', createdAt: Date.now() + 1 });
         state.activeMode = 'server';
         state.activeServerId = srvDoc.id;
         state.activeChannelId = chDoc.id;
@@ -2175,7 +2574,7 @@
         if (!found) return showToast('Invite code not found', 'error');
         state.activeMode = 'server';
         state.activeServerId = found.id;
-        const chs = state.channels.filter(c => c.serverId === found.id);
+        const chs = state.channels.filter(c => c.serverId === found.id && (c.type || 'text') === 'text');
         if (chs.length > 0) state.activeChannelId = chs[0].id;
         renderServers();
         renderChannels();
@@ -2184,19 +2583,36 @@
         showToast(`Joined ${found.name}`);
       });
 
-      document.getElementById('btn-new-channel').addEventListener('click', () => openModal('channel-modal'));
+      const openChannelCreate = (defaultType = 'text') => {
+        const radio = document.querySelector(`input[name="channel-type"][value="${defaultType}"]`);
+        if (radio) radio.checked = true;
+        openModal('channel-modal');
+      };
+      document.getElementById('btn-new-channel').addEventListener('click', () => openChannelCreate('text'));
+      document.getElementById('btn-new-voice-channel').addEventListener('click', () => openChannelCreate('voice'));
+
       document.getElementById('create-channel-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const rawName = document.getElementById('new-channel-name').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+        const chType = document.querySelector('input[name="channel-type"]:checked')?.value || 'text';
+        const rawInput = document.getElementById('new-channel-name').value.trim();
+        const cleanName = chType === 'voice'
+          ? rawInput
+          : rawInput.toLowerCase().replace(/[^a-z0-9-_]/g, '-');
         const topic = document.getElementById('new-channel-topic').value.trim();
-        if (!rawName) return;
-        const chRef = await addDoc(pubCol('sylkin_channels'), { serverId: state.activeServerId, name: rawName, topic: topic || '', createdAt: Date.now() });
-        state.activeChannelId = chRef.id;
+        if (!cleanName) return;
+        const chRef = await addDoc(pubCol('sylkin_channels'), {
+          serverId: state.activeServerId,
+          type: chType,
+          name: cleanName,
+          topic: topic || '',
+          createdAt: Date.now()
+        });
+        if (chType === 'text') state.activeChannelId = chRef.id;
         document.getElementById('new-channel-name').value = '';
         document.getElementById('new-channel-topic').value = '';
         closeModal('channel-modal');
         subscribeToActiveRoom();
-        showToast(`Created #${rawName}`);
+        showToast(`Created ${chType === 'voice' ? '🔊 ' : '#'}${cleanName}`);
       });
 
       // Interactive Cropper Drag & Zoom Events
@@ -2237,27 +2653,15 @@
         closeModal('image-cropper-modal');
       });
 
+      // Static Image Avatar & Banner Uploads (GIF PFP & GIF Banner Removed)
       document.getElementById('pfp-file-input').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name || '');
-        if (isGif && !isPlusOrPremium(state.profile?.membershipTier)) {
-          e.target.value = '';
-          showToast('Animated GIF avatars require Sylkin Plus ($5/mo) or Premium ($10/mo)', 'error');
-          return;
-        }
         try {
           const rawUrl = await readFileAsDataURL(file);
-          if (isGif) {
-            if (rawUrl.length > 750000) throw new Error('GIF file too large — use Search GIF Avatar instead');
-            state.pendingAvatarDataUrl = rawUrl;
-            document.getElementById('profile-preview-avatar').innerHTML = `<img src="${rawUrl}" class="w-full h-full object-cover" />`;
-            showToast('GIF avatar ready — click Save Changes');
-          } else {
-            openInteractiveCropper(rawUrl, 'avatar');
-          }
+          openInteractiveCropper(rawUrl, 'avatar');
         } catch (err) {
-          showToast(err.message || 'Could not load file', 'error');
+          showToast('Could not load image', 'error');
         } finally {
           e.target.value = '';
         }
@@ -2271,19 +2675,11 @@
           showToast('Custom banners require Sylkin Plus ($5/mo) or Premium ($10/mo)', 'error');
           return;
         }
-        const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name || '');
         try {
           const rawUrl = await readFileAsDataURL(file);
-          if (isGif) {
-            if (rawUrl.length > 750000) throw new Error('GIF file too large — use GIF Banner search instead');
-            state.pendingBannerDataUrl = rawUrl;
-            applyBannerStyle(document.getElementById('profile-preview-banner'), rawUrl);
-            showToast('GIF banner ready — click Save Changes');
-          } else {
-            openInteractiveCropper(rawUrl, 'banner');
-          }
+          openInteractiveCropper(rawUrl, 'banner');
         } catch (err) {
-          showToast(err.message || 'Could not load banner', 'error');
+          showToast('Could not load banner', 'error');
         } finally {
           e.target.value = '';
         }
@@ -2299,59 +2695,6 @@
         state.pendingBannerDataUrl = '';
         applyBannerStyle(document.getElementById('profile-preview-banner'), '');
         showToast('Banner reset');
-      });
-
-      let profileGifDebounce = null;
-      async function populateProfileGifSearch(query = 'aurora paradise') {
-        const grid = document.getElementById('profile-gif-grid');
-        grid.innerHTML = `<div class="col-span-4 text-center py-4 text-xs text-slate-400">Searching GIFs...</div>`;
-        const results = await searchGifsByKeyword(query);
-        grid.innerHTML = results.map(g => `
-          <button type="button" data-profile-gif-url="${g.url}"
-            class="rounded-xl overflow-hidden border border-paradise-border hover:border-cyan-400 h-16 bg-paradise-sidebar transition">
-            <img src="${g.previewUrl}" alt="${escapeHtml(g.title)}" loading="lazy" class="w-full h-full object-cover" />
-          </button>
-        `).join('');
-
-        grid.querySelectorAll('[data-profile-gif-url]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const url = btn.dataset.profileGifUrl;
-            if (state.profileGifTarget === 'banner') {
-              state.pendingBannerDataUrl = url;
-              applyBannerStyle(document.getElementById('profile-preview-banner'), url);
-              showToast('GIF banner selected — click Save Changes');
-            } else {
-              state.pendingAvatarDataUrl = url;
-              document.getElementById('profile-preview-avatar').innerHTML = `<img src="${url}" class="w-full h-full object-cover" />`;
-              showToast('GIF avatar selected — click Save Changes');
-            }
-            document.getElementById('profile-gif-picker-drawer').classList.add('hidden');
-          });
-        });
-      }
-
-      function openProfileGifDrawer(target) {
-        if (!isPlusOrPremium(state.profile?.membershipTier)) {
-          showToast(`GIF ${target === 'banner' ? 'banners' : 'avatars'} require Sylkin Plus ($5/mo) or Premium ($10/mo)`, 'error');
-          return;
-        }
-        state.profileGifTarget = target;
-        document.getElementById('profile-gif-drawer-title').textContent =
-          target === 'banner' ? 'Search GIF Banner' : 'Search GIF Avatar';
-        document.getElementById('profile-gif-picker-drawer').classList.remove('hidden');
-        const input = document.getElementById('profile-gif-search-input');
-        input.focus();
-        populateProfileGifSearch(input.value || (target === 'banner' ? 'aurora sky paradise' : 'anime aesthetic'));
-      }
-
-      document.getElementById('btn-open-pfp-gif-picker').addEventListener('click', () => openProfileGifDrawer('avatar'));
-      document.getElementById('btn-open-banner-gif-picker').addEventListener('click', () => openProfileGifDrawer('banner'));
-      document.getElementById('btn-close-profile-gif-drawer').addEventListener('click', () => {
-        document.getElementById('profile-gif-picker-drawer').classList.add('hidden');
-      });
-      document.getElementById('profile-gif-search-input').addEventListener('input', (e) => {
-        clearTimeout(profileGifDebounce);
-        profileGifDebounce = setTimeout(() => populateProfileGifSearch(e.target.value), 320);
       });
 
       let selectedNameColor = '#ffffff';
@@ -2421,7 +2764,6 @@
         if (!state.profile) return;
         state.pendingAvatarDataUrl = null;
         state.pendingBannerDataUrl = null;
-        document.getElementById('profile-gif-picker-drawer').classList.add('hidden');
         document.getElementById('profile-display-name').value = state.profile.displayName || '';
         document.getElementById('profile-status').value = state.profile.status || 'online';
         document.getElementById('profile-bio').value = state.profile.bio || '';
@@ -2470,7 +2812,7 @@
         try {
           await updateDoc(pubDoc('sylkin_users', state.user.uid), updates);
           closeModal('profile-modal');
-          showToast('Profile updated');
+          showToast('Profile saved');
         } catch (err) {
           showToast('Could not save profile', 'error');
         }
@@ -2498,7 +2840,7 @@
               nameShifting: plan === 'plus' || plan === 'premium'
             });
             closeModal('membership-modal');
-            showToast(`Sylkin ${plan.toUpperCase()} active`);
+            showToast(`Sylkin ${plan.toUpperCase()} active!`);
           } catch (err) {
             showToast('Could not update tier', 'error');
           }
@@ -2541,15 +2883,36 @@
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
       });
+
+      // Mobile & Desktop Drawer Controls
       document.getElementById('btn-mobile-menu').addEventListener('click', () => {
         document.getElementById('left-nav-drawer').classList.remove('-translate-x-full');
         document.getElementById('mobile-backdrop').classList.remove('hidden');
       });
-      document.getElementById('mobile-backdrop').addEventListener('click', closeMobileDrawer);
+      document.getElementById('btn-close-mobile-drawer').addEventListener('click', closeMobileDrawer);
+      document.getElementById('mobile-backdrop').addEventListener('click', () => {
+        closeMobileDrawer();
+        document.getElementById('members-sidebar').classList.add('hidden');
+        document.getElementById('members-sidebar').classList.remove('flex');
+      });
+
       document.getElementById('btn-toggle-members').addEventListener('click', () => {
         const sidebar = document.getElementById('members-sidebar');
-        sidebar.classList.toggle('hidden');
-        sidebar.classList.toggle('flex');
+        const isDesktop = window.innerWidth >= 1024;
+        if (isDesktop) {
+          sidebar.classList.toggle('lg:flex');
+          sidebar.classList.toggle('hidden');
+        } else {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+          document.getElementById('mobile-backdrop').classList.toggle('hidden', sidebar.classList.contains('hidden'));
+        }
+      });
+
+      document.getElementById('btn-close-members-mobile').addEventListener('click', () => {
+        document.getElementById('members-sidebar').classList.add('hidden');
+        document.getElementById('members-sidebar').classList.remove('flex');
+        document.getElementById('mobile-backdrop').classList.add('hidden');
       });
     }
 
