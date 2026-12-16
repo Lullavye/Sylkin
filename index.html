@@ -50,7 +50,6 @@
     ::-webkit-scrollbar-thumb { background: rgba(45, 212, 191, 0.22); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.45); }
 
-    /* Ambient Bioluminescent Paradise Aura */
     .paradise-ambient {
       background:
         radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.08), transparent 36%),
@@ -76,7 +75,6 @@
     .typing-dot:nth-child(2) { animation-delay: 0.2s; }
     .typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
-    /* Member Custom Fonts */
     .font-sylkin-sans { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
     .font-sylkin-serif { font-family: 'Playfair Display', serif; }
     .font-sylkin-royal { font-family: 'Cinzel', serif; }
@@ -122,13 +120,11 @@
   </style>
 </head>
 <body class="h-screen w-screen flex flex-col select-none paradise-ambient">
-  <!-- Toast Banner -->
   <div id="toast-container" class="fixed top-4 right-4 z-[130] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- AUTHENTICATION GATEWAY -->
   <div id="auth-screen" class="fixed inset-0 z-50 paradise-ambient flex items-center justify-center p-4 overflow-y-auto">
     <div class="relative w-full max-w-md bg-paradise-sidebar/95 backdrop-blur-2xl border border-emerald-500/20 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] p-7 sm:p-8">
-      <!-- Brand Header -->
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-500 p-[1px] shadow-lg shadow-emerald-500/25 mb-3.5">
           <div class="w-full h-full rounded-2xl bg-paradise-void flex items-center justify-center">
@@ -145,7 +141,6 @@
         <p class="text-xs text-slate-400 mt-1.5">Sanctuary for real-time communities • <span class="text-teal-400 font-mono">sylkin.cfd</span></p>
       </div>
 
-      <!-- Auth Tabs -->
       <div class="grid grid-cols-2 gap-1 p-1 bg-paradise-void rounded-xl border border-paradise-border mb-5">
         <button id="tab-signin" type="button" class="py-2 text-xs font-bold uppercase tracking-wider rounded-lg bg-paradise-elevated text-white shadow transition">Sign In</button>
         <button id="tab-signup" type="button" class="py-2 text-xs font-bold uppercase tracking-wider rounded-lg text-slate-400 hover:text-white transition">Create Account</button>
@@ -174,7 +169,6 @@
         </button>
       </form>
 
-      <!-- Phone SMS Drawer -->
       <div id="phone-auth-box" class="hidden mt-4 p-3.5 bg-paradise-void border border-paradise-border rounded-2xl space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Phone Verification</span>
@@ -242,9 +236,7 @@
 
     <!-- LEFT NAVIGATION DRAWER -->
     <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-full transform -translate-x-full lg:relative lg:translate-x-0 transition-transform duration-200 ease-out">
-      <!-- 1. SERVER RAIL -->
       <nav aria-label="Realms" class="w-[72px] bg-paradise-rail border-r border-paradise-border/80 flex flex-col items-center py-3.5 gap-2.5 shrink-0 overflow-y-auto">
-        <!-- Direct Messages -->
         <div class="relative flex items-center justify-center w-full">
           <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-emerald-400 rounded-r-full"></span>
           <button id="btn-dm-mode" title="Direct Messages"
@@ -256,11 +248,8 @@
         </div>
 
         <div class="w-7 h-[1px] bg-paradise-border my-0.5"></div>
-
-        <!-- Dynamic Server Icons -->
         <div id="server-list" class="flex flex-col items-center gap-2.5 w-full"></div>
 
-        <!-- Add / Join Realm -->
         <div class="relative flex items-center justify-center w-full mt-0.5">
           <button id="btn-open-server-modal" title="Create or Join Realm"
             class="server-btn w-12 h-12 rounded-[24px] bg-paradise-card hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 flex items-center justify-center border border-dashed border-emerald-500/35 transition">
@@ -270,7 +259,6 @@
           </button>
         </div>
 
-        <!-- Membership Crown -->
         <div class="mt-auto pt-3 flex flex-col items-center gap-2">
           <button id="btn-rail-membership" title="Sylkin Memberships"
             class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-cyan-500/15 hover:from-emerald-500/30 hover:to-cyan-500/30 border border-emerald-400/35 text-emerald-300 flex items-center justify-center shadow transition">
@@ -283,7 +271,7 @@
         </div>
       </nav>
 
-      <!-- 2. CHANNEL / DM SIDEBAR -->
+      <!-- CHANNEL / DM SIDEBAR -->
       <aside class="w-60 bg-paradise-sidebar border-r border-paradise-border/80 flex flex-col h-full shrink-0">
         <div class="h-14 px-4 border-b border-paradise-border/80 flex items-center justify-between shrink-0 bg-paradise-sidebar/95">
           <div class="min-w-0">
@@ -345,9 +333,8 @@
       </aside>
     </div>
 
-    <!-- 3. MAIN CHAT STAGE -->
+    <!-- MAIN CHAT STAGE -->
     <main class="flex-1 flex flex-col min-w-0 bg-paradise-chat/90 h-full relative">
-      <!-- Top Bar -->
       <header class="h-14 px-4 sm:px-5 border-b border-paradise-border/80 flex items-center justify-between gap-3 shrink-0 bg-paradise-chat/95 backdrop-blur-md">
         <div class="flex items-center gap-2.5 min-w-0">
           <button id="btn-mobile-menu" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-300 hover:bg-paradise-elevated">
@@ -392,7 +379,7 @@
           <h2 id="hero-channel-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Welcome to #welcome</h2>
           <p id="hero-channel-desc" class="text-sm text-slate-400 mt-1">Beginning of the conversation in this channel.</p>
         </div>
-        <div id="messages-list" class="space-y-3"></div>
+        <div id="messages-list" class="space-y-2.5"></div>
       </div>
 
       <!-- Typing Indicator -->
@@ -420,13 +407,13 @@
 
       <!-- Message Composer -->
       <div class="px-4 sm:px-6 pb-4 pt-1 shrink-0 relative">
-        <!-- Custom Sylkin Expression Picker -->
-        <div id="composer-emoji-popover" class="hidden absolute bottom-20 right-4 sm:right-6 z-30 bg-paradise-elevated/98 backdrop-blur-xl border border-paradise-border rounded-2xl shadow-2xl p-3.5 w-80 max-w-[calc(100vw-2rem)]">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Sylkin Expressions</span>
+        <!-- Compact Emoji Picker -->
+        <div id="composer-emoji-popover" class="hidden absolute bottom-20 right-4 sm:right-6 z-30 bg-paradise-elevated/98 backdrop-blur-xl border border-paradise-border rounded-2xl shadow-2xl p-3 w-72 max-w-[calc(100vw-2rem)]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Emojis</span>
             <button id="btn-close-emoji-pop" type="button" class="text-xs text-slate-400 hover:text-white">✕</button>
           </div>
-          <div id="composer-sticker-grid" class="grid grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-0.5"></div>
+          <div id="composer-sticker-grid" class="grid grid-cols-6 gap-1.5 max-h-48 overflow-y-auto"></div>
         </div>
 
         <!-- Live Keyword GIF Search Popover -->
@@ -445,13 +432,13 @@
           <div id="chat-gif-grid" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- Per-Message Custom Reaction Picker Popover -->
-        <div id="message-reaction-popover" class="hidden fixed z-50 bg-paradise-elevated/98 backdrop-blur-xl border border-paradise-border rounded-2xl shadow-2xl p-3 w-72">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Reactions</span>
+        <!-- Compact Per-Message Reaction Picker -->
+        <div id="message-reaction-popover" class="hidden fixed z-50 bg-paradise-elevated/98 backdrop-blur-xl border border-paradise-border rounded-2xl shadow-2xl p-2.5 w-64">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">React</span>
             <button id="btn-close-msg-react-popover" type="button" class="text-xs text-slate-400 hover:text-white">✕</button>
           </div>
-          <div id="msg-react-sticker-grid" class="grid grid-cols-4 gap-1.5 max-h-48 overflow-y-auto"></div>
+          <div id="msg-react-sticker-grid" class="grid grid-cols-6 gap-1"></div>
         </div>
 
         <form id="message-form" class="bg-paradise-card border border-paradise-border focus-within:border-emerald-500/60 rounded-2xl px-3.5 py-2.5 flex items-end gap-2 shadow-xl transition">
@@ -461,7 +448,7 @@
             class="px-2.5 py-1.5 rounded-xl bg-paradise-void hover:bg-cyan-500/15 border border-paradise-border hover:border-cyan-400/50 text-cyan-300 font-extrabold text-[11px] tracking-wider transition shrink-0">
             GIF
           </button>
-          <button id="btn-toggle-emoji" type="button" title="Expressions"
+          <button id="btn-toggle-emoji" type="button" title="Emojis"
             class="p-2 rounded-xl text-slate-400 hover:text-emerald-300 hover:bg-paradise-elevated transition shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -477,7 +464,7 @@
       </div>
     </main>
 
-    <!-- 4. RIGHT MEMBER LIST SIDEBAR -->
+    <!-- RIGHT MEMBER LIST SIDEBAR -->
     <aside id="members-sidebar" class="w-60 bg-paradise-sidebar border-l border-paradise-border/80 hidden xl:flex flex-col h-full shrink-0 overflow-y-auto p-3 space-y-5">
       <div>
         <h3 class="px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-400 mb-2">Members — <span id="member-count">0</span></h3>
@@ -497,7 +484,6 @@
         <button id="btn-cancel-crop" type="button" class="w-8 h-8 rounded-full bg-paradise-elevated text-slate-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
 
-      <!-- Interactive Crop Viewport -->
       <div class="flex justify-center bg-paradise-void p-4 rounded-2xl border border-paradise-border">
         <div id="crop-viewport" class="relative overflow-hidden bg-slate-900 border-2 border-emerald-400/70 shadow-xl cursor-grab active:cursor-grabbing select-none"
           style="width: 240px; height: 240px; border-radius: 9999px;">
@@ -505,7 +491,6 @@
         </div>
       </div>
 
-      <!-- Zoom Control -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs text-slate-400">
           <span>Zoom</span>
@@ -630,7 +615,6 @@
       </div>
 
       <form id="profile-form" class="space-y-4">
-        <!-- Live Banner + Avatar Preview -->
         <div class="rounded-2xl bg-paradise-void border border-paradise-border overflow-hidden">
           <div id="profile-preview-banner" class="h-24 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 relative bg-cover bg-center">
             <div class="absolute bottom-2 right-2 flex items-center gap-1.5">
@@ -683,7 +667,6 @@
           </div>
         </div>
 
-        <!-- Live Keyword GIF Search Drawer for Avatar or Banner -->
         <div id="profile-gif-picker-drawer" class="hidden p-3.5 rounded-2xl bg-paradise-void border border-cyan-500/40 space-y-2.5">
           <div class="flex items-center justify-between">
             <span id="profile-gif-drawer-title" class="text-xs font-bold uppercase tracking-wider text-cyan-300">Search GIFs</span>
@@ -715,7 +698,6 @@
           </div>
         </div>
 
-        <!-- Typography & Name Styling -->
         <div class="p-3.5 rounded-2xl bg-paradise-void/90 border border-paradise-border space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Typography & Name Style</span>
@@ -988,7 +970,6 @@
       profileGifTarget: 'avatar',
       activeReactTargetMsgId: null,
       confirmationResult: null,
-      // Cropper state
       cropTarget: 'avatar',
       cropImageObj: null,
       cropZoom: 1,
@@ -1004,73 +985,60 @@
       '#818cf8', '#c084fc', '#f472b6', '#fbbf24'
     ];
 
-    // 100% Custom Bespoke Vector Sylkin Emblems (Zero Standard Unicode Emojis)
+    // Compact Custom Vector Emblems (Icon-only inline & compact reaction pills)
     const SYLKIN_EMBLEMS = {
       ':lynx_mint:': {
         label: 'Lynx Mint',
-        pill: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M5 4l3 5h8l3-5 1 9c0 4.4-3.6 8-8 8s-8-3.6-8-8l1-9Z" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="1.8"/><circle cx="9.5" cy="13" r="1.2" fill="#a7f3d0"/><circle cx="14.5" cy="13" r="1.2" fill="#a7f3d0"/><path d="M10.5 16.2c.8.8 2.2.8 3 0" stroke="#6ee7b7" stroke-width="1.6" stroke-linecap="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M5 4l3 5h8l3-5 1 9c0 4.4-3.6 8-8 8s-8-3.6-8-8l1-9Z" fill="#10b981" fill-opacity="0.28" stroke="#34d399" stroke-width="1.9"/><circle cx="9.5" cy="13" r="1.2" fill="#a7f3d0"/><circle cx="14.5" cy="13" r="1.2" fill="#a7f3d0"/><path d="M10.5 16.2c.8.8 2.2.8 3 0" stroke="#6ee7b7" stroke-width="1.7" stroke-linecap="round"/></svg>`
       },
       ':aurelia_star:': {
         label: 'Aurelia Star',
-        pill: 'bg-amber-500/15 border-amber-400/40 text-amber-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M12 2l2.6 6.4L21 9.3l-4.8 4.4 1.3 6.5L12 17l-5.5 3.2 1.3-6.5L3 9.3l6.4-.9L12 2Z" fill="#fbbf24" fill-opacity="0.28" stroke="#fcd34d" stroke-width="1.7" stroke-linejoin="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M12 2l2.6 6.4L21 9.3l-4.8 4.4 1.3 6.5L12 17l-5.5 3.2 1.3-6.5L3 9.3l6.4-.9L12 2Z" fill="#fbbf24" fill-opacity="0.32" stroke="#fcd34d" stroke-width="1.8" stroke-linejoin="round"/></svg>`
       },
       ':fox_spark:': {
         label: 'Fox Spark',
-        pill: 'bg-orange-500/15 border-orange-400/40 text-orange-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M4 4l4.5 4.5h7L20 4l-1.5 10L12 20l-6.5-6L4 4Z" fill="#f97316" fill-opacity="0.28" stroke="#fb923c" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="1.3" fill="#fed7aa"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M4 4l4.5 4.5h7L20 4l-1.5 10L12 20l-6.5-6L4 4Z" fill="#f97316" fill-opacity="0.32" stroke="#fb923c" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="1.3" fill="#fed7aa"/></svg>`
       },
       ':clover_sprout:': {
         label: 'Clover Sprout',
-        pill: 'bg-teal-500/15 border-teal-400/40 text-teal-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M12 21V11M12 11C12 7.5 9 5 5.5 5 5.5 8.5 8 11 12 11Zm0 0c0-3.5 3-6 6.5-6 0 3.5-2.5 6-6.5 6Z" fill="#14b8a6" fill-opacity="0.3" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M12 21V11M12 11C12 7.5 9 5 5.5 5 5.5 8.5 8 11 12 11Zm0 0c0-3.5 3-6 6.5-6 0 3.5-2.5 6-6.5 6Z" fill="#14b8a6" fill-opacity="0.32" stroke="#2dd4bf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`
       },
       ':paradise_lotus:': {
         label: 'Paradise Lotus',
-        pill: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M12 4c2.5 3.5 3.5 7 0 11-3.5-4-2.5-7.5 0-11Z" fill="#22d3ee" fill-opacity="0.35" stroke="#67e8f9" stroke-width="1.6"/><path d="M5 11c3.5 0 6 2 7 5-3.5.5-6.5-1.5-7-5Zm14 0c-3.5 0-6 2-7 5 3.5.5 6.5-1.5 7-5Z" fill="#14b8a6" fill-opacity="0.25" stroke="#2dd4bf" stroke-width="1.6"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M12 4c2.5 3.5 3.5 7 0 11-3.5-4-2.5-7.5 0-11Z" fill="#22d3ee" fill-opacity="0.38" stroke="#67e8f9" stroke-width="1.7"/><path d="M5 11c3.5 0 6 2 7 5-3.5.5-6.5-1.5-7-5Zm14 0c-3.5 0-6 2-7 5 3.5.5 6.5-1.5 7-5Z" fill="#14b8a6" fill-opacity="0.28" stroke="#2dd4bf" stroke-width="1.7"/></svg>`
       },
       ':canopy_heart:': {
         label: 'Canopy Heart',
-        pill: 'bg-rose-500/15 border-rose-400/40 text-rose-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M12 20.5S4 15.2 4 9.2C4 6.4 6.2 4.5 8.8 4.5c1.5 0 2.6.7 3.2 1.7.6-1 1.7-1.7 3.2-1.7 2.6 0 4.8 1.9 4.8 4.7 0 6-8 11.3-8 11.3Z" fill="#f43f5e" fill-opacity="0.3" stroke="#fb7185" stroke-width="1.7"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M12 20.5S4 15.2 4 9.2C4 6.4 6.2 4.5 8.8 4.5c1.5 0 2.6.7 3.2 1.7.6-1 1.7-1.7 3.2-1.7 2.6 0 4.8 1.9 4.8 4.7 0 6-8 11.3-8 11.3Z" fill="#f43f5e" fill-opacity="0.35" stroke="#fb7185" stroke-width="1.8"/></svg>`
       },
       ':moon_dew:': {
         label: 'Moon Dew',
-        pill: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M15.5 4.5A7.5 7.5 0 1 0 19.5 16a6.5 6.5 0 0 1-4-11.5Z" fill="#818cf8" fill-opacity="0.3" stroke="#a5b4fc" stroke-width="1.7" stroke-linejoin="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M15.5 4.5A7.5 7.5 0 1 0 19.5 16a6.5 6.5 0 0 1-4-11.5Z" fill="#818cf8" fill-opacity="0.32" stroke="#a5b4fc" stroke-width="1.8" stroke-linejoin="round"/></svg>`
       },
       ':crystal_orb:': {
         label: 'Crystal Orb',
-        pill: 'bg-purple-500/15 border-purple-400/40 text-purple-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><polygon points="12,2 19,8 19,16 12,22 5,16 5,8" fill="#a855f7" fill-opacity="0.28" stroke="#c084fc" stroke-width="1.7"/><line x1="12" y1="2" x2="12" y2="22" stroke="#e9d5ff" stroke-width="1.2" stroke-opacity="0.6"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><polygon points="12,2 19,8 19,16 12,22 5,16 5,8" fill="#a855f7" fill-opacity="0.32" stroke="#c084fc" stroke-width="1.8"/><line x1="12" y1="2" x2="12" y2="22" stroke="#e9d5ff" stroke-width="1.2" stroke-opacity="0.6"/></svg>`
       },
       ':firefly_glow:': {
         label: 'Firefly Glow',
-        pill: 'bg-lime-500/15 border-lime-400/40 text-lime-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><circle cx="12" cy="12" r="5" fill="#84cc16" fill-opacity="0.35" stroke="#a3e635" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#bef264" stroke-width="1.7" stroke-linecap="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><circle cx="12" cy="12" r="5" fill="#84cc16" fill-opacity="0.38" stroke="#a3e635" stroke-width="1.9"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#bef264" stroke-width="1.8" stroke-linecap="round"/></svg>`
       },
       ':sylkin_crown:': {
         label: 'Sylkin Crown',
-        pill: 'bg-yellow-500/15 border-yellow-400/40 text-yellow-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M4 17h16l-1.5-9-4.5 3.5L12 6l-2 5.5L5.5 8 4 17Z" fill="#eab308" fill-opacity="0.3" stroke="#facc15" stroke-width="1.7" stroke-linejoin="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M4 17h16l-1.5-9-4.5 3.5L12 6l-2 5.5L5.5 8 4 17Z" fill="#eab308" fill-opacity="0.35" stroke="#facc15" stroke-width="1.8" stroke-linejoin="round"/></svg>`
       },
       ':mist_wave:': {
         label: 'Mist Wave',
-        pill: 'bg-sky-500/15 border-sky-400/40 text-sky-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M3 9c3-2 6 2 9 0s6 2 9 0M3 15c3-2 6 2 9 0s6 2 9 0" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M3 9c3-2 6 2 9 0s6 2 9 0M3 15c3-2 6 2 9 0s6 2 9 0" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>`
       },
       ':prism_wing:': {
         label: 'Prism Wing',
-        pill: 'bg-fuchsia-500/15 border-fuchsia-400/40 text-fuchsia-200',
-        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none"><path d="M12 12C9 6 4 5 4 9c0 3 4 4 8 3Zm0 0c3-6 8-7 8-3 0 3-4 4-8 3Zm0 0c-2 4-5 7-3 8 2 1 3-3 3-8Zm0 0c2 4 5 7 3 8-2 1-3-3-3-8Z" fill="#d946ef" fill-opacity="0.3" stroke="#e879f9" stroke-width="1.5"/></svg>`
+        svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none"><path d="M12 12C9 6 4 5 4 9c0 3 4 4 8 3Zm0 0c3-6 8-7 8-3 0 3-4 4-8 3Zm0 0c-2 4-5 7-3 8 2 1 3-3 3-8Zm0 0c2 4 5 7 3 8-2 1-3-3-3-8Z" fill="#d946ef" fill-opacity="0.35" stroke="#e879f9" stroke-width="1.6"/></svg>`
       }
     };
 
     const QUICK_BAR_EMBLEMS = [':lynx_mint:', ':canopy_heart:', ':aurelia_star:', ':paradise_lotus:'];
 
-    // Fallback GIF catalog (used if offline or if public API is blocked by browser privacy extensions)
     const FALLBACK_GIFS = [
       { title: 'Paradise Waterfall', tags: 'paradise nature waterfall forest oasis', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2h5b2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/t7Qb8655Z1VfBGr5XB/giphy.gif' },
       { title: 'Aurora Sanctuary', tags: 'aurora sky northern lights paradise night', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNXJ4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7aD2saalBwwftBIY/giphy.gif' },
@@ -1082,7 +1050,6 @@
       { title: 'Mind Blown', tags: 'wow epic reaction amazed', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJ4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6c2R4d2Z6biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT0xeJpnrWC4XWblEk/giphy.gif' }
     ];
 
-    // Live GIF Search Engine (Tenor Public Search API + seamless fallback)
     async function searchGifsByKeyword(query) {
       const q = (query || '').trim() || 'bioluminescent forest paradise';
       try {
@@ -1095,17 +1062,11 @@
               const media = item.media?.[0] || {};
               const url = media.tinygif?.url || media.gif?.url || '';
               const fullUrl = media.gif?.url || url;
-              return {
-                title: item.content_description || q,
-                previewUrl: url,
-                url: fullUrl
-              };
+              return { title: item.content_description || q, previewUrl: url, url: fullUrl };
             }).filter(x => x.url);
           }
         }
-      } catch (err) {
-        // Fallback below
-      }
+      } catch (err) {}
       const lower = q.toLowerCase();
       const filtered = FALLBACK_GIFS.filter(g => g.title.toLowerCase().includes(lower) || g.tags.toLowerCase().includes(lower));
       const list = filtered.length > 0 ? filtered : FALLBACK_GIFS;
@@ -1183,7 +1144,6 @@
       });
     }
 
-    // Interactive Cropper Studio Logic
     function openInteractiveCropper(dataUrl, target = 'avatar') {
       state.cropTarget = target;
       state.cropZoom = 1;
@@ -1270,13 +1230,11 @@
       return canvas.toDataURL('image/jpeg', 0.88);
     }
 
-    function renderEmblemBadgeHtml(code, compact = false) {
+    // Compact Inline Icon Only (zero text labels or bulky pill wrappers)
+    function renderInlineEmblemHtml(code) {
       const item = SYLKIN_EMBLEMS[code];
       if (!item) return escapeHtml(code);
-      if (compact) {
-        return `<span class="inline-flex items-center gap-1 font-semibold">${item.svg}<span>${item.label}</span></span>`;
-      }
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 my-0.5 rounded-full ${item.pill} border text-xs font-bold align-middle">${item.svg}<span>${item.label}</span></span>`;
+      return `<span title="${item.label}" class="inline-flex items-center justify-center align-text-bottom mx-0.5">${item.svg}</span>`;
     }
 
     function formatMessageBodyHtml(rawText) {
@@ -1289,7 +1247,7 @@
 
       const escaped = escapeHtml(rawText || '');
       const withEmblems = escaped.replace(/:([a-z0-9_]+):/gi, (full) => {
-        if (SYLKIN_EMBLEMS[full]) return renderEmblemBadgeHtml(full, false);
+        if (SYLKIN_EMBLEMS[full]) return renderInlineEmblemHtml(full);
         return full;
       });
       return `<p class="text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed mt-0.5">${withEmblems}</p>`;
@@ -1751,19 +1709,20 @@
           ? `<img src="${liveUser.avatarUrl}" class="w-full h-full object-cover" />`
           : (liveUser.displayName || 'S').charAt(0).toUpperCase();
 
+        // Compact single-row reaction pills (icon + count only, matching 🔥 1 scale)
         const reactions = msg.reactions || {};
         const reactionHtml = Object.entries(reactions)
           .filter(([_, users]) => Array.isArray(users) && users.length > 0)
           .map(([code, users]) => {
             const reacted = state.user && users.includes(state.user.uid);
-            const displayReaction = SYLKIN_EMBLEMS[code]
-              ? renderEmblemBadgeHtml(code, true)
-              : `<span>${escapeHtml(code)}</span>`;
+            const item = SYLKIN_EMBLEMS[code];
+            const iconHtml = item ? item.svg : `<span>${escapeHtml(code)}</span>`;
+            const titleText = item ? item.label : code;
             return `
-              <button data-react-msg="${msg.id}" data-react-emoji="${escapeHtml(code)}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs border transition ${reacted ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-paradise-elevated border-paradise-border text-slate-300 hover:border-slate-500'}">
-                ${displayReaction}
-                <span class="font-bold text-[11px]">${users.length}</span>
+              <button data-react-msg="${msg.id}" data-react-emoji="${escapeHtml(code)}" title="${escapeHtml(titleText)}"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs whitespace-nowrap border transition ${reacted ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-paradise-elevated border-paradise-border text-slate-300 hover:border-slate-500'}">
+                ${iconHtml}
+                <span class="font-bold text-[11px] leading-none">${users.length}</span>
               </button>
             `;
           }).join('');
@@ -1777,7 +1736,7 @@
 
         return `
           <div class="group relative flex items-start gap-3 p-2 -mx-2 rounded-xl hover:bg-paradise-elevated/40 transition">
-            <button data-open-author="${msg.authorId}" class="w-10 h-10 rounded-full flex items-center justify-center text-slate-950 font-bold text-sm shrink-0 mt-0.5 shadow overflow-hidden"
+            <button data-open-author="${msg.authorId}" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-950 font-bold text-sm shrink-0 mt-0.5 shadow overflow-hidden"
               style="background-color: ${liveUser.avatarColor || '#10b981'}">
               ${avatarInner}
             </button>
@@ -1791,14 +1750,14 @@
                 <span class="text-[11px] text-slate-500">${formatTime(msg.createdAt)}</span>
               </div>
               ${formatMessageBodyHtml(msg.text)}
-              ${reactionHtml ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${reactionHtml}</div>` : ''}
+              ${reactionHtml ? `<div class="flex flex-wrap items-center gap-1 mt-1.5">${reactionHtml}</div>` : ''}
             </div>
-            <div class="opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition flex items-center gap-0.5 bg-paradise-elevated border border-paradise-border rounded-xl px-1.5 py-1 shadow-xl shrink-0">
+            <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center gap-0.5 bg-paradise-elevated/95 border border-paradise-border rounded-xl px-1 py-0.5 shadow-xl shrink-0">
               ${QUICK_BAR_EMBLEMS.map(code => `
                 <button data-react-msg="${msg.id}" data-react-emoji="${code}" title="${SYLKIN_EMBLEMS[code].label}"
                   class="hover:bg-paradise-hover p-1 rounded-lg transition">${SYLKIN_EMBLEMS[code].svg}</button>
               `).join('')}
-              <button data-open-react-picker="${msg.id}" title="All Reactions"
+              <button data-open-react-picker="${msg.id}" title="More Reactions"
                 class="hover:bg-paradise-hover px-1.5 py-0.5 rounded-lg text-xs font-bold text-emerald-300 transition">+</button>
               <button data-reply-msg="${msg.id}" title="Reply"
                 class="p-1 text-slate-400 hover:text-emerald-300 rounded-lg hover:bg-paradise-hover transition">
@@ -1836,8 +1795,8 @@
           state.activeReactTargetMsgId = btn.dataset.openReactPicker;
           const pop = document.getElementById('message-reaction-popover');
           const rect = btn.getBoundingClientRect();
-          pop.style.top = `${Math.max(16, Math.min(window.innerHeight - 240, rect.bottom + 6))}px`;
-          pop.style.left = `${Math.max(16, Math.min(window.innerWidth - 300, rect.left - 200))}px`;
+          pop.style.top = `${Math.max(16, Math.min(window.innerHeight - 200, rect.bottom + 6))}px`;
+          pop.style.left = `${Math.max(16, Math.min(window.innerWidth - 270, rect.left - 180))}px`;
           pop.classList.remove('hidden');
         });
       });
@@ -1953,7 +1912,6 @@
     }
 
     function setupUIEvents() {
-      // Auth Tabs
       const tabSignin = document.getElementById('tab-signin');
       const tabSignup = document.getElementById('tab-signup');
       const fieldName = document.getElementById('field-display-name');
@@ -2047,7 +2005,6 @@
         }
       });
 
-      // Age Modal
       document.getElementById('btn-skip-age').addEventListener('click', async () => {
         closeModal('optional-age-modal');
         if (db && state.user) await updateDoc(pubDoc('sylkin_users', state.user.uid), { agePromptSeen: true });
@@ -2063,7 +2020,6 @@
         }
       });
 
-      // DM & Invite
       document.getElementById('btn-dm-mode').addEventListener('click', () => {
         state.activeMode = 'dm';
         renderServers();
@@ -2077,7 +2033,6 @@
         showToast(`Invite copied: ${code}`);
       });
 
-      // Composer
       const msgInput = document.getElementById('message-input');
       const msgForm = document.getElementById('message-form');
       msgInput.addEventListener('input', () => {
@@ -2109,14 +2064,13 @@
         renderReplyBar();
       });
 
-      // Populate Custom Vector Sylkin Expressions in Composer & Message Reaction Popover
+      // Compact Icon-Only Grids for Composer & Reaction Popovers
       const emblemEntries = Object.entries(SYLKIN_EMBLEMS);
       const stickerGrid = document.getElementById('composer-sticker-grid');
       stickerGrid.innerHTML = emblemEntries.map(([code, item]) => `
         <button type="button" data-emblem-code="${code}" title="${item.label}"
-          class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-paradise-void hover:bg-paradise-hover border border-paradise-border transition">
+          class="flex items-center justify-center p-2 rounded-xl bg-paradise-void hover:bg-paradise-hover border border-paradise-border transition">
           ${item.svg}
-          <span class="text-[9px] text-slate-300 truncate max-w-full">${item.label.split(' ')[0]}</span>
         </button>
       `).join('');
       stickerGrid.querySelectorAll('button').forEach(btn => {
@@ -2130,9 +2084,8 @@
       const msgReactGrid = document.getElementById('msg-react-sticker-grid');
       msgReactGrid.innerHTML = emblemEntries.map(([code, item]) => `
         <button type="button" data-pick-reaction="${code}" title="${item.label}"
-          class="flex flex-col items-center justify-center gap-1 p-1.5 rounded-xl bg-paradise-void hover:bg-paradise-hover border border-paradise-border transition">
+          class="flex items-center justify-center p-1.5 rounded-lg bg-paradise-void hover:bg-paradise-hover border border-paradise-border transition">
           ${item.svg}
-          <span class="text-[9px] text-slate-300 truncate max-w-full">${item.label.split(' ')[0]}</span>
         </button>
       `).join('');
       msgReactGrid.querySelectorAll('button').forEach(btn => {
@@ -2197,7 +2150,6 @@
         renderMessages();
       });
 
-      // Realms & Channels Modals
       document.getElementById('btn-open-server-modal').addEventListener('click', () => openModal('server-modal'));
       document.getElementById('create-server-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -2285,7 +2237,6 @@
         closeModal('image-cropper-modal');
       });
 
-      // Avatar & Banner File Uploads (Animated GIFs apply directly; static images open Cropper)
       document.getElementById('pfp-file-input').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2350,7 +2301,6 @@
         showToast('Banner reset');
       });
 
-      // Live Keyword GIF Search for Profile Avatar & Banner ($5+ Plus / $10 Premium)
       let profileGifDebounce = null;
       async function populateProfileGifSearch(query = 'aurora paradise') {
         const grid = document.getElementById('profile-gif-grid');
@@ -2404,7 +2354,6 @@
         profileGifDebounce = setTimeout(() => populateProfileGifSearch(e.target.value), 320);
       });
 
-      // Name Color & Font Controls
       let selectedNameColor = '#ffffff';
       const nameColorPicker = document.getElementById('name-color-picker');
       NAME_COLORS.forEach(hex => {
@@ -2527,7 +2476,6 @@
         }
       });
 
-      // Memberships
       const openMembershipModal = () => {
         document.getElementById('modal-current-plan-text').textContent = (state.profile?.membershipTier || 'free').toUpperCase();
         openModal('membership-modal');
