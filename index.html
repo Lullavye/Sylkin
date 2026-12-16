@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Sylkin — Realms & Real-Time Spaces</title>
+  <title>Sylkin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -238,7 +238,7 @@
     </div>
   </div>
 
-  <!-- MAIN DISCORD-EXACT WORKSPACE SHELL -->
+  <!-- MAIN WORKSPACE SHELL -->
   <div id="app-shell" class="hidden flex-1 flex h-[100dvh] w-full overflow-hidden relative bg-paradise-chat">
     <!-- Mobile Navigation Backdrop -->
     <div id="mobile-backdrop" class="fixed inset-0 bg-black/75 z-30 hidden md:hidden backdrop-blur-xs"></div>
@@ -250,11 +250,12 @@
         <!-- Direct Messages -->
         <div class="relative flex items-center justify-center w-full">
           <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-white rounded-r-full"></span>
-          <button id="btn-dm-mode" title="Direct Messages"
+          <button id="btn-dm-mode" title="Direct Messages & Friends"
             class="server-btn w-12 h-12 rounded-[24px] bg-paradise-card hover:bg-emerald-500 text-slate-200 hover:text-slate-950 flex items-center justify-center shadow relative">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
               <path d="M12 3C7.5 3 4 6.8 4 11.2c0 3.1 1.7 5.8 4.3 7.2L7 21l3.6-1.4c.5.1.9.1 1.4.1 4.5 0 8-3.8 8-8.5S16.5 3 12 3Z" stroke="currentColor" stroke-width="2"/>
             </svg>
+            <span id="friend-req-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
           </button>
         </div>
 
@@ -307,11 +308,11 @@
               <span>Realm Settings</span>
               <span>⚙️</span>
             </button>
-            <button id="menu-create-channel" class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-200 hover:bg-paradise-elevated font-semibold transition">
+            <button id="menu-create-channel" class="hidden w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-200 hover:bg-paradise-elevated font-semibold transition">
               <span>Create Channel</span>
               <span>+</span>
             </button>
-            <div class="border-t border-paradise-border my-1"></div>
+            <div id="menu-danger-divider" class="hidden border-t border-paradise-border my-1"></div>
             <button id="menu-leave-realm" class="hidden w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-rose-400 hover:bg-rose-500/15 font-semibold transition">
               <span>Leave Realm</span>
               <span>🚪</span>
@@ -333,8 +334,8 @@
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                   Text Channels
                 </span>
-                <button id="btn-new-channel" title="Create Channel"
-                  class="text-slate-400 hover:text-white p-0.5 rounded hover:bg-paradise-elevated transition">
+                <button id="btn-new-channel" title="Create Channel (Owner Only)"
+                  class="hidden text-slate-400 hover:text-white p-0.5 rounded hover:bg-paradise-elevated transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                   </svg>
@@ -350,8 +351,8 @@
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                   Voice Channels
                 </span>
-                <button id="btn-new-voice-channel" title="Create Voice Channel"
-                  class="text-slate-400 hover:text-white p-0.5 rounded hover:bg-paradise-elevated transition">
+                <button id="btn-new-voice-channel" title="Create Voice Channel (Owner Only)"
+                  class="hidden text-slate-400 hover:text-white p-0.5 rounded hover:bg-paradise-elevated transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                   </svg>
@@ -361,11 +362,19 @@
             </div>
           </div>
 
-          <div id="dm-section" class="hidden">
-            <div class="flex items-center justify-between px-2 mb-1.5">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Direct Messages</span>
+          <!-- DM & Friends Section -->
+          <div id="dm-section" class="hidden space-y-3">
+            <div id="pending-friends-box" class="hidden space-y-1.5 pb-2 border-b border-paradise-border/70">
+              <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-amber-300">Friend Requests</div>
+              <div id="pending-friends-list" class="space-y-1"></div>
             </div>
-            <div id="dm-user-list" class="space-y-1"></div>
+
+            <div>
+              <div class="flex items-center justify-between px-2 mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Direct Messages</span>
+              </div>
+              <div id="dm-user-list" class="space-y-1"></div>
+            </div>
           </div>
         </div>
 
@@ -443,13 +452,11 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Join Realm Quick Button -->
           <button id="btn-header-join-realm"
-            class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-300 text-[11px] font-bold transition">
+            class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-300 text-[11px] font-bold transition whitespace-nowrap">
             Join Realm
           </button>
 
-          <!-- Realm Settings Quick Button -->
           <button id="btn-header-realm-settings" title="Realm Settings"
             class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-paradise-elevated transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -477,7 +484,6 @@
             </div>
           </div>
 
-          <!-- Search Input -->
           <div class="relative hidden sm:block">
             <input id="message-search" type="text" placeholder="Search"
               class="w-32 lg:w-44 focus:w-52 transition-all px-2.5 py-1 pl-7 bg-paradise-void border border-paradise-border rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
@@ -486,7 +492,6 @@
             </svg>
           </div>
 
-          <!-- Toggle Members Sidebar -->
           <button id="btn-toggle-members" title="Show Member List"
             class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-paradise-elevated transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -533,10 +538,10 @@
 
       <!-- Message Composer -->
       <div class="px-3 sm:px-5 safe-pb pt-1 shrink-0 relative">
-        <!-- SYLKIN-ONLY VECTOR EMBLEM & REACTION PICKER (360+ Custom Sylkin Emblems, Zero Standard Emojis) -->
+        <!-- SYLKIN-ONLY VECTOR EMBLEM PICKER (504 Custom Sylkin Emblems) -->
         <div id="composer-emoji-popover" class="hidden absolute bottom-16 right-3 sm:right-5 z-30 bg-paradise-sidebar border border-paradise-border rounded-2xl shadow-2xl p-3 w-[340px] max-w-[calc(100vw-1.5rem)]">
           <div class="flex items-center justify-between gap-2 mb-2">
-            <input id="composer-emoji-search" type="text" placeholder="Search 360+ Sylkin emblems..."
+            <input id="composer-emoji-search" type="text" placeholder="Search 504 Sylkin emblems..."
               class="flex-1 px-2.5 py-1.5 bg-paradise-void border border-paradise-border rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
             <button id="btn-close-emoji-pop" type="button" class="text-xs text-slate-400 hover:text-white px-1.5">✕</button>
           </div>
@@ -548,7 +553,7 @@
         <div id="composer-gif-popover" class="hidden absolute bottom-16 right-3 sm:right-12 z-30 bg-paradise-sidebar border border-paradise-border rounded-2xl shadow-2xl p-3 w-[350px] sm:w-[400px] max-w-[calc(100vw-1.5rem)]">
           <div class="flex items-center justify-between gap-2 mb-2">
             <div class="relative flex-1">
-              <input id="chat-gif-search-input" type="text" placeholder="Search infinite GIFs..."
+              <input id="chat-gif-search-input" type="text" placeholder="Search GIFs..."
                 class="w-full px-3 py-1.5 pl-8 bg-paradise-void border border-paradise-border rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
               <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -569,7 +574,7 @@
         <!-- PER-MESSAGE SYLKIN REACTION PICKER -->
         <div id="message-reaction-popover" class="hidden fixed z-50 bg-paradise-sidebar border border-paradise-border rounded-2xl shadow-2xl p-2.5 w-[320px] max-w-[calc(100vw-1.5rem)]">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <input id="react-emoji-search" type="text" placeholder="Search Sylkin reaction..."
+            <input id="react-emoji-search" type="text" placeholder="Search 504 Sylkin reactions..."
               class="flex-1 px-2.5 py-1 bg-paradise-void border border-paradise-border rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
             <button id="btn-close-msg-react-popover" type="button" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
           </div>
@@ -653,13 +658,13 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE REALM (PRIVATE BY DEFAULT - ONLY VISIBLE TO CREATOR & INVITED CODE HOLDERS) -->
+  <!-- MODAL: CREATE REALM -->
   <div id="create-realm-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 backdrop-blur-xs">
     <div class="bg-paradise-sidebar border border-paradise-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-bold text-white">Create a Private Realm</h3>
-          <p class="text-xs text-slate-400">Only people with your invite code can discover or join this realm.</p>
+          <p class="text-xs text-slate-400">Only people with your invite code can join this realm.</p>
         </div>
         <button data-close-modal="create-realm-modal" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
@@ -703,7 +708,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE CHANNEL (TEXT OR VOICE) -->
+  <!-- MODAL: CREATE CHANNEL (OWNER ONLY) -->
   <div id="channel-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 backdrop-blur-xs">
     <div class="bg-paradise-sidebar border border-paradise-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -741,23 +746,20 @@
     </div>
   </div>
 
-  <!-- MODAL: COMPREHENSIVE USER SETTINGS (Account, Profile, Privacy, Appearance, Notifications, Billing) -->
+  <!-- MODAL: USER SETTINGS -->
   <div id="user-settings-modal" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-2 sm:p-4 backdrop-blur-sm overflow-y-auto">
     <div class="bg-paradise-sidebar border border-paradise-border rounded-3xl w-full max-w-4xl h-[88dvh] max-h-[720px] flex flex-col md:flex-row overflow-hidden shadow-2xl my-auto">
-      <!-- Settings Sidebar Tabs -->
       <div class="w-full md:w-56 bg-paradise-rail border-b md:border-b-0 md:border-r border-paradise-border p-3 flex md:flex-col gap-1 overflow-x-auto shrink-0">
         <div class="hidden md:block px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">User Settings</div>
         <button type="button" data-uset-tab="profile" class="uset-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap bg-paradise-elevated text-white transition">My Account & Profile</button>
         <button type="button" data-uset-tab="privacy" class="uset-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap text-slate-400 hover:text-white transition">Privacy & Safety</button>
         <button type="button" data-uset-tab="appearance" class="uset-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap text-slate-400 hover:text-white transition">Appearance & Accessibility</button>
         <button type="button" data-uset-tab="notifications" class="uset-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap text-slate-400 hover:text-white transition">Notifications & Voice</button>
-        <button type="button" data-uset-tab="billing" class="uset-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left whitespace-nowrap text-slate-400 hover:text-white transition">Billing & Perks</button>
         <div class="md:mt-auto pt-0 md:pt-3 md:border-t md:border-paradise-border">
           <button id="btn-sign-out" type="button" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/15 w-full text-left whitespace-nowrap transition">Log Out</button>
         </div>
       </div>
 
-      <!-- Settings Main Content -->
       <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         <div class="h-12 px-5 border-b border-paradise-border flex items-center justify-between shrink-0">
           <h3 id="uset-panel-title" class="text-sm font-extrabold text-white">My Account & Profile</h3>
@@ -801,7 +803,7 @@
                   <div id="profile-live-name-preview" class="text-lg font-bold text-white truncate">Member</div>
                   <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                     <label for="pfp-file-input" class="px-2.5 py-1 rounded-lg bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-xs font-semibold text-emerald-300 cursor-pointer transition">
-                      Upload & Crop Avatar
+                      Upload Avatar
                     </label>
                     <button id="btn-remove-pfp" type="button" class="px-2 py-1 rounded-lg bg-paradise-elevated hover:bg-rose-500/20 border border-paradise-border text-xs font-medium text-slate-400 hover:text-rose-300 transition">
                       Reset
@@ -811,9 +813,8 @@
               </div>
             </div>
 
-            <!-- Personal Info Overview Card -->
             <div class="p-3.5 rounded-2xl bg-paradise-void border border-paradise-border space-y-2.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Personal Account Information</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Account Information</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div class="p-2.5 rounded-xl bg-paradise-sidebar border border-paradise-border">
                   <span class="text-slate-500 block text-[10px] uppercase">Account Email</span>
@@ -842,10 +843,9 @@
               </div>
             </div>
 
-            <!-- All Style & Shader Perks Unlocked for Every User -->
             <div class="p-3.5 rounded-2xl bg-paradise-void/90 border border-paradise-border space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Name Typography & Shaders (All Unlocked)</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Name Typography & Shaders</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -925,7 +925,7 @@
               <div class="flex items-center justify-between py-2 border-b border-paradise-border/60">
                 <div>
                   <div class="text-sm font-semibold text-white">Message Density</div>
-                  <div class="text-xs text-slate-400">Choose between Cozy spacing or Compact Discord layout.</div>
+                  <div class="text-xs text-slate-400">Choose between Cozy spacing or Compact layout.</div>
                 </div>
                 <select id="set-message-density" class="px-3 py-1.5 bg-paradise-sidebar border border-paradise-border rounded-xl text-xs text-white">
                   <option value="cozy">Cozy (Default)</option>
@@ -963,23 +963,6 @@
             </div>
           </div>
 
-          <!-- TAB 5: BILLING & PERKS -->
-          <div id="uset-panel-billing" class="uset-panel hidden space-y-4">
-            <div class="p-4 rounded-2xl bg-paradise-void border border-emerald-500/30 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="text-sm font-extrabold text-white">All Sylkin Perks Included Free</h4>
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase">$0.00 / mo</span>
-              </div>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Every user on Sylkin automatically receives all customization fonts, animated name shaders, custom profile banners, infinite GIF search, 4,000-character messages, and private realm creation at zero cost.
-              </p>
-              <div class="border-t border-paradise-border pt-3 flex items-center justify-between text-xs">
-                <span class="text-slate-400">Saved Payment Methods</span>
-                <span class="text-slate-200 font-semibold">None required</span>
-              </div>
-            </div>
-          </div>
-
           <div class="pt-2 border-t border-paradise-border flex justify-end">
             <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-bold text-sm rounded-xl shadow transition">
               Save All Settings
@@ -990,7 +973,7 @@
     </div>
   </div>
 
-  <!-- MODAL: REALM SETTINGS (Overview, Invites, Channels, Members, Leave/Delete Realm) -->
+  <!-- MODAL: REALM SETTINGS -->
   <div id="realm-settings-modal" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-2 sm:p-4 backdrop-blur-sm overflow-y-auto">
     <div class="bg-paradise-sidebar border border-paradise-border rounded-3xl w-full max-w-3xl h-[84dvh] max-h-[660px] flex flex-col md:flex-row overflow-hidden shadow-2xl my-auto">
       <div class="w-full md:w-52 bg-paradise-rail border-b md:border-b-0 md:border-r border-paradise-border p-3 flex md:flex-col gap-1 overflow-x-auto shrink-0">
@@ -1012,7 +995,6 @@
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4">
-          <!-- REALM OVERVIEW TAB -->
           <form id="rset-overview-form" class="rset-panel space-y-4">
             <div class="flex gap-3">
               <div>
@@ -1039,11 +1021,10 @@
             <p id="rset-readonly-note" class="hidden text-xs text-slate-400">Only the Realm Owner can modify overview settings.</p>
           </form>
 
-          <!-- REALM INVITES TAB -->
           <div id="rset-panel-invites" class="rset-panel hidden space-y-4">
             <div class="p-4 rounded-2xl bg-paradise-void border border-paradise-border space-y-3">
-              <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Private Realm Invite Code</div>
-              <p class="text-xs text-slate-400">Share this code so friends can click <strong>Join Realm</strong> and enter your private realm.</p>
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Realm Invite Code</div>
+              <p class="text-xs text-slate-400">Share this code so friends can click <strong>Join Realm</strong> and enter this realm.</p>
               <div class="flex items-center gap-2">
                 <input id="rset-invite-code-input" type="text" readonly
                   class="flex-1 px-3.5 py-2.5 bg-paradise-sidebar border border-paradise-border rounded-xl text-sm font-mono font-bold text-white" />
@@ -1057,16 +1038,14 @@
             </div>
           </div>
 
-          <!-- REALM CHANNELS TAB -->
           <div id="rset-panel-channels" class="rset-panel hidden space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Realm Channels</span>
-              <button id="rset-add-channel-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">+ Add Channel</button>
+              <button id="rset-add-channel-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">+ Add Channel</button>
             </div>
             <div id="rset-channels-list" class="space-y-1.5"></div>
           </div>
 
-          <!-- REALM MEMBERS TAB -->
           <div id="rset-panel-members" class="rset-panel hidden space-y-3">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Members in this Realm</div>
             <div id="rset-members-list" class="space-y-1.5"></div>
@@ -1076,7 +1055,7 @@
     </div>
   </div>
 
-  <!-- MODAL: MEMBER PROFILE CARD -->
+  <!-- MODAL: MEMBER PROFILE CARD (WITH FRIEND REQUEST & START DM) -->
   <div id="member-view-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4 backdrop-blur-sm">
     <div class="bg-[#0d121c] border border-paradise-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div id="view-member-banner" class="h-28 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 relative bg-cover bg-center">
@@ -1096,6 +1075,11 @@
             <span id="view-member-status-dot"
               class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-400 ring-4 ring-[#0d121c]"></span>
           </div>
+
+          <button id="btn-friend-action" type="button"
+            class="px-3 py-1.5 rounded-xl bg-paradise-elevated hover:bg-paradise-hover border border-paradise-border text-xs font-bold text-emerald-300 transition">
+            Add Friend
+          </button>
         </div>
 
         <div class="bg-paradise-void border border-paradise-border/90 rounded-2xl p-4 space-y-3">
@@ -1170,10 +1154,13 @@
     const state = {
       user: null,
       profile: null,
+      allServers: [],
       servers: [],
       channels: [],
       users: [],
+      allMessages: [],
       messages: [],
+      friends: [],
       typingUsers: [],
       activeMode: 'server',
       activeServerId: 'sylkin-hub',
@@ -1194,7 +1181,7 @@
       activeReactTargetMsgId: null,
       activeEmojiCategory: 'all',
       gifSearchQuery: 'trending',
-      gifPagePos: '',
+      gifPageOffset: 0,
       gifItems: [],
       confirmationResult: null,
       cropTarget: 'avatar',
@@ -1215,8 +1202,7 @@
     ];
 
     // ============================================================================
-    // 100% SYLKIN-ONLY REACTION & EMBLEM ENGINE (360+ Unique Custom Sylkin Vector Emblems)
-    // Zero standard Unicode emojis anywhere in Sylkin!
+    // 504 UNIQUE SYLKIN VECTOR REACTIONS & EMBLEMS (42 Motifs × 12 Palettes)
     // ============================================================================
     const SYLKIN_PALETTES = [
       { name: 'mint', fill: '#10b981', stroke: '#34d399', accent: '#a7f3d0' },
@@ -1239,24 +1225,36 @@
       { id: 'owl', cat: 'creatures', label: 'Owl', draw: (p) => `<rect x="5" y="4" width="14" height="16" rx="7" fill="${p.fill}" fill-opacity="0.28" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="11" r="2.2" stroke="${p.accent}" stroke-width="1.5"/><circle cx="14.5" cy="11" r="2.2" stroke="${p.accent}" stroke-width="1.5"/><path d="M11 14l1 1.8 1-1.8" stroke="${p.accent}" stroke-width="1.6"/>` },
       { id: 'wolf', cat: 'creatures', label: 'Wolf', draw: (p) => `<path d="M5 3l3.5 5h7L19 3l1 10-8 8-8-8 1-10Z" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M9 12l2 1m4-1l-2 1" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/>` },
       { id: 'dragon', cat: 'creatures', label: 'Drake', draw: (p) => `<path d="M4 13c2-6 8-9 15-8-2 5-3 9-8 14-3 1-6-2-7-6Z" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="14" cy="9" r="1.2" fill="${p.accent}"/>` },
+      { id: 'cat', cat: 'creatures', label: 'Feline', draw: (p) => `<path d="M5 6l2.5 3h9L19 6v7a7 7 0 01-14 0V6Z" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="13" r="1.1" fill="${p.accent}"/><circle cx="14.5" cy="13" r="1.1" fill="${p.accent}"/>` },
+      { id: 'bunny', cat: 'creatures', label: 'Hare', draw: (p) => `<path d="M9 10V4a1.5 1.5 0 013 0v6m0 0V4a1.5 1.5 0 013 0v6" stroke="${p.stroke}" stroke-width="1.7"/><circle cx="12" cy="15" r="5" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/>` },
       { id: 'star', cat: 'celestial', label: 'Star', draw: (p) => `<path d="M12 2l2.6 6.4L21 9.3l-4.8 4.4 1.3 6.5L12 17l-5.5 3.2 1.3-6.5L3 9.3l6.4-.9L12 2Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
       { id: 'moon', cat: 'celestial', label: 'Moon', draw: (p) => `<path d="M15.5 4.5A7.5 7.5 0 1 0 19.5 16a6.5 6.5 0 0 1-4-11.5Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
       { id: 'sun', cat: 'celestial', label: 'Nova', draw: (p) => `<circle cx="12" cy="12" r="5" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/>` },
       { id: 'comet', cat: 'celestial', label: 'Comet', draw: (p) => `<circle cx="16.5" cy="7.5" r="3.5" fill="${p.fill}" fill-opacity="0.4" stroke="${p.stroke}" stroke-width="1.8"/><path d="M13 10L4 19M11 7L3 14M16 12L9 20" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/>` },
       { id: 'planet', cat: 'celestial', label: 'Orbital', draw: (p) => `<circle cx="12" cy="12" r="5.5" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-22 12 12)" stroke="${p.accent}" stroke-width="1.6"/>` },
+      { id: 'eclipse', cat: 'celestial', label: 'Eclipse', draw: (p) => `<circle cx="11" cy="12" r="6" fill="${p.fill}" fill-opacity="0.35" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="14.5" cy="12" r="5" stroke="${p.accent}" stroke-width="1.5"/>` },
+      { id: 'constellation', cat: 'celestial', label: 'Cluster', draw: (p) => `<path d="M5 7l6 4 7-5-3 11-9-2" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="5" cy="7" r="1.6" fill="${p.accent}"/><circle cx="11" cy="11" r="1.6" fill="${p.accent}"/><circle cx="18" cy="6" r="1.6" fill="${p.accent}"/><circle cx="15" cy="17" r="1.6" fill="${p.accent}"/>` },
       { id: 'sprout', cat: 'botanical', label: 'Sprout', draw: (p) => `<path d="M12 21V11M12 11C12 7.5 9 5 5.5 5 5.5 8.5 8 11 12 11Zm0 0c0-3.5 3-6 6.5-6 0 3.5-2.5 6-6.5 6Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` },
       { id: 'lotus', cat: 'botanical', label: 'Lotus', draw: (p) => `<path d="M12 4c2.5 3.5 3.5 7 0 11-3.5-4-2.5-7.5 0-11Z" fill="${p.fill}" fill-opacity="0.4" stroke="${p.stroke}" stroke-width="1.7"/><path d="M5 11c3.5 0 6 2 7 5-3.5.5-6.5-1.5-7-5Zm14 0c-3.5 0-6 2-7 5 3.5.5 6.5-1.5 7-5Z" fill="${p.fill}" fill-opacity="0.28" stroke="${p.accent}" stroke-width="1.7"/>` },
       { id: 'leaf', cat: 'botanical', label: 'Leaf', draw: (p) => `<path d="M19 5C10 5 5 10 5 19c9 0 14-5 14-14Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8"/><path d="M5 19l9-9" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/>` },
       { id: 'blossom', cat: 'botanical', label: 'Blossom', draw: (p) => `<circle cx="12" cy="7" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="17" cy="12" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="12" cy="17" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="7" cy="12" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="${p.accent}"/>` },
+      { id: 'fern', cat: 'botanical', label: 'Fern', draw: (p) => `<path d="M12 20V4M12 16l-4-3m4 0l4-3m-4 0l-4-3m4 0l4-3" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round"/>` },
+      { id: 'mushroom', cat: 'botanical', label: 'Spore', draw: (p) => `<path d="M4 13a8 8 0 0116 0H4Z" fill="${p.fill}" fill-opacity="0.36" stroke="${p.stroke}" stroke-width="1.8"/><path d="M10 13v6h4v-6" stroke="${p.accent}" stroke-width="1.8"/>` },
+      { id: 'clover', cat: 'botanical', label: 'Clover', draw: (p) => `<circle cx="9.5" cy="9.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="14.5" cy="9.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="9.5" cy="14.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="14.5" cy="14.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/>` },
       { id: 'crystal', cat: 'gems', label: 'Crystal', draw: (p) => `<polygon points="12,2 19,8 19,16 12,22 5,16 5,8" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 2v20M5 8l14 8M19 8L5 16" stroke="${p.accent}" stroke-width="1.1" stroke-opacity="0.7"/>` },
       { id: 'diamond', cat: 'gems', label: 'Prism', draw: (p) => `<polygon points="12,2 21,12 12,22 3,12" fill="${p.fill}" fill-opacity="0.35" stroke="${p.stroke}" stroke-width="1.8"/><polygon points="12,6 17,12 12,18 7,12" stroke="${p.accent}" stroke-width="1.3"/>` },
       { id: 'crown', cat: 'gems', label: 'Crown', draw: (p) => `<path d="M4 17h16l-1.5-9-4.5 3.5L12 6l-2 5.5L5.5 8 4 17Z" fill="${p.fill}" fill-opacity="0.36" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
       { id: 'shield', cat: 'gems', label: 'Aegis', draw: (p) => `<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><path d="M9.5 12l1.8 1.8L15 10" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
+      { id: 'lantern', cat: 'gems', label: 'Lantern', draw: (p) => `<rect x="7" y="7" width="10" height="11" rx="3" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8"/><path d="M9 7V5h6v2M12 11v3" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
+      { id: 'chalice', cat: 'gems', label: 'Chalice', draw: (p) => `<path d="M7 4h10v5a5 5 0 01-10 0V4Zm5 10v5m-4 0h8" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round"/>` },
+      { id: 'key', cat: 'gems', label: 'Key', draw: (p) => `<circle cx="8" cy="12" r="4" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 12h8m-2 0v3m-3-3v2" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
       { id: 'heart', cat: 'moods', label: 'Heart', draw: (p) => `<path d="M12 20.5S4 15.2 4 9.2C4 6.4 6.2 4.5 8.8 4.5c1.5 0 2.6.7 3.2 1.7.6-1 1.7-1.7 3.2-1.7 2.6 0 4.8 1.9 4.8 4.7 0 6-8 11.3-8 11.3Z" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8"/>` },
       { id: 'flame', cat: 'moods', label: 'Flare', draw: (p) => `<path d="M12 3c2.5 3 5 5.5 5 9.5a5 5 0 01-10 0c0-2.2 1.2-4.2 2.5-5.5 0 1.8 1 2.8 2 2.8 0-2.5.5-4.8.5-6.8Z" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
       { id: 'bolt', cat: 'moods', label: 'Surge', draw: (p) => `<polygon points="13,2 5,13 11,13 10,22 19,10 13,10" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
       { id: 'smile', cat: 'moods', label: 'Beam', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.2" cy="10" r="1.1" fill="${p.accent}"/><circle cx="14.8" cy="10" r="1.1" fill="${p.accent}"/><path d="M8.8 14c1 1.8 5.4 1.8 6.4 0" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
       { id: 'hype', cat: 'moods', label: 'Hype', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><path d="M8 10l1.5-1.5L11 10M13 10l1.5-1.5L16 10M8.5 14.2c1.2 2 5.8 2 7 0" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/>` },
+      { id: 'wink', cat: 'moods', label: 'Wink', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.2" cy="10" r="1.1" fill="${p.accent}"/><path d="M13.5 10h2.5M8.8 14c1 1.8 5.4 1.8 6.4 0" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
+      { id: 'chill', cat: 'moods', label: 'Chill', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M7.5 10h3.5v2H7.5zm5.5 0h3.5v2H13zM9.5 15h5" stroke="${p.accent}" stroke-width="1.6"/>` },
       { id: 'gg', cat: 'runes', label: 'GG Rune', draw: (p) => `<rect x="3" y="5" width="18" height="14" rx="4" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><text x="12" y="14.5" text-anchor="middle" font-size="8" font-weight="800" fill="${p.accent}" font-family="monospace">GG</text>` },
       { id: 'up', cat: 'runes', label: 'Ascend', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5" stroke="${p.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` },
       { id: 'sparkle', cat: 'runes', label: 'Glint', draw: (p) => `<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.7" stroke-linejoin="round"/>` },
@@ -1266,10 +1264,9 @@
       { id: 'music', cat: 'runes', label: 'Chime', draw: (p) => `<path d="M9 17V6l9-2v11" stroke="${p.stroke}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="2.3" fill="${p.fill}" stroke="${p.accent}" stroke-width="1.5"/><circle cx="16" cy="15" r="2.3" fill="${p.fill}" stroke="${p.accent}" stroke-width="1.5"/>` }
     ];
 
-    // Build 360+ distinct Sylkin emblems (30 motifs × 12 palettes = 360 unique Sylkin reactions/emblems)
     const SYLKIN_EMBLEMS = {};
     const SYLKIN_CATEGORIES = {
-      all: { label: 'All (360)', codes: [] },
+      all: { label: 'All (504)', codes: [] },
       creatures: { label: 'Creatures', codes: [] },
       celestial: { label: 'Celestial', codes: [] },
       botanical: { label: 'Botanical', codes: [] },
@@ -1292,7 +1289,6 @@
       }
     }
 
-    // Quick reaction bar uses 5 signature Sylkin emblems (zero standard emojis)
     const QUICK_REACTIONS = [
       ':sylkin_lynx_mint:',
       ':sylkin_heart_rose:',
@@ -1303,44 +1299,57 @@
 
     const GIF_CATEGORIES = ['Trending', 'Reactions', 'Anime', 'Gaming', 'Cats', 'Celebration', 'Chill', 'Funny', 'Meme', 'Dance'];
 
-    // ============================================================================
-    // WORKING INFINITE GIF ENGINE (CORS-Safe Tenor + Guaranteed Fallback Pool)
-    // ============================================================================
-    const CURATED_FALLBACK_GIFS = [
-      { title: 'Excited Celebration', url: 'https://media.tenor.com/2roX3uxz_68AAAAC/cat-computer.gif' },
-      { title: 'Vibing Cat', url: 'https://media.tenor.com/1aK7fM7A9_wAAAAC/cat-vibe.gif' },
-      { title: 'Happy Dance', url: 'https://media.tenor.com/l5_u4J0pl_sAAAAC/excited-dance.gif' },
-      { title: 'Thumbs Up', url: 'https://media.tenor.com/4g8Z1h2x9_MAAAAC/thumbs-up.gif' },
-      { title: 'Mind Blown', url: 'https://media.tenor.com/8v7Z2h3x9_MAAAAC/mind-blown.gif' },
-      { title: 'Laughing', url: 'https://media.tenor.com/5k2Z1h2x9_MAAAAC/laughing.gif' },
-      { title: 'Gaming Clutch', url: 'https://media.tenor.com/9m3Z1h2x9_MAAAAC/gaming-win.gif' },
-      { title: 'Wave Hello', url: 'https://media.tenor.com/3p4Z1h2x9_MAAAAC/hello-wave.gif' }
+    // Verified working GIF catalog (multi-category, never 404s even if external APIs are rate-limited)
+    const VERIFIED_GIF_POOL = [
+      { cat: 'cats', title: 'Nyan Cat Rainbow', url: 'https://media.giphy.com/media/sIIhZliB2McAo/giphy.gif' },
+      { cat: 'cats', title: 'Vibing Cat Nodding', url: 'https://media.giphy.com/media/GeimqsH0TLDt4tScGw/giphy.gif' },
+      { cat: 'cats', title: 'Typing Cat Fast', url: 'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif' },
+      { cat: 'cats', title: 'Surprised Kitten', url: 'https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif' },
+      { cat: 'reactions', title: 'Excited Kermit', url: 'https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif' },
+      { cat: 'reactions', title: 'Mind Blown Galaxy', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif' },
+      { cat: 'reactions', title: 'Applause Clapping', url: 'https://media.giphy.com/media/7rj2ZgttvgomY/giphy.gif' },
+      { cat: 'reactions', title: 'Thumbs Up Kid', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif' },
+      { cat: 'reactions', title: 'Popcorn Watching', url: 'https://media.giphy.com/media/pUeXcg80cO8I8/giphy.gif' },
+      { cat: 'reactions', title: 'Facepalm Picard', url: 'https://media.giphy.com/media/WrNfErHka7nAc/giphy.gif' },
+      { cat: 'celebration', title: 'Party Confetti', url: 'https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif' },
+      { cat: 'celebration', title: 'Victory Fireworks', url: 'https://media.giphy.com/media/peAFQfg7Ol6IE/giphy.gif' },
+      { cat: 'celebration', title: 'Let us Go Hype', url: 'https://media.giphy.com/media/5GoVLqeAOo6PK/giphy.gif' },
+      { cat: 'dance', title: 'Carlton Dance', url: 'https://media.giphy.com/media/pa37AAGzKXoek/giphy.gif' },
+      { cat: 'dance', title: 'SpongeBob Groove', url: 'https://media.giphy.com/media/nDSlfqf0gn5g4/giphy.gif' },
+      { cat: 'dance', title: 'Shiba Inu Dance', url: 'https://media.giphy.com/media/mCRJDo24UvJMA/giphy.gif' },
+      { cat: 'anime', title: 'Anime Sparkle Eyes', url: 'https://media.giphy.com/media/82nrkDUHJ17C8/giphy.gif' },
+      { cat: 'anime', title: 'Anime Wave Hello', url: 'https://media.giphy.com/media/yyVph7ANKftIs/giphy.gif' },
+      { cat: 'anime', title: 'Anime Victory Peace', url: 'https://media.giphy.com/media/11sBLVxNs7v6WA/giphy.gif' },
+      { cat: 'gaming', title: 'Pixel Gaming Win', url: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif' },
+      { cat: 'gaming', title: 'Controller Focus', url: 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif' },
+      { cat: 'funny', title: 'Doggo Smile', url: 'https://media.giphy.com/media/4Zo41lhzKt6iZ8xff9/giphy.gif' },
+      { cat: 'funny', title: 'Penguin Slide', url: 'https://media.giphy.com/media/H4uE6w9G1uK4M/giphy.gif' },
+      { cat: 'meme', title: 'This Is Fine Fire', url: 'https://media.giphy.com/media/QMHoU66sBXqqLqYvGO/giphy.gif' },
+      { cat: 'meme', title: 'Doge Much Wow', url: 'https://media.giphy.com/media/9rtpurjbqiqZXbBBet/giphy.gif' },
+      { cat: 'chill', title: 'Lofi Rain Window', url: 'https://media.giphy.com/media/t7Qb8655Z1VfBGr5XB/giphy.gif' },
+      { cat: 'chill', title: 'Cozy Coffee Steam', url: 'https://media.giphy.com/media/3o6ZtpvPW6fqxkE1xu/giphy.gif' }
     ];
 
-    async function fetchInfiniteGifs(query, pos = '') {
+    async function fetchInfiniteGifs(query, offset = 0) {
       const q = (query || 'trending').trim();
       const results = [];
-      let nextPos = '';
 
-      // Primary: Tenor Public API v1 (supports browser CORS natively)
+      // Try Giphy Public Beta API first for infinite search & pagination
       try {
-        const posParam = pos ? `&pos=${encodeURIComponent(pos)}` : '';
         const endpoint = q.toLowerCase() === 'trending'
-          ? `https://g.tenor.com/v1/trending?key=LIVDSRZULELA&limit=16&media_filter=minimal${posParam}`
-          : `https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=16&media_filter=minimal${posParam}`;
+          ? `https://api.giphy.com/v1/gifs/trending?api_key=dc6zaTOxFJmzC&limit=16&offset=${offset}&rating=pg-13`
+          : `https://api.giphy.com/v1/gifs/search?api_key=dc6zaTOxFJmzC&q=${encodeURIComponent(q)}&limit=16&offset=${offset}&rating=pg-13`;
 
-        const response = await fetch(endpoint, { mode: 'cors' });
-        if (response.ok) {
-          const data = await response.json();
-          nextPos = data.next || '';
-          if (Array.isArray(data.results)) {
-            for (const item of data.results) {
-              const mediaObj = Array.isArray(item.media) ? item.media[0] : null;
-              const fullUrl = mediaObj?.gif?.url || mediaObj?.mediumgif?.url || mediaObj?.tinygif?.url;
-              const thumbUrl = mediaObj?.tinygif?.url || mediaObj?.nanogif?.url || fullUrl;
+        const res = await fetch(endpoint, { mode: 'cors' });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.data)) {
+            for (const g of json.data) {
+              const fullUrl = g.images?.fixed_height?.url || g.images?.original?.url;
+              const thumbUrl = g.images?.fixed_height_small?.url || fullUrl;
               if (fullUrl) {
                 results.push({
-                  title: item.content_description || item.title || q,
+                  title: g.title || q,
                   previewUrl: thumbUrl,
                   url: fullUrl
                 });
@@ -1350,37 +1359,22 @@
         }
       } catch (err) {}
 
-      // Secondary: Tenor API mirror (api.tenor.com) if g.tenor.com was blocked by network
-      if (results.length === 0) {
-        try {
-          const posParam = pos ? `&pos=${encodeURIComponent(pos)}` : '';
-          const mirror = q.toLowerCase() === 'trending'
-            ? `https://api.tenor.com/v1/trending?key=LIVDSRZULELA&limit=16&media_filter=minimal${posParam}`
-            : `https://api.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=16&media_filter=minimal${posParam}`;
-          const res2 = await fetch(mirror, { mode: 'cors' });
-          if (res2.ok) {
-            const data2 = await res2.json();
-            nextPos = data2.next || '';
-            if (Array.isArray(data2.results)) {
-              for (const item of data2.results) {
-                const mediaObj = Array.isArray(item.media) ? item.media[0] : null;
-                const fullUrl = mediaObj?.gif?.url || mediaObj?.tinygif?.url;
-                const thumbUrl = mediaObj?.tinygif?.url || fullUrl;
-                if (fullUrl) results.push({ title: item.content_description || q, previewUrl: thumbUrl, url: fullUrl });
-              }
-            }
-          }
-        } catch (err2) {}
-      }
+      // Fallback & supplement with verified working GIF library
+      const ql = q.toLowerCase();
+      const matchedPool = ql === 'trending'
+        ? VERIFIED_GIF_POOL
+        : VERIFIED_GIF_POOL.filter(item => item.cat.includes(ql) || item.title.toLowerCase().includes(ql));
+      const poolToUse = matchedPool.length > 0 ? matchedPool : VERIFIED_GIF_POOL;
 
       if (results.length === 0) {
+        const slice = poolToUse.slice(offset % poolToUse.length).concat(poolToUse.slice(0, offset % poolToUse.length)).slice(0, 12);
         return {
-          items: CURATED_FALLBACK_GIFS.map(g => ({ title: g.title, previewUrl: g.url, url: g.url })),
-          nextPos: ''
+          items: slice.map(item => ({ title: item.title, previewUrl: item.url, url: item.url })),
+          nextOffset: offset + 12
         };
       }
 
-      return { items: results, nextPos };
+      return { items: results, nextOffset: offset + results.length };
     }
 
     function showToast(text, type = 'info') {
@@ -1396,7 +1390,6 @@
       }, 2800);
     }
 
-    // All perks unlocked for every user!
     function getNameStyleProps(userObj) {
       const fontClass = userObj?.nameFont ? userObj.nameFont : 'font-sylkin-sans';
       const color = userObj?.nameColor ? userObj.nameColor : '#ffffff';
@@ -1638,7 +1631,18 @@
       renderCurrentUserBar();
     }
 
-    // Check if current user belongs to a realm (Public Hub OR owner OR in members array)
+    function isActiveRealmOwner() {
+      if (!state.user) return false;
+      const activeSrv = state.servers.find(s => s.id === state.activeServerId);
+      return Boolean(activeSrv && activeSrv.ownerId === state.user.uid);
+    }
+
+    function canPinInCurrentRoom() {
+      if (!state.user) return false;
+      if (state.activeMode === 'dm') return true;
+      return isActiveRealmOwner();
+    }
+
     function userHasAccessToRealm(srv) {
       if (!state.user) return false;
       if (srv.id === 'sylkin-hub' || srv.isPublic === true) return true;
@@ -1685,6 +1689,40 @@
         if (state.activeMode === 'dm') renderDmUsers();
       });
 
+      // Listen to friend requests / accepted friends
+      onSnapshot(pubCol('sylkin_friends'), (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+        state.friends = list;
+
+        const incomingCount = list.filter(f => f.toUid === state.user.uid && f.status === 'pending').length;
+        const badge = document.getElementById('friend-req-badge');
+        if (incomingCount > 0) {
+          badge.classList.remove('hidden');
+          badge.textContent = String(incomingCount);
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        if (state.activeMode === 'dm') renderDmUsers();
+      });
+
+      // Listen to all messages so we know which DM conversations you have actually started
+      onSnapshot(pubCol('sylkin_messages'), (snapshot) => {
+        const allMsgs = [];
+        snapshot.forEach(d => allMsgs.push({ id: d.id, ...d.data() }));
+        state.allMessages = allMsgs;
+
+        const roomId = getActiveRoomId();
+        const roomMsgs = allMsgs
+          .filter(m => m.roomId === roomId)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        state.messages = roomMsgs;
+        renderMessages();
+        renderPinnedMessages();
+        if (state.activeMode === 'dm') renderDmUsers();
+      });
+
       subscribeToActiveRoom();
     }
 
@@ -1698,21 +1736,15 @@
 
     function subscribeToActiveRoom() {
       if (!db || !state.user) return;
-      if (state.unsubMessages) state.unsubMessages();
       if (state.unsubTyping) state.unsubTyping();
       const roomId = getActiveRoomId();
 
-      state.unsubMessages = onSnapshot(pubCol('sylkin_messages'), (snapshot) => {
-        const msgs = [];
-        snapshot.forEach(d => {
-          const data = d.data();
-          if (data.roomId === roomId) msgs.push({ id: d.id, ...data });
-        });
-        msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        state.messages = msgs;
-        renderMessages();
-        renderPinnedMessages();
-      });
+      const roomMsgs = state.allMessages
+        .filter(m => m.roomId === roomId)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      state.messages = roomMsgs;
+      renderMessages();
+      renderPinnedMessages();
 
       state.unsubTyping = onSnapshot(pubCol('sylkin_typing'), (snapshot) => {
         const now = Date.now();
@@ -1808,7 +1840,7 @@
         channelsSection.classList.add('hidden');
         dmSection.classList.remove('hidden');
         headerTitle.textContent = 'Direct Messages';
-        headerSub.textContent = 'Private Conversations';
+        headerSub.textContent = 'Friends & Active Chats';
         renderDmUsers();
         return;
       }
@@ -1821,20 +1853,29 @@
       headerSub.textContent = activeSrv.inviteCode || 'SYLKIN';
       document.getElementById('menu-invite-code-pill').textContent = activeSrv.inviteCode || 'CODE';
 
-      // Configure Owner Delete Realm vs Member Leave Realm in dropdown
       const isOwner = state.user && activeSrv.ownerId === state.user.uid;
       const isDefaultHub = activeSrv.id === 'sylkin-hub';
+
+      // Only Realm Owner can create channels
+      document.getElementById('btn-new-channel').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-new-voice-channel').classList.toggle('hidden', !isOwner);
+      document.getElementById('menu-create-channel').classList.toggle('hidden', !isOwner);
+
       const delBtn = document.getElementById('menu-delete-realm');
       const leaveBtn = document.getElementById('menu-leave-realm');
+      const dangerDiv = document.getElementById('menu-danger-divider');
       if (isDefaultHub) {
         delBtn.classList.add('hidden');
         leaveBtn.classList.add('hidden');
+        dangerDiv.classList.add('hidden');
       } else if (isOwner) {
         delBtn.classList.remove('hidden');
         leaveBtn.classList.add('hidden');
+        dangerDiv.classList.remove('hidden');
       } else {
         delBtn.classList.add('hidden');
         leaveBtn.classList.remove('hidden');
+        dangerDiv.classList.remove('hidden');
       }
 
       const listEl = document.getElementById('channel-list');
@@ -1913,16 +1954,90 @@
       }
     }
 
+    // Only show users you have an active DM history with, accepted friends, or an active DM target
+    function getEligibleDmUserIds() {
+      const ids = new Set();
+      if (!state.user) return ids;
+
+      if (state.activeDmPartnerId) ids.add(state.activeDmPartnerId);
+
+      // Accepted friends
+      for (const f of state.friends) {
+        if (f.status === 'accepted') {
+          if (f.fromUid === state.user.uid) ids.add(f.toUid);
+          if (f.toUid === state.user.uid) ids.add(f.fromUid);
+        }
+      }
+
+      // Existing DM rooms where at least 1 message was exchanged
+      for (const m of state.allMessages) {
+        if (typeof m.roomId === 'string' && m.roomId.startsWith('dm_')) {
+          const parts = m.roomId.split('_');
+          if (parts.length === 3 && (parts[1] === state.user.uid || parts[2] === state.user.uid)) {
+            const partner = parts[1] === state.user.uid ? parts[2] : parts[1];
+            ids.add(partner);
+          }
+        }
+      }
+
+      ids.delete(state.user.uid);
+      return ids;
+    }
+
     function renderDmUsers() {
       const listEl = document.getElementById('dm-user-list');
-      const others = state.users.filter(u => u.uid !== state.user?.uid);
-      if (others.length === 0) {
-        listEl.innerHTML = `<p class="px-2 py-2 text-xs text-slate-500">No other members online yet.</p>`;
+      const pendingBox = document.getElementById('pending-friends-box');
+      const pendingListEl = document.getElementById('pending-friends-list');
+
+      // Render incoming friend requests
+      const incoming = state.friends.filter(f => f.toUid === state.user?.uid && f.status === 'pending');
+      if (incoming.length > 0) {
+        pendingBox.classList.remove('hidden');
+        pendingListEl.innerHTML = incoming.map(req => {
+          const sender = state.users.find(u => u.uid === req.fromUid) || { displayName: 'Member' };
+          return `
+            <div class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-paradise-void border border-paradise-border text-xs">
+              <span class="font-bold text-white truncate">${escapeHtml(sender.displayName)}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-accept-friend="${req.id}" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold">Accept</button>
+                <button data-decline-friend="${req.id}" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        pendingListEl.querySelectorAll('[data-accept-friend]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await updateDoc(pubDoc('sylkin_friends', btn.dataset.acceptFriend), { status: 'accepted' });
+            showToast('Friend request accepted');
+          });
+        });
+        pendingListEl.querySelectorAll('[data-decline-friend]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await deleteDoc(pubDoc('sylkin_friends', btn.dataset.declineFriend));
+            showToast('Request declined');
+          });
+        });
+      } else {
+        pendingBox.classList.add('hidden');
+      }
+
+      const eligibleIds = getEligibleDmUserIds();
+      const dmPartners = state.users.filter(u => eligibleIds.has(u.uid));
+
+      if (dmPartners.length === 0) {
+        listEl.innerHTML = `<p class="px-2 py-3 text-xs text-slate-500 leading-relaxed">No active DMs yet. Click any member inside a realm to add them as a friend or start a message.</p>`;
+        document.getElementById('header-channel-icon').textContent = '@';
+        document.getElementById('header-channel-name').textContent = 'Direct Messages';
+        document.getElementById('header-channel-topic').textContent = 'Select a friend or realm member to chat';
         return;
       }
-      if (!state.activeDmPartnerId && others.length > 0) state.activeDmPartnerId = others[0].uid;
 
-      listEl.innerHTML = others.map(u => {
+      if (!state.activeDmPartnerId || !eligibleIds.has(state.activeDmPartnerId)) {
+        state.activeDmPartnerId = dmPartners[0].uid;
+      }
+
+      listEl.innerHTML = dmPartners.map(u => {
         const active = u.uid === state.activeDmPartnerId;
         const avatarInner = u.avatarUrl
           ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />`
@@ -1948,7 +2063,7 @@
         });
       });
 
-      const partner = others.find(u => u.uid === state.activeDmPartnerId);
+      const partner = dmPartners.find(u => u.uid === state.activeDmPartnerId);
       if (partner) {
         document.getElementById('header-channel-icon').textContent = '@';
         document.getElementById('header-channel-name').textContent = partner.displayName;
@@ -1986,6 +2101,31 @@
         document.getElementById('view-member-age').textContent = `${member.age} yrs`;
       } else {
         ageRow.classList.add('hidden');
+      }
+
+      // Friend button state
+      const friendBtn = document.getElementById('btn-friend-action');
+      if (member.uid === state.user?.uid) {
+        friendBtn.classList.add('hidden');
+      } else {
+        friendBtn.classList.remove('hidden');
+        const rel = state.friends.find(f =>
+          (f.fromUid === state.user.uid && f.toUid === member.uid) ||
+          (f.toUid === state.user.uid && f.fromUid === member.uid)
+        );
+        if (!rel) {
+          friendBtn.textContent = 'Add Friend';
+          friendBtn.disabled = false;
+        } else if (rel.status === 'accepted') {
+          friendBtn.textContent = 'Friends ✓';
+          friendBtn.disabled = true;
+        } else if (rel.fromUid === state.user.uid) {
+          friendBtn.textContent = 'Request Sent';
+          friendBtn.disabled = true;
+        } else {
+          friendBtn.textContent = 'Accept Request';
+          friendBtn.disabled = false;
+        }
       }
 
       openModal('member-view-modal');
@@ -2076,6 +2216,7 @@
         : state.messages;
 
       const padClass = state.messageDensity === 'compact' ? 'py-0.5' : 'py-1.5';
+      const allowPin = canPinInCurrentRoom();
 
       listEl.innerHTML = visible.map(msg => {
         const isOwn = state.user && msg.authorId === state.user.uid;
@@ -2093,7 +2234,6 @@
           ? `<img src="${liveUser.avatarUrl}" class="w-full h-full object-cover" />`
           : (liveUser.displayName || 'S').charAt(0).toUpperCase();
 
-        // Compact single-row Sylkin reaction pills (icon + count only)
         const reactions = msg.reactions || {};
         const reactionHtml = Object.entries(reactions)
           .filter(([code, users]) => SYLKIN_EMBLEMS[code] && Array.isArray(users) && users.length > 0)
@@ -2153,12 +2293,14 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
                 </svg>
               </button>
-              <button data-pin-msg="${msg.id}" title="${msg.pinned ? 'Unpin' : 'Pin Message'}"
-                class="p-1 text-slate-300 hover:text-amber-300 rounded hover:bg-paradise-elevated transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
-              </button>
+              ${allowPin ? `
+                <button data-pin-msg="${msg.id}" title="${msg.pinned ? 'Unpin' : 'Pin Message'}"
+                  class="p-1 text-slate-300 hover:text-amber-300 rounded hover:bg-paradise-elevated transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                </button>
+              ` : ''}
               ${isOwn ? `
                 <button data-delete-msg="${msg.id}" title="Delete"
                   class="p-1 text-slate-300 hover:text-rose-400 rounded hover:bg-paradise-elevated transition">
@@ -2210,6 +2352,7 @@
 
       listEl.querySelectorAll('[data-pin-msg]').forEach(btn => {
         btn.addEventListener('click', async () => {
+          if (!canPinInCurrentRoom()) return;
           const target = state.messages.find(m => m.id === btn.dataset.pinMsg);
           if (!target) return;
           try {
@@ -2420,6 +2563,7 @@
       document.getElementById('rset-owner-save-row').classList.toggle('hidden', !isOwner);
       document.getElementById('rset-readonly-note').classList.toggle('hidden', isOwner);
       document.getElementById('rset-regen-code-btn').classList.toggle('hidden', !isOwner || isDefaultHub);
+      document.getElementById('rset-add-channel-btn').classList.toggle('hidden', !isOwner);
 
       const leaveBtn = document.getElementById('rset-leave-btn');
       const delBtn = document.getElementById('rset-delete-btn');
@@ -2434,7 +2578,6 @@
         delBtn.classList.add('hidden');
       }
 
-      // Render Realm Channels list
       const rChList = document.getElementById('rset-channels-list');
       const srvChannels = state.channels.filter(c => c.serverId === srv.id);
       rChList.innerHTML = srvChannels.map(ch => `
@@ -2445,13 +2588,13 @@
       `).join('');
       rChList.querySelectorAll('[data-del-rchannel]').forEach(btn => {
         btn.addEventListener('click', async () => {
+          if (!isOwner) return;
           await deleteDoc(pubDoc('sylkin_channels', btn.dataset.delRchannel));
           openRealmSettingsModal();
           showToast('Channel deleted');
         });
       });
 
-      // Render Realm Members list
       const rMemList = document.getElementById('rset-members-list');
       const srvMembers = srv.id === 'sylkin-hub'
         ? state.users
@@ -2467,6 +2610,7 @@
       `).join('');
       rMemList.querySelectorAll('[data-kick-uid]').forEach(btn => {
         btn.addEventListener('click', async () => {
+          if (!isOwner) return;
           const nextMembers = (srv.members || []).filter(id => id !== btn.dataset.kickUid);
           await updateDoc(pubDoc('sylkin_servers', srv.id), { members: nextMembers });
           openRealmSettingsModal();
@@ -2578,7 +2722,6 @@
         subscribeToActiveRoom();
       });
 
-      // Realm Header Dropdown Menu
       const realmMenu = document.getElementById('realm-dropdown-menu');
       document.getElementById('btn-realm-header-menu').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2594,13 +2737,14 @@
       });
       document.getElementById('menu-realm-settings').addEventListener('click', openRealmSettingsModal);
       document.getElementById('btn-header-realm-settings').addEventListener('click', openRealmSettingsModal);
-      document.getElementById('menu-create-channel').addEventListener('click', () => openModal('channel-modal'));
+      document.getElementById('menu-create-channel').addEventListener('click', () => {
+        if (isActiveRealmOwner()) openModal('channel-modal');
+      });
       document.getElementById('menu-leave-realm').addEventListener('click', leaveCurrentRealm);
       document.getElementById('menu-delete-realm').addEventListener('click', deleteCurrentRealm);
       document.getElementById('rset-leave-btn').addEventListener('click', leaveCurrentRealm);
       document.getElementById('rset-delete-btn').addEventListener('click', deleteCurrentRealm);
 
-      // Realm Settings Tabs
       document.querySelectorAll('.rset-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.rsetTab;
@@ -2645,11 +2789,11 @@
       });
 
       document.getElementById('rset-add-channel-btn').addEventListener('click', () => {
+        if (!isActiveRealmOwner()) return;
         closeModal('realm-settings-modal');
         openModal('channel-modal');
       });
 
-      // Voice Controls
       document.getElementById('btn-toggle-mute').addEventListener('click', () => {
         state.isMuted = !state.isMuted;
         document.getElementById('btn-toggle-mute').classList.toggle('text-rose-400', state.isMuted);
@@ -2669,7 +2813,6 @@
         showToast('Disconnected from voice');
       });
 
-      // Pinned Messages Popover
       document.getElementById('btn-toggle-pins').addEventListener('click', (e) => {
         e.stopPropagation();
         document.getElementById('pinned-messages-popover').classList.toggle('hidden');
@@ -2747,7 +2890,7 @@
         document.getElementById('message-reaction-popover').classList.add('hidden');
       });
 
-      // WORKING INFINITE GIF SEARCH & CATEGORY CHIPS
+      // Infinite GIF Picker
       const catChipsEl = document.getElementById('gif-category-chips');
       catChipsEl.innerHTML = GIF_CATEGORIES.map(cat => `
         <button type="button" data-gif-cat="${cat}"
@@ -2768,13 +2911,13 @@
         const grid = document.getElementById('chat-gif-grid');
         if (reset) {
           state.gifSearchQuery = (query || 'trending').trim();
-          state.gifPagePos = '';
+          state.gifPageOffset = 0;
           state.gifItems = [];
-          grid.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">Loading infinite GIFs...</div>`;
+          grid.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">Loading GIFs...</div>`;
         }
 
-        const { items, nextPos } = await fetchInfiniteGifs(state.gifSearchQuery, reset ? '' : state.gifPagePos);
-        state.gifPagePos = nextPos;
+        const { items, nextOffset } = await fetchInfiniteGifs(state.gifSearchQuery, reset ? 0 : state.gifPageOffset);
+        state.gifPageOffset = nextOffset;
         state.gifItems = reset ? items : [...state.gifItems, ...items];
 
         grid.innerHTML = state.gifItems.map(g => `
@@ -2818,7 +2961,7 @@
         renderMessages();
       });
 
-      // CREATE PRIVATE REALM & JOIN REALM MODALS
+      // Create & Join Realm
       document.getElementById('btn-open-create-realm').addEventListener('click', () => openModal('create-realm-modal'));
       document.getElementById('btn-open-join-realm').addEventListener('click', () => openModal('join-realm-modal'));
       document.getElementById('btn-header-join-realm').addEventListener('click', () => openModal('join-realm-modal'));
@@ -2830,7 +2973,6 @@
         if (!name || !state.user) return;
         const inviteCode = `${name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
 
-        // Private by default: only visible to ownerId & users who join via inviteCode!
         const srvDoc = await addDoc(pubCol('sylkin_servers'), {
           name,
           icon,
@@ -2887,6 +3029,7 @@
       });
 
       const openChannelCreate = (defaultType = 'text') => {
+        if (!isActiveRealmOwner()) return;
         const radio = document.querySelector(`input[name="channel-type"][value="${defaultType}"]`);
         if (radio) radio.checked = true;
         openModal('channel-modal');
@@ -2896,6 +3039,7 @@
 
       document.getElementById('create-channel-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!isActiveRealmOwner()) return;
         const chType = document.querySelector('input[name="channel-type"]:checked')?.value || 'text';
         const rawInput = document.getElementById('new-channel-name').value.trim();
         const cleanName = chType === 'voice'
@@ -2918,7 +3062,7 @@
         showToast(`Created ${chType === 'voice' ? '🔊 ' : '#'}${cleanName}`);
       });
 
-      // Interactive Cropper Drag & Zoom Events
+      // Interactive Cropper Events
       const cropViewport = document.getElementById('crop-viewport');
       cropViewport.addEventListener('pointerdown', (e) => {
         state.isDraggingCrop = true;
@@ -2947,11 +3091,11 @@
         if (state.cropTarget === 'banner') {
           state.pendingBannerDataUrl = croppedDataUrl;
           applyBannerStyle(document.getElementById('profile-preview-banner'), croppedDataUrl);
-          showToast('Banner cropped — click Save All Settings');
+          showToast('Banner adjusted — click Save All Settings');
         } else {
           state.pendingAvatarDataUrl = croppedDataUrl;
           document.getElementById('profile-preview-avatar').innerHTML = `<img src="${croppedDataUrl}" class="w-full h-full object-cover" />`;
-          showToast('Avatar cropped — click Save All Settings');
+          showToast('Avatar adjusted — click Save All Settings');
         }
         closeModal('image-cropper-modal');
       });
@@ -3034,7 +3178,6 @@
       document.getElementById('profile-name-shiny').addEventListener('change', updateProfileLivePreview);
       document.getElementById('profile-name-shifting').addEventListener('change', updateProfileLivePreview);
 
-      // User Settings Tabs
       document.querySelectorAll('.uset-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.usetTab;
@@ -3121,6 +3264,30 @@
         closeModal('user-settings-modal');
       });
 
+      // Friend Request Action inside Profile Modal
+      document.getElementById('btn-friend-action').addEventListener('click', async () => {
+        const target = state.selectedMemberForModal;
+        if (!target || !state.user || target.uid === state.user.uid) return;
+        const existingIncoming = state.friends.find(f => f.fromUid === target.uid && f.toUid === state.user.uid && f.status === 'pending');
+        if (existingIncoming) {
+          await updateDoc(pubDoc('sylkin_friends', existingIncoming.id), { status: 'accepted' });
+          document.getElementById('btn-friend-action').textContent = 'Friends ✓';
+          document.getElementById('btn-friend-action').disabled = true;
+          showToast(`You are now friends with ${target.displayName}`);
+          return;
+        }
+        await addDoc(pubCol('sylkin_friends'), {
+          fromUid: state.user.uid,
+          toUid: target.uid,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        document.getElementById('btn-friend-action').textContent = 'Request Sent';
+        document.getElementById('btn-friend-action').disabled = true;
+        showToast(`Friend request sent to ${target.displayName}`);
+      });
+
+      // Start DM Conversation from Realm Member Card
       document.getElementById('btn-start-dm-from-modal').addEventListener('click', () => {
         const target = state.selectedMemberForModal;
         if (!target || target.uid === state.user?.uid) {
@@ -3139,7 +3306,6 @@
         btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
       });
 
-      // Mobile & Desktop Drawer Controls
       document.getElementById('btn-mobile-menu').addEventListener('click', () => {
         document.getElementById('left-nav-drawer').classList.remove('-translate-x-full');
         document.getElementById('mobile-backdrop').classList.remove('hidden');
