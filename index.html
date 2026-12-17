@@ -1,11 +1,11 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Sylkin</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0c0e'/%3E%3Cpath d='M18 24 L16 11 L27 19 C28.6 18.5 30.3 18.2 32 18.2 C33.7 18.2 35.4 18.5 37 19 L48 11 L46 24 C49.2 27.2 51 31.4 51 36 C51 45.8 42.5 52 32 52 C21.5 52 13 45.8 13 36 C13 31.4 14.8 27.2 18 24 Z' fill='%2300e58f'/%3E%3Ccircle cx='25' cy='35' r='2.6' fill='%230b0c0e'/%3E%3Ccircle cx='39' cy='35' r='2.6' fill='%230b0c0e'/%3E%3Cpath d='M30 40 L34 40 L32 42.5 Z' fill='%230b0c0e'/%3E%3C/svg%3E" />
+  <!-- Browser Favicon: Minimal Sitting Cat Silhouette -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath fill='%2300e58f' d='M22 10l6 8c1.5-.4 3.2-.6 5-.6 1.8 0 3.5.2 5 .6l6-8c.8-1 2.4-.5 2.4.8v10.4c2.4 2.8 3.6 6.2 3.6 9.8 0 6.8-3.8 11.4-7.4 14.2 1.8 1.4 3.4 3.2 4.6 5.4H18.8c1.2-2.2 2.8-4 4.6-5.4-3.6-2.8-7.4-7.4-7.4-14.2 0-3.6 1.2-7 3.6-9.8V10.8c0-1.3 1.6-1.8 2.4-.8z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,12 +173,10 @@
   <div id="auth-screen" class="fixed inset-0 z-50 bg-syl-void paradise-stage flex items-center justify-center p-4 overflow-y-auto">
     <div class="relative w-full max-w-[430px] bg-syl-sidebar border border-syl-border rounded-2xl shadow-2xl p-7 my-auto">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-12 h-12 rounded-2xl bg-syl-void border border-syl-mint/40 flex items-center justify-center mb-3 shadow-lg">
-          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
-            <path d="M18 24 L16 11 L27 19 C28.6 18.5 30.3 18.2 32 18.2 C33.7 18.2 35.4 18.5 37 19 L48 11 L46 24 C49.2 27.2 51 31.4 51 36 C51 45.8 42.5 52 32 52 C21.5 52 13 45.8 13 36 C13 31.4 14.8 27.2 18 24 Z" fill="#00e58f"/>
-            <circle cx="25" cy="35" r="2.6" fill="#0b0c0e"/>
-            <circle cx="39" cy="35" r="2.6" fill="#0b0c0e"/>
-            <path d="M30 40 L34 40 L32 42.5 Z" fill="#0b0c0e"/>
+        <!-- Brand Logo Badge: Minimal Sitting Cat Silhouette -->
+        <div class="w-14 h-14 rounded-2xl bg-syl-void border border-syl-mint/40 flex items-center justify-center mb-3 shadow-lg overflow-hidden">
+          <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sylkin Cat Logo">
+            <path fill="#00e58f" d="M21 9l6.2 7.5c1.6-.4 3.2-.6 4.8-.6s3.2.2 4.8.6L43 9c.9-1.1 2.6-.5 2.6.9v8.8c0 4.6-2.4 8.6-6.2 10.8 2.6 2.8 4.4 7.4 4.4 13.5 0 2.6-.4 5.2-1.2 7.4 3.4-.8 6.4-3.2 7.2-6.8.5-2.2-.2-4.6-1.8-6.2-.8-.8-.7-2 .1-2.8.8-.8 2-.7 2.8.1 2.8 2.8 3.8 7 2.8 11-1.5 5.8-6.6 9.8-12.8 10.3H21.2c-1.8 0-3.2-1.4-3.2-3.2 0-7.2 2.2-13.6 5.8-17.8-3.8-2.2-6.2-6.2-6.2-10.8V9.9c0-1.4 1.7-2 2.6-.9z"/>
           </svg>
         </div>
         <h1 class="text-xl font-bold tracking-tight text-white">Welcome to Sylkin</h1>
@@ -242,17 +240,17 @@
     <!-- Mobile Backdrop -->
     <div id="mobile-backdrop" class="fixed inset-0 bg-black/75 z-30 hidden md:hidden"></div>
 
-    <!-- LEFT NAVIGATION DRAWER -->
-    <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-[312px] max-w-[88vw] md:w-auto md:max-w-none transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-150 ease-out shrink-0">
-      <!-- SERVER / REALM RAIL (72px) -->
-      <nav aria-label="Realms" class="w-[72px] bg-syl-void border-r border-syl-border/60 flex flex-col items-center py-3 gap-2 shrink-0 overflow-y-auto">
-        <!-- Direct Messages -->
+    <!-- LEFT NAV DRAWER (Rail + Channel Sidebar) -->
+    <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-[312px] max-w-[90vw] transform -translate-x-full md:translate-x-0 md:static md:w-auto transition-transform duration-200 ease-out shrink-0 bg-syl-rail shadow-2xl md:shadow-none">
+      <!-- SERVER RAIL (72px) -->
+      <nav class="w-[72px] bg-syl-rail border-r border-syl-border flex flex-col items-center py-3 gap-2 overflow-y-auto shrink-0">
+        <!-- Direct Messages / Home Button -->
         <div class="relative flex items-center justify-center w-full">
           <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-syl-mint rounded-r"></span>
           <button id="btn-dm-mode" title="Direct Messages"
-            class="server-btn w-12 h-12 rounded-[24px] bg-syl-sidebar hover:bg-syl-mint text-zinc-200 hover:text-black flex items-center justify-center relative">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-              <path d="M12 3C7.5 3 4 6.8 4 11.2c0 3.1 1.7 5.8 4.3 7.2L7 21l3.6-1.4c.5.1.9.1 1.4.1 4.5 0 8-3.8 8-8.5S16.5 3 12 3Z" stroke="currentColor" stroke-width="2.1"/>
+            class="server-btn w-12 h-12 rounded-[24px] bg-syl-sidebar hover:bg-syl-mint text-syl-mint hover:text-black flex items-center justify-center relative overflow-hidden">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path fill="currentColor" d="M21 9l6.2 7.5c1.6-.4 3.2-.6 4.8-.6s3.2.2 4.8.6L43 9c.9-1.1 2.6-.5 2.6.9v8.8c0 4.6-2.4 8.6-6.2 10.8 2.6 2.8 4.4 7.4 4.4 13.5 0 2.6-.4 5.2-1.2 7.4 3.4-.8 6.4-3.2 7.2-6.8.5-2.2-.2-4.6-1.8-6.2-.8-.8-.7-2 .1-2.8.8-.8 2-.7 2.8.1 2.8 2.8 3.8 7 2.8 11-1.5 5.8-6.6 9.8-12.8 10.3H21.2c-1.8 0-3.2-1.4-3.2-3.2 0-7.2 2.2-13.6 5.8-17.8-3.8-2.2-6.2-6.2-6.2-10.8V9.9c0-1.4 1.7-2 2.6-.9z"/>
             </svg>
             <span id="friend-req-badge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-syl-void">0</span>
           </button>
@@ -481,7 +479,7 @@
               </svg>
               <span id="pins-badge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-syl-mint text-black text-[9px] font-extrabold flex items-center justify-center">0</span>
             </button>
-            <div id="pinned-messages-popover" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-10 z-50 w-80 max-w-[calc(100vw-1.5rem)] bg-syl-sidebar border border-syl-border rounded-xl shadow-2xl p-3">
+            <div id="pinned-messages-popover" class="hidden fixed left-3 right-3 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-10 z-50 sm:w-80 bg-syl-sidebar border border-syl-border rounded-xl shadow-2xl p-3">
               <div class="flex items-center justify-between pb-2 mb-2 border-b border-syl-border">
                 <span class="text-xs font-bold text-white uppercase tracking-wider">Pinned Messages</span>
                 <button id="btn-close-pins" class="text-xs text-zinc-400 hover:text-white px-1">✕</button>
@@ -501,7 +499,7 @@
               </svg>
               <span id="inbox-badge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
             </button>
-            <div id="inbox-popover" class="hidden fixed sm:absolute right-3 sm:right-0 top-14 sm:top-10 z-50 w-80 max-w-[calc(100vw-1.5rem)] bg-syl-sidebar border border-syl-border rounded-xl shadow-2xl p-3">
+            <div id="inbox-popover" class="hidden fixed left-3 right-3 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-10 z-50 sm:w-80 bg-syl-sidebar border border-syl-border rounded-xl shadow-2xl p-3">
               <div class="flex items-center justify-between pb-2 mb-2 border-b border-syl-border">
                 <span class="text-xs font-bold text-white uppercase tracking-wider">Inbox</span>
                 <div class="flex items-center gap-2">
@@ -817,7 +815,7 @@
     </div>
   </div>
 
-  <!-- MODAL: USER SETTINGS (Full Custom Profile Editor) -->
+  <!-- MODAL: USER SETTINGS -->
   <div id="user-settings-modal" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-4xl h-[88dvh] max-h-[720px] flex flex-col md:flex-row overflow-hidden shadow-2xl my-auto">
       <div class="w-full md:w-52 bg-syl-void border-b md:border-b-0 md:border-r border-syl-border p-3 flex md:flex-col gap-1 overflow-x-auto shrink-0">
@@ -1023,14 +1021,14 @@
               <label class="flex items-center justify-between py-2 border-b border-syl-border cursor-pointer">
                 <div>
                   <div class="text-sm font-semibold text-white">Notification Sound</div>
-                  <div class="text-xs text-zinc-400">Play a soft two-tone chime on new DMs &amp; @mentions.</div>
+                  <div class="text-xs text-zinc-400">Play the crystalline harmonic chime on new DMs &amp; @mentions.</div>
                 </div>
                 <input id="set-notif-sound" type="checkbox" checked class="accent-[#00e58f] w-4 h-4" />
               </label>
               <div class="flex items-center justify-between py-2 border-b border-syl-border">
                 <div>
                   <div class="text-sm font-semibold text-white">Preview Chime</div>
-                  <div class="text-xs text-zinc-400">Test the Web Audio notification chime.</div>
+                  <div class="text-xs text-zinc-400">Test the Web Audio glass sparkle triad.</div>
                 </div>
                 <button id="btn-test-sound" type="button" class="px-3 py-1.5 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-bold text-syl-mint transition">
                   Test Sound
@@ -1273,7 +1271,10 @@
       showAgePublic: true,
       notifSoundEnabled: true,
       initialMessagesLoaded: false,
-      seenMessageIds: new Set()
+      seenMessageIds: new Set(),
+      lastReadRoomTimestamps: (() => {
+        try { return JSON.parse(localStorage.getItem('sylkin_last_read') || '{}'); } catch (e) { return {}; }
+      })()
     };
 
     const NAME_COLORS = [
@@ -1296,73 +1297,74 @@
       { name: 'gold', fill: '#eab308', stroke: '#facc15', accent: '#fef9c3' }
     ];
 
-    const SYLKIN_MOTIFS = [
-      { id: 'lynx', cat: 'creatures', label: 'Lynx', draw: (p) => `<path d="M5 4l3 5h8l3-5 1 9c0 4.4-3.6 8-8 8s-8-3.6-8-8l1-9Z" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.9"/><circle cx="9.5" cy="13" r="1.2" fill="${p.accent}"/><circle cx="14.5" cy="13" r="1.2" fill="${p.accent}"/><path d="M10.5 16.2c.8.8 2.2.8 3 0" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/>` },
-      { id: 'fox', cat: 'creatures', label: 'Fox', draw: (p) => `<path d="M4 4l4.5 4.5h7L20 4l-1.5 10L12 20l-6.5-6L4 4Z" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="1.3" fill="${p.accent}"/>` },
-      { id: 'owl', cat: 'creatures', label: 'Owl', draw: (p) => `<rect x="5" y="4" width="14" height="16" rx="7" fill="${p.fill}" fill-opacity="0.28" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="11" r="2.2" stroke="${p.accent}" stroke-width="1.5"/><circle cx="14.5" cy="11" r="2.2" stroke="${p.accent}" stroke-width="1.5"/><path d="M11 14l1 1.8 1-1.8" stroke="${p.accent}" stroke-width="1.6"/>` },
-      { id: 'wolf', cat: 'creatures', label: 'Wolf', draw: (p) => `<path d="M5 3l3.5 5h7L19 3l1 10-8 8-8-8 1-10Z" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M9 12l2 1m4-1l-2 1" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/>` },
-      { id: 'dragon', cat: 'creatures', label: 'Drake', draw: (p) => `<path d="M4 13c2-6 8-9 15-8-2 5-3 9-8 14-3 1-6-2-7-6Z" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="14" cy="9" r="1.2" fill="${p.accent}"/>` },
-      { id: 'cat', cat: 'creatures', label: 'Feline', draw: (p) => `<path d="M5 6l2.5 3h9L19 6v7a7 7 0 01-14 0V6Z" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="13" r="1.1" fill="${p.accent}"/><circle cx="14.5" cy="13" r="1.1" fill="${p.accent}"/>` },
-      { id: 'bunny', cat: 'creatures', label: 'Hare', draw: (p) => `<path d="M9 10V4a1.5 1.5 0 013 0v6m0 0V4a1.5 1.5 0 013 0v6" stroke="${p.stroke}" stroke-width="1.7"/><circle cx="12" cy="15" r="5" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/>` },
-      { id: 'star', cat: 'celestial', label: 'Star', draw: (p) => `<path d="M12 2l2.6 6.4L21 9.3l-4.8 4.4 1.3 6.5L12 17l-5.5 3.2 1.3-6.5L3 9.3l6.4-.9L12 2Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
-      { id: 'moon', cat: 'celestial', label: 'Moon', draw: (p) => `<path d="M15.5 4.5A7.5 7.5 0 1 0 19.5 16a6.5 6.5 0 0 1-4-11.5Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
-      { id: 'sun', cat: 'celestial', label: 'Nova', draw: (p) => `<circle cx="12" cy="12" r="5" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/>` },
-      { id: 'comet', cat: 'celestial', label: 'Comet', draw: (p) => `<circle cx="16.5" cy="7.5" r="3.5" fill="${p.fill}" fill-opacity="0.4" stroke="${p.stroke}" stroke-width="1.8"/><path d="M13 10L4 19M11 7L3 14M16 12L9 20" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/>` },
-      { id: 'planet', cat: 'celestial', label: 'Orbital', draw: (p) => `<circle cx="12" cy="12" r="5.5" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-22 12 12)" stroke="${p.accent}" stroke-width="1.6"/>` },
-      { id: 'eclipse', cat: 'celestial', label: 'Eclipse', draw: (p) => `<circle cx="11" cy="12" r="6" fill="${p.fill}" fill-opacity="0.35" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="14.5" cy="12" r="5" stroke="${p.accent}" stroke-width="1.5"/>` },
-      { id: 'constellation', cat: 'celestial', label: 'Cluster', draw: (p) => `<path d="M5 7l6 4 7-5-3 11-9-2" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="5" cy="7" r="1.6" fill="${p.accent}"/><circle cx="11" cy="11" r="1.6" fill="${p.accent}"/><circle cx="18" cy="6" r="1.6" fill="${p.accent}"/><circle cx="15" cy="17" r="1.6" fill="${p.accent}"/>` },
-      { id: 'sprout', cat: 'botanical', label: 'Sprout', draw: (p) => `<path d="M12 21V11M12 11C12 7.5 9 5 5.5 5 5.5 8.5 8 11 12 11Zm0 0c0-3.5 3-6 6.5-6 0 3.5-2.5 6-6.5 6Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` },
-      { id: 'lotus', cat: 'botanical', label: 'Lotus', draw: (p) => `<path d="M12 4c2.5 3.5 3.5 7 0 11-3.5-4-2.5-7.5 0-11Z" fill="${p.fill}" fill-opacity="0.4" stroke="${p.stroke}" stroke-width="1.7"/><path d="M5 11c3.5 0 6 2 7 5-3.5.5-6.5-1.5-7-5Zm14 0c-3.5 0-6 2-7 5 3.5.5 6.5-1.5 7-5Z" fill="${p.fill}" fill-opacity="0.28" stroke="${p.accent}" stroke-width="1.7"/>` },
-      { id: 'leaf', cat: 'botanical', label: 'Leaf', draw: (p) => `<path d="M19 5C10 5 5 10 5 19c9 0 14-5 14-14Z" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8"/><path d="M5 19l9-9" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/>` },
-      { id: 'blossom', cat: 'botanical', label: 'Blossom', draw: (p) => `<circle cx="12" cy="7" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="17" cy="12" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="12" cy="17" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="7" cy="12" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="${p.accent}"/>` },
-      { id: 'fern', cat: 'botanical', label: 'Fern', draw: (p) => `<path d="M12 20V4M12 16l-4-3m4 0l4-3m-4 0l-4-3m4 0l4-3" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'mushroom', cat: 'botanical', label: 'Spore', draw: (p) => `<path d="M4 13a8 8 0 0116 0H4Z" fill="${p.fill}" fill-opacity="0.36" stroke="${p.stroke}" stroke-width="1.8"/><path d="M10 13v6h4v-6" stroke="${p.accent}" stroke-width="1.8"/>` },
-      { id: 'clover', cat: 'botanical', label: 'Clover', draw: (p) => `<circle cx="9.5" cy="9.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="14.5" cy="9.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="9.5" cy="14.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="14.5" cy="14.5" r="3" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.6"/>` },
-      { id: 'crystal', cat: 'gems', label: 'Crystal', draw: (p) => `<polygon points="12,2 19,8 19,16 12,22 5,16 5,8" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 2v20M5 8l14 8M19 8L5 16" stroke="${p.accent}" stroke-width="1.1" stroke-opacity="0.7"/>` },
-      { id: 'diamond', cat: 'gems', label: 'Prism', draw: (p) => `<polygon points="12,2 21,12 12,22 3,12" fill="${p.fill}" fill-opacity="0.35" stroke="${p.stroke}" stroke-width="1.8"/><polygon points="12,6 17,12 12,18 7,12" stroke="${p.accent}" stroke-width="1.3"/>` },
-      { id: 'crown', cat: 'gems', label: 'Crown', draw: (p) => `<path d="M4 17h16l-1.5-9-4.5 3.5L12 6l-2 5.5L5.5 8 4 17Z" fill="${p.fill}" fill-opacity="0.36" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
-      { id: 'shield', cat: 'gems', label: 'Aegis', draw: (p) => `<path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><path d="M9.5 12l1.8 1.8L15 10" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'lantern', cat: 'gems', label: 'Lantern', draw: (p) => `<rect x="7" y="7" width="10" height="11" rx="3" fill="${p.fill}" fill-opacity="0.34" stroke="${p.stroke}" stroke-width="1.8"/><path d="M9 7V5h6v2M12 11v3" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'chalice', cat: 'gems', label: 'Chalice', draw: (p) => `<path d="M7 4h10v5a5 5 0 01-10 0V4Zm5 10v5m-4 0h8" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'key', cat: 'gems', label: 'Key', draw: (p) => `<circle cx="8" cy="12" r="4" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 12h8m-2 0v3m-3-3v2" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'heart', cat: 'moods', label: 'Heart', draw: (p) => `<path d="M12 20.5S4 15.2 4 9.2C4 6.4 6.2 4.5 8.8 4.5c1.5 0 2.6.7 3.2 1.7.6-1 1.7-1.7 3.2-1.7 2.6 0 4.8 1.9 4.8 4.7 0 6-8 11.3-8 11.3Z" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8"/>` },
-      { id: 'flame', cat: 'moods', label: 'Flare', draw: (p) => `<path d="M12 3c2.5 3 5 5.5 5 9.5a5 5 0 01-10 0c0-2.2 1.2-4.2 2.5-5.5 0 1.8 1 2.8 2 2.8 0-2.5.5-4.8.5-6.8Z" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
-      { id: 'bolt', cat: 'moods', label: 'Surge', draw: (p) => `<polygon points="13,2 5,13 11,13 10,22 19,10 13,10" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.8" stroke-linejoin="round"/>` },
-      { id: 'smile', cat: 'moods', label: 'Beam', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.2" cy="10" r="1.1" fill="${p.accent}"/><circle cx="14.8" cy="10" r="1.1" fill="${p.accent}"/><path d="M8.8 14c1 1.8 5.4 1.8 6.4 0" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'hype', cat: 'moods', label: 'Hype', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><path d="M8 10l1.5-1.5L11 10M13 10l1.5-1.5L16 10M8.5 14.2c1.2 2 5.8 2 7 0" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/>` },
-      { id: 'wink', cat: 'moods', label: 'Wink', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.2" cy="10" r="1.1" fill="${p.accent}"/><path d="M13.5 10h2.5M8.8 14c1 1.8 5.4 1.8 6.4 0" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'chill', cat: 'moods', label: 'Chill', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M7.5 10h3.5v2H7.5zm5.5 0h3.5v2H13zM9.5 15h5" stroke="${p.accent}" stroke-width="1.6"/>` },
-      { id: 'gg', cat: 'runes', label: 'GG Rune', draw: (p) => `<rect x="3" y="5" width="18" height="14" rx="4" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8"/><text x="12" y="14.5" text-anchor="middle" font-size="8" font-weight="800" fill="${p.accent}" font-family="monospace">GG</text>` },
-      { id: 'up', cat: 'runes', label: 'Ascend', draw: (p) => `<circle cx="12" cy="12" r="8.5" fill="${p.fill}" fill-opacity="0.3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5" stroke="${p.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` },
-      { id: 'sparkle', cat: 'runes', label: 'Glint', draw: (p) => `<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z" fill="${p.fill}" fill-opacity="0.38" stroke="${p.stroke}" stroke-width="1.7" stroke-linejoin="round"/>` },
-      { id: 'wave', cat: 'runes', label: 'Tide', draw: (p) => `<path d="M3 10c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0" stroke="${p.stroke}" stroke-width="2" stroke-linecap="round"/>` },
-      { id: 'infinity', cat: 'runes', label: 'Eternal', draw: (p) => `<path d="M8.5 15c-2.2 0-4-1.3-4-3s1.8-3 4-3c3 0 4 6 7 6 2.2 0 4-1.3 4-3s-1.8-3-4-3c-3 0-4 6-7 6Z" stroke="${p.stroke}" stroke-width="2" stroke-linecap="round"/>` },
-      { id: 'wings', cat: 'runes', label: 'Seraph', draw: (p) => `<path d="M11 14C7 14 4 11 3 6c4 1 7 3 8 6m2 2c4 0 7-3 8-8-4 1-7 3-8 6" fill="${p.fill}" fill-opacity="0.32" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round"/>` },
-      { id: 'music', cat: 'runes', label: 'Chime', draw: (p) => `<path d="M9 17V6l9-2v11" stroke="${p.stroke}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="2.3" fill="${p.fill}" stroke="${p.accent}" stroke-width="1.5"/><circle cx="16" cy="15" r="2.3" fill="${p.fill}" stroke="${p.accent}" stroke-width="1.5"/>` }
+    // Generate 504 Sylkin Custom Emblems (42 shapes x 12 palettes)
+    const SYLKIN_SHAPES = [
+      { id: 'lynx', cat: 'creatures', label: 'Lynx', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 4l3 5h8l3-5 1 9c0 4.4-3.6 8-8 8s-8-3.6-8-8l1-9Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="13" r="1.2" fill="${p.accent}"/><circle cx="14.5" cy="13" r="1.2" fill="${p.accent}"/></svg>` },
+      { id: 'fox', cat: 'creatures', label: 'Fox', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M4 5l4 4h8l4-4-2 10-6 5-6-5L4 5Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M10 15l2 2 2-2" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+      { id: 'wolf', cat: 'creatures', label: 'Wolf', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 3l3 5h6l3-5 2 8-4 7-4 3-4-3-4-7 2-8Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
+      { id: 'owl', cat: 'creatures', label: 'Owl', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="12" height="15" rx="6" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="11" r="1.6" stroke="${p.accent}" stroke-width="1.4"/><circle cx="14.5" cy="11" r="1.6" stroke="${p.accent}" stroke-width="1.4"/></svg>` },
+      { id: 'paw', cat: 'creatures', label: 'Paw', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="4" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="7" cy="9" r="1.6" fill="${p.accent}"/><circle cx="10.5" cy="6.5" r="1.6" fill="${p.accent}"/><circle cx="14" cy="6.5" r="1.6" fill="${p.accent}"/><circle cx="17" cy="9" r="1.6" fill="${p.accent}"/></svg>` },
+      { id: 'wing', cat: 'creatures', label: 'Wing', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M4 17c4-8 10-12 16-12-2 6-5 10-10 12l-6 0Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
+      { id: 'heart', cat: 'vibes', label: 'Heart', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10Z" fill="${p.fill}" fill-opacity=".32" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
+      { id: 'spark', cat: 'vibes', label: 'Spark', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
+      { id: 'flame', cat: 'vibes', label: 'Flame', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 11-12 0C6 10 8.5 7 12 3Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
+      { id: 'star', cat: 'vibes', label: 'Star', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
+      { id: 'bolt', cat: 'vibes', label: 'Bolt', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
+      { id: 'crown', cat: 'vibes', label: 'Crown', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M3 18L5 7l5 4 2-6 2 6 5-4 2 11H3Z" fill="${p.fill}" fill-opacity=".26" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
+      { id: 'lotus', cat: 'nature', label: 'Lotus', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 4c2.5 3.5 3 7 0 11-3-4-2.5-7.5 0-11ZM5 11c3.5 0 6 2 7 5-4 0-6.5-1.5-7-5Zm14 0c-3.5 0-6 2-7 5 4 0 6.5-1.5 7-5Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.5"/></svg>` },
+      { id: 'leaf', cat: 'nature', label: 'Leaf', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14Z" fill="${p.fill}" fill-opacity=".25" stroke="${p.stroke}" stroke-width="1.8"/><path d="M5 19l8-8" stroke="${p.accent}" stroke-width="1.5"/></svg>` },
+      { id: 'moon', cat: 'nature', label: 'Moon', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M19 14.5A7.5 7.5 0 019.5 5a6 6 0 109.5 9.5Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
+      { id: 'sun', cat: 'nature', label: 'Sun', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+      { id: 'wave', cat: 'nature', label: 'Wave', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M3 13c3-4 6-4 9 0s6 4 9 0" stroke="${p.stroke}" stroke-width="2" stroke-linecap="round"/><path d="M3 17c3-4 6-4 9 0s6 4 9 0" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+      { id: 'cloud', cat: 'nature', label: 'Cloud', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 17h12a4 4 0 000-8 5 5 0 00-9.6-1.4A3.5 3.5 0 006 17Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
+      { id: 'gem', cat: 'sigils', label: 'Gem', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 4h12l4 5-10 11L2 9l4-5Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
+      { id: 'shield', cat: 'sigils', label: 'Shield', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z" fill="${p.fill}" fill-opacity=".25" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
+      { id: 'rune', cat: 'sigils', label: 'Rune', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l6 9-6 9-6-9 6-9Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="${p.accent}"/></svg>` },
+      { id: 'orbit', cat: 'sigils', label: 'Orbit', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" fill="${p.accent}"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
+      { id: 'hex', cat: 'sigils', label: 'Hex', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
+      { id: 'halo', cat: 'sigils', label: 'Halo', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="9" rx="8" ry="3.5" stroke="${p.stroke}" stroke-width="1.9"/><path d="M8 17c1.5 1.5 6.5 1.5 8 0" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/></svg>` },
+      { id: 'smile', cat: 'faces', label: 'Smile', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="${p.accent}"/><circle cx="15" cy="10" r="1.2" fill="${p.accent}"/></svg>` },
+      { id: 'wink', cat: 'faces', label: 'Wink', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5M14 10h2.5" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="${p.accent}"/></svg>` },
+      { id: 'catface', cat: 'faces', label: 'Catface', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 7l3 3h8l3-3 1 9c0 3.3-3.6 5-8 5s-8-1.7-8-5l1-9Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.7"/><circle cx="9.5" cy="13.5" r="1.1" fill="${p.accent}"/><circle cx="14.5" cy="13.5" r="1.1" fill="${p.accent}"/></svg>` },
+      { id: 'sleepy', cat: 'faces', label: 'Sleepy', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.8"/><path d="M7.5 11h3M13.5 11h3M10 15.5h4" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/></svg>` },
+      { id: 'cool', cat: 'faces', label: 'Cool', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M6.5 10h5l-1 2.5h-3L6.5 10Zm6 0h5l-1 2.5h-3l-1-2.5Z" fill="${p.accent}"/></svg>` },
+      { id: 'blush', cat: 'faces', label: 'Blush', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="8" cy="13.5" r="1.4" fill="${p.fill}"/><circle cx="16" cy="13.5" r="1.4" fill="${p.fill}"/><path d="M9.5 15c1 1 4 1 5 0" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+      { id: 'sword', cat: 'items', label: 'Blade', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M18 4l2 2-9 9-2-2 9-9ZM7 13l4 4M5 19l3-3" stroke="${p.stroke}" stroke-width="1.9" stroke-linecap="round"/></svg>` },
+      { id: 'key', cat: 'items', label: 'Key', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="12" r="4" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 12h9M17 12v3M20 12v2" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'note', cat: 'items', label: 'Music', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="7" cy="18" r="2.2" fill="${p.accent}"/><circle cx="17" cy="16" r="2.2" fill="${p.accent}"/></svg>` },
+      { id: 'bell', cat: 'items', label: 'Bell', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 16v-5a6 6 0 1112 0v5l2 2H4l2-2Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
+      { id: 'cup', cat: 'items', label: 'Chalice', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 5h12v4a6 6 0 01-12 0V5ZM12 15v4M8 19h8" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
+      { id: 'orb', cat: 'items', label: 'Orb', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="${p.fill}" fill-opacity=".26" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="9.5" r="1.8" fill="${p.accent}"/></svg>` },
+      { id: 'diamond', cat: 'sigils', label: 'Shard', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 2l7 10-7 10-7-10 7-10Z" fill="${p.fill}" fill-opacity=".26" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
+      { id: 'plus', cat: 'sigils', label: 'Nova', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="${p.stroke}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="${p.accent}"/></svg>` },
+      { id: 'eye', cat: 'sigils', label: 'Sight', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="${p.accent}"/></svg>` },
+      { id: 'rose', cat: 'nature', label: 'Bloom', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="4" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.6"/><path d="M12 13v8M12 17l3-2" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/></svg>` },
+      { id: 'snow', cat: 'nature', label: 'Frost', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'infinity', cat: 'vibes', label: 'Loop', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M18.5 12c0 2-1.5 3.5-3.5 3.5-2.5 0-4-3.5-6-3.5S5.5 10 5.5 12 7 15.5 9 15.5c2 0 3.5-3.5 6-3.5s3.5-2 3.5 0Z" stroke="${p.stroke}" stroke-width="1.8"/></svg>` }
     ];
 
     const SYLKIN_EMBLEMS = {};
     const SYLKIN_CATEGORIES = {
       all: { label: 'All (504)', codes: [] },
       creatures: { label: 'Creatures', codes: [] },
-      celestial: { label: 'Celestial', codes: [] },
-      botanical: { label: 'Botanical', codes: [] },
-      gems: { label: 'Gems & Relics', codes: [] },
-      moods: { label: 'Moods', codes: [] },
-      runes: { label: 'Runes', codes: [] }
+      vibes: { label: 'Vibes', codes: [] },
+      nature: { label: 'Nature', codes: [] },
+      sigils: { label: 'Sigils', codes: [] },
+      faces: { label: 'Faces', codes: [] },
+      items: { label: 'Items', codes: [] }
     };
 
-    for (const motif of SYLKIN_MOTIFS) {
+    for (const shape of SYLKIN_SHAPES) {
       for (const pal of SYLKIN_PALETTES) {
-        const code = `:sylkin_${motif.id}_${pal.name}:`;
-        const label = `${motif.label} (${pal.name})`;
+        const code = `:sylkin_${shape.id}_${pal.name}:`;
         SYLKIN_EMBLEMS[code] = {
-          label,
-          category: motif.cat,
-          svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none">${motif.draw(pal)}</svg>`
+          code,
+          cat: shape.cat,
+          label: `${shape.label} (${pal.name})`,
+          svg: shape.svg(pal)
         };
         SYLKIN_CATEGORIES.all.codes.push(code);
-        SYLKIN_CATEGORIES[motif.cat].codes.push(code);
+        if (SYLKIN_CATEGORIES[shape.cat]) SYLKIN_CATEGORIES[shape.cat].codes.push(code);
       }
     }
 
@@ -1374,29 +1376,73 @@
       ':sylkin_lotus_cyan:'
     ];
 
-    // Web Audio API Two-Tone Notification Chime
+    // Lush, Crystalline Web Audio API Notification Chime ("Glass Sparkle Pluck")
     let audioCtx = null;
-    function playNotificationChime() {
-      if (!state.notifSoundEnabled) return;
+    function unlockAudioContext() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+    window.addEventListener('pointerdown', unlockAudioContext, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudioContext, { once: true, passive: true });
+
+    function playNotificationChime(kind = 'dm') {
+      if (!state.notifSoundEnabled) return;
+      try {
+        unlockAudioContext();
         const now = audioCtx.currentTime;
-        const notes = [587.33, 880.0]; // Soft D5 -> A5 chime
+
+        const masterFilter = audioCtx.createBiquadFilter();
+        masterFilter.type = 'lowpass';
+        masterFilter.frequency.setValueAtTime(4200, now);
+        masterFilter.connect(audioCtx.destination);
+
+        // Warm crystalline triad for DMs (B5 -> F#6 -> B6) vs. gentle shimmer for mentions (C6 -> E6 -> G6)
+        const notes = kind === 'dm'
+          ? [987.77, 1479.98, 1975.53]
+          : [1046.50, 1318.51, 1567.98];
+
         notes.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.11);
-          gain.gain.setValueAtTime(0.0001, now + i * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.11 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.35);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.11);
-          osc.stop(now + i * 0.11 + 0.38);
+          const start = now + i * 0.068;
+          const dur = i === notes.length - 1 ? 0.72 : 0.48;
+
+          const oscSine = audioCtx.createOscillator();
+          const gainSine = audioCtx.createGain();
+          oscSine.type = 'sine';
+          oscSine.frequency.setValueAtTime(freq, start);
+          gainSine.gain.setValueAtTime(0.0001, start);
+          gainSine.gain.linearRampToValueAtTime(i === 2 ? 0.11 : 0.09, start + 0.008);
+          gainSine.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          oscSine.connect(gainSine);
+          gainSine.connect(masterFilter);
+          oscSine.start(start);
+          oscSine.stop(start + dur + 0.05);
+
+          const oscTri = audioCtx.createOscillator();
+          const gainTri = audioCtx.createGain();
+          oscTri.type = 'triangle';
+          oscTri.frequency.setValueAtTime(freq * 2, start);
+          gainTri.gain.setValueAtTime(0.0001, start);
+          gainTri.gain.linearRampToValueAtTime(0.022, start + 0.006);
+          gainTri.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.65);
+          oscTri.connect(gainTri);
+          gainTri.connect(masterFilter);
+          oscTri.start(start);
+          oscTri.stop(start + dur);
         });
       } catch (e) {}
+    }
+
+    function markRoomAsRead(roomId) {
+      if (!roomId) return;
+      state.lastReadRoomTimestamps[roomId] = Date.now();
+      try {
+        localStorage.setItem('sylkin_last_read', JSON.stringify(state.lastReadRoomTimestamps));
+      } catch (e) {}
+      const before = state.inboxItems.length;
+      state.inboxItems = state.inboxItems.filter(item => item.roomId !== roomId);
+      if (state.inboxItems.length !== before) renderInbox();
     }
 
     // Compact Non-Stacking Toast (max 2 toasts)
@@ -1674,7 +1720,7 @@
         badge.classList.remove('hidden');
         badge.textContent = String(state.inboxItems.length);
         listEl.innerHTML = state.inboxItems.map(item => `
-          <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border space-y-1">
+          <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border space-y-1 cursor-pointer hover:border-syl-mint/60 transition" data-inbox-room="${escapeHtml(item.roomId || '')}">
             <div class="flex items-center justify-between">
               <span class="font-bold text-white">${escapeHtml(item.authorName)}</span>
               <span class="text-[10px] text-syl-mint uppercase font-bold">${escapeHtml(item.kind)}</span>
@@ -1682,6 +1728,13 @@
             <p class="text-zinc-300 truncate">${escapeHtml(item.text)}</p>
           </div>
         `).join('');
+        listEl.querySelectorAll('[data-inbox-room]').forEach(el => {
+          el.addEventListener('click', () => {
+            const rid = el.dataset.inboxRoom;
+            if (rid) markRoomAsRead(rid);
+            document.getElementById('inbox-popover').classList.add('hidden');
+          });
+        });
       } else {
         badge.classList.add('hidden');
         listEl.innerHTML = `<p class="py-4 text-center text-zinc-500">No mentions or new DMs yet.</p>`;
@@ -1753,6 +1806,7 @@
           state.initialMessagesLoaded = true;
         } else {
           const myName = (state.profile?.displayName || '').toLowerCase();
+          const activeRoom = getActiveRoomId();
           allMsgs.forEach(m => {
             if (!state.seenMessageIds.has(m.id)) {
               state.seenMessageIds.add(m.id);
@@ -1761,14 +1815,22 @@
                 const textLower = (m.text || '').toLowerCase();
                 const isMention = myName && (textLower.includes(`@${myName}`) || textLower.includes('@everyone'));
                 if (isDmForMe || isMention) {
-                  playNotificationChime();
-                  state.inboxItems.unshift({
-                    authorName: m.authorName || 'Member',
-                    kind: isDmForMe ? 'DM' : 'Mention',
-                    text: m.text || ''
-                  });
-                  state.inboxItems = state.inboxItems.slice(0, 20);
-                  renderInbox();
+                  playNotificationChime(isDmForMe ? 'dm' : 'mention');
+                  if (m.roomId === activeRoom) {
+                    markRoomAsRead(activeRoom);
+                  } else {
+                    const lastRead = state.lastReadRoomTimestamps[m.roomId] || 0;
+                    if ((m.createdAt || Date.now()) > lastRead) {
+                      state.inboxItems.unshift({
+                        roomId: m.roomId,
+                        authorName: m.authorName || 'Member',
+                        kind: isDmForMe ? 'DM' : 'Mention',
+                        text: m.text || ''
+                      });
+                      state.inboxItems = state.inboxItems.slice(0, 20);
+                      renderInbox();
+                    }
+                  }
                 }
               }
             }
@@ -1798,6 +1860,7 @@
       if (!db || !state.user) return;
       if (state.unsubTyping) state.unsubTyping();
       const roomId = getActiveRoomId();
+      markRoomAsRead(roomId);
 
       state.messages = state.allMessages.filter(m => m.roomId === roomId);
       renderMessages();
@@ -2874,6 +2937,13 @@
         document.getElementById('inbox-popover').classList.add('hidden');
       });
       document.getElementById('btn-clear-inbox').addEventListener('click', () => {
+        const now = Date.now();
+        state.inboxItems.forEach(item => {
+          if (item.roomId) state.lastReadRoomTimestamps[item.roomId] = now;
+        });
+        try {
+          localStorage.setItem('sylkin_last_read', JSON.stringify(state.lastReadRoomTimestamps));
+        } catch (e) {}
         state.inboxItems = [];
         renderInbox();
       });
@@ -3181,8 +3251,8 @@
         state.notifSoundEnabled = e.target.checked;
       });
       document.getElementById('btn-test-sound').addEventListener('click', () => {
-        playNotificationChime();
-        showToast('Played notification chime', 'info', true);
+        playNotificationChime('dm');
+        showToast('Played glass sparkle chime', 'info', true);
       });
 
       document.querySelectorAll('.uset-tab-btn').forEach(btn => {
@@ -3366,4 +3436,3 @@
   </script>
 </body>
 </html>
-```
