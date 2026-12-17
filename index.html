@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -148,6 +149,39 @@
     .reduce-motion * {
       animation: none !important;
       transition: none !important;
+    }
+
+    @keyframes catTrotBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      25% { transform: translateY(-2.5px) rotate(1deg); }
+      50% { transform: translateY(0px) rotate(-1deg); }
+      75% { transform: translateY(-2.5px) rotate(2deg); }
+    }
+    @keyframes catFrameCycle {
+      0%, 16.65% { opacity: 1; }
+      16.66%, 100% { opacity: 0; }
+    }
+    @keyframes spinRingSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .cat-trot {
+      animation: catTrotBob 0.55s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .cat-run-frame {
+      opacity: 0;
+      animation: catFrameCycle 0.66s steps(1, end) infinite;
+    }
+    .cat-run-f1 { animation-delay: 0s; }
+    .cat-run-f2 { animation-delay: 0.11s; }
+    .cat-run-f3 { animation-delay: 0.22s; }
+    .cat-run-f4 { animation-delay: 0.33s; }
+    .cat-run-f5 { animation-delay: 0.44s; }
+    .cat-run-f6 { animation-delay: 0.55s; }
+    .wip-ring-spin {
+      animation: spinRingSlow 2.2s linear infinite;
+      transform-origin: center;
     }
 
     .discord-reply-spine {
@@ -647,74 +681,140 @@
       <div class="p-5 bg-gradient-to-r from-emerald-950/50 via-syl-sidebar to-cyan-950/40 border-b border-syl-border flex items-start justify-between gap-3">
         <div>
           <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-syl-void border border-syl-border text-[10px] font-mono text-syl-mint mb-1.5">
-            <span>https://sylkin.cfd/partners</span>
+            <span id="partners-modal-url-pill">https://sylkin.cfd/partners</span>
           </div>
-          <h3 class="text-lg font-bold text-white">Our Partners</h3>
-          <p class="text-xs text-zinc-400 mt-0.5">Trusted communities, creators, and realms connected with Sylkin Paradise.</p>
+          <h3 id="partners-modal-heading" class="text-lg font-bold text-white">Our Partners</h3>
         </div>
         <button id="btn-close-partners-modal" type="button" class="w-8 h-8 rounded-lg bg-syl-elevated hover:bg-syl-hover text-zinc-300 hover:text-white flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[65dvh] overflow-y-auto">
-        <!-- Partner 1: Lofi (Mintfey) -> https://sylkin.cfd/lofi -->
-        <div class="group p-3.5 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-syl-mint/60 transition flex flex-col justify-between gap-2.5">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <a href="https://sylkin.cfd/lofi" data-partner-route="lofi"
-                class="text-sm font-bold text-white hover:text-syl-mint underline-offset-2 hover:underline transition">
-                Lofi
-              </a>
-              <span class="px-2 py-0.5 rounded bg-syl-mintDim text-syl-mint text-[10px] font-mono font-bold">Mintfey</span>
-            </div>
-            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Ambient beats, cozy aesthetics, and late-night creative sanctuary vibes.</p>
-          </div>
-          <div class="flex items-center justify-between text-[11px] font-mono text-syl-mint pt-1 border-t border-syl-border/60">
-            <a href="https://sylkin.cfd/lofi" data-partner-route="lofi" class="truncate hover:underline">sylkin.cfd/lofi</a>
-            <a href="https://www.mintfey.com" target="_blank" rel="noopener noreferrer" class="hover:underline">mintfey.com ↗</a>
-          </div>
+      <!-- Minimal Partner List: Only Sponsor Name Embedded Links -->
+      <div id="partners-list-grid" class="p-5 flex flex-col gap-3">
+        <a href="https://Sylkin.cfd/LoFi/" data-partner-route="lofi"
+          class="w-full px-5 py-4 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-syl-mint/60 transition flex items-center justify-between text-base font-bold text-white hover:text-syl-mint">
+          <span>LoFi</span>
+          <span class="text-xs font-mono text-syl-mint">↗</span>
+        </a>
+
+        <a href="https://Sylkin.cfd/BlueStabbas/" data-partner-route="bluestabbas"
+          class="w-full px-5 py-4 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-cyan-400/60 transition flex items-center justify-between text-base font-bold text-white hover:text-cyan-300">
+          <span>Blues Tabbas</span>
+          <span class="text-xs font-mono text-cyan-300">↗</span>
+        </a>
+      </div>
+
+      <!-- Dedicated Partner Detail View (LoFi Gemini-style AI Assistant OR Blues Tabbas WIP) -->
+      <div id="partner-detail-view" class="hidden p-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <button id="btn-back-to-all-partners" type="button"
+            class="px-2.5 py-1 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-zinc-200 transition">
+            ← Our Partners
+          </button>
+          <span id="partner-detail-url" class="text-[11px] font-mono text-zinc-400 truncate"></span>
         </div>
 
-        <!-- Partner 2: Blues Tabbas -> https://sylkin.cfd/bluestabbas -->
-        <div class="group p-3.5 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-cyan-400/60 transition flex flex-col justify-between gap-2.5">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <a href="https://sylkin.cfd/bluestabbas" data-partner-route="bluestabbas"
-                class="text-sm font-bold text-white hover:text-cyan-300 underline-offset-2 hover:underline transition">
-                Blues Tabbas
-              </a>
-              <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-mono font-bold">Guild</span>
+        <!-- LoFi: Gemini-style AI Assistant -->
+        <div id="partner-lofi-ai-view" class="hidden flex flex-col gap-3">
+          <div class="flex items-center gap-2.5 pb-3 border-b border-syl-border">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-syl-mint/30 via-cyan-400/20 to-violet-500/30 border border-syl-mint/50 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-syl-mint" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2c.6 4.6 5.4 9.4 10 10-4.6.6-9.4 5.4-10 10-.6-4.6-5.4-9.4-10-10 4.6-.6 9.4-5.4 10-10Z"/>
+              </svg>
             </div>
-            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Blue-tabby feline collective, chill hangouts, and community lore.</p>
+            <div>
+              <h4 class="text-base font-bold text-white leading-tight">LoFi</h4>
+              <p class="text-[11px] text-syl-muted">AI Assistant</p>
+            </div>
           </div>
-          <div class="flex items-center justify-between text-[11px] font-mono text-cyan-300 pt-1 border-t border-syl-border/60">
-            <a href="https://sylkin.cfd/bluestabbas" data-partner-route="bluestabbas" class="truncate hover:underline">sylkin.cfd/bluestabbas</a>
-            <a href="https://www.Bluestabbas.org" target="_blank" rel="noopener noreferrer" class="hover:underline">Bluestabbas.org ↗</a>
+
+          <div id="lofi-ai-messages" class="h-60 overflow-y-auto space-y-2.5 pr-1 text-sm">
+            <div class="p-3 rounded-xl bg-syl-void border border-syl-border text-zinc-200 leading-relaxed">
+              Hey! I'm <span class="text-syl-mint font-semibold">LoFi</span>, your AI assistant. Ask me anything—brainstorming, writing, code, or cozy late-night ideas.
+            </div>
+          </div>
+
+          <form id="lofi-ai-form" class="flex items-end gap-2 bg-syl-void border border-syl-border focus-within:border-syl-mint/60 rounded-xl px-3 py-2 transition">
+            <textarea id="lofi-ai-input" rows="1" placeholder="Ask LoFi..."
+              class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-24 py-1 leading-snug min-w-0"></textarea>
+            <button id="lofi-ai-send-btn" type="submit"
+              class="p-2 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black font-bold transition shrink-0" title="Send">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Blues Tabbas: Work In Progress with Trotting Cat Silhouette on Loading Circle -->
+        <div id="partner-bluestabbas-wip-view" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-4">
+        <!-- Blues Tabbas: Work In Progress with Running Cat Frame Animation on Loading Circle -->
+        <div id="partner-bluestabbas-wip-view" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-4">
+          <div class="relative w-40 h-40 flex items-center justify-center">
+            <!-- Rotating Loading Circle -->
+            <svg class="w-40 h-40 wip-ring-spin absolute inset-0" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="46" stroke="#262832" stroke-width="4" />
+              <path d="M60 14a46 46 0 0 1 40.5 24" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" />
+            </svg>
+            <!-- Frame-by-Frame Running Cat Silhouette -->
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-12 pointer-events-none">
+              <svg class="w-24 h-12 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]" viewBox="0 0 100 50" fill="currentColor" aria-label="Running cat silhouette">
+                <!-- Frame 1: Reach / Arch -->
+                <path class="cat-run-frame cat-run-f1" d="M12 31 C18 28 24 22 30 18 C38 14 48 16 56 21 C63 23 70 22 75 19 L77 14 L80 19 C83 20 84 24 81 26 L77 27 C79 30 85 33 90 35 C91 36 90 38 87 37 C81 36 74 33 70 29 C65 30 61 29 58 27 C55 32 58 36 60 39 C61 41 59 42 57 40 C53 36 50 31 50 26 C44 25 38 25 33 27 C29 31 28 36 30 39 C31 41 29 42 26 40 C22 36 22 31 25 27 C20 30 15 33 10 34 C9 34 9 32 12 31 Z"/>
+                <!-- Frame 2: Mid-gather / Crouch -->
+                <path class="cat-run-frame cat-run-f2" d="M14 33 C20 30 26 24 31 19 C39 14 50 14 58 19 C64 21 71 21 76 19 L79 14 L82 19 C85 21 85 25 82 27 L77 28 C76 32 78 36 81 39 C82 41 79 42 77 40 C73 37 71 33 70 29 C64 29 58 29 53 28 C48 31 45 35 45 39 C45 41 42 41 41 38 C40 34 42 29 46 26 C40 25 35 26 31 29 C28 32 29 36 32 39 C34 41 31 42 29 40 C24 36 23 32 25 28 C20 31 16 34 11 35 C10 35 10 33 14 33 Z"/>
+                <!-- Frame 3: Tight Coiled Crouch -->
+                <path class="cat-run-frame cat-run-f3" d="M16 34 C22 31 28 24 34 18 C43 13 55 15 62 21 C68 22 75 21 80 18 L83 14 L85 19 C88 21 88 25 84 27 L79 29 C74 32 69 34 65 37 C63 38 61 36 63 34 C65 32 66 30 64 29 C58 29 52 29 46 31 C45 34 47 36 51 37 C53 38 52 40 49 40 C43 40 38 38 36 34 C32 33 28 31 24 33 C20 35 16 37 12 37 C11 37 11 35 16 34 Z"/>
+                <!-- Frame 4: Launch / Push-off -->
+                <path class="cat-run-frame cat-run-f4" d="M8 31 C16 31 24 27 32 22 C41 16 51 17 59 20 C66 20 73 18 79 14 L83 10 L85 15 C89 17 89 21 86 24 L80 26 C77 30 74 33 69 34 C66 34 66 31 68 30 C70 29 72 28 71 27 C65 27 59 28 53 29 C47 32 42 35 39 39 C37 41 34 40 35 37 C36 34 39 31 41 29 C35 28 29 29 24 31 C19 33 13 35 7 34 C5 34 5 31 8 31 Z"/>
+                <!-- Frame 5: Full Stretch Leap -->
+                <path class="cat-run-frame cat-run-f5" d="M4 33 C12 28 21 22 30 19 C42 15 56 16 68 18 C74 18 80 16 84 14 L88 10 L89 16 C92 18 92 22 88 24 L82 26 C78 29 75 33 72 36 C70 37 68 36 69 33 C70 31 71 29 69 27 C60 27 50 28 40 30 C32 32 24 36 16 40 C13 41 11 39 14 37 C17 34 21 31 24 29 C18 31 12 34 6 36 C4 37 3 34 4 33 Z"/>
+                <!-- Frame 6: Landing Reach -->
+                <path class="cat-run-frame cat-run-f6" d="M8 34 C14 27 22 20 32 18 C43 16 54 19 64 23 C70 24 76 23 81 20 L84 15 L86 20 C90 22 90 26 86 28 L81 30 C83 33 88 35 93 36 C95 37 94 39 91 39 C84 39 77 36 73 32 C68 32 63 31 59 30 C56 34 59 38 62 40 C63 42 61 43 58 41 C54 38 51 34 50 29 C43 28 36 28 30 30 C25 33 23 37 25 40 C26 42 23 42 21 40 C18 37 18 32 21 29 C17 32 13 35 9 37 C7 38 6 35 8 34 Z"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-xl font-bold text-white tracking-tight">Work In progress</h4>
+            <p class="text-xs text-zinc-400 mt-1">Blues Tabbas squishy site is on the way.</p>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- Dedicated Partner Detail View (shown when visiting /lofi, /LoFi, or /bluestabbas) -->
-      <div id="partner-detail-view" class="hidden px-5 pb-5">
-        <div class="p-4 rounded-xl bg-syl-void border border-syl-mint/50 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div id="partner-detail-badge" class="text-[10px] font-mono uppercase font-bold text-syl-mint">Partner Spotlight</div>
-              <h4 id="partner-detail-title" class="text-base font-bold text-white mt-0.5">Lofi</h4>
-            </div>
-            <button id="btn-back-to-all-partners" type="button"
-              class="px-2.5 py-1 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-zinc-200 transition">
-              ← All Partners
-            </button>
-          </div>
-          <p id="partner-detail-desc" class="text-xs text-zinc-300 leading-relaxed"></p>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-syl-border/70 text-xs font-mono">
-            <span id="partner-detail-url" class="text-zinc-400"></span>
-            <a id="partner-detail-external-link" href="https://www.mintfey.com" target="_blank" rel="noopener noreferrer"
-              class="px-3 py-1.5 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black font-sans font-bold transition">
-              Visit Official Site ↗
-            </a>
-          </div>
-        </div>
+  <!-- MODAL: TERMS OF SERVICE -->
+  <div id="terms-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Terms of Service</h3>
+        <button data-close-modal="terms-modal" class="text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">Be respectful in Sylkin Paradise realms, keep conversations safe and welcoming, and avoid spamming or sharing harmful content.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: PRIVACY POLICY -->
+  <div id="privacy-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Privacy Policy</h3>
+        <button data-close-modal="privacy-modal" class="text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">Sylkin stores only your profile settings, realms, and messages in Firebase Firestore to provide real-time chat. You can update or reset your profile at any time.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: SERVER BOOSTS -->
+  <div id="boosts-modal" class="fixed inset-0 z-[70] bg-black/80 hidden items-center justify-center p-4">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Server Boosts</h3>
+        <button data-close-modal="boosts-modal" class="text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-syl-void border border-fuchsia-500/40 space-y-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-400">Level 3 Unlocked</div>
+        <div class="text-sm font-bold text-white">Sylkin Sanctuary Perks</div>
+        <p class="text-xs text-zinc-400">504 custom emblems, animated name styles, and crisp voice channels enabled.</p>
       </div>
     </div>
   </div>
@@ -1489,6 +1589,71 @@
           oscTri.stop(start + dur);
         });
       } catch (e) {}
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function renderReplyBar() {
+      const bar = document.getElementById('reply-preview-bar');
+      if (!state.replyTo) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('reply-target-author').textContent = state.replyTo.authorName || 'User';
+      document.getElementById('reply-target-snippet').textContent = state.replyTo.text || '';
+    }
+
+    function renderTypingIndicator() {
+      const wrap = document.getElementById('typing-indicator-content');
+      const namesEl = document.getElementById('typing-names');
+      if (!state.typingUsers.length) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+      namesEl.textContent = state.typingUsers.join(', ');
+    }
+
+    async function sendChatMessageText(text) {
+      if (!db || !state.user || !state.profile) return;
+      const roomId = getActiveRoomId();
+      try {
+        await addDoc(pubCol('sylkin_messages'), {
+          roomId,
+          text,
+          authorId: state.user.uid,
+          authorName: state.profile.displayName || 'Member',
+          authorColor: state.profile.avatarColor || '#00e58f',
+          authorAvatarUrl: state.profile.avatarUrl || '',
+          authorFont: state.profile.nameFont || 'font-sylkin-sans',
+          authorNameColor: state.profile.nameColor || '#ffffff',
+          authorShiny: Boolean(state.profile.nameShiny),
+          authorShifting: Boolean(state.profile.nameShifting),
+          replyTo: state.replyTo || null,
+          reactions: {},
+          pinned: false,
+          createdAt: Date.now()
+        });
+        state.replyTo = null;
+        renderReplyBar();
+      } catch (err) {
+        showToast('Could not send message', 'error');
+      }
     }
 
     function markRoomAsRead(roomId) {
@@ -2544,61 +2709,81 @@
 
     async function toggleReaction(msgId, code) {
       if (!db || !state.user || !SYLKIN_EMBLEMS[code]) return;
-    // Partners route helper supporting /partners, /lofi, /LoFi, /bluestabbas and #hash fallback safely
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      const reactions = { ...(msg.reactions || {}) };
+      const users = Array.isArray(reactions[code]) ? [...reactions[code]] : [];
+      const idx = users.indexOf(state.user.uid);
+      if (idx >= 0) users.splice(idx, 1);
+      else users.push(state.user.uid);
+      if (users.length > 0) reactions[code] = users;
+      else delete reactions[code];
+      try {
+        await updateDoc(pubDoc('sylkin_messages', msgId), { reactions });
+      } catch (err) {}
+    }
+
+    // Partners route helper supporting /partners, /LoFi/, /BlueStabbas/ and #hash fallback safely
     const PARTNER_PROFILES = {
       lofi: {
         key: 'lofi',
-        name: 'Lofi',
-        badge: 'Mintfey · Lofi Partner',
-        desc: 'Ambient beats, cozy aesthetics, and late-night creative sanctuary vibes powered by Mintfey.',
-        sylkinUrl: 'https://sylkin.cfd/lofi',
-        externalUrl: 'https://www.mintfey.com',
-        externalLabel: 'Open mintfey.com ↗'
+        name: 'LoFi',
+        sylkinUrl: 'https://Sylkin.cfd/LoFi/'
       },
       bluestabbas: {
         key: 'bluestabbas',
         name: 'Blues Tabbas',
-        badge: 'Blues Tabbas Guild Partner',
-        desc: 'Blue-tabby feline collective, chill hangouts, and community lore across Sylkin Paradise.',
-        sylkinUrl: 'https://sylkin.cfd/bluestabbas',
-        externalUrl: 'https://www.Bluestabbas.org',
-        externalLabel: 'Open Bluestabbas.org ↗'
+        sylkinUrl: 'https://Sylkin.cfd/BlueStabbas/'
       }
     };
 
     function parsePartnerRouteFromLocation() {
       const pathLower = (window.location.pathname || '').toLowerCase();
       const hashLower = (window.location.hash || '').toLowerCase();
-      if (pathLower.endsWith('/lofi') || hashLower === '#lofi' || hashLower === '#/lofi') {
+      if (pathLower.includes('/lofi') || hashLower === '#lofi' || hashLower === '#/lofi') {
         return { open: true, partner: 'lofi' };
       }
-      if (pathLower.endsWith('/bluestabbas') || hashLower === '#bluestabbas' || hashLower === '#/bluestabbas') {
+      if (pathLower.includes('/bluestabbas') || hashLower === '#bluestabbas' || hashLower === '#/bluestabbas') {
         return { open: true, partner: 'bluestabbas' };
       }
-      if (pathLower.endsWith('/partners') || hashLower === '#partners' || hashLower === '#/partners') {
+      if (pathLower.includes('/partners') || hashLower === '#partners' || hashLower === '#/partners') {
         return { open: true, partner: null };
       }
       return { open: false, partner: null };
     }
 
     function setPartnerDetailView(partnerKey) {
-      const gridEl = document.querySelector('#partners-modal .grid');
+      const listEl = document.getElementById('partners-list-grid');
       const detailEl = document.getElementById('partner-detail-view');
+      const lofiView = document.getElementById('partner-lofi-ai-view');
+      const tabbasView = document.getElementById('partner-bluestabbas-wip-view');
+      const headingEl = document.getElementById('partners-modal-heading');
+      const urlPill = document.getElementById('partners-modal-url-pill');
+
       const profile = partnerKey ? PARTNER_PROFILES[partnerKey] : null;
       if (!profile) {
-        gridEl?.classList.remove('hidden');
+        listEl?.classList.remove('hidden');
         detailEl?.classList.add('hidden');
+        lofiView?.classList.add('hidden');
+        tabbasView?.classList.add('hidden');
+        if (headingEl) headingEl.textContent = 'Our Partners';
+        if (urlPill) urlPill.textContent = 'https://sylkin.cfd/partners';
         return;
       }
-      gridEl?.classList.add('hidden');
+
+      listEl?.classList.add('hidden');
       detailEl?.classList.remove('hidden');
-      document.getElementById('partner-detail-badge').textContent = profile.badge;
-      document.getElementById('partner-detail-title').textContent = profile.name;
-      document.getElementById('partner-detail-desc').textContent = profile.desc;
+      if (headingEl) headingEl.textContent = profile.name;
+      if (urlPill) urlPill.textContent = profile.sylkinUrl;
       document.getElementById('partner-detail-url').textContent = profile.sylkinUrl;
-      const extLink = document.getElementById('partner-detail-external-link');
-      extLink.href = profile.externalUrl;
-      extLink.textContent = profile.externalLabel;
+
+      if (partnerKey === 'lofi') {
+        lofiView?.classList.remove('hidden');
+        tabbasView?.classList.add('hidden');
+      } else {
+        lofiView?.classList.add('hidden');
+        tabbasView?.classList.remove('hidden');
+      }
     }
 
     function navigatePartnerRoute(targetPath, partnerKey) {
@@ -2620,9 +2805,9 @@
       openModal('partners-modal');
       if (updateUrl) {
         const targetPath = partnerKey === 'lofi'
-          ? '/lofi'
+          ? '/LoFi/'
           : partnerKey === 'bluestabbas'
-            ? '/bluestabbas'
+            ? '/BlueStabbas/'
             : '/partners';
         try {
           if (window.location.hostname === 'sylkin.cfd' || window.location.pathname.endsWith('/')) {
@@ -2642,7 +2827,7 @@
       if (restoreUrl) {
         try {
           const p = (window.location.pathname || '').toLowerCase();
-          if (p.endsWith('/partners') || p.endsWith('/lofi') || p.endsWith('/bluestabbas')) {
+          if (p.includes('/partners') || p.includes('/lofi') || p.includes('/bluestabbas')) {
             history.pushState({ view: 'home' }, '', '/');
           } else if (['#partners', '#lofi', '#bluestabbas'].includes((window.location.hash || '').toLowerCase())) {
             history.replaceState({ view: 'home' }, '', '#');
@@ -2801,6 +2986,23 @@
             ${u.uid === srv.ownerId ? '<span class="px-1.5 py-0.5 rounded bg-syl-mintDim text-syl-mint text-[10px] font-bold">Owner</span>' : ''}
           </div>
           ${isOwner && u.uid !== srv.ownerId ? `<button data-kick-uid="${u.uid}" class="text-rose-400 hover:text-rose-300 font-bold">Remove</button>` : ''}
+        </div>
+      `).join('');
+
+      rMemList.querySelectorAll('[data-kick-uid]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!isOwner) return;
+          const updated = (srv.members || []).filter(id => id !== btn.dataset.kickUid);
+          await updateDoc(pubDoc('sylkin_servers', srv.id), { members: updated });
+          openRealmSettingsModal();
+          showToast('Member removed');
+        });
+      });
+
+      openModal('realm-settings-modal');
+    }
+
+    function setupUIEvents() {
       // Footer modal triggers & partner links
       document.getElementById('btn-open-partners').addEventListener('click', () => openPartnersView(true, null));
       document.getElementById('btn-close-partners-modal').addEventListener('click', () => closePartnersView(true));
@@ -2808,16 +3010,63 @@
       document.querySelectorAll('[data-partner-route]').forEach(link => {
         link.addEventListener('click', (e) => {
           const key = link.dataset.partnerRoute;
-          const targetPath = key === 'lofi' ? '/lofi' : '/bluestabbas';
-          if (window.location.hostname === 'sylkin.cfd') {
-            e.preventDefault();
-            window.location.href = `https://sylkin.cfd${targetPath}`;
-          } else {
-            e.preventDefault();
-            navigatePartnerRoute(targetPath, key);
-          }
+          const targetPath = key === 'lofi' ? '/LoFi/' : '/BlueStabbas/';
+          e.preventDefault();
+          navigatePartnerRoute(targetPath, key);
         });
       });
+
+      // LoFi Gemini-style AI Assistant submission
+      const lofiAiForm = document.getElementById('lofi-ai-form');
+      const lofiAiInput = document.getElementById('lofi-ai-input');
+      const lofiAiMessages = document.getElementById('lofi-ai-messages');
+      if (lofiAiForm && lofiAiInput && lofiAiMessages) {
+        lofiAiInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            lofiAiForm.requestSubmit();
+          }
+        });
+        lofiAiForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const prompt = lofiAiInput.value.trim();
+          if (!prompt) return;
+          lofiAiInput.value = '';
+
+          const userBubble = document.createElement('div');
+          userBubble.className = 'p-3 rounded-xl bg-syl-elevated border border-syl-border text-white ml-8 leading-relaxed';
+          userBubble.textContent = prompt;
+          lofiAiMessages.appendChild(userBubble);
+
+          const botBubble = document.createElement('div');
+          botBubble.className = 'p-3 rounded-xl bg-syl-void border border-syl-border text-zinc-300 mr-8 leading-relaxed';
+          botBubble.textContent = 'LoFi is thinking...';
+          lofiAiMessages.appendChild(botBubble);
+          lofiAiMessages.scrollTop = lofiAiMessages.scrollHeight;
+
+          try {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: {
+                  parts: [{ text: "You are LoFi, a helpful, concise, and cozy Gemini-style AI assistant inside Sylkin." }]
+                }
+              })
+            });
+            const result = await response.json();
+            const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text || "I didn't catch that—try asking again!";
+            botBubble.textContent = reply;
+          } catch (err) {
+            botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
+          }
+          lofiAiMessages.scrollTop = lofiAiMessages.scrollHeight;
+        });
+      }
+
       document.getElementById('btn-open-terms').addEventListener('click', () => openModal('terms-modal'));
       document.getElementById('btn-open-privacy').addEventListener('click', () => openModal('privacy-modal'));
 
@@ -3540,3 +3789,4 @@
   </script>
 </body>
 </html>
+```
