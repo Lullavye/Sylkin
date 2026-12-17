@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Sylkin</title>
+  <title>Sylkin — Paradise</title>
   <!-- Browser Favicon: Minimal Sitting Cat Silhouette -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath fill='%2300e58f' d='M22 10l6 8c1.5-.4 3.2-.6 5-.6 1.8 0 3.5.2 5 .6l6-8c.8-1 2.4-.5 2.4.8v10.4c2.4 2.8 3.6 6.2 3.6 9.8 0 6.8-3.8 11.4-7.4 14.2 1.8 1.4 3.4 3.2 4.6 5.4H18.8c1.2-2.2 2.8-4 4.6-5.4-3.6-2.8-7.4-7.4-7.4-14.2 0-3.6 1.2-7 3.6-9.8V10.8c0-1.3 1.6-1.8 2.4-.8z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -162,15 +163,15 @@
       flex-shrink: 0;
     }
 
-    .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .safe-pb { padding-bottom: max(0.35rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
-<body class="flex flex-col select-none">
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden select-none bg-syl-void text-syl-text">
   <!-- Non-stacking Toast Container (max 2 compact toasts) -->
   <div id="toast-container" class="fixed top-3 right-3 z-[180] flex flex-col gap-1.5 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
   <!-- AUTHENTICATION SCREEN -->
-  <div id="auth-screen" class="fixed inset-0 z-50 bg-syl-void paradise-stage flex items-center justify-center p-4 overflow-y-auto">
+  <div id="auth-screen" class="flex-1 min-h-0 w-full bg-syl-void paradise-stage flex items-center justify-center p-4 overflow-y-auto">
     <div class="relative w-full max-w-[430px] bg-syl-sidebar border border-syl-border rounded-2xl shadow-2xl p-7 my-auto">
       <div class="flex flex-col items-center text-center mb-6">
         <!-- Brand Logo Badge: Minimal Sitting Cat Silhouette -->
@@ -236,12 +237,12 @@
   </div>
 
   <!-- MAIN WORKSPACE SHELL -->
-  <div id="app-shell" class="hidden flex-1 flex h-[100dvh] w-full overflow-hidden relative bg-syl-chat">
+  <div id="app-shell" class="hidden flex-1 min-h-0 flex w-full overflow-hidden relative bg-syl-chat">
     <!-- Mobile Backdrop -->
     <div id="mobile-backdrop" class="fixed inset-0 bg-black/75 z-30 hidden md:hidden"></div>
 
     <!-- LEFT NAV DRAWER (Rail + Channel Sidebar) -->
-    <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-[312px] max-w-[90vw] transform -translate-x-full md:translate-x-0 md:static md:w-auto transition-transform duration-200 ease-out shrink-0 bg-syl-rail shadow-2xl md:shadow-none">
+    <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-full w-[312px] max-w-[90vw] transform -translate-x-full md:translate-x-0 md:static md:w-auto transition-transform duration-200 ease-out shrink-0 bg-syl-rail shadow-2xl md:shadow-none">
       <!-- SERVER RAIL (72px) -->
       <nav class="w-[72px] bg-syl-rail border-r border-syl-border flex flex-col items-center py-3 gap-2 overflow-y-auto shrink-0">
         <!-- Direct Messages / Home Button -->
@@ -449,7 +450,7 @@
     </div>
 
     <!-- MAIN CHAT STAGE -->
-    <main class="flex-1 flex flex-col min-w-0 bg-syl-chat paradise-stage h-[100dvh] relative">
+    <main class="flex-1 flex flex-col min-w-0 bg-syl-chat paradise-stage h-full relative">
       <!-- Top Channel Bar -->
       <header class="h-12 px-3 sm:px-4 border-b border-syl-border flex items-center justify-between gap-2 shrink-0 bg-syl-chat/95 backdrop-blur z-10">
         <div class="flex items-center gap-2 min-w-0">
@@ -531,7 +532,7 @@
       </header>
 
       <!-- Scrollable Message Feed -->
-      <div id="messages-scroll-area" class="flex-1 overflow-y-auto px-4 py-4 space-y-0.5 select-text">
+      <div id="messages-scroll-area" class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-0.5 select-text">
         <div id="channel-welcome-hero" class="pb-4 mb-4 border-b border-syl-border">
           <div class="w-14 h-14 rounded-2xl bg-syl-elevated border border-syl-border flex items-center justify-center text-syl-mint text-3xl font-bold mb-3">
             #
@@ -566,7 +567,7 @@
       </div>
 
       <!-- Message Composer -->
-      <div class="px-3 sm:px-4 safe-pb pt-0.5 shrink-0 relative">
+      <div class="px-3 sm:px-4 pb-2 safe-pb pt-0.5 shrink-0 relative">
         <!-- SYLKIN 504 EMBLEM PICKER -->
         <div id="composer-emoji-popover" class="hidden absolute bottom-16 right-3 sm:right-4 z-40 bg-syl-sidebar border border-syl-border rounded-xl shadow-2xl p-3 w-[340px] max-w-[calc(100vw-1.5rem)]">
           <div class="flex items-center justify-between gap-2 mb-2">
@@ -609,7 +610,7 @@
     </main>
 
     <!-- RIGHT MEMBER LIST SIDEBAR -->
-    <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-60 bg-syl-sidebar border-l border-syl-border hidden lg:flex flex-col h-[100dvh] shrink-0 overflow-y-auto p-3 space-y-4 lg:relative">
+    <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-60 bg-syl-sidebar border-l border-syl-border hidden lg:flex flex-col h-full shrink-0 overflow-y-auto p-3 space-y-4 lg:relative">
       <div class="flex items-center justify-between lg:hidden pb-2 border-b border-syl-border">
         <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Members</span>
         <button id="btn-close-members-mobile" class="text-xs text-zinc-400 hover:text-white p-1">✕</button>
@@ -619,6 +620,154 @@
         <div id="members-list" class="space-y-0.5"></div>
       </div>
     </aside>
+  </div>
+
+  <!-- BOTTOM FOOTER BAR (Visible on both Auth Screen and App Shell, strictly inside viewport) -->
+  <footer id="site-footer" class="h-8 px-3 sm:px-5 bg-syl-dock border-t border-syl-border flex items-center justify-between gap-3 text-[11px] text-zinc-400 shrink-0 z-30">
+    <div class="flex items-center gap-2 min-w-0 truncate">
+      <span class="font-mono text-syl-mint font-semibold shrink-0">sylkin.cfd</span>
+      <span class="hidden sm:inline text-zinc-600">·</span>
+      <span class="hidden sm:inline truncate text-zinc-500">Paradise Sanctuary</span>
+    </div>
+    <nav aria-label="Footer navigation" class="flex items-center gap-3 sm:gap-4 shrink-0">
+      <button id="btn-open-partners" type="button" class="text-zinc-300 hover:text-syl-mint font-medium transition whitespace-nowrap">
+        Our partners
+      </button>
+      <button id="btn-open-terms" type="button" class="text-zinc-400 hover:text-white transition whitespace-nowrap">
+        Terms of Service
+      </button>
+      <button id="btn-open-privacy" type="button" class="text-zinc-400 hover:text-white transition whitespace-nowrap">
+        Privacy Policy
+      </button>
+    </nav>
+  </footer>
+
+  <!-- MODAL: OUR PARTNERS (https://sylkin.cfd/partners) -->
+  <div id="partners-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl my-auto">
+      <div class="p-5 bg-gradient-to-r from-emerald-950/50 via-syl-sidebar to-cyan-950/40 border-b border-syl-border flex items-start justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-syl-void border border-syl-border text-[10px] font-mono text-syl-mint mb-1.5">
+            <span>https://sylkin.cfd/partners</span>
+          </div>
+          <h3 class="text-lg font-bold text-white">Our Partners</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Trusted communities, creators, and realms connected with Sylkin Paradise.</p>
+        </div>
+        <button id="btn-close-partners-modal" type="button" class="w-8 h-8 rounded-lg bg-syl-elevated hover:bg-syl-hover text-zinc-300 hover:text-white flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[65dvh] overflow-y-auto">
+        <!-- Partner 1: Lofi -> https://www.mintfey.com -->
+        <a href="https://www.mintfey.com" target="_blank" rel="noopener noreferrer"
+          class="group p-3.5 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-syl-mint/60 transition flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white group-hover:text-syl-mint transition">Lofi</span>
+              <span class="px-2 py-0.5 rounded bg-syl-mintDim text-syl-mint text-[10px] font-mono font-bold">Featured</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Ambient beats, cozy aesthetics, and late-night creative sanctuary vibes.</p>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-syl-mint pt-1 border-t border-syl-border/60">
+            <span class="truncate">www.mintfey.com</span>
+            <span>↗</span>
+          </div>
+        </a>
+
+        <!-- Partner 2: Blues Tabbas -> https://www.Bluestabbas.org -->
+        <a href="https://www.Bluestabbas.org" target="_blank" rel="noopener noreferrer"
+          class="group p-3.5 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-cyan-400/60 transition flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white group-hover:text-cyan-300 transition">Blues Tabbas</span>
+              <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-mono font-bold">Guild</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Blue-tabby feline collective, chill hangouts, and community lore.</p>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-cyan-300 pt-1 border-t border-syl-border/60">
+            <span class="truncate">www.Bluestabbas.org</span>
+            <span>↗</span>
+          </div>
+        </a>
+
+        <!-- Partner 3: Sylkin Sanctuary -->
+        <a href="https://sylkin.cfd" target="_blank" rel="noopener noreferrer"
+          class="group p-3.5 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-syl-mint/60 transition flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white group-hover:text-syl-mint transition">Sylkin Sanctuary</span>
+              <span class="px-2 py-0.5 rounded bg-syl-elevated text-zinc-300 text-[10px] font-mono">Hub</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">The flagship Paradise chat hub where realms, voice lounges, and members gather.</p>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-300 group-hover:text-syl-mint pt-1 border-t border-syl-border/60">
+            <span class="truncate">sylkin.cfd</span>
+            <span>↗</span>
+          </div>
+        </a>
+
+        <!-- Partner 4: Paradise Emblems -->
+        <a href="https://sylkin.cfd/#emblems" target="_blank" rel="noopener noreferrer"
+          class="group p-3.5 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-fuchsia-400/60 transition flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white group-hover:text-fuchsia-300 transition">Paradise Emblems</span>
+              <span class="px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 text-[10px] font-mono">Studio</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">Custom vector sigils, creatures, and reaction emblems crafted for Sylkin.</p>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-fuchsia-300 pt-1 border-t border-syl-border/60">
+            <span class="truncate">sylkin.cfd/#emblems</span>
+            <span>↗</span>
+          </div>
+        </a>
+
+        <!-- Partner 5: Sunlit Realms -->
+        <a href="https://www.mintfey.com" target="_blank" rel="noopener noreferrer"
+          class="group p-3.5 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-amber-400/60 transition flex flex-col justify-between gap-2.5 sm:col-span-2">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white group-hover:text-amber-300 transition">Sunlit Realms</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-mono">Creative</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1">Independent digital worlds, visual experiments, and cozy soundscapes.</p>
+            </div>
+            <span class="text-[11px] font-mono text-amber-300 shrink-0">www.mintfey.com ↗</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TERMS OF SERVICE -->
+  <div id="terms-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-auto">
+      <div class="p-4 px-5 border-b border-syl-border flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Terms of Service</h3>
+        <button data-close-modal="terms-modal" class="w-8 h-8 rounded-lg bg-syl-elevated hover:bg-syl-hover text-zinc-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed max-h-[65dvh] overflow-y-auto">
+        <p><strong class="text-white">1. Sanctuary Conduct:</strong> Be welcoming and respectful across public realms, private servers, voice lounges, and direct messages on Sylkin Paradise.</p>
+        <p><strong class="text-white">2. User Content &amp; Realms:</strong> You are responsible for the messages, emblems, custom profile images, and realms you create or share.</p>
+        <p><strong class="text-white">3. External Partners:</strong> Partner links (including Lofi and Blues Tabbas) lead to external websites operated by their respective owners.</p>
+        <p><strong class="text-white">4. Service Availability:</strong> Sylkin Paradise is provided as-is and channels, realms, or features may be updated as the community grows.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRIVACY POLICY -->
+  <div id="privacy-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-auto">
+      <div class="p-4 px-5 border-b border-syl-border flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Privacy Policy</h3>
+        <button data-close-modal="privacy-modal" class="w-8 h-8 rounded-lg bg-syl-elevated hover:bg-syl-hover text-zinc-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-zinc-300 leading-relaxed max-h-[65dvh] overflow-y-auto">
+        <p><strong class="text-white">1. Profile &amp; Chat Data:</strong> Your display name, status, bio, avatar/banner choices, and messages are stored to power real-time chat and member lists.</p>
+        <p><strong class="text-white">2. Local Browser Storage:</strong> Read-state timestamps (<span class="font-mono text-syl-mint">sylkin_last_read</span>) are saved locally in your browser to track unread mentions and DMs.</p>
+        <p><strong class="text-white">3. Privacy Controls:</strong> You can adjust age visibility, typing indicators, and appearance settings anytime inside User Settings.</p>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: SERVER BOOSTS (Authentic Discord-style Level 1 / 2 / 3) -->
@@ -1398,7 +1547,6 @@
         masterFilter.frequency.setValueAtTime(4200, now);
         masterFilter.connect(audioCtx.destination);
 
-        // Warm crystalline triad for DMs (B5 -> F#6 -> B6) vs. gentle shimmer for mentions (C6 -> E6 -> G6)
         const notes = kind === 'dm'
           ? [987.77, 1479.98, 1975.53]
           : [1046.50, 1318.51, 1567.98];
@@ -2565,6 +2713,35 @@
       el.classList.remove('flex');
     }
 
+    // Partners route helper supporting /partners and #partners cleanly in same-origin & sandboxed frames
+    function openPartnersView(updateUrl = true) {
+      openModal('partners-modal');
+      if (updateUrl) {
+        try {
+          if (window.location.hostname === 'sylkin.cfd' || window.location.pathname.endsWith('/')) {
+            history.pushState({ view: 'partners' }, '', '/partners');
+          } else {
+            history.replaceState({ view: 'partners' }, '', '#partners');
+          }
+        } catch (e) {
+          try { window.location.hash = 'partners'; } catch (err) {}
+        }
+      }
+    }
+
+    function closePartnersView(restoreUrl = true) {
+      closeModal('partners-modal');
+      if (restoreUrl) {
+        try {
+          if (window.location.pathname.endsWith('/partners')) {
+            history.pushState({ view: 'home' }, '', '/');
+          } else if (window.location.hash === '#partners') {
+            history.replaceState({ view: 'home' }, '', '#');
+          }
+        } catch (e) {}
+      }
+    }
+
     function closeMobileDrawer() {
       document.getElementById('left-nav-drawer').classList.add('-translate-x-full');
       document.getElementById('mobile-backdrop').classList.add('hidden');
@@ -2731,6 +2908,20 @@
     }
 
     function setupUIEvents() {
+      // Footer modal triggers
+      document.getElementById('btn-open-partners').addEventListener('click', () => openPartnersView(true));
+      document.getElementById('btn-close-partners-modal').addEventListener('click', () => closePartnersView(true));
+      document.getElementById('btn-open-terms').addEventListener('click', () => openModal('terms-modal'));
+      document.getElementById('btn-open-privacy').addEventListener('click', () => openModal('privacy-modal'));
+
+      window.addEventListener('popstate', () => {
+        if (window.location.pathname.endsWith('/partners') || window.location.hash === '#partners') {
+          openPartnersView(false);
+        } else {
+          closeModal('partners-modal');
+        }
+      });
+
       const tabSignin = document.getElementById('tab-signin');
       const tabSignup = document.getElementById('tab-signup');
       const fieldName = document.getElementById('field-display-name');
@@ -3410,6 +3601,10 @@
         document.getElementById('members-sidebar').classList.remove('flex');
         document.getElementById('mobile-backdrop').classList.add('hidden');
       });
+
+      if (window.location.pathname.endsWith('/partners') || window.location.hash === '#partners') {
+        openPartnersView(false);
+      }
     }
 
     setupUIEvents();
@@ -3436,3 +3631,4 @@
   </script>
 </body>
 </html>
+```
