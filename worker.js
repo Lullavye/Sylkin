@@ -1,20 +1,144 @@
 const OWNER_UID = "nFFzJ6FrAXQ0uRv0tg0YWCJcwhd2";
-const CEREBRAS_CHAT_URL = "https://api.cerebras.ai/v1/chat/completions";
-const DEFAULT_CEREBRAS_MODEL = "gpt-oss-120b";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-User-Id, X-User-Name, X-User-Avatar, Authorization"
+  "Access-Control-Allow-Headers": "Content-Type, X-User-Id, X-User-Name, X-User-Avatar"
 };
+
+const BLUES_TABBAS_HTML = `<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blues Tabbas — Sylkin</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0b0c0e;
+      color: #e4e4e7;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+      padding: 24px;
+    }
+    .loader-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      animation: spinRing 2.2s linear infinite;
+    }
+    .cat-stack {
+      position: relative;
+      width: 96px;
+      height: 96px;
+    }
+    .cat-frame {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      animation: catCycle 0.66s steps(1, end) infinite;
+    }
+    .cat-frame:nth-child(1) { animation-delay: 0s; }
+    .cat-frame:nth-child(2) { animation-delay: 0.11s; }
+    .cat-frame:nth-child(3) { animation-delay: 0.22s; }
+    .cat-frame:nth-child(4) { animation-delay: 0.33s; }
+    .cat-frame:nth-child(5) { animation-delay: 0.44s; }
+    .cat-frame:nth-child(6) { animation-delay: 0.55s; }
+    .title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #22d3ee;
+      background: #111216;
+      border: 1px solid #262832;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes catCycle {
+      0%, 16.65% { opacity: 1; }
+      16.66%, 100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="pill">sylkin.cfd/BluesTabbas</div>
+    <div class="loader-wrap" aria-label="Loading Blues Tabbas">
+      <svg class="ring" viewBox="0 0 168 168" fill="none">
+        <circle cx="84" cy="84" r="74" stroke="#262832" stroke-width="5" />
+        <path d="M84 10a74 74 0 0 1 65 38.5" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" />
+      </svg>
+      <div class="cat-stack">
+        <svg class="cat-frame" viewBox="0 0 96 96" fill="none">
+          <path fill="#22d3ee" d="M24 22l9 11c4-1.5 9-2.2 15-2.2s11 .7 15 2.2l9-11v18c4 4 6 9 6 15 0 9-5 15-13 18l5 9H58l-4-7H42l-4 7H27l5-9c-8-3-13-9-13-18 0-6 2-11 6-15V22z"/>
+          <circle cx="38" cy="48" r="3" fill="#0b0c0e"/><circle cx="58" cy="48" r="3" fill="#0b0c0e"/>
+        </svg>
+        <svg class="cat-frame" viewBox="0 0 96 96" fill="none">
+          <path fill="#38bdf8" d="M24 24l9 11c4-1.5 9-2.2 15-2.2s11 .7 15 2.2l9-11v18c4 4 6 9 6 15 0 8-5 14-12 17l3 10H56l-3-7H43l-3 7H29l3-10c-7-3-12-9-12-17 0-6 2-11 6-15V24z"/>
+          <circle cx="38" cy="50" r="3" fill="#0b0c0e"/><circle cx="58" cy="50" r="3" fill="#0b0c0e"/>
+        </svg>
+        <svg class="cat-frame" viewBox="0 0 96 96" fill="none">
+          <path fill="#00e58f" d="M24 20l9 11c4-1.5 9-2.2 15-2.2s11 .7 15 2.2l9-11v18c4 4 6 9 6 15 0 9-5 15-13 18l6 9H59l-5-7H42l-5 7H26l6-9c-8-3-13-9-13-18 0-6 2-11 6-15V20z"/>
+          <circle cx="38" cy="46" r="3" fill="#0b0c0e"/><circle cx="58" cy="46" r="3" fill="#0b0c0e"/>
+        </svg>
+        <svg class="cat-frame" viewBox="0 0 96 96" fill="none">
+          <path fill="#22d3ee" d="M24 23l9 11c4-1.5 9-2.2 15-2.2s11 .7 15 2.2l9-11v18c4 4 6 9 6 15 0 9-5 15-13 18l4 9H57l-3-7H42l-3 7H28l4-9c-8-3-13-9-13-18 0-6 2-11 6-15V23z"/>
+          <circle cx="38" cy="49" r="3" fill="#0b0c0e"/><circle cx="58" cy="49" r="3" fill="#0b0c0e"/>
+        </svg>
+        <svg class="cat-frame" viewBox="0 0 96 96" fill="none">
+          <path fill="#38bdf8" d="M24 25l9 11c4-1.5 9-2.2 15-2.2s11 .7 15 2.2l9-11v18c4 4 6 9 6 15 0 8-5 14-12 17l2 10H55l-2-7H43l-2 7H30l2-10c-7-3-12-9-12-17 0-6 2-11 6-15V25z"/>
+          <circle cx="38" cy="51" r="3" fill="#0b0c0e"/><circle cx="58" cy="51" r="3" fill="#0b0c0e"/>
+        </svg>
+        <svg class="cat-frame" viewBox="0 0 96 96" fill="none">
+          <path fill="#00e58f" d="M24 21l9 11c4-1.5 9-2.2 15-2.2s11 .7 15 2.2l9-11v18c4 4 6 9 6 15 0 9-5 15-13 18l5 9H58l-4-7H42l-4 7H27l5-9c-8-3-13-9-13-18 0-6 2-11 6-15V21z"/>
+          <circle cx="38" cy="47" r="3" fill="#0b0c0e"/><circle cx="58" cy="47" r="3" fill="#0b0c0e"/>
+        </svg>
+      </div>
+    </div>
+    <h1 class="title">Blues Tabbas</h1>
+    <p class="sub">Work in progress — cat loading screen active.</p>
+  </main>
+</body>
+</html>`;
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json",
-      ...CORS_HEADERS
-    }
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS }
   });
 }
 
@@ -26,157 +150,8 @@ function getClientIp(request) {
   );
 }
 
-function getUserId(request) {
-  return (request.headers.get("X-User-Id") || "").trim();
-}
-
-function isOwner(request) {
-  return getUserId(request) === OWNER_UID;
-}
-
-async function getBanRecord(env, uid) {
-  if (!uid || !env.SYLKIN_KV) return null;
-  return await env.SYLKIN_KV.get(`ban:${uid}`, { type: "json" });
-}
-
-async function getIpLogs(env, uid) {
-  if (!uid || !env.SYLKIN_KV) return [];
-  return (await env.SYLKIN_KV.get(`iplog:${uid}`, { type: "json" })) || [];
-}
-
-async function recordUserActivity(env, request, uid, path, profile = {}) {
-  if (!uid || !env.SYLKIN_KV) return;
-
-  const ip = getClientIp(request);
-  const now = new Date().toISOString();
-
-  // 1. Append IP log
-  const ipKey = `iplog:${uid}`;
-  const existingLogs = (await env.SYLKIN_KV.get(ipKey, { type: "json" })) || [];
-  const nextLogs = [
-    {
-      ip,
-      country: request.cf?.country || "unknown",
-      city: request.cf?.city || "unknown",
-      region: request.cf?.region || "unknown",
-      userAgent: request.headers.get("User-Agent") || "unknown",
-      path,
-      timestamp: now
-    },
-    ...existingLogs
-  ].slice(0, 50);
-  await env.SYLKIN_KV.put(ipKey, JSON.stringify(nextLogs));
-
-  // 2. Update user directory entry for owner controls
-  const userKey = `user:${uid}`;
-  const prevUser = (await env.SYLKIN_KV.get(userKey, { type: "json" })) || {};
-  const nextUser = {
-    uid,
-    displayName: (profile.displayName || request.headers.get("X-User-Name") || prevUser.displayName || uid)
-      .toString()
-      .slice(0, 120),
-    avatarUrl: (profile.avatarUrl || request.headers.get("X-User-Avatar") || prevUser.avatarUrl || "")
-      .toString()
-      .slice(0, 500),
-    lastIp: ip,
-    lastSeen: now,
-    lastPath: path,
-    visitCount: (prevUser.visitCount || 0) + 1
-  };
-  await env.SYLKIN_KV.put(userKey, JSON.stringify(nextUser));
-}
-
-async function getChatHistory(env, uid, sessionId) {
-  if (!uid || !sessionId || !env.SYLKIN_KV) return [];
-  return (await env.SYLKIN_KV.get(`chat:${uid}:${sessionId}`, { type: "json" })) || [];
-}
-
-async function saveChatHistory(env, uid, sessionId, messages) {
-  if (!uid || !sessionId || !env.SYLKIN_KV) return;
-  await env.SYLKIN_KV.put(`chat:${uid}:${sessionId}`, JSON.stringify(messages.slice(-30)));
-}
-
-function normalizeEndpoint(url, fallback) {
-  const raw = (url || fallback).trim().replace(/\/+$/, "");
-  if (raw.endsWith("/chat/completions")) return raw;
-  if (raw.endsWith("/v1")) return `${raw}/chat/completions`;
-  return `${raw}/v1/chat/completions`;
-}
-
-async function generateReply(env, conversation) {
-  const systemPrompt =
-    "You are LoFi, a calm, helpful, clean, and friendly AI assistant on Sylkin. Keep responses clear, concise, and free of profanity.";
-
-  const apiKey = (env.AI_API_KEY || env.CEREBRAS_API_KEY || env.OPENAI_API_KEY || "").trim();
-  const looksLikeCerebras =
-    Boolean(env.CEREBRAS_API_KEY) ||
-    apiKey.startsWith("csk-") ||
-    (env.AI_BASE_URL || "").toLowerCase().includes("cerebras");
-
-  if (apiKey) {
-    const endpoint = normalizeEndpoint(
-      env.AI_BASE_URL,
-      looksLikeCerebras ? CEREBRAS_CHAT_URL : "https://api.openai.com/v1/chat/completions"
-    );
-    const model = (
-      env.AI_MODEL ||
-      (looksLikeCerebras ? DEFAULT_CEREBRAS_MODEL : "gpt-4o-mini")
-    ).trim();
-
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "system", content: systemPrompt }, ...conversation],
-        temperature: 0.7,
-        max_tokens: 1024
-      })
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = data?.error?.message || data?.message || `AI provider error (${res.status})`;
-      throw new Error(`${msg} (model: ${model})`);
-    }
-    return (data?.choices?.[0]?.message?.content || "").trim();
-  }
-
-  if (env.AI && typeof env.AI.run === "function") {
-    const aiRes = await env.AI.run(env.CF_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct", {
-      messages: [{ role: "system", content: systemPrompt }, ...conversation]
-    });
-    return (aiRes?.response || "").trim();
-  }
-
-  throw new Error("No AI binding or AI_API_KEY configured.");
-}
-
-async function listAllUsersWithStatus(env) {
-  if (!env.SYLKIN_KV) return [];
-  const listed = await env.SYLKIN_KV.list({ prefix: "user:" });
-  const users = [];
-
-  for (const k of listed.keys) {
-    const profile = await env.SYLKIN_KV.get(k.name, { type: "json" });
-    if (!profile?.uid) continue;
-    const ban = await getBanRecord(env, profile.uid);
-    const logs = await getIpLogs(env, profile.uid);
-    users.push({
-      ...profile,
-      isOwner: profile.uid === OWNER_UID,
-      banned: Boolean(ban),
-      banReason: ban?.reason || null,
-      bannedAt: ban?.bannedAt || null,
-      recentIps: [...new Set(logs.map((l) => l.ip).filter(Boolean))].slice(0, 5)
-    });
-  }
-
-  users.sort((a, b) => (b.lastSeen || "").localeCompare(a.lastSeen || ""));
-  return users;
+function requireOwner(request) {
+  return request.headers.get("X-User-Id") === OWNER_UID;
 }
 
 export default {
@@ -186,199 +161,112 @@ export default {
     }
 
     const url = new URL(request.url);
-    const path = url.pathname;
-    const uid = getUserId(request);
+    const normalizedPath = url.pathname.replace(/\/+$/, "").toLowerCase();
 
-    if (uid && path.startsWith("/api/")) {
-      await recordUserActivity(env, request, uid, path);
+    if (normalizedPath === "/bluestabbas") {
+      return new Response(BLUES_TABBAS_HTML, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store"
+        }
+      });
     }
 
-    // Presence / heartbeat endpoint so usernames + PFPs appear in owner controls
-    if (path === "/api/presence" && request.method === "POST") {
-      if (!uid) {
-        return jsonResponse({ error: "X-User-Id is required." }, 400);
-      }
-      const ban = await getBanRecord(env, uid);
+    const kv = env.SYLKIN_KV;
+
+    if (normalizedPath === "/api/presence" && request.method === "POST") {
+      const uid = request.headers.get("X-User-Id") || "";
+      if (!uid) return jsonResponse({ error: "Missing X-User-Id" }, 400);
+
       const body = await request.json().catch(() => ({}));
-      await recordUserActivity(env, request, uid, path, {
-        displayName: body.displayName,
-        avatarUrl: body.avatarUrl
-      });
+      const ip = getClientIp(request);
+      const country = request.cf?.country || "unknown";
+      const now = Date.now();
+
+      let ban = null;
+      if (kv) {
+        const rawBan = await kv.get(`ban:${uid}`);
+        if (rawBan) ban = JSON.parse(rawBan);
+
+        const ipKey = `ip:${uid}`;
+        const existingIp = JSON.parse((await kv.get(ipKey)) || "null") || { currentIp: ip, logs: [] };
+        existingIp.currentIp = ip;
+        existingIp.logs = [{ ip, country, at: now }, ...(existingIp.logs || [])].slice(0, 20);
+        await kv.put(ipKey, JSON.stringify(existingIp));
+
+        await kv.put(`presence:${uid}`, JSON.stringify({
+          uid,
+          displayName: body.displayName || request.headers.get("X-User-Name") || "Member",
+          avatarUrl: body.avatarUrl || request.headers.get("X-User-Avatar") || "",
+          lastSeen: now
+        }));
+      }
+
       return jsonResponse({
         ok: true,
-        uid,
         banned: Boolean(ban),
-        banReason: ban?.reason || null,
-        ip: getClientIp(request)
+        banReason: ban?.reason || ""
       });
     }
 
-    // Owner endpoints
-    if (path.startsWith("/api/owner/")) {
-      if (!isOwner(request)) {
-        return jsonResponse({ error: "Owner privileges required." }, 403);
-      }
-
-      if (path === "/api/owner/me" && request.method === "GET") {
-        return jsonResponse({
-          ok: true,
-          ownerUid: OWNER_UID,
-          kvBound: Boolean(env.SYLKIN_KV),
-          hasAiKey: Boolean(env.AI_API_KEY || env.CEREBRAS_API_KEY || env.OPENAI_API_KEY),
-          hasWorkersAi: Boolean(env.AI),
-          model: env.AI_MODEL || DEFAULT_CEREBRAS_MODEL
-        });
-      }
-
-      if (path === "/api/owner/users" && request.method === "GET") {
-        const users = await listAllUsersWithStatus(env);
-        return jsonResponse({ users });
-      }
-
-      if (path === "/api/owner/ip" && request.method === "GET") {
-        const targetUid = (url.searchParams.get("targetUid") || "").trim();
-        if (!targetUid) {
-          return jsonResponse({ error: "targetUid is required." }, 400);
+    if (normalizedPath === "/api/owner/bans" && request.method === "GET") {
+      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
+      const bans = [];
+      if (kv) {
+        const list = await kv.list({ prefix: "ban:" });
+        for (const k of list.keys) {
+          const val = await kv.get(k.name);
+          if (val) bans.push(JSON.parse(val));
         }
-        const logs = await getIpLogs(env, targetUid);
-        const ban = await getBanRecord(env, targetUid);
-        const profile = (await env.SYLKIN_KV?.get(`user:${targetUid}`, { type: "json" })) || null;
-        return jsonResponse({
-          targetUid,
-          profile,
-          currentIp: logs[0]?.ip || null,
-          banned: Boolean(ban),
-          ban,
-          logs
-        });
       }
-
-      if (path === "/api/owner/ban" && request.method === "POST") {
-        const body = await request.json().catch(() => ({}));
-        const targetUid = (body.targetUid || "").trim();
-        if (!targetUid) {
-          return jsonResponse({ error: "targetUid is required." }, 400);
-        }
-        if (targetUid === OWNER_UID) {
-          return jsonResponse({ error: "Cannot ban the owner account." }, 400);
-        }
-        const record = {
-          uid: targetUid,
-          reason: (body.reason || "Banned by owner").toString().slice(0, 300),
-          bannedBy: OWNER_UID,
-          bannedAt: new Date().toISOString()
-        };
-        await env.SYLKIN_KV?.put(`ban:${targetUid}`, JSON.stringify(record));
-        return jsonResponse({ ok: true, ban: record });
-      }
-
-      if (path === "/api/owner/unban" && request.method === "POST") {
-        const body = await request.json().catch(() => ({}));
-        const targetUid = (body.targetUid || "").trim();
-        if (!targetUid) {
-          return jsonResponse({ error: "targetUid is required." }, 400);
-        }
-        await env.SYLKIN_KV?.delete(`ban:${targetUid}`);
-        return jsonResponse({ ok: true, unbanned: targetUid });
-      }
-
-      if (path === "/api/owner/bans" && request.method === "GET") {
-        if (!env.SYLKIN_KV) return jsonResponse({ bans: [] });
-        const list = await env.SYLKIN_KV.list({ prefix: "ban:" });
-        const bans = [];
-        for (const key of list.keys) {
-          const record = await env.SYLKIN_KV.get(key.name, { type: "json" });
-          if (record) bans.push(record);
-        }
-        return jsonResponse({ bans });
-      }
-
-      if (path === "/api/owner/clear-chat" && request.method === "POST") {
-        const body = await request.json().catch(() => ({}));
-        const targetUid = (body.targetUid || "").trim();
-        if (!targetUid || !env.SYLKIN_KV) {
-          return jsonResponse({ error: "targetUid is required." }, 400);
-        }
-        const listed = await env.SYLKIN_KV.list({ prefix: `chat:${targetUid}:` });
-        for (const k of listed.keys) {
-          await env.SYLKIN_KV.delete(k.name);
-        }
-        return jsonResponse({ ok: true, deletedSessions: listed.keys.length });
-      }
-
-      return jsonResponse({ error: "Unknown owner route." }, 404);
+      return jsonResponse({ bans });
     }
 
-    // LoFi AI endpoint
-    if (path === "/api/ai" && request.method === "POST") {
-      const ban = await getBanRecord(env, uid);
-      if (ban) {
-        return jsonResponse(
-          { error: "Access denied: this account has been banned.", reason: ban.reason },
-          403
-        );
-      }
+    if (normalizedPath === "/api/owner/ip" && request.method === "GET") {
+      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
+      const targetUid = url.searchParams.get("targetUid") || "";
+      if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+      const raw = kv ? await kv.get(`ip:${targetUid}`) : null;
+      return jsonResponse(raw ? JSON.parse(raw) : { currentIp: null, logs: [] });
+    }
 
+    if (normalizedPath === "/api/owner/ban" && request.method === "POST") {
+      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
       const body = await request.json().catch(() => ({}));
-      const prompt = (body.message || body.prompt || "").toString().trim();
-      const sessionId = (body.sessionId || "default").toString().slice(0, 80);
-      const clientHistory = Array.isArray(body.history) ? body.history : [];
-
-      if (uid && (body.displayName || body.avatarUrl)) {
-        await recordUserActivity(env, request, uid, path, {
-          displayName: body.displayName,
-          avatarUrl: body.avatarUrl
-        });
-      }
-
-      if (!prompt) {
-        return jsonResponse({ error: "Message is required." }, 400);
-      }
-
-      const storedHistory = uid ? await getChatHistory(env, uid, sessionId) : [];
-      const baseHistory = storedHistory.length > 0 ? storedHistory : clientHistory;
-
-      const sanitizedHistory = baseHistory
-        .filter(
-          (m) =>
-            m &&
-            (m.role === "user" || m.role === "assistant") &&
-            typeof m.content === "string"
-        )
-        .slice(-20)
-        .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-
-      const conversation = [...sanitizedHistory, { role: "user", content: prompt.slice(0, 4000) }];
-
-      try {
-        const reply = await generateReply(env, conversation);
-        const nextHistory = [...conversation, { role: "assistant", content: reply }];
-
-        if (uid) {
-          await saveChatHistory(env, uid, sessionId, nextHistory);
-        }
-
-        return jsonResponse({
-          reply,
-          sessionId,
-          memorySaved: Boolean(uid && env.SYLKIN_KV)
-        });
-      } catch (err) {
-        return jsonResponse(
-          { error: err?.message || "Failed to generate AI response." },
-          500
-        );
-      }
+      const targetUid = body.targetUid || "";
+      if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+      const record = {
+        uid: targetUid,
+        reason: body.reason || "Banned by owner",
+        bannedBy: OWNER_UID,
+        createdAt: Date.now()
+      };
+      if (kv) await kv.put(`ban:${targetUid}`, JSON.stringify(record));
+      return jsonResponse({ ok: true, ban: record });
     }
 
-    if (path === "/api/health" && request.method === "GET") {
-      return jsonResponse({ ok: true, kvBound: Boolean(env.SYLKIN_KV) });
+    if (normalizedPath === "/api/owner/unban" && request.method === "POST") {
+      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
+      const body = await request.json().catch(() => ({}));
+      const targetUid = body.targetUid || "";
+      if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+      if (kv) await kv.delete(`ban:${targetUid}`);
+      return jsonResponse({ ok: true });
     }
 
-    if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
+    if (normalizedPath === "/api/owner/clear-chat" && request.method === "POST") {
+      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
+      const body = await request.json().catch(() => ({}));
+      const targetUid = body.targetUid || "";
+      if (kv && targetUid) await kv.delete(`ai_chat:${targetUid}`);
+      return jsonResponse({ ok: true });
+    }
+
+    if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
 
-    return jsonResponse({ error: "Not found." }, 404);
+    return new Response("Not found", { status: 404 });
   }
 };
