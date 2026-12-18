@@ -65,13 +65,20 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-white whitespace-nowrap">LoFi</h1>
-          <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono text-lofi-cyan uppercase whitespace-nowrap">Male Voice · Free Plan</span>
+          <span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono text-lofi-cyan uppercase whitespace-nowrap">ElevenLabs v2 · GPT-OSS 120B</span>
         </div>
-        <p id="voice-status-label" class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Ready</p>
+        <p id="voice-status-label" class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Connecting speech API...</p>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <select
+        id="voice-select"
+        aria-label="Select LoFi voice"
+        class="hidden sm:block max-w-[160px] px-2 py-1.5 rounded-lg bg-lofi-card border border-lofi-border text-zinc-200 text-[11px] focus:outline-none focus:border-lofi-cyan/70"
+      >
+        <option value="TxGEqnHWrfWFTfGW9XjX">Josh (Default)</option>
+      </select>
       <button id="btn-toggle-voice" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-lofi-cyan text-black font-bold text-[11px] sm:text-xs transition hover:brightness-110 whitespace-nowrap">
         Voice: ON
       </button>
@@ -99,38 +106,40 @@
         placeholder="Talk to LoFi..."
         class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-32 py-1 leading-snug"
       ></textarea>
-      <button id="btn-send" type="submit" class="px-4 py-2 rounded-lg bg-lofi-cyan hover:brightness-110 text-black font-bold text-xs transition shrink-0">
+      <button id="btn-send" type="submit" class="px-4 py-2 rounded-lg bg-lofi-cyan hover:brightness-110 disabled:opacity-50 text-black font-bold text-xs transition shrink-0">
         Send
       </button>
     </form>
   </footer>
 
   <script>
-    // ElevenLabs free-tier youngish male voice configuration (no v4 / paid-only model)
+    // WARNING: Rotate both keys before public deployment and proxy them via your backend Worker.
     const ELEVENLABS_API_KEY = "sk_a5be277fd77d34cc9b00945fb850cdc8c8ae14d160adc386";
-    const ELEVENLABS_MALE_VOICE_ID = "TxGEqnHWrfWFTfGW9XjX"; // Josh (youngish male)
+    const ELEVENLABS_DEFAULT_VOICE_ID = "TxGEqnHWrfWFTfGW9XjX"; // Josh (expires Dec 31, 2026)
     const ELEVENLABS_MODEL_ID = "eleven_multilingual_v2";
-    const ELEVENLABS_ENDPOINT = `https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_MALE_VOICE_ID}`;
+    const ELEVENLABS_OUTPUT_FORMAT = "mp3_44100_128";
+    const ELEVENLABS_BASE_URL = "https://api.elevenlabs.io/v1";
 
-    // Message-generation API key (csk-...)
+    // Cerebras Inference API (separated key and model ID)
     const CSK_API_KEY = "csk-wt3346cv8tnjtxyc5f525rkhnc8nd5tf3rrvjfmx65fy498f";
-    const CSK_CHAT_ENDPOINTS = [
-      "https://api.cerebras.ai/v1/chat/completions",
+    const CSK_MODEL = "gpt-oss-120b";
+    const CEREBRAS_ENDPOINT = "https://api.cerebras.ai/v1/chat/completions";
+
+    // Optional Sylkin Worker fallback endpoints
+    const WORKER_ENDPOINTS = [
       "https://sylkin.cfd/api/ai",
       "https://sylkin.cfd/api/lofi",
       "https://sylkin.cfd/api/chat"
     ];
 
-    const WORKER_AI_ENDPOINT = "https://sylkin.cfd/api/ai";
-    const WORKER_LOFI_ENDPOINT = "https://sylkin.cfd/api/lofi";
-    const WORKER_CHAT_ENDPOINT = "https://sylkin.cfd/api/chat";
-    const GEMINI_API_KEY = "";
-    const GEMINI_MODEL = "gemini-3-flash-preview";
-
     const state = {
       voiceEnabled: true,
       isSpeaking: false,
-      audioPlayer: null,
+      audioUnlocked: false,
+      selectedVoiceId: localStorage.getItem("lofi_voice_id") || ELEVENLABS_DEFAULT_VOICE_ID,
+      voices: [],
+      audioPlayer: new Audio(),
+      playRequestId: 0,
       audioCache: new Map(),
       history: [
         {
@@ -150,7 +159,11 @@
     const sendBtnEl = document.getElementById("btn-send");
     const toggleVoiceBtn = document.getElementById("btn-toggle-voice");
     const stopVoiceBtn = document.getElementById("btn-stop-voice");
+    const voiceSelectEl = document.getElementById("voice-select");
     const statusLabelEl = document.getElementById("voice-status-label");
+
+    state.audioPlayer.preload = "auto";
+    state.audioPlayer.playsInline = true;
 
     function escapeHtml(value) {
       const div = document.createElement("div");
@@ -169,53 +182,193 @@
       el.className = `px-3 py-2 rounded-lg bg-lofi-panel border-l-4 ${border} shadow-2xl text-xs font-semibold`;
       el.textContent = text;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
+      setTimeout(() => el.remove(), 3500);
     }
 
     function setVoiceStatus(label) {
       statusLabelEl.textContent = label;
     }
 
+    function getActiveVoiceName() {
+      const match = state.voices.find((v) => v.voice_id === state.selectedVoiceId);
+      if (match) return match.name;
+      return state.selectedVoiceId === ELEVENLABS_DEFAULT_VOICE_ID ? "Josh" : "ElevenLabs Voice";
+    }
+
+    function setReadyStatus() {
+      setVoiceStatus(`Ready · ${getActiveVoiceName()} (v2)`);
+    }
+
     function updateVoiceButton() {
       if (state.voiceEnabled) {
         toggleVoiceBtn.textContent = "Voice: ON";
-        toggleVoiceBtn.className = "px-3 py-1.5 rounded-lg bg-lofi-cyan text-black font-bold text-xs transition hover:brightness-110";
+        toggleVoiceBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-lg bg-lofi-cyan text-black font-bold text-[11px] sm:text-xs transition hover:brightness-110 whitespace-nowrap";
       } else {
         toggleVoiceBtn.textContent = "Voice: OFF";
-        toggleVoiceBtn.className = "px-3 py-1.5 rounded-lg bg-lofi-elevated text-zinc-400 border border-lofi-border font-bold text-xs transition hover:text-white";
+        toggleVoiceBtn.className = "px-2.5 sm:px-3 py-1.5 rounded-lg bg-lofi-elevated text-zinc-400 border border-lofi-border font-bold text-[11px] sm:text-xs transition hover:text-white whitespace-nowrap";
+      }
+    }
+
+    // Minimal valid silent WAV so mobile browsers keep the <audio> tag unlocked after async fetch
+    function createSilentWavUrl() {
+      const buffer = new ArrayBuffer(46);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 38, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, 44100, true);
+      view.setUint32(28, 88200, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, 2, true);
+      view.setInt16(44, 0, true);
+      return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    }
+
+    const silentWavUrl = createSilentWavUrl();
+
+    function unlockAudio() {
+      if (state.audioUnlocked || state.isSpeaking) return;
+      state.audioPlayer.src = silentWavUrl;
+      state.audioPlayer.muted = true;
+      const attempt = state.audioPlayer.play();
+      if (attempt && typeof attempt.then === "function") {
+        attempt.then(() => {
+          state.audioPlayer.pause();
+          state.audioPlayer.currentTime = 0;
+          state.audioPlayer.muted = false;
+          state.audioUnlocked = true;
+        }).catch(() => {
+          state.audioPlayer.muted = false;
+        });
+      } else {
+        state.audioPlayer.muted = false;
       }
     }
 
     function stopAudio() {
-      if (state.audioPlayer) {
-        state.audioPlayer.pause();
-        state.audioPlayer.currentTime = 0;
-      }
+      state.playRequestId += 1;
+      state.audioPlayer.pause();
+      try { state.audioPlayer.currentTime = 0; } catch {}
+      state.audioPlayer.muted = false;
       state.isSpeaking = false;
-      setVoiceStatus("Ready · ElevenLabs Multilingual v2");
+      setReadyStatus();
     }
 
     function cleanTextForSpeech(text) {
       return (text || "")
         .replace(/```[\s\S]*?```/g, " ")
         .replace(/`([^`]+)`/g, "$1")
-        .replace(/[*_~#>-]/g, " ")
+        .replace(/[*_~#>]/g, " ")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 900);
     }
 
-    async function speakWithElevenLabs(text, cacheKey = null, force = false) {
+    async function parseElevenLabsError(response) {
+      const raw = await response.text().catch(() => "");
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed?.detail?.message || parsed?.detail?.status || parsed?.message || raw.slice(0, 140);
+      } catch {
+        return raw.slice(0, 140) || `HTTP ${response.status}`;
+      }
+    }
+
+    // Fetch voices available on this ElevenLabs account and pick the best working match
+    async function initElevenLabsVoices() {
+      if (!ELEVENLABS_API_KEY) {
+        setVoiceStatus("Missing ElevenLabs API key");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${ELEVENLABS_BASE_URL}/voices`, {
+          method: "GET",
+          headers: {
+            "xi-api-key": ELEVENLABS_API_KEY,
+            "Accept": "application/json"
+          }
+        });
+
+        if (!res.ok) {
+          const msg = await parseElevenLabsError(res);
+          // Key may be scoped strictly to TTS (no voices_read); keep default ID usable
+          if (res.status === 401 || res.status === 403) {
+            setReadyStatus();
+            console.warn("ElevenLabs /v1/voices unavailable:", msg);
+            return;
+          }
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+        const voices = Array.isArray(data?.voices) ? data.voices : [];
+        if (!voices.length) {
+          setVoiceStatus("No ElevenLabs voices found (create one via Voice Design)");
+          return;
+        }
+
+        state.voices = voices;
+
+        const hasSaved = voices.some((v) => v.voice_id === state.selectedVoiceId);
+        if (!hasSaved) {
+          const josh = voices.find((v) => v.voice_id === ELEVENLABS_DEFAULT_VOICE_ID);
+          const youngMale = voices.find(
+            (v) =>
+              (v.labels?.gender || "").toLowerCase() === "male" &&
+              (v.labels?.age || "").toLowerCase().includes("young")
+          );
+          const anyMale = voices.find((v) => (v.labels?.gender || "").toLowerCase() === "male");
+          const chosen = josh || youngMale || anyMale || voices[0];
+          state.selectedVoiceId = chosen.voice_id;
+          localStorage.setItem("lofi_voice_id", state.selectedVoiceId);
+        }
+
+        voiceSelectEl.innerHTML = voices
+          .map((v) => {
+            const gender = v.labels?.gender ? ` · ${v.labels.gender}` : "";
+            const selected = v.voice_id === state.selectedVoiceId ? "selected" : "";
+            return `<option value="${escapeHtml(v.voice_id)}" ${selected}>${escapeHtml(v.name)}${escapeHtml(gender)}</option>`;
+          })
+          .join("");
+
+        setReadyStatus();
+      } catch (err) {
+        setReadyStatus();
+        console.warn("Voice list load failed:", err?.message || err);
+      }
+    }
+
+    async function speakWithElevenLabs(text, cacheBaseId = null, force = false, retried = false) {
       if (!state.voiceEnabled && !force) return;
+      if (!ELEVENLABS_API_KEY) {
+        showToast("Missing ElevenLabs API key", "error");
+        return;
+      }
+
       const cleanText = cleanTextForSpeech(text);
       if (!cleanText) return;
 
+      const voiceId = state.selectedVoiceId || ELEVENLABS_DEFAULT_VOICE_ID;
+      const cacheKey = cacheBaseId ? `${cacheBaseId}_${voiceId}` : null;
+      const currentReqId = ++state.playRequestId;
+
       try {
-        setVoiceStatus("Synthesizing male voice...");
+        setVoiceStatus(`Synthesizing (${getActiveVoiceName()})...`);
         let audioUrl = cacheKey ? state.audioCache.get(cacheKey) : null;
 
         if (!audioUrl) {
-          const response = await fetch(ELEVENLABS_ENDPOINT, {
+          const url = `${ELEVENLABS_BASE_URL}/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${ELEVENLABS_OUTPUT_FORMAT}`;
+          const response = await fetch(url, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -227,16 +380,33 @@
               model_id: ELEVENLABS_MODEL_ID,
               voice_settings: {
                 stability: 0.45,
-                similarity_boost: 0.82,
-                style: 0.12,
+                similarity_boost: 0.8,
+                style: 0,
                 use_speaker_boost: true
               }
             })
           });
 
           if (!response.ok) {
-            const errText = await response.text().catch(() => "");
-            throw new Error(`ElevenLabs error (${response.status}) ${errText.slice(0, 140)}`);
+            const detail = await parseElevenLabsError(response);
+
+            // Auto-fallback once if the configured/default voice is retired or unavailable on this account
+            if (!retried && [400, 402, 403, 404].includes(response.status) && state.voices.length > 0) {
+              const alternate = state.voices.find((v) => v.voice_id !== voiceId);
+              if (alternate) {
+                state.selectedVoiceId = alternate.voice_id;
+                voiceSelectEl.value = alternate.voice_id;
+                localStorage.setItem("lofi_voice_id", alternate.voice_id);
+                showToast(`Switched voice to ${alternate.name} (${detail.slice(0, 60)})`);
+                return speakWithElevenLabs(text, cacheBaseId, force, true);
+              }
+            }
+            throw new Error(`ElevenLabs (${response.status}): ${detail}`);
+          }
+
+          const contentType = response.headers.get("content-type") || "";
+          if (!contentType.includes("audio")) {
+            throw new Error("ElevenLabs returned non-audio response");
           }
 
           const blob = await response.blob();
@@ -246,25 +416,37 @@
           }
         }
 
-        stopAudio();
-        const player = new Audio(audioUrl);
-        state.audioPlayer = player;
+        // Ignore stale synthesis if Stop or a newer message ran while fetching
+        if (currentReqId !== state.playRequestId) return;
+
+        const player = state.audioPlayer;
+        player.pause();
+        player.muted = false;
+        player.src = audioUrl;
         state.isSpeaking = true;
-        setVoiceStatus("LoFi is speaking...");
+        setVoiceStatus(`LoFi is speaking (${getActiveVoiceName()})...`);
 
         player.onended = () => {
+          if (currentReqId !== state.playRequestId) return;
           state.isSpeaking = false;
-          setVoiceStatus("Ready · ElevenLabs Multilingual v2");
+          setReadyStatus();
         };
         player.onerror = () => {
+          if (currentReqId !== state.playRequestId) return;
           state.isSpeaking = false;
           setVoiceStatus("Audio playback error");
         };
 
         await player.play();
       } catch (err) {
+        if (currentReqId !== state.playRequestId) return;
         state.isSpeaking = false;
-        setVoiceStatus("Ready · ElevenLabs Multilingual v2");
+        if (err?.name === "NotAllowedError") {
+          setVoiceStatus("Tap Speak to play audio (autoplay blocked)");
+          showToast("Browser blocked autoplay — tap Speak on the message.", "info");
+          return;
+        }
+        setReadyStatus();
         showToast(err?.message || "Failed to generate voice", "error");
       }
     }
@@ -280,7 +462,7 @@
                 <span class="text-xs font-bold ${isUser ? "text-emerald-300" : "text-lofi-cyan"}">${escapeHtml(msg.author)}</span>
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] text-zinc-500">${formatTime(msg.ts)}</span>
-                  ${!isUser ? `<button type="button" data-speak-id="${msg.id}" class="px-1.5 py-0.5 rounded bg-lofi-elevated hover:bg-zinc-700 border border-lofi-border text-[10px] font-mono text-lofi-cyan">Speak</button>` : ""}
+                  ${!isUser ? `<button type="button" data-speak-id="${escapeHtml(msg.id)}" class="px-1.5 py-0.5 rounded bg-lofi-elevated hover:bg-zinc-700 border border-lofi-border text-[10px] font-mono text-lofi-cyan">Speak</button>` : ""}
                 </div>
               </div>
               <p class="text-sm whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(msg.text)}</p>
@@ -291,6 +473,7 @@
 
       messagesListEl.querySelectorAll("[data-speak-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          unlockAudio();
           const item = state.history.find((m) => m.id === btn.dataset.speakId);
           if (item) speakWithElevenLabs(item.text, item.id, true);
         });
@@ -300,42 +483,74 @@
     }
 
     async function fetchLoFiReply(promptText) {
-      const recentHistory = state.history.slice(-8).map((m) => ({ role: m.role, text: m.text }));
+      // state.history already includes the latest user message, so don't append it twice
+      const recentHistory = state.history.slice(-10).map((m) => ({ role: m.role, content: m.text }));
       const errors = [];
 
-      // Primary: csk-* message-generation API (OpenAI-compatible / Worker fallback)
-      for (const endpoint of CSK_CHAT_ENDPOINTS) {
+      // Primary: Cerebras gpt-oss-120b (no extra X-API-Key header to keep CORS clean)
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 14000);
+        const res = await fetch(CEREBRAS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${CSK_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: CSK_MODEL,
+            temperature: 0.7,
+            max_completion_tokens: 700,
+            reasoning_effort: "low",
+            reasoning_format: "hidden",
+            messages: [
+              {
+                role: "system",
+                content: "You are LoFi, a calm, natural, youngish male companion inside Sylkin. Keep replies conversational, concise, and easy to listen to aloud."
+              },
+              ...recentHistory
+            ]
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        const rawText = await res.text().catch(() => "");
+        if (res.ok) {
+          const data = rawText ? JSON.parse(rawText) : {};
+          const reply = data?.choices?.[0]?.message?.content;
+          if (typeof reply === "string" && reply.trim()) {
+            return reply.trim();
+          }
+          errors.push("cerebras: empty reply");
+        } else {
+          errors.push(`cerebras: HTTP ${res.status}`);
+        }
+      } catch (err) {
+        errors.push(`cerebras: ${err?.name === "AbortError" ? "timeout" : (err?.message || "network error")}`);
+      }
+
+      // Fallback: Sylkin Worker proxy routes
+      const workerHistory = state.history.slice(-8).map((m) => ({ role: m.role, text: m.text }));
+      for (const url of WORKER_ENDPOINTS) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
         try {
-          const isOpenAiShape = endpoint.includes("/v1/chat/completions");
-          const body = isOpenAiShape
-            ? {
-                model: "llama3.1-8b",
-                temperature: 0.7,
-                messages: [
-                  { role: "system", content: "You are LoFi, a calm, natural, youngish male companion inside Sylkin. Keep replies conversational and concise." },
-                  ...recentHistory.map((m) => ({ role: m.role, content: m.text })),
-                  { role: "user", content: promptText }
-                ]
-              }
-            : { prompt: promptText, message: promptText, persona: "LoFi", history: recentHistory };
-
-          const res = await fetch(endpoint, {
+          const res = await fetch(url, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "Authorization": `Bearer ${CSK_API_KEY}`,
               "X-API-Key": CSK_API_KEY
             },
-            body: JSON.stringify(body),
+            body: JSON.stringify({ prompt: promptText, message: promptText, persona: "LoFi", history: workerHistory }),
             signal: controller.signal
           });
           clearTimeout(timeoutId);
 
           const rawText = await res.text().catch(() => "");
           if (!res.ok) {
-            errors.push(`${new URL(endpoint).pathname}: HTTP ${res.status}`);
+            errors.push(`${new URL(url).pathname}: HTTP ${res.status}`);
             continue;
           }
 
@@ -352,116 +567,37 @@
             data.text ||
             data.response ||
             data.message ||
-            data.output ||
-            data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            data.output;
 
           if (typeof reply === "string" && reply.trim()) {
             return reply.trim();
           }
-          errors.push(`${new URL(endpoint).pathname}: empty reply`);
+          errors.push(`${new URL(url).pathname}: empty reply`);
         } catch (err) {
           clearTimeout(timeoutId);
-          const msg = err?.name === "AbortError" ? "timeout" : (err?.message || "network error");
-          errors.push(`${new URL(endpoint).pathname}: ${msg}`);
-        }
-      }
-
-      const endpoints = [
-        { url: WORKER_AI_ENDPOINT, body: { prompt: promptText, persona: "LoFi", history: recentHistory } },
-        { url: WORKER_LOFI_ENDPOINT, body: { message: promptText, prompt: promptText, history: recentHistory } },
-        { url: WORKER_CHAT_ENDPOINT, body: { message: promptText, prompt: promptText, persona: "LoFi", history: recentHistory } }
-      ];
-
-      for (const target of endpoints) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
-        try {
-          const res = await fetch(target.url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(target.body),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-
-          const rawText = await res.text().catch(() => "");
-          if (!res.ok) {
-            errors.push(`${new URL(target.url).pathname}: HTTP ${res.status}`);
-            continue;
-          }
-
-          let data = {};
-          try {
-            data = rawText ? JSON.parse(rawText) : {};
-          } catch {
-            if (rawText.trim()) return rawText.trim();
-          }
-
-          const reply =
-            data.reply ||
-            data.text ||
-            data.response ||
-            data.message ||
-            data.output ||
-            data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-          if (typeof reply === "string" && reply.trim()) {
-            return reply.trim();
-          }
-          errors.push(`${new URL(target.url).pathname}: empty reply`);
-        } catch (err) {
-          clearTimeout(timeoutId);
-          const msg = err?.name === "AbortError" ? "timeout" : (err?.message || "network error");
-          errors.push(`${new URL(target.url).pathname}: ${msg}`);
-        }
-      }
-
-      if (GEMINI_API_KEY) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 14000);
-        try {
-          const geminiRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                systemInstruction: {
-                  parts: [{ text: "You are LoFi, a calm, grounded, helpful voice companion inside Sylkin. Keep replies concise and natural." }]
-                },
-                contents: recentHistory.map((m) => ({
-                  role: m.role === "assistant" ? "model" : "user",
-                  parts: [{ text: m.text }]
-                }))
-              }),
-              signal: controller.signal
-            }
-          );
-          clearTimeout(timeoutId);
-
-          if (geminiRes.ok) {
-            const gData = await geminiRes.json().catch(() => ({}));
-            const gText = gData?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (typeof gText === "string" && gText.trim()) {
-              return gText.trim();
-            }
-          } else {
-            errors.push(`gemini: HTTP ${geminiRes.status}`);
-          }
-        } catch (err) {
-          clearTimeout(timeoutId);
-          errors.push(`gemini: ${err?.name === "AbortError" ? "timeout" : (err?.message || "error")}`);
+          errors.push(`${new URL(url).pathname}: ${err?.name === "AbortError" ? "timeout" : (err?.message || "network error")}`);
         }
       }
 
       const detail = errors.length ? ` (${errors.join(" · ")})` : "";
       showToast(`Couldn't reach LoFi right now${detail}`, "error");
-      return `Couldn't reach LoFi right now — check your Worker /api/ai route or CORS settings${detail}.`;
+      return `Couldn't reach LoFi right now${detail}.`;
     }
+
+    voiceSelectEl.addEventListener("change", () => {
+      state.selectedVoiceId = voiceSelectEl.value;
+      localStorage.setItem("lofi_voice_id", state.selectedVoiceId);
+      setReadyStatus();
+      showToast(`Voice set to ${getActiveVoiceName()}`);
+    });
 
     toggleVoiceBtn.addEventListener("click", () => {
       state.voiceEnabled = !state.voiceEnabled;
-      if (!state.voiceEnabled) stopAudio();
+      if (state.voiceEnabled) {
+        unlockAudio();
+      } else {
+        stopAudio();
+      }
       updateVoiceButton();
       showToast(state.voiceEnabled ? "LoFi voice enabled" : "LoFi voice muted");
     });
@@ -482,6 +618,9 @@
       e.preventDefault();
       const text = inputEl.value.trim();
       if (!text) return;
+
+      // Unlock audio synchronously within the submit user gesture
+      unlockAudio();
 
       inputEl.value = "";
       sendBtnEl.disabled = true;
@@ -516,6 +655,7 @@
 
     updateVoiceButton();
     renderMessages();
+    initElevenLabsVoices();
   </script>
 </body>
 </html>
