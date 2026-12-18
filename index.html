@@ -689,7 +689,7 @@
 
       <!-- Minimal Partner List: Only Sponsor Name Embedded Links -->
       <div id="partners-list-grid" class="p-5 flex flex-col gap-3">
-        <a href="https://Sylkin.cfd/LoFi/" data-partner-route="lofi"
+        <a href="/LoFi/" data-partner-route="lofi"
           class="w-full px-5 py-4 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-syl-mint/60 transition flex items-center justify-between text-base font-bold text-white hover:text-syl-mint">
           <span>LoFi</span>
           <span class="text-xs font-mono text-syl-mint">↗</span>
@@ -702,7 +702,7 @@
         </a>
       </div>
 
-      <!-- Dedicated Partner Detail View (LoFi Gemini-style AI Assistant OR Blues Tabbas WIP) -->
+      <!-- Dedicated Partner Detail View (Blues Tabbas WIP) -->
       <div id="partner-detail-view" class="hidden p-5">
         <div class="flex items-center justify-between gap-2 mb-4">
           <button id="btn-back-to-all-partners" type="button"
@@ -710,38 +710,6 @@
             ← Our Partners
           </button>
           <span id="partner-detail-url" class="text-[11px] font-mono text-zinc-400 truncate"></span>
-        </div>
-
-        <!-- LoFi: Gemini-style AI Assistant -->
-        <div id="partner-lofi-ai-view" class="hidden flex flex-col gap-3">
-          <div class="flex items-center gap-2.5 pb-3 border-b border-syl-border">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-syl-mint/30 via-cyan-400/20 to-violet-500/30 border border-syl-mint/50 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5 text-syl-mint" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2c.6 4.6 5.4 9.4 10 10-4.6.6-9.4 5.4-10 10-.6-4.6-5.4-9.4-10-10 4.6-.6 9.4-5.4 10-10Z"/>
-              </svg>
-            </div>
-            <div>
-              <h4 class="text-base font-bold text-white leading-tight">LoFi</h4>
-              <p class="text-[11px] text-syl-muted">AI Assistant</p>
-            </div>
-          </div>
-
-          <div id="lofi-ai-messages" class="h-60 overflow-y-auto space-y-2.5 pr-1 text-sm">
-            <div class="p-3 rounded-xl bg-syl-void border border-syl-border text-zinc-200 leading-relaxed">
-              Hey! I'm <span class="text-syl-mint font-semibold">LoFi</span>, your AI assistant. Ask me anything—brainstorming, writing, code, or cozy late-night ideas.
-            </div>
-          </div>
-
-          <form id="lofi-ai-form" class="flex items-end gap-2 bg-syl-void border border-syl-border focus-within:border-syl-mint/60 rounded-xl px-3 py-2 transition">
-            <textarea id="lofi-ai-input" rows="1" placeholder="Ask LoFi..."
-              class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-24 py-1 leading-snug min-w-0"></textarea>
-            <button id="lofi-ai-send-btn" type="submit"
-              class="p-2 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black font-bold transition shrink-0" title="Send">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-              </svg>
-            </button>
-          </form>
         </div>
 
         <!-- Blues Tabbas: Work In Progress with Running Cat Frame Animation on Loading Circle -->
@@ -1041,9 +1009,15 @@
                 <span class="text-zinc-500 block text-[10px] uppercase font-bold">Email</span>
                 <span id="uset-email-display" class="text-white font-mono">guest@sylkin.cfd</span>
               </div>
-              <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border">
-                <span class="text-zinc-500 block text-[10px] uppercase font-bold">User ID</span>
-                <span id="uset-uid-display" class="text-zinc-300 font-mono truncate block">uid</span>
+              <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <span class="text-zinc-500 block text-[10px] uppercase font-bold">User ID</span>
+                  <span id="uset-uid-display" class="text-zinc-300 font-mono truncate block select-text">uid</span>
+                </div>
+                <button id="btn-copy-uid" type="button"
+                  class="px-2.5 py-1 rounded-md bg-syl-elevated hover:bg-syl-mint hover:text-black border border-syl-border text-[11px] font-bold text-syl-mint transition shrink-0">
+                  Copy
+                </button>
               </div>
             </div>
 
@@ -1452,7 +1426,6 @@
       { name: 'gold', fill: '#eab308', stroke: '#facc15', accent: '#fef9c3' }
     ];
 
-    // Generate 504 Sylkin Custom Emblems (42 shapes x 12 palettes)
     const SYLKIN_SHAPES = [
       { id: 'lynx', cat: 'creatures', label: 'Lynx', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 4l3 5h8l3-5 1 9c0 4.4-3.6 8-8 8s-8-3.6-8-8l1-9Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="13" r="1.2" fill="${p.accent}"/><circle cx="14.5" cy="13" r="1.2" fill="${p.accent}"/></svg>` },
       { id: 'fox', cat: 'creatures', label: 'Fox', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M4 5l4 4h8l4-4-2 10-6 5-6-5L4 5Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M10 15l2 2 2-2" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
@@ -1531,7 +1504,6 @@
       ':sylkin_lotus_cyan:'
     ];
 
-    // Lush, Crystalline Web Audio API Notification Chime ("Glass Sparkle Pluck")
     let audioCtx = null;
     function unlockAudioContext() {
       try {
@@ -1547,12 +1519,10 @@
       try {
         unlockAudioContext();
         const now = audioCtx.currentTime;
-
         const masterFilter = audioCtx.createBiquadFilter();
         masterFilter.type = 'lowpass';
         masterFilter.frequency.setValueAtTime(4200, now);
         masterFilter.connect(audioCtx.destination);
-
         const notes = kind === 'dm'
           ? [987.77, 1479.98, 1975.53]
           : [1046.50, 1318.51, 1567.98];
@@ -1560,7 +1530,6 @@
         notes.forEach((freq, i) => {
           const start = now + i * 0.068;
           const dur = i === notes.length - 1 ? 0.72 : 0.48;
-
           const oscSine = audioCtx.createOscillator();
           const gainSine = audioCtx.createGain();
           oscSine.type = 'sine';
@@ -1664,7 +1633,6 @@
       if (state.inboxItems.length !== before) renderInbox();
     }
 
-    // Compact Non-Stacking Toast (max 2 toasts)
     function showToast(text, type = 'info', replaceExisting = false) {
       const container = document.getElementById('toast-container');
       if (replaceExisting) container.innerHTML = '';
@@ -2720,13 +2688,7 @@
       } catch (err) {}
     }
 
-    // Partners route helper supporting /partners, /LoFi/, /BlueStabbas/ and #hash fallback safely
     const PARTNER_PROFILES = {
-      lofi: {
-        key: 'lofi',
-        name: 'LoFi',
-        sylkinUrl: 'https://Sylkin.cfd/LoFi/'
-      },
       bluestabbas: {
         key: 'bluestabbas',
         name: 'Blues Tabbas',
@@ -2737,9 +2699,6 @@
     function parsePartnerRouteFromLocation() {
       const pathLower = (window.location.pathname || '').toLowerCase();
       const hashLower = (window.location.hash || '').toLowerCase();
-      if (pathLower.includes('/lofi') || hashLower === '#lofi' || hashLower === '#/lofi') {
-        return { open: true, partner: 'lofi' };
-      }
       if (pathLower.includes('/bluestabbas') || hashLower === '#bluestabbas' || hashLower === '#/bluestabbas') {
         return { open: true, partner: 'bluestabbas' };
       }
@@ -2752,7 +2711,6 @@
     function setPartnerDetailView(partnerKey) {
       const listEl = document.getElementById('partners-list-grid');
       const detailEl = document.getElementById('partner-detail-view');
-      const lofiView = document.getElementById('partner-lofi-ai-view');
       const tabbasView = document.getElementById('partner-bluestabbas-wip-view');
       const headingEl = document.getElementById('partners-modal-heading');
       const urlPill = document.getElementById('partners-modal-url-pill');
@@ -2761,7 +2719,6 @@
       if (!profile) {
         listEl?.classList.remove('hidden');
         detailEl?.classList.add('hidden');
-        lofiView?.classList.add('hidden');
         tabbasView?.classList.add('hidden');
         if (headingEl) headingEl.textContent = 'Our Partners';
         if (urlPill) urlPill.textContent = 'https://sylkin.cfd/partners';
@@ -2773,14 +2730,7 @@
       if (headingEl) headingEl.textContent = profile.name;
       if (urlPill) urlPill.textContent = profile.sylkinUrl;
       document.getElementById('partner-detail-url').textContent = profile.sylkinUrl;
-
-      if (partnerKey === 'lofi') {
-        lofiView?.classList.remove('hidden');
-        tabbasView?.classList.add('hidden');
-      } else {
-        lofiView?.classList.add('hidden');
-        tabbasView?.classList.remove('hidden');
-      }
+      tabbasView?.classList.remove('hidden');
     }
 
     function navigatePartnerRoute(targetPath, partnerKey) {
@@ -2801,11 +2751,7 @@
       setPartnerDetailView(partnerKey);
       openModal('partners-modal');
       if (updateUrl) {
-        const targetPath = partnerKey === 'lofi'
-          ? '/LoFi/'
-          : partnerKey === 'bluestabbas'
-            ? '/BlueStabbas/'
-            : '/partners';
+        const targetPath = partnerKey === 'bluestabbas' ? '/BlueStabbas/' : '/partners';
         try {
           if (window.location.hostname === 'sylkin.cfd' || window.location.pathname.endsWith('/')) {
             history.pushState({ view: 'partners', partner: partnerKey }, '', targetPath);
@@ -2824,9 +2770,9 @@
       if (restoreUrl) {
         try {
           const p = (window.location.pathname || '').toLowerCase();
-          if (p.includes('/partners') || p.includes('/lofi') || p.includes('/bluestabbas')) {
+          if (p.includes('/partners') || p.includes('/bluestabbas')) {
             history.pushState({ view: 'home' }, '', '/');
-          } else if (['#partners', '#lofi', '#bluestabbas'].includes((window.location.hash || '').toLowerCase())) {
+          } else if (['#partners', '#bluestabbas'].includes((window.location.hash || '').toLowerCase())) {
             history.replaceState({ view: 'home' }, '', '#');
           }
         } catch (e) {}
@@ -3007,58 +2953,23 @@
       document.querySelectorAll('[data-partner-route]').forEach(link => {
         link.addEventListener('click', (e) => {
           const key = link.dataset.partnerRoute;
-          const targetPath = key === 'lofi' ? '/LoFi/' : '/BlueStabbas/';
+          if (key === 'lofi') {
+            e.preventDefault();
+            window.location.href = '/LoFi/';
+            return;
+          }
           e.preventDefault();
-          navigatePartnerRoute(targetPath, key);
+          navigatePartnerRoute('/BlueStabbas/', key);
         });
       });
 
-      // LoFi AI Assistant submission (via Cloudflare Worker /api/ai)
-      const lofiAiForm = document.getElementById('lofi-ai-form');
-      const lofiAiInput = document.getElementById('lofi-ai-input');
-      const lofiAiMessages = document.getElementById('lofi-ai-messages');
-      if (lofiAiForm && lofiAiInput && lofiAiMessages) {
-        lofiAiInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            lofiAiForm.requestSubmit();
-          }
-        });
-        lofiAiForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const prompt = lofiAiInput.value.trim();
-          if (!prompt) return;
-          lofiAiInput.value = '';
-
-          const userBubble = document.createElement('div');
-          userBubble.className = 'p-3 rounded-xl bg-syl-elevated border border-syl-border text-white ml-8 leading-relaxed';
-          userBubble.textContent = prompt;
-          lofiAiMessages.appendChild(userBubble);
-
-          const botBubble = document.createElement('div');
-          botBubble.className = 'p-3 rounded-xl bg-syl-void border border-syl-border text-zinc-300 mr-8 leading-relaxed';
-          botBubble.textContent = 'LoFi is thinking...';
-          lofiAiMessages.appendChild(botBubble);
-          lofiAiMessages.scrollTop = lofiAiMessages.scrollHeight;
-
-          try {
-            const response = await fetch('/api/ai', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ message: prompt })
-            });
-            const result = await response.json();
-            if (!response.ok) {
-              botBubble.textContent = result?.error || "LoFi ran into an issue.";
-            } else {
-              botBubble.textContent = result?.reply || "I didn't catch that—try asking again!";
-            }
-          } catch (err) {
-            botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
-          }
-          lofiAiMessages.scrollTop = lofiAiMessages.scrollHeight;
-        });
-      }
+      // Copy User ID button
+      document.getElementById('btn-copy-uid').addEventListener('click', () => {
+        const uid = state.user?.uid || document.getElementById('uset-uid-display').textContent;
+        if (!uid) return;
+        navigator.clipboard?.writeText(uid);
+        showToast('User ID copied!', 'info', true);
+      });
 
       document.getElementById('btn-open-terms').addEventListener('click', () => openModal('terms-modal'));
       document.getElementById('btn-open-privacy').addEventListener('click', () => openModal('privacy-modal'));
@@ -3410,207 +3321,79 @@
         e.preventDefault();
         const code = document.getElementById('join-invite-code').value.trim().toUpperCase();
         const found = (state.allServers || []).find(s => (s.inviteCode || '').toUpperCase() === code);
-        if (!found) return showToast('Invalid invite code', 'error');
-
-        const currentMembers = Array.isArray(found.members) ? found.members : [];
-        if (!currentMembers.includes(state.user.uid)) {
-          await updateDoc(pubDoc('sylkin_servers', found.id), {
-            members: [...currentMembers, state.user.uid]
-          });
+        if (!found) {
+          showToast('Invalid invite code', 'error');
+          return;
+        }
+        const members = Array.isArray(found.members) ? [...found.members] : [];
+        if (!members.includes(state.user.uid)) {
+          members.push(state.user.uid);
+          await updateDoc(pubDoc('sylkin_servers', found.id), { members });
         }
         state.activeMode = 'server';
         state.activeServerId = found.id;
-        const chs = state.channels.filter(c => c.serverId === found.id && (c.type || 'text') === 'text');
-        if (chs.length > 0) state.activeChannelId = chs[0].id;
+        const textChs = state.channels.filter(c => c.serverId === found.id && (c.type || 'text') === 'text');
+        if (textChs.length > 0) state.activeChannelId = textChs[0].id;
         document.getElementById('join-invite-code').value = '';
         closeModal('join-realm-modal');
         subscribeToActiveRoom();
-        showToast(`Joined ${found.name}`);
+        showToast(`Joined "${found.name}"`);
       });
 
-      const openChannelCreate = (defaultType = 'text') => {
+      document.getElementById('btn-new-channel').addEventListener('click', () => {
         if (!isActiveRealmOwner()) return;
-        const radio = document.querySelector(`input[name="channel-type"][value="${defaultType}"]`);
-        if (radio) radio.checked = true;
+        document.querySelector('input[name="channel-type"][value="text"]').checked = true;
         openModal('channel-modal');
-      };
-      document.getElementById('btn-new-channel').addEventListener('click', () => openChannelCreate('text'));
-      document.getElementById('btn-new-voice-channel').addEventListener('click', () => openChannelCreate('voice'));
-
+      });
+      document.getElementById('btn-new-voice-channel').addEventListener('click', () => {
+        if (!isActiveRealmOwner()) return;
+        document.querySelector('input[name="channel-type"][value="voice"]').checked = true;
+        openModal('channel-modal');
+      });
       document.getElementById('create-channel-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!isActiveRealmOwner()) return;
-        const chType = document.querySelector('input[name="channel-type"]:checked')?.value || 'text';
-        const rawInput = document.getElementById('new-channel-name').value.trim();
-        const cleanName = chType === 'voice'
-          ? rawInput
-          : rawInput.toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+        const type = document.querySelector('input[name="channel-type"]:checked').value;
+        const raw = document.getElementById('new-channel-name').value.trim();
+        const name = type === 'text' ? raw.toLowerCase().replace(/[^a-z0-9-_]/g, '-') : raw;
         const topic = document.getElementById('new-channel-topic').value.trim();
-        if (!cleanName) return;
-        const chRef = await addDoc(pubCol('sylkin_channels'), {
+        if (!name) return;
+        const chDoc = await addDoc(pubCol('sylkin_channels'), {
           serverId: state.activeServerId,
-          type: chType,
-          name: cleanName,
+          type,
+          name,
           topic: topic || '',
           createdAt: Date.now()
         });
-        if (chType === 'text') state.activeChannelId = chRef.id;
+        if (type === 'text') state.activeChannelId = chDoc.id;
         document.getElementById('new-channel-name').value = '';
         document.getElementById('new-channel-topic').value = '';
         closeModal('channel-modal');
         subscribeToActiveRoom();
-        showToast(`Created ${chType === 'voice' ? '' : '#'}${cleanName}`);
-      });
-
-      // Cropper events
-      const cropViewport = document.getElementById('crop-viewport');
-      cropViewport.addEventListener('pointerdown', (e) => {
-        state.isDraggingCrop = true;
-        state.dragStartX = e.clientX - state.cropOffsetX;
-        state.dragStartY = e.clientY - state.cropOffsetY;
-        cropViewport.setPointerCapture(e.pointerId);
-      });
-      cropViewport.addEventListener('pointermove', (e) => {
-        if (!state.isDraggingCrop) return;
-        state.cropOffsetX = e.clientX - state.dragStartX;
-        state.cropOffsetY = e.clientY - state.dragStartY;
-        updateCropTransform();
-      });
-      cropViewport.addEventListener('pointerup', (e) => {
-        state.isDraggingCrop = false;
-        cropViewport.releasePointerCapture(e.pointerId);
-      });
-      document.getElementById('crop-zoom-slider').addEventListener('input', (e) => {
-        state.cropZoom = parseFloat(e.target.value);
-        updateCropTransform();
-      });
-      document.getElementById('btn-cancel-crop').addEventListener('click', () => closeModal('image-cropper-modal'));
-      document.getElementById('btn-cancel-crop-2').addEventListener('click', () => closeModal('image-cropper-modal'));
-      document.getElementById('btn-apply-crop').addEventListener('click', () => {
-        const croppedDataUrl = renderCroppedResultDataUrl();
-        if (state.cropTarget === 'banner') {
-          state.pendingBannerDataUrl = croppedDataUrl;
-          applyBannerStyle(document.getElementById('profile-preview-banner'), croppedDataUrl);
-        } else {
-          state.pendingAvatarDataUrl = croppedDataUrl;
-          document.getElementById('profile-preview-avatar').innerHTML = `<img src="${croppedDataUrl}" class="w-full h-full object-cover" />`;
-        }
-        closeModal('image-cropper-modal');
-        showToast('Crop applied — click Save Changes', 'info', true);
-      });
-
-      document.getElementById('pfp-file-input').addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-          const rawUrl = await readFileAsDataURL(file);
-          openInteractiveCropper(rawUrl, 'avatar');
-        } catch (err) {
-          showToast('Could not load image', 'error');
-        } finally {
-          e.target.value = '';
-        }
-      });
-
-      document.getElementById('banner-file-input').addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-          const rawUrl = await readFileAsDataURL(file);
-          openInteractiveCropper(rawUrl, 'banner');
-        } catch (err) {
-          showToast('Could not load banner', 'error');
-        } finally {
-          e.target.value = '';
-        }
-      });
-
-      document.getElementById('btn-remove-pfp').addEventListener('click', () => {
-        state.pendingAvatarDataUrl = '';
-        const preview = document.getElementById('profile-preview-avatar');
-        preview.textContent = (document.getElementById('profile-display-name').value || 'S').charAt(0).toUpperCase();
-      });
-
-      document.getElementById('btn-remove-banner').addEventListener('click', () => {
-        state.pendingBannerDataUrl = '';
-        applyBannerStyle(document.getElementById('profile-preview-banner'), '');
-      });
-
-      let chosenNameColor = '#ffffff';
-      const nameColorContainer = document.getElementById('name-color-picker');
-      function updateLiveNamePreview() {
-        const previewEl = document.getElementById('profile-live-name-preview');
-        const tempName = document.getElementById('profile-display-name').value.trim() || 'Member';
-        const font = document.getElementById('profile-name-font').value;
-        const shiny = document.getElementById('profile-name-shiny').checked;
-        const shifting = document.getElementById('profile-name-shifting').checked;
-        const props = getNameStyleProps({ nameFont: font, nameColor: chosenNameColor, nameShiny: shiny, nameShifting: shifting });
-        previewEl.className = `text-lg font-bold truncate ${props.className}`;
-        previewEl.setAttribute('style', props.styleAttr);
-        previewEl.textContent = tempName;
-      }
-
-      nameColorContainer.innerHTML = NAME_COLORS.map(c => `
-        <button type="button" data-name-swatch="${c}" class="w-6 h-6 rounded-full border-2 border-zinc-700 hover:scale-110 transition" style="background-color: ${c}"></button>
-      `).join('');
-      nameColorContainer.querySelectorAll('[data-name-swatch]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          chosenNameColor = btn.dataset.nameSwatch;
-          nameColorContainer.querySelectorAll('button').forEach(b => b.classList.remove('border-white'));
-          btn.classList.add('border-white');
-          updateLiveNamePreview();
-        });
-      });
-
-      ['profile-display-name', 'profile-name-font', 'profile-name-shiny', 'profile-name-shifting'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateLiveNamePreview);
-        document.getElementById(id).addEventListener('change', updateLiveNamePreview);
+        showToast(`Created ${type === 'voice' ? 'voice' : '#'}${name}`);
       });
 
       document.querySelectorAll('.uset-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const tab = btn.dataset.usetTab;
+          const target = btn.dataset.usetTab;
           document.querySelectorAll('.uset-tab-btn').forEach(b => {
             b.className = 'uset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap text-zinc-400 hover:text-white transition';
           });
           btn.className = 'uset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap bg-syl-elevated text-white transition';
           document.querySelectorAll('.uset-panel').forEach(p => p.classList.add('hidden'));
-          document.getElementById(`uset-panel-${tab}`).classList.remove('hidden');
+          document.getElementById(`uset-panel-${target}`).classList.remove('hidden');
           document.getElementById('uset-panel-title').textContent = btn.textContent;
         });
       });
 
-      document.getElementById('set-message-density').addEventListener('change', (e) => {
-        state.messageDensity = e.target.value;
-        renderMessages();
-      });
-      document.getElementById('set-reduce-motion').addEventListener('change', (e) => {
-        document.body.classList.toggle('reduce-motion', e.target.checked);
-      });
-      document.getElementById('set-voice-sens').addEventListener('input', (e) => {
-        document.getElementById('voice-sens-val').textContent = `${e.target.value}%`;
-      });
-      document.getElementById('set-show-age').addEventListener('change', (e) => {
-        state.showAgePublic = e.target.checked;
-      });
-      document.getElementById('set-notif-sound').addEventListener('change', (e) => {
-        state.notifSoundEnabled = e.target.checked;
-      });
-      document.getElementById('btn-test-sound').addEventListener('click', () => {
-        const prev = state.notifSoundEnabled;
-        state.notifSoundEnabled = true;
-        playNotificationChime('dm');
-        state.notifSoundEnabled = prev;
-      });
-
       document.querySelectorAll('.accent-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const accent = btn.dataset.accent;
+          const acc = btn.dataset.accent;
           document.body.classList.remove('accent-cyan', 'accent-blurple');
-          if (accent === 'cyan') document.body.classList.add('accent-cyan');
-          if (accent === 'blurple') document.body.classList.add('accent-blurple');
-          try { localStorage.setItem('sylkin_accent', accent); } catch (e) {}
-          showToast(`Accent set to ${accent}`, 'info', true);
+          if (acc === 'cyan') document.body.classList.add('accent-cyan');
+          if (acc === 'blurple') document.body.classList.add('accent-blurple');
+          try { localStorage.setItem('sylkin_accent', acc); } catch (e) {}
+          showToast(`Accent set to ${btn.textContent}`);
         });
       });
       try {
@@ -3619,25 +3402,145 @@
         if (savedAccent === 'blurple') document.body.classList.add('accent-blurple');
       } catch (e) {}
 
+      document.getElementById('set-message-density').addEventListener('change', (e) => {
+        state.messageDensity = e.target.value;
+        renderMessages();
+      });
+      document.getElementById('set-reduce-motion').addEventListener('change', (e) => {
+        document.body.classList.toggle('reduce-motion', e.target.checked);
+      });
+      document.getElementById('set-show-age').addEventListener('change', (e) => {
+        state.showAgePublic = e.target.checked;
+      });
+      document.getElementById('set-notif-sound').addEventListener('change', (e) => {
+        state.notifSoundEnabled = e.target.checked;
+      });
+      document.getElementById('btn-test-sound').addEventListener('click', () => playNotificationChime('dm'));
+      document.getElementById('set-voice-sens').addEventListener('input', (e) => {
+        document.getElementById('voice-sens-val').textContent = `${e.target.value}%`;
+      });
+
+      let selectedNameColor = '#ffffff';
+      const nameColorPicker = document.getElementById('name-color-picker');
+
+      function updateLiveNamePreview() {
+        const previewEl = document.getElementById('profile-live-name-preview');
+        const tempObj = {
+          displayName: document.getElementById('profile-display-name').value || 'Member',
+          nameFont: document.getElementById('profile-name-font').value,
+          nameColor: selectedNameColor,
+          nameShiny: document.getElementById('profile-name-shiny').checked,
+          nameShifting: document.getElementById('profile-name-shifting').checked
+        };
+        const sp = getNameStyleProps(tempObj);
+        previewEl.className = `text-lg font-bold truncate ${sp.className}`;
+        previewEl.setAttribute('style', sp.styleAttr);
+        previewEl.textContent = tempObj.displayName;
+      }
+
+      nameColorPicker.innerHTML = NAME_COLORS.map(c => `
+        <button type="button" data-name-color="${c}" class="w-5 h-5 rounded-full border border-white/25 transition hover:scale-110" style="background-color: ${c}"></button>
+      `).join('');
+      nameColorPicker.querySelectorAll('[data-name-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedNameColor = btn.dataset.nameColor;
+          updateLiveNamePreview();
+        });
+      });
+
+      document.getElementById('profile-display-name').addEventListener('input', updateLiveNamePreview);
+      document.getElementById('profile-name-font').addEventListener('change', updateLiveNamePreview);
+      document.getElementById('profile-name-shiny').addEventListener('change', updateLiveNamePreview);
+      document.getElementById('profile-name-shifting').addEventListener('change', updateLiveNamePreview);
+
+      const viewport = document.getElementById('crop-viewport');
+      viewport.addEventListener('pointerdown', (e) => {
+        state.isDraggingCrop = true;
+        state.dragStartX = e.clientX - state.cropOffsetX;
+        state.dragStartY = e.clientY - state.cropOffsetY;
+        viewport.setPointerCapture(e.pointerId);
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (!state.isDraggingCrop) return;
+        state.cropOffsetX = e.clientX - state.dragStartX;
+        state.cropOffsetY = e.clientY - state.dragStartY;
+        updateCropTransform();
+      });
+      viewport.addEventListener('pointerup', () => { state.isDraggingCrop = false; });
+      viewport.addEventListener('pointercancel', () => { state.isDraggingCrop = false; });
+
+      document.getElementById('crop-zoom-slider').addEventListener('input', (e) => {
+        state.cropZoom = parseFloat(e.target.value);
+        updateCropTransform();
+      });
+      document.getElementById('btn-cancel-crop').addEventListener('click', () => closeModal('image-cropper-modal'));
+      document.getElementById('btn-cancel-crop-2').addEventListener('click', () => closeModal('image-cropper-modal'));
+      document.getElementById('btn-apply-crop').addEventListener('click', () => {
+        const resultUrl = renderCroppedResultDataUrl();
+        if (state.cropTarget === 'banner') {
+          state.pendingBannerDataUrl = resultUrl;
+          applyBannerStyle(document.getElementById('profile-preview-banner'), resultUrl);
+        } else {
+          state.pendingAvatarDataUrl = resultUrl;
+          renderAvatarContent(document.getElementById('profile-preview-avatar'), {
+            displayName: state.profile?.displayName || 'S',
+            avatarUrl: resultUrl,
+            avatarColor: state.profile?.avatarColor || '#00e58f'
+          });
+        }
+        closeModal('image-cropper-modal');
+        showToast('Crop applied — click Save Changes');
+      });
+
+      document.getElementById('pfp-file-input').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const dataUrl = await readFileAsDataURL(file);
+        openInteractiveCropper(dataUrl, 'avatar');
+        e.target.value = '';
+      });
+      document.getElementById('btn-remove-pfp').addEventListener('click', () => {
+        state.pendingAvatarDataUrl = '';
+        renderAvatarContent(document.getElementById('profile-preview-avatar'), {
+          displayName: document.getElementById('profile-display-name').value || 'S',
+          avatarUrl: '',
+          avatarColor: '#00e58f'
+        });
+      });
+
+      document.getElementById('banner-file-input').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const dataUrl = await readFileAsDataURL(file);
+        openInteractiveCropper(dataUrl, 'banner');
+        e.target.value = '';
+      });
+      document.getElementById('btn-remove-banner').addEventListener('click', () => {
+        state.pendingBannerDataUrl = '';
+        applyBannerStyle(document.getElementById('profile-preview-banner'), '');
+      });
+
       const openUserSettings = () => {
         if (!state.profile) return;
-        state.pendingAvatarDataUrl = null;
-        state.pendingBannerDataUrl = null;
-
-        document.getElementById('uset-email-display').textContent = state.user?.email || 'guest@sylkin.cfd';
+        state.pendingAvatarDataUrl = state.profile.avatarUrl || '';
+        state.pendingBannerDataUrl = state.profile.bannerUrl || '';
+        document.getElementById('uset-email-display').textContent = state.user?.email || 'Guest Account';
         document.getElementById('uset-uid-display').textContent = state.user?.uid || '';
-
         document.getElementById('profile-display-name').value = state.profile.displayName || '';
         document.getElementById('profile-status').value = state.profile.status || 'online';
-        document.getElementById('profile-bio').value = state.profile.bio || '';
         document.getElementById('profile-age').value = state.profile.age || '';
+        document.getElementById('profile-bio').value = state.profile.bio || '';
         document.getElementById('profile-name-font').value = state.profile.nameFont || 'font-sylkin-sans';
+        selectedNameColor = state.profile.nameColor || '#ffffff';
         document.getElementById('profile-name-shiny').checked = Boolean(state.profile.nameShiny);
         document.getElementById('profile-name-shifting').checked = Boolean(state.profile.nameShifting);
-        chosenNameColor = state.profile.nameColor || '#ffffff';
 
-        applyBannerStyle(document.getElementById('profile-preview-banner'), state.profile.bannerUrl || '');
-        renderAvatarContent(document.getElementById('profile-preview-avatar'), state.profile, 'S');
+        applyBannerStyle(document.getElementById('profile-preview-banner'), state.pendingBannerDataUrl);
+        renderAvatarContent(document.getElementById('profile-preview-avatar'), {
+          displayName: state.profile.displayName || 'S',
+          avatarUrl: state.pendingAvatarDataUrl,
+          avatarColor: state.profile.avatarColor || '#00e58f'
+        });
         updateLiveNamePreview();
         openModal('user-settings-modal');
       };
@@ -3648,59 +3551,55 @@
       document.getElementById('profile-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.user) return;
-        const displayName = document.getElementById('profile-display-name').value.trim();
+        const displayName = document.getElementById('profile-display-name').value.trim() || 'Member';
         const status = document.getElementById('profile-status').value;
+        const ageVal = document.getElementById('profile-age').value;
         const bio = document.getElementById('profile-bio').value.trim();
-        const rawAge = document.getElementById('profile-age').value.trim();
-        const age = rawAge ? parseInt(rawAge, 10) : null;
         const nameFont = document.getElementById('profile-name-font').value;
         const nameShiny = document.getElementById('profile-name-shiny').checked;
         const nameShifting = document.getElementById('profile-name-shifting').checked;
 
-        const updatePayload = {
+        await updateDoc(pubDoc('sylkin_users', state.user.uid), {
           displayName,
-          handle: `@${displayName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'sylkin'}`,
           status,
-          bio,
-          age: Number.isFinite(age) ? age : null,
+          avatarUrl: state.pendingAvatarDataUrl !== null ? state.pendingAvatarDataUrl : (state.profile.avatarUrl || ''),
+          bannerUrl: state.pendingBannerDataUrl !== null ? state.pendingBannerDataUrl : (state.profile.bannerUrl || ''),
           nameFont,
-          nameColor: chosenNameColor,
+          nameColor: selectedNameColor,
           nameShiny,
           nameShifting,
+          age: ageVal ? Number(ageVal) : null,
+          bio,
           lastSeen: Date.now()
-        };
-
-        if (state.pendingAvatarDataUrl !== null) updatePayload.avatarUrl = state.pendingAvatarDataUrl;
-        if (state.pendingBannerDataUrl !== null) updatePayload.bannerUrl = state.pendingBannerDataUrl;
-
-        await updateDoc(pubDoc('sylkin_users', state.user.uid), updatePayload);
-        state.pendingAvatarDataUrl = null;
-        state.pendingBannerDataUrl = null;
+        });
         closeModal('user-settings-modal');
-        showToast('Changes saved');
+        showToast('Settings saved');
+      });
+
+      document.getElementById('btn-sign-out').addEventListener('click', async () => {
+        await signOut(auth);
+        closeModal('user-settings-modal');
       });
 
       document.getElementById('btn-friend-action').addEventListener('click', async () => {
         const target = state.selectedMemberForModal;
         if (!target || !state.user || target.uid === state.user.uid) return;
-        const rel = state.friends.find(f =>
-          (f.fromUid === state.user.uid && f.toUid === target.uid) ||
-          (f.toUid === state.user.uid && f.fromUid === target.uid)
-        );
-        if (!rel) {
-          await addDoc(pubCol('sylkin_friends'), {
-            fromUid: state.user.uid,
-            toUid: target.uid,
-            status: 'pending',
-            createdAt: Date.now()
-          });
-          showToast('Friend request sent');
-          openMemberProfileCard(target);
-        } else if (rel.status === 'pending' && rel.toUid === state.user.uid) {
-          await updateDoc(pubDoc('sylkin_friends', rel.id), { status: 'accepted' });
-          showToast('Friend request accepted');
-          openMemberProfileCard(target);
+        const incoming = state.friends.find(f => f.fromUid === target.uid && f.toUid === state.user.uid && f.status === 'pending');
+        if (incoming) {
+          await updateDoc(pubDoc('sylkin_friends', incoming.id), { status: 'accepted' });
+          document.getElementById('btn-friend-action').textContent = 'Friends';
+          showToast(`You are now friends with ${target.displayName}`);
+          return;
         }
+        await addDoc(pubCol('sylkin_friends'), {
+          fromUid: state.user.uid,
+          toUid: target.uid,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        document.getElementById('btn-friend-action').textContent = 'Pending';
+        document.getElementById('btn-friend-action').disabled = true;
+        showToast(`Friend request sent to ${target.displayName}`);
       });
 
       document.getElementById('btn-start-dm-from-modal').addEventListener('click', () => {
@@ -3711,11 +3610,6 @@
         renderServers();
         renderChannels();
         subscribeToActiveRoom();
-      });
-
-      document.getElementById('btn-sign-out').addEventListener('click', async () => {
-        closeModal('user-settings-modal');
-        await signOut(auth);
       });
 
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -3731,15 +3625,13 @@
         closeMobileDrawer();
         document.getElementById('members-sidebar').classList.add('hidden');
       });
-
       document.getElementById('btn-toggle-members').addEventListener('click', () => {
-        const mem = document.getElementById('members-sidebar');
+        const panel = document.getElementById('members-sidebar');
         if (window.innerWidth < 1024) {
-          mem.classList.toggle('hidden');
-          document.getElementById('mobile-backdrop').classList.toggle('hidden', mem.classList.contains('hidden'));
+          panel.classList.toggle('hidden');
+          document.getElementById('mobile-backdrop').classList.toggle('hidden', panel.classList.contains('hidden'));
         } else {
-          mem.classList.toggle('lg:flex');
-          mem.classList.toggle('hidden');
+          panel.classList.toggle('lg:flex');
         }
       });
       document.getElementById('btn-close-members-mobile').addEventListener('click', () => {
@@ -3748,29 +3640,27 @@
       });
     }
 
-    function bootApp() {
-      setupUIEvents();
-      const initialRoute = parsePartnerRouteFromLocation();
-      if (initialRoute.open) {
-        openPartnersView(false, initialRoute.partner);
-      }
+    setupUIEvents();
 
-      onAuthStateChanged(auth, async (user) => {
-        state.user = user;
-        if (user) {
-          document.getElementById('auth-screen').classList.add('hidden');
-          document.getElementById('app-shell').classList.remove('hidden');
-          await seedDefaultCommunity();
-          await syncUserProfile(user);
-          startGlobalListeners();
-        } else {
-          document.getElementById('app-shell').classList.add('hidden');
-          document.getElementById('auth-screen').classList.remove('hidden');
-        }
-      });
+    const initialPartnerRoute = parsePartnerRouteFromLocation();
+    if (initialPartnerRoute.open) {
+      openPartnersView(false, initialPartnerRoute.partner);
     }
 
-    bootApp();
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        state.user = user;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        await seedDefaultCommunity();
+        await syncUserProfile(user);
+        startGlobalListeners();
+      } else {
+        state.user = null;
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    });
   </script>
 </body>
 </html>
