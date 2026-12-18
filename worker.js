@@ -73,7 +73,7 @@ export default {
             "Authorization": `Bearer ${env.AI_API_KEY}`
           },
           body: JSON.stringify({
-            model: "llama3.1-8b",
+            model: "llama-3.3-70b",
             messages: [{ role: "user", content: message }],
             max_tokens: 512
           })
