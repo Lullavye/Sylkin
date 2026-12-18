@@ -57,28 +57,28 @@
   <div id="toast-container" class="fixed top-3 right-3 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
   <!-- Top Header -->
-  <header class="h-14 px-4 sm:px-6 border-b border-lofi-border bg-lofi-panel/95 backdrop-blur flex items-center justify-between gap-3 shrink-0">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-lofi-elevated border border-lofi-cyan/40 flex items-center justify-center text-lofi-cyan font-extrabold text-sm shrink-0">
+  <header class="px-3 sm:px-6 py-2.5 border-b border-lofi-border bg-lofi-panel/95 backdrop-blur flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-lofi-elevated border border-lofi-cyan/40 flex items-center justify-center text-lofi-cyan font-extrabold text-xs sm:text-sm shrink-0">
         LF
       </div>
       <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 class="text-sm sm:text-base font-bold text-white truncate">LoFi</h1>
-          <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono text-lofi-cyan uppercase">Male Voice · Free Plan</span>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-white whitespace-nowrap">LoFi</h1>
+          <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono text-lofi-cyan uppercase whitespace-nowrap">Male Voice · Free Plan</span>
         </div>
-        <p id="voice-status-label" class="text-[11px] text-zinc-400 truncate">Ready · ElevenLabs Multilingual v2</p>
+        <p id="voice-status-label" class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Ready</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-toggle-voice" type="button" class="px-3 py-1.5 rounded-lg bg-lofi-cyan text-black font-bold text-xs transition hover:brightness-110">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-toggle-voice" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-lofi-cyan text-black font-bold text-[11px] sm:text-xs transition hover:brightness-110 whitespace-nowrap">
         Voice: ON
       </button>
-      <button id="btn-stop-voice" type="button" class="px-3 py-1.5 rounded-lg bg-lofi-elevated hover:bg-rose-500/20 border border-lofi-border text-zinc-200 hover:text-rose-300 font-semibold text-xs transition">
+      <button id="btn-stop-voice" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-lofi-elevated hover:bg-rose-500/20 border border-lofi-border text-zinc-200 hover:text-rose-300 font-semibold text-[11px] sm:text-xs transition whitespace-nowrap">
         Stop
       </button>
-      <a href="/" class="px-3 py-1.5 rounded-lg bg-lofi-elevated hover:bg-zinc-700 border border-lofi-border text-zinc-300 text-xs font-semibold transition">
+      <a href="/" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-lofi-elevated hover:bg-zinc-700 border border-lofi-border text-zinc-300 text-[11px] sm:text-xs font-semibold transition whitespace-nowrap">
         Sylkin
       </a>
     </div>
@@ -371,8 +371,6 @@
         { url: WORKER_LOFI_ENDPOINT, body: { message: promptText, prompt: promptText, history: recentHistory } },
         { url: WORKER_CHAT_ENDPOINT, body: { message: promptText, prompt: promptText, persona: "LoFi", history: recentHistory } }
       ];
-
-      const errors = [];
 
       for (const target of endpoints) {
         const controller = new AbortController();
