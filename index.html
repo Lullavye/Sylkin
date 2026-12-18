@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -745,8 +744,6 @@
           </form>
         </div>
 
-        <!-- Blues Tabbas: Work In Progress with Trotting Cat Silhouette on Loading Circle -->
-        <div id="partner-bluestabbas-wip-view" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-4">
         <!-- Blues Tabbas: Work In Progress with Running Cat Frame Animation on Loading Circle -->
         <div id="partner-bluestabbas-wip-view" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-4">
           <div class="relative w-40 h-40 flex items-center justify-center">
@@ -3016,7 +3013,7 @@
         });
       });
 
-      // LoFi Gemini-style AI Assistant submission
+      // LoFi AI Assistant submission (via Cloudflare Worker /api/ai)
       const lofiAiForm = document.getElementById('lofi-ai-form');
       const lofiAiInput = document.getElementById('lofi-ai-input');
       const lofiAiMessages = document.getElementById('lofi-ai-messages');
@@ -3045,21 +3042,17 @@
           lofiAiMessages.scrollTop = lofiAiMessages.scrollHeight;
 
           try {
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            const response = await fetch(apiUrl, {
+            const response = await fetch('/api/ai', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                systemInstruction: {
-                  parts: [{ text: "You are LoFi, a helpful, concise, and cozy Gemini-style AI assistant inside Sylkin." }]
-                }
-              })
+              body: JSON.stringify({ message: prompt })
             });
             const result = await response.json();
-            const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text || "I didn't catch that—try asking again!";
-            botBubble.textContent = reply;
+            if (!response.ok) {
+              botBubble.textContent = result?.error || "LoFi ran into an issue.";
+            } else {
+              botBubble.textContent = result?.reply || "I didn't catch that—try asking again!";
+            }
           } catch (err) {
             botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
           }
@@ -3534,100 +3527,106 @@
 
       document.getElementById('btn-remove-pfp').addEventListener('click', () => {
         state.pendingAvatarDataUrl = '';
-        document.getElementById('profile-preview-avatar').innerHTML = (state.profile?.displayName || 'S').charAt(0).toUpperCase();
-        showToast('Avatar reset', 'info', true);
+        const preview = document.getElementById('profile-preview-avatar');
+        preview.textContent = (document.getElementById('profile-display-name').value || 'S').charAt(0).toUpperCase();
       });
 
       document.getElementById('btn-remove-banner').addEventListener('click', () => {
         state.pendingBannerDataUrl = '';
         applyBannerStyle(document.getElementById('profile-preview-banner'), '');
-        showToast('Banner reset', 'info', true);
       });
 
-      // Name color swatches
-      let selectedNameColor = '#ffffff';
-      const nameColorPicker = document.getElementById('name-color-picker');
-      NAME_COLORS.forEach(hex => {
-        const swatch = document.createElement('button');
-        swatch.type = 'button';
-        swatch.className = 'w-6 h-6 rounded-md border-2 border-transparent hover:scale-110 transition';
-        swatch.style.backgroundColor = hex;
-        swatch.addEventListener('click', () => {
-          selectedNameColor = hex;
-          nameColorPicker.querySelectorAll('button').forEach(b => b.classList.remove('border-white'));
-          swatch.classList.add('border-white');
-          updateProfileLivePreview();
-        });
-        nameColorPicker.appendChild(swatch);
-      });
-
-      function updateProfileLivePreview() {
+      let chosenNameColor = '#ffffff';
+      const nameColorContainer = document.getElementById('name-color-picker');
+      function updateLiveNamePreview() {
         const previewEl = document.getElementById('profile-live-name-preview');
-        const nameVal = document.getElementById('profile-display-name').value.trim() || 'Member';
-        const fontVal = document.getElementById('profile-name-font').value;
-        const shinyVal = document.getElementById('profile-name-shiny').checked;
-        const shiftingVal = document.getElementById('profile-name-shifting').checked;
-        const styleProps = getNameStyleProps({
-          displayName: nameVal,
-          nameFont: fontVal,
-          nameColor: selectedNameColor,
-          nameShiny: shinyVal,
-          nameShifting: shiftingVal
-        });
-        previewEl.className = `text-lg font-bold truncate ${styleProps.className}`;
-        previewEl.setAttribute('style', styleProps.styleAttr);
-        previewEl.textContent = nameVal;
+        const tempName = document.getElementById('profile-display-name').value.trim() || 'Member';
+        const font = document.getElementById('profile-name-font').value;
+        const shiny = document.getElementById('profile-name-shiny').checked;
+        const shifting = document.getElementById('profile-name-shifting').checked;
+        const props = getNameStyleProps({ nameFont: font, nameColor: chosenNameColor, nameShiny: shiny, nameShifting: shifting });
+        previewEl.className = `text-lg font-bold truncate ${props.className}`;
+        previewEl.setAttribute('style', props.styleAttr);
+        previewEl.textContent = tempName;
       }
 
-      document.getElementById('profile-display-name').addEventListener('input', updateProfileLivePreview);
-      document.getElementById('profile-name-font').addEventListener('change', updateProfileLivePreview);
-      document.getElementById('profile-name-shiny').addEventListener('change', updateProfileLivePreview);
-      document.getElementById('profile-name-shifting').addEventListener('change', updateProfileLivePreview);
-
-      // Accent theme toggle
-      document.querySelectorAll('.accent-btn').forEach(btn => {
+      nameColorContainer.innerHTML = NAME_COLORS.map(c => `
+        <button type="button" data-name-swatch="${c}" class="w-6 h-6 rounded-full border-2 border-zinc-700 hover:scale-110 transition" style="background-color: ${c}"></button>
+      `).join('');
+      nameColorContainer.querySelectorAll('[data-name-swatch]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const theme = btn.dataset.accent;
-          document.body.classList.remove('accent-cyan', 'accent-blurple');
-          if (theme === 'cyan') document.body.classList.add('accent-cyan');
-          if (theme === 'blurple') document.body.classList.add('accent-blurple');
-          showToast(`Accent set to ${theme}`, 'info', true);
+          chosenNameColor = btn.dataset.nameSwatch;
+          nameColorContainer.querySelectorAll('button').forEach(b => b.classList.remove('border-white'));
+          btn.classList.add('border-white');
+          updateLiveNamePreview();
         });
       });
 
-      // Voice & Audio settings
-      document.getElementById('set-notif-sound').addEventListener('change', (e) => {
-        state.notifSoundEnabled = e.target.checked;
-      });
-      document.getElementById('btn-test-sound').addEventListener('click', () => {
-        playNotificationChime('dm');
-        showToast('Played glass sparkle chime', 'info', true);
+      ['profile-display-name', 'profile-name-font', 'profile-name-shiny', 'profile-name-shifting'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateLiveNamePreview);
+        document.getElementById(id).addEventListener('change', updateLiveNamePreview);
       });
 
       document.querySelectorAll('.uset-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const target = btn.dataset.usetTab;
+          const tab = btn.dataset.usetTab;
           document.querySelectorAll('.uset-tab-btn').forEach(b => {
             b.className = 'uset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap text-zinc-400 hover:text-white transition';
           });
           btn.className = 'uset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap bg-syl-elevated text-white transition';
-
           document.querySelectorAll('.uset-panel').forEach(p => p.classList.add('hidden'));
-          document.getElementById(`uset-panel-${target}`).classList.remove('hidden');
+          document.getElementById(`uset-panel-${tab}`).classList.remove('hidden');
           document.getElementById('uset-panel-title').textContent = btn.textContent;
         });
       });
 
+      document.getElementById('set-message-density').addEventListener('change', (e) => {
+        state.messageDensity = e.target.value;
+        renderMessages();
+      });
+      document.getElementById('set-reduce-motion').addEventListener('change', (e) => {
+        document.body.classList.toggle('reduce-motion', e.target.checked);
+      });
       document.getElementById('set-voice-sens').addEventListener('input', (e) => {
         document.getElementById('voice-sens-val').textContent = `${e.target.value}%`;
       });
+      document.getElementById('set-show-age').addEventListener('change', (e) => {
+        state.showAgePublic = e.target.checked;
+      });
+      document.getElementById('set-notif-sound').addEventListener('change', (e) => {
+        state.notifSoundEnabled = e.target.checked;
+      });
+      document.getElementById('btn-test-sound').addEventListener('click', () => {
+        const prev = state.notifSoundEnabled;
+        state.notifSoundEnabled = true;
+        playNotificationChime('dm');
+        state.notifSoundEnabled = prev;
+      });
 
-      const openProfileSettings = () => {
+      document.querySelectorAll('.accent-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const accent = btn.dataset.accent;
+          document.body.classList.remove('accent-cyan', 'accent-blurple');
+          if (accent === 'cyan') document.body.classList.add('accent-cyan');
+          if (accent === 'blurple') document.body.classList.add('accent-blurple');
+          try { localStorage.setItem('sylkin_accent', accent); } catch (e) {}
+          showToast(`Accent set to ${accent}`, 'info', true);
+        });
+      });
+      try {
+        const savedAccent = localStorage.getItem('sylkin_accent');
+        if (savedAccent === 'cyan') document.body.classList.add('accent-cyan');
+        if (savedAccent === 'blurple') document.body.classList.add('accent-blurple');
+      } catch (e) {}
+
+      const openUserSettings = () => {
         if (!state.profile) return;
         state.pendingAvatarDataUrl = null;
         state.pendingBannerDataUrl = null;
-        document.getElementById('uset-email-display').textContent = state.user?.email || 'Guest Session';
+
+        document.getElementById('uset-email-display').textContent = state.user?.email || 'guest@sylkin.cfd';
         document.getElementById('uset-uid-display').textContent = state.user?.uid || '';
+
         document.getElementById('profile-display-name').value = state.profile.displayName || '';
         document.getElementById('profile-status').value = state.profile.status || 'online';
         document.getElementById('profile-bio').value = state.profile.bio || '';
@@ -3635,95 +3634,88 @@
         document.getElementById('profile-name-font').value = state.profile.nameFont || 'font-sylkin-sans';
         document.getElementById('profile-name-shiny').checked = Boolean(state.profile.nameShiny);
         document.getElementById('profile-name-shifting').checked = Boolean(state.profile.nameShifting);
-        selectedNameColor = state.profile.nameColor || '#ffffff';
+        chosenNameColor = state.profile.nameColor || '#ffffff';
 
-        renderAvatarContent(document.getElementById('profile-preview-avatar'), state.profile, 'S');
         applyBannerStyle(document.getElementById('profile-preview-banner'), state.profile.bannerUrl || '');
-        updateProfileLivePreview();
+        renderAvatarContent(document.getElementById('profile-preview-avatar'), state.profile, 'S');
+        updateLiveNamePreview();
         openModal('user-settings-modal');
       };
 
-      document.getElementById('btn-open-profile').addEventListener('click', openProfileSettings);
-      document.getElementById('btn-profile-gear').addEventListener('click', openProfileSettings);
+      document.getElementById('btn-open-profile').addEventListener('click', openUserSettings);
+      document.getElementById('btn-profile-gear').addEventListener('click', openUserSettings);
 
       document.getElementById('profile-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!db || !state.user) return;
+        if (!state.user) return;
         const displayName = document.getElementById('profile-display-name').value.trim();
         const status = document.getElementById('profile-status').value;
         const bio = document.getElementById('profile-bio').value.trim();
-        const ageVal = parseInt(document.getElementById('profile-age').value, 10);
+        const rawAge = document.getElementById('profile-age').value.trim();
+        const age = rawAge ? parseInt(rawAge, 10) : null;
         const nameFont = document.getElementById('profile-name-font').value;
         const nameShiny = document.getElementById('profile-name-shiny').checked;
         const nameShifting = document.getElementById('profile-name-shifting').checked;
-        if (!displayName) return;
 
-        state.messageDensity = document.getElementById('set-message-density').value;
-        state.showAgePublic = document.getElementById('set-show-age').checked;
-        document.body.classList.toggle('reduce-motion', document.getElementById('set-reduce-motion').checked);
-
-        const updates = {
+        const updatePayload = {
           displayName,
           handle: `@${displayName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'sylkin'}`,
           status,
           bio,
-          age: Number.isFinite(ageVal) && ageVal >= 13 && ageVal <= 120 ? ageVal : null,
+          age: Number.isFinite(age) ? age : null,
           nameFont,
-          nameColor: selectedNameColor,
+          nameColor: chosenNameColor,
           nameShiny,
-          nameShifting
+          nameShifting,
+          lastSeen: Date.now()
         };
-        if (state.pendingAvatarDataUrl !== null) updates.avatarUrl = state.pendingAvatarDataUrl;
-        if (state.pendingBannerDataUrl !== null) updates.bannerUrl = state.pendingBannerDataUrl;
-        try {
-          await updateDoc(pubDoc('sylkin_users', state.user.uid), updates);
-          closeModal('user-settings-modal');
-          renderMessages();
-          showToast('Settings saved', 'info', true);
-        } catch (err) {
-          showToast('Could not save settings', 'error', true);
-        }
-      });
 
-      document.getElementById('btn-sign-out').addEventListener('click', async () => {
-        await signOut(auth);
+        if (state.pendingAvatarDataUrl !== null) updatePayload.avatarUrl = state.pendingAvatarDataUrl;
+        if (state.pendingBannerDataUrl !== null) updatePayload.bannerUrl = state.pendingBannerDataUrl;
+
+        await updateDoc(pubDoc('sylkin_users', state.user.uid), updatePayload);
+        state.pendingAvatarDataUrl = null;
+        state.pendingBannerDataUrl = null;
         closeModal('user-settings-modal');
+        showToast('Changes saved');
       });
 
       document.getElementById('btn-friend-action').addEventListener('click', async () => {
         const target = state.selectedMemberForModal;
         if (!target || !state.user || target.uid === state.user.uid) return;
-        const existingIncoming = state.friends.find(f => f.fromUid === target.uid && f.toUid === state.user.uid && f.status === 'pending');
-        if (existingIncoming) {
-          await updateDoc(pubDoc('sylkin_friends', existingIncoming.id), { status: 'accepted' });
-          document.getElementById('btn-friend-action').textContent = 'Friends';
-          document.getElementById('btn-friend-action').disabled = true;
-          showToast(`Added ${target.displayName}`);
-          return;
+        const rel = state.friends.find(f =>
+          (f.fromUid === state.user.uid && f.toUid === target.uid) ||
+          (f.toUid === state.user.uid && f.fromUid === target.uid)
+        );
+        if (!rel) {
+          await addDoc(pubCol('sylkin_friends'), {
+            fromUid: state.user.uid,
+            toUid: target.uid,
+            status: 'pending',
+            createdAt: Date.now()
+          });
+          showToast('Friend request sent');
+          openMemberProfileCard(target);
+        } else if (rel.status === 'pending' && rel.toUid === state.user.uid) {
+          await updateDoc(pubDoc('sylkin_friends', rel.id), { status: 'accepted' });
+          showToast('Friend request accepted');
+          openMemberProfileCard(target);
         }
-        await addDoc(pubCol('sylkin_friends'), {
-          fromUid: state.user.uid,
-          toUid: target.uid,
-          status: 'pending',
-          createdAt: Date.now()
-        });
-        document.getElementById('btn-friend-action').textContent = 'Pending';
-        document.getElementById('btn-friend-action').disabled = true;
-        showToast(`Request sent to ${target.displayName}`);
       });
 
       document.getElementById('btn-start-dm-from-modal').addEventListener('click', () => {
-        const target = state.selectedMemberForModal;
-        if (!target || target.uid === state.user?.uid) {
-          closeModal('member-view-modal');
-          return;
-        }
+        if (!state.selectedMemberForModal) return;
         state.activeMode = 'dm';
-        state.activeDmPartnerId = target.uid;
+        state.activeDmPartnerId = state.selectedMemberForModal.uid;
         closeModal('member-view-modal');
         renderServers();
         renderChannels();
         subscribeToActiveRoom();
+      });
+
+      document.getElementById('btn-sign-out').addEventListener('click', async () => {
+        closeModal('user-settings-modal');
+        await signOut(auth);
       });
 
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -3738,55 +3730,47 @@
       document.getElementById('mobile-backdrop').addEventListener('click', () => {
         closeMobileDrawer();
         document.getElementById('members-sidebar').classList.add('hidden');
-        document.getElementById('members-sidebar').classList.remove('flex');
       });
 
       document.getElementById('btn-toggle-members').addEventListener('click', () => {
-        const sidebar = document.getElementById('members-sidebar');
-        const isDesktop = window.innerWidth >= 1024;
-        if (isDesktop) {
-          sidebar.classList.toggle('lg:flex');
-          sidebar.classList.toggle('hidden');
+        const mem = document.getElementById('members-sidebar');
+        if (window.innerWidth < 1024) {
+          mem.classList.toggle('hidden');
+          document.getElementById('mobile-backdrop').classList.toggle('hidden', mem.classList.contains('hidden'));
         } else {
-          sidebar.classList.toggle('hidden');
-          sidebar.classList.toggle('flex');
-          document.getElementById('mobile-backdrop').classList.toggle('hidden', sidebar.classList.contains('hidden'));
+          mem.classList.toggle('lg:flex');
+          mem.classList.toggle('hidden');
         }
       });
-
       document.getElementById('btn-close-members-mobile').addEventListener('click', () => {
         document.getElementById('members-sidebar').classList.add('hidden');
-        document.getElementById('members-sidebar').classList.remove('flex');
         document.getElementById('mobile-backdrop').classList.add('hidden');
       });
+    }
+
+    function bootApp() {
+      setupUIEvents();
       const initialRoute = parsePartnerRouteFromLocation();
       if (initialRoute.open) {
         openPartnersView(false, initialRoute.partner);
       }
+
+      onAuthStateChanged(auth, async (user) => {
+        state.user = user;
+        if (user) {
+          document.getElementById('auth-screen').classList.add('hidden');
+          document.getElementById('app-shell').classList.remove('hidden');
+          await seedDefaultCommunity();
+          await syncUserProfile(user);
+          startGlobalListeners();
+        } else {
+          document.getElementById('app-shell').classList.add('hidden');
+          document.getElementById('auth-screen').classList.remove('hidden');
+        }
+      });
     }
 
-    setupUIEvents();
-
-    onAuthStateChanged(auth, async (user) => {
-      const authScreen = document.getElementById('auth-screen');
-      const appShell = document.getElementById('app-shell');
-      if (user) {
-        state.user = user;
-        authScreen.classList.add('hidden');
-        appShell.classList.remove('hidden');
-        appShell.classList.add('flex');
-        await seedDefaultCommunity();
-        await syncUserProfile(user);
-        startGlobalListeners();
-      } else {
-        state.user = null;
-        state.profile = null;
-        appShell.classList.add('hidden');
-        appShell.classList.remove('flex');
-        authScreen.classList.remove('hidden');
-      }
-    });
+    bootApp();
   </script>
 </body>
 </html>
-```
