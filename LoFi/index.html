@@ -106,13 +106,26 @@
   </footer>
 
   <script>
-    // ElevenLabs free-tier male voice configuration (no v4 / paid-only model)
+    // ElevenLabs free-tier youngish male voice configuration (no v4 / paid-only model)
     const ELEVENLABS_API_KEY = "sk_a5be277fd77d34cc9b00945fb850cdc8c8ae14d160adc386";
-    const ELEVENLABS_MALE_VOICE_ID = "pNInz6obpgDQGcFmaJgB"; // Adam (classic male voice)
+    const ELEVENLABS_MALE_VOICE_ID = "TxGEqnHWrfWFTfGW9XjX"; // Josh (youngish male)
     const ELEVENLABS_MODEL_ID = "eleven_multilingual_v2";
     const ELEVENLABS_ENDPOINT = `https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_MALE_VOICE_ID}`;
 
+    // Message-generation API key (csk-...)
+    const CSK_API_KEY = "csk-wt3346cv8tnjtxyc5f525rkhnc8nd5tf3rrvjfmx65fy498f";
+    const CSK_CHAT_ENDPOINTS = [
+      "https://api.cerebras.ai/v1/chat/completions",
+      "https://sylkin.cfd/api/ai",
+      "https://sylkin.cfd/api/lofi",
+      "https://sylkin.cfd/api/chat"
+    ];
+
     const WORKER_AI_ENDPOINT = "https://sylkin.cfd/api/ai";
+    const WORKER_LOFI_ENDPOINT = "https://sylkin.cfd/api/lofi";
+    const WORKER_CHAT_ENDPOINT = "https://sylkin.cfd/api/chat";
+    const GEMINI_API_KEY = "";
+    const GEMINI_MODEL = "gemini-3-flash-preview";
 
     const state = {
       voiceEnabled: true,
@@ -213,10 +226,10 @@
               text: cleanText,
               model_id: ELEVENLABS_MODEL_ID,
               voice_settings: {
-                stability: 0.58,
-                similarity_boost: 0.75,
-                style: 0.0,
-                use_speaker_boost: false
+                stability: 0.45,
+                similarity_boost: 0.82,
+                style: 0.12,
+                use_speaker_boost: true
               }
             })
           });
@@ -287,26 +300,165 @@
     }
 
     async function fetchLoFiReply(promptText) {
-      try {
-        const res = await fetch(WORKER_AI_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt: promptText,
-            persona: "LoFi",
-            history: state.history.slice(-8).map((m) => ({ role: m.role, text: m.text }))
-          })
-        });
-        if (res.ok) {
-          const data = await res.json().catch(() => ({}));
-          if (data.reply || data.text || data.response) {
-            return String(data.reply || data.text || data.response);
+      const recentHistory = state.history.slice(-8).map((m) => ({ role: m.role, text: m.text }));
+      const errors = [];
+
+      // Primary: csk-* message-generation API (OpenAI-compatible / Worker fallback)
+      for (const endpoint of CSK_CHAT_ENDPOINTS) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        try {
+          const isOpenAiShape = endpoint.includes("/v1/chat/completions");
+          const body = isOpenAiShape
+            ? {
+                model: "llama3.1-8b",
+                temperature: 0.7,
+                messages: [
+                  { role: "system", content: "You are LoFi, a calm, natural, youngish male companion inside Sylkin. Keep replies conversational and concise." },
+                  ...recentHistory.map((m) => ({ role: m.role, content: m.text })),
+                  { role: "user", content: promptText }
+                ]
+              }
+            : { prompt: promptText, message: promptText, persona: "LoFi", history: recentHistory };
+
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${CSK_API_KEY}`,
+              "X-API-Key": CSK_API_KEY
+            },
+            body: JSON.stringify(body),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          const rawText = await res.text().catch(() => "");
+          if (!res.ok) {
+            errors.push(`${new URL(endpoint).pathname}: HTTP ${res.status}`);
+            continue;
           }
+
+          let data = {};
+          try {
+            data = rawText ? JSON.parse(rawText) : {};
+          } catch {
+            if (rawText.trim()) return rawText.trim();
+          }
+
+          const reply =
+            data?.choices?.[0]?.message?.content ||
+            data.reply ||
+            data.text ||
+            data.response ||
+            data.message ||
+            data.output ||
+            data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+          if (typeof reply === "string" && reply.trim()) {
+            return reply.trim();
+          }
+          errors.push(`${new URL(endpoint).pathname}: empty reply`);
+        } catch (err) {
+          clearTimeout(timeoutId);
+          const msg = err?.name === "AbortError" ? "timeout" : (err?.message || "network error");
+          errors.push(`${new URL(endpoint).pathname}: ${msg}`);
         }
-      } catch (e) {
-        // Fallback to local conversational response if Worker endpoint is unreachable
       }
-      return `I'm here with you. About "${promptText.slice(0, 120)}"—take a breath, keep it steady, and tell me what you want to build next.`;
+
+      const endpoints = [
+        { url: WORKER_AI_ENDPOINT, body: { prompt: promptText, persona: "LoFi", history: recentHistory } },
+        { url: WORKER_LOFI_ENDPOINT, body: { message: promptText, prompt: promptText, history: recentHistory } },
+        { url: WORKER_CHAT_ENDPOINT, body: { message: promptText, prompt: promptText, persona: "LoFi", history: recentHistory } }
+      ];
+
+      const errors = [];
+
+      for (const target of endpoints) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        try {
+          const res = await fetch(target.url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(target.body),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          const rawText = await res.text().catch(() => "");
+          if (!res.ok) {
+            errors.push(`${new URL(target.url).pathname}: HTTP ${res.status}`);
+            continue;
+          }
+
+          let data = {};
+          try {
+            data = rawText ? JSON.parse(rawText) : {};
+          } catch {
+            if (rawText.trim()) return rawText.trim();
+          }
+
+          const reply =
+            data.reply ||
+            data.text ||
+            data.response ||
+            data.message ||
+            data.output ||
+            data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+          if (typeof reply === "string" && reply.trim()) {
+            return reply.trim();
+          }
+          errors.push(`${new URL(target.url).pathname}: empty reply`);
+        } catch (err) {
+          clearTimeout(timeoutId);
+          const msg = err?.name === "AbortError" ? "timeout" : (err?.message || "network error");
+          errors.push(`${new URL(target.url).pathname}: ${msg}`);
+        }
+      }
+
+      if (GEMINI_API_KEY) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 14000);
+        try {
+          const geminiRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: "You are LoFi, a calm, grounded, helpful voice companion inside Sylkin. Keep replies concise and natural." }]
+                },
+                contents: recentHistory.map((m) => ({
+                  role: m.role === "assistant" ? "model" : "user",
+                  parts: [{ text: m.text }]
+                }))
+              }),
+              signal: controller.signal
+            }
+          );
+          clearTimeout(timeoutId);
+
+          if (geminiRes.ok) {
+            const gData = await geminiRes.json().catch(() => ({}));
+            const gText = gData?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (typeof gText === "string" && gText.trim()) {
+              return gText.trim();
+            }
+          } else {
+            errors.push(`gemini: HTTP ${geminiRes.status}`);
+          }
+        } catch (err) {
+          clearTimeout(timeoutId);
+          errors.push(`gemini: ${err?.name === "AbortError" ? "timeout" : (err?.message || "error")}`);
+        }
+      }
+
+      const detail = errors.length ? ` (${errors.join(" · ")})` : "";
+      showToast(`Couldn't reach LoFi right now${detail}`, "error");
+      return `Couldn't reach LoFi right now — check your Worker /api/ai route or CORS settings${detail}.`;
     }
 
     toggleVoiceBtn.addEventListener("click", () => {
