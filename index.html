@@ -1,14 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Sylkin</title>
-  <script>
-    if (/^\/bluestabbas\/?$/i.test(window.location.pathname)) {
-      window.location.replace("https://sylkin.cfd/BluesTabbas");
-    }
-  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath fill='%2300e58f' d='M22 10l6 8c1.5-.4 3.2-.6 5-.6 1.8 0 3.5.2 5 .6l6-8c.8-1 2.4-.5 2.4.8v10.4c2.4 2.8 3.6 6.2 3.6 9.8 0 6.8-3.8 11.4-7.4 14.2 1.8 1.4 3.4 3.2 4.6 5.4H18.8c1.2-2.2 2.8-4 4.6-5.4-3.6-2.8-7.4-7.4-7.4-14.2 0-3.6 1.2-7 3.6-9.8V10.8c0-1.3 1.6-1.8 2.4-.8z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,6 +91,7 @@
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden select-none bg-syl-void text-syl-text">
+  <!-- Non-stacking toast container -->
   <div id="toast-container" class="fixed top-3 right-3 z-[180] flex flex-col gap-1.5 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
   <!-- AUTH SCREEN -->
@@ -169,7 +166,7 @@
             <h2 id="sidebar-header-title" class="font-bold text-white text-[15px] truncate">Sylkin Sanctuary</h2>
             <p id="sidebar-header-subtitle" class="text-[10px] text-zinc-500 font-mono truncate">SYLKIN-HUB</p>
           </div>
-          <button id="btn-close-mobile-drawer" class="md:hidden p-1.5 rounded text-zinc-400 hover:text-white">✕</button>
+          <button id="btn-close-mobile-drawer" type="button" class="md:hidden p-1.5 rounded text-zinc-400 hover:text-white">✕</button>
         </div>
 
         <div class="flex-1 overflow-y-auto px-2 py-3 space-y-4">
@@ -197,7 +194,7 @@
         </div>
 
         <div class="h-[54px] px-2 bg-syl-dock border-t border-syl-border flex items-center justify-between gap-1 shrink-0">
-          <button id="btn-open-profile" class="flex items-center gap-2 min-w-0 flex-1 p-1 rounded-lg hover:bg-syl-elevated transition text-left">
+          <button id="btn-open-profile" type="button" class="flex items-center gap-2 min-w-0 flex-1 p-1 rounded-lg hover:bg-syl-elevated transition text-left">
             <div class="relative shrink-0">
               <div id="current-user-avatar" class="w-8 h-8 rounded-full bg-syl-mint flex items-center justify-center text-black font-bold text-xs overflow-hidden">S</div>
               <span id="current-user-status-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-syl-mint border-2 border-syl-dock"></span>
@@ -207,7 +204,7 @@
               <div id="current-user-status-text" class="text-[11px] text-zinc-400 truncate leading-tight">Online</div>
             </div>
           </button>
-          <button id="btn-profile-gear" title="User Settings" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">⚙</button>
+          <button id="btn-profile-gear" type="button" title="User Settings" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">⚙</button>
         </div>
       </aside>
     </div>
@@ -215,14 +212,14 @@
     <main class="flex-1 flex flex-col min-w-0 bg-syl-chat paradise-stage h-full relative">
       <header class="h-12 px-3 sm:px-4 border-b border-syl-border flex items-center justify-between gap-2 shrink-0 bg-syl-chat/95">
         <div class="flex items-center gap-2 min-w-0">
-          <button id="btn-mobile-menu" class="md:hidden p-1.5 rounded text-zinc-300 hover:bg-syl-elevated">☰</button>
+          <button id="btn-mobile-menu" type="button" class="md:hidden p-1.5 rounded text-zinc-300 hover:bg-syl-elevated">☰</button>
           <span id="header-channel-icon" class="text-zinc-400 font-bold text-xl leading-none">#</span>
           <h1 id="header-channel-name" class="font-bold text-white text-[15px] truncate">welcome</h1>
         </div>
         <div class="flex items-center gap-1.5">
-          <a href="https://sylkin.cfd/BluesTabbas" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-cyan-300 hover:text-white">Blues Tabbas</a>
+          <button id="btn-owner-purge-room" type="button" class="hidden px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition">Remove All Messages</button>
           <input id="message-search" type="text" placeholder="Search" class="hidden sm:block w-36 px-2.5 py-1 bg-syl-void border border-syl-border rounded-md text-xs text-zinc-200 focus:outline-none focus:border-syl-mint" />
-          <button id="btn-toggle-members" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-zinc-200 hover:text-white">Members</button>
+          <button id="btn-toggle-members" type="button" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-zinc-200 hover:text-white">Members</button>
         </div>
       </header>
 
@@ -242,14 +239,40 @@
       </div>
     </main>
 
-    <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-64 bg-syl-sidebar border-l border-syl-border hidden lg:flex flex-col h-full shrink-0 overflow-y-auto p-3 space-y-3 lg:relative">
-      <div class="flex items-center justify-between lg:hidden pb-2 border-b border-syl-border">
-        <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Members</span>
-        <button id="btn-close-members-mobile" class="text-xs text-zinc-400 hover:text-white p-1">✕</button>
+    <!-- MEMBERS SIDEBAR (Desktop: toggle via flex/hidden; Mobile: fixed drawer) -->
+    <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-64 bg-syl-sidebar border-l border-syl-border hidden flex-col h-full shrink-0 overflow-y-auto p-3 space-y-3 md:static md:flex">
+      <div class="flex items-center justify-between pb-2 border-b border-syl-border">
+        <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Members — <span id="member-count">0</span></span>
+        <button id="btn-close-members-sidebar" type="button" aria-label="Close Members" class="px-2 py-1 rounded bg-syl-elevated hover:bg-syl-hover text-xs text-zinc-300 hover:text-white">✕</button>
       </div>
-      <div class="px-2 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Members — <span id="member-count">0</span></div>
       <div id="members-list" class="space-y-1"></div>
     </aside>
+  </div>
+
+  <!-- FOOTER (Partners modal only; BluesTabbas is NOT shown on main screen) -->
+  <footer id="site-footer" class="h-8 px-3 sm:px-5 bg-syl-dock border-t border-syl-border flex items-center justify-between gap-3 text-[11px] text-zinc-400 shrink-0 z-30">
+    <span class="font-mono text-syl-mint font-semibold">sylkin.cfd</span>
+    <button id="btn-open-partners" type="button" class="text-zinc-300 hover:text-syl-mint font-medium transition">Our partners</button>
+  </footer>
+
+  <!-- PARTNERS MODAL (Only place Blues Tabbas appears) -->
+  <div id="partners-modal" data-modal-backdrop class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-syl-border flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Our Partners</h3>
+        <button type="button" data-close-modal="partners-modal" class="w-8 h-8 rounded-lg bg-syl-elevated text-zinc-300 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <a href="/LoFi/" class="w-full px-4 py-3 rounded-xl bg-syl-void hover:bg-syl-elevated border border-syl-border flex items-center justify-between text-sm font-bold text-white hover:text-syl-mint transition">
+          <span>LoFi</span>
+          <span class="text-xs font-mono text-syl-mint">↗</span>
+        </a>
+        <a href="https://sylkin.cfd/BluesTabbas" class="w-full px-4 py-3 rounded-xl bg-syl-void hover:bg-syl-elevated border border-syl-border flex items-center justify-between text-sm font-bold text-white hover:text-cyan-300 transition">
+          <span>Blues Tabbas</span>
+          <span class="text-xs font-mono text-cyan-300">↗</span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- USER SETTINGS MODAL -->
@@ -334,9 +357,10 @@
 
           <div id="uset-panel-notifications" class="uset-panel hidden space-y-3">
             <label class="flex items-center justify-between p-3 rounded-xl bg-syl-void border border-syl-border cursor-pointer">
-              <span class="text-sm font-semibold text-white">Notification Sound</span>
+              <span class="text-sm font-semibold text-white">DM Notification Sound</span>
               <input id="set-notif-sound" type="checkbox" checked class="accent-[#00e58f] w-4 h-4" />
             </label>
+            <button id="btn-test-dm-sound" type="button" class="px-3 py-2 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-bold text-syl-mint">Test DM Chime</button>
           </div>
 
           <div class="pt-3 border-t border-syl-border flex justify-end">
@@ -367,7 +391,6 @@
           <div id="owner-member-controls" class="hidden border-t border-syl-border pt-2.5 space-y-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <button id="btn-modal-show-ip" type="button" class="px-2.5 py-1 rounded bg-syl-elevated border border-syl-border text-[11px] font-mono text-syl-mint">Show IP</button>
-              <button id="btn-modal-clear-chat" type="button" class="px-2.5 py-1 rounded bg-syl-elevated border border-syl-border text-[11px] font-semibold text-zinc-300">Clear AI Chat</button>
               <button id="btn-modal-ban-user" type="button" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold">Ban</button>
             </div>
             <div id="modal-ip-output" class="hidden text-[11px] font-mono text-zinc-300 bg-syl-sidebar border border-syl-border rounded px-2.5 py-1.5 break-all"></div>
@@ -462,12 +485,47 @@
       searchQuery: "",
       authMode: "signin",
       selectedMemberForModal: null,
-      presenceTimer: null
+      presenceTimer: null,
+      initialMessagesLoaded: false,
+      seenMessageIds: new Set(),
+      membersVisible: true
     };
 
     const pubCol = (name) => collection(db, "artifacts", appId, "public", "data", name);
     const pubDoc = (name, id) => doc(db, "artifacts", appId, "public", "data", name, id);
     const isOwner = () => Boolean(state.user && state.user.uid === OWNER_UID);
+
+    // Web Audio DM notification chime
+    let audioCtx = null;
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio, { passive: true });
+
+    function playDmSound() {
+      const enabled = document.getElementById("set-notif-sound")?.checked ?? true;
+      if (!enabled) return;
+      try {
+        unlockAudio();
+        const now = audioCtx.currentTime;
+        [987.77, 1479.98, 1975.53].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.5);
+        });
+      } catch (e) {}
+    }
 
     function escapeHtml(str) {
       const div = document.createElement("div");
@@ -511,6 +569,18 @@
       });
     }
 
+    function setMembersSidebarVisible(visible) {
+      state.membersVisible = visible;
+      const panel = document.getElementById("members-sidebar");
+      if (visible) {
+        panel.classList.remove("hidden");
+        panel.classList.add("flex");
+      } else {
+        panel.classList.add("hidden");
+        panel.classList.remove("flex");
+      }
+    }
+
     function closeMobileDrawer() {
       document.getElementById("left-nav-drawer").classList.add("-translate-x-full");
       document.getElementById("mobile-backdrop").classList.add("hidden");
@@ -524,15 +594,18 @@
       return `server_${state.activeServerId}_${state.activeChannelId}`;
     }
 
+    function applyOwnerToolbar() {
+      document.getElementById("btn-owner-purge-room").classList.toggle("hidden", !isOwner());
+    }
+
     function applyBanUI() {
       const banner = document.getElementById("banned-banner");
       const input = document.getElementById("message-input");
       const sendBtn = document.getElementById("btn-send-message");
-      const rec = state.currentBanRecord;
-      if (rec) {
+      if (state.currentBanRecord) {
         banner.classList.remove("hidden");
         document.getElementById("banned-banner-text").textContent =
-          `You have been banned by the owner${rec.reason ? `: ${rec.reason}` : ""}. Messaging is disabled.`;
+          `You have been banned by the owner${state.currentBanRecord.reason ? `: ${state.currentBanRecord.reason}` : ""}. Messaging is disabled.`;
         input.disabled = true;
         sendBtn.disabled = true;
         input.placeholder = "Banned — you cannot send messages.";
@@ -570,9 +643,7 @@
     async function fetchOwnerBans() {
       if (!isOwner()) return;
       try {
-        const res = await fetch(`${WORKER_URL}/api/owner/bans`, {
-          headers: { "X-User-Id": OWNER_UID }
-        });
+        const res = await fetch(`${WORKER_URL}/api/owner/bans`, { headers: { "X-User-Id": OWNER_UID } });
         if (!res.ok) return;
         const data = await res.json();
         (data.bans || []).forEach(b => state.bannedUids.add(b.uid));
@@ -599,33 +670,35 @@
       if (!isOwner() || !targetUid || targetUid === OWNER_UID) return;
       try {
         if (shouldBan) {
-          await setDoc(pubDoc("sylkin_bans", targetUid), {
-            uid: targetUid,
-            reason,
-            bannedBy: OWNER_UID,
-            createdAt: Date.now()
-          });
+          await setDoc(pubDoc("sylkin_bans", targetUid), { uid: targetUid, reason, bannedBy: OWNER_UID, createdAt: Date.now() });
         } else {
           await deleteDoc(pubDoc("sylkin_bans", targetUid));
         }
-
-        const endpoint = shouldBan ? "/api/owner/ban" : "/api/owner/unban";
-        await fetch(`${WORKER_URL}${endpoint}`, {
+        await fetch(`${WORKER_URL}${shouldBan ? "/api/owner/ban" : "/api/owner/unban"}`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-User-Id": OWNER_UID },
           body: JSON.stringify({ targetUid, reason })
         });
-
         if (shouldBan) state.bannedUids.add(targetUid);
         else state.bannedUids.delete(targetUid);
-
         showToast(shouldBan ? "User banned & notified" : "User unbanned");
         renderMembers();
-        if (state.selectedMemberForModal?.uid === targetUid) {
-          openMemberProfileCard(state.selectedMemberForModal);
-        }
+        if (state.selectedMemberForModal?.uid === targetUid) openMemberProfileCard(state.selectedMemberForModal);
       } catch (e) {
         showToast("Ban update failed", "error");
+      }
+    }
+
+    async function ownerRemoveAllMessagesInRoom() {
+      if (!isOwner()) return;
+      const roomId = getActiveRoomId();
+      const targets = state.allMessages.filter(m => m.roomId === roomId);
+      if (!targets.length) return showToast("No messages to remove here");
+      try {
+        await Promise.all(targets.map(m => deleteDoc(pubDoc("sylkin_messages", m.id))));
+        showToast(`Removed ${targets.length} message(s)`);
+      } catch (e) {
+        showToast("Failed to remove messages", "error");
       }
     }
 
@@ -634,20 +707,11 @@
       const snap = await getDoc(hubRef);
       if (!snap.exists()) {
         await setDoc(hubRef, {
-          name: "Sylkin Sanctuary",
-          icon: "✦",
-          inviteCode: "SYLKIN-HUB",
-          ownerId: "system",
-          isPublic: true,
-          members: [state.user.uid],
-          createdAt: Date.now()
+          name: "Sylkin Sanctuary", icon: "✦", inviteCode: "SYLKIN-HUB",
+          ownerId: "system", isPublic: true, members: [state.user.uid], createdAt: Date.now()
         });
-        await setDoc(pubDoc("sylkin_channels", "welcome"), {
-          id: "welcome", serverId: "sylkin-hub", type: "text", name: "welcome", createdAt: Date.now()
-        });
-        await setDoc(pubDoc("sylkin_channels", "general"), {
-          id: "general", serverId: "sylkin-hub", type: "text", name: "general", createdAt: Date.now()
-        });
+        await setDoc(pubDoc("sylkin_channels", "welcome"), { id: "welcome", serverId: "sylkin-hub", type: "text", name: "welcome", createdAt: Date.now() });
+        await setDoc(pubDoc("sylkin_channels", "general"), { id: "general", serverId: "sylkin-hub", type: "text", name: "general", createdAt: Date.now() });
       }
     }
 
@@ -657,15 +721,9 @@
       const fallback = customName || user.displayName || (user.email ? user.email.split("@")[0] : `Sylkin_${user.uid.slice(0, 4)}`);
       if (!snap.exists()) {
         const profile = {
-          uid: user.uid,
-          email: user.email || "",
-          displayName: fallback,
+          uid: user.uid, email: user.email || "", displayName: fallback,
           handle: `@${fallback.toLowerCase().replace(/[^a-z0-9]/g, "") || "sylkin"}`,
-          avatarColor: "#00e58f",
-          avatarUrl: user.photoURL || "",
-          status: "online",
-          bio: "",
-          lastSeen: Date.now()
+          avatarColor: "#00e58f", avatarUrl: user.photoURL || "", status: "online", bio: "", lastSeen: Date.now()
         };
         await setDoc(ref, profile);
         state.profile = profile;
@@ -674,6 +732,7 @@
         await updateDoc(ref, { status: "online", lastSeen: Date.now() });
       }
       renderCurrentUserBar();
+      applyOwnerToolbar();
       await pingPresence(state.profile);
     }
 
@@ -924,6 +983,7 @@
     }
 
     function startListeners() {
+      applyOwnerToolbar();
       if (isOwner()) fetchOwnerBans();
 
       onSnapshot(pubDoc("sylkin_bans", state.user.uid), (snap) => {
@@ -968,22 +1028,34 @@
       });
 
       onSnapshot(pubCol("sylkin_messages"), (snap) => {
-        state.allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        for (const m of state.allMessages) {
+        const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        let shouldPlayDmSound = false;
+
+        for (const m of msgs) {
+          const isNew = state.initialMessagesLoaded && !state.seenMessageIds.has(m.id);
+          state.seenMessageIds.add(m.id);
           if (typeof m.roomId === "string" && m.roomId.startsWith("dm_")) {
             const parts = m.roomId.split("_");
             if (parts.length === 3) {
               if (parts[1] === state.user.uid) state.dmPartners.add(parts[2]);
               if (parts[2] === state.user.uid) state.dmPartners.add(parts[1]);
+              if (isNew && m.authorId !== state.user.uid && (parts[1] === state.user.uid || parts[2] === state.user.uid)) {
+                shouldPlayDmSound = true;
+              }
             }
           }
         }
+        state.initialMessagesLoaded = true;
+        state.allMessages = msgs;
+
+        if (shouldPlayDmSound) playDmSound();
         renderMessages();
         if (state.activeMode === "dm") renderDmUsers();
       });
     }
 
     function setupUI() {
+      // Close modals
       document.querySelectorAll("[data-close-modal]").forEach(btn => {
         btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
       });
@@ -996,6 +1068,21 @@
         if (e.key === "Escape") closeAllModals();
       });
 
+      // Members menu toggle & X button
+      document.getElementById("btn-toggle-members").addEventListener("click", () => {
+        setMembersSidebarVisible(!state.membersVisible);
+      });
+      document.getElementById("btn-close-members-sidebar").addEventListener("click", () => {
+        setMembersSidebarVisible(false);
+      });
+
+      // Owner remove all messages in active room
+      document.getElementById("btn-owner-purge-room").addEventListener("click", ownerRemoveAllMessagesInRoom);
+
+      // Partners modal
+      document.getElementById("btn-open-partners").addEventListener("click", () => openModal("partners-modal"));
+
+      // User settings tabs
       document.querySelectorAll(".uset-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const tab = btn.dataset.usetTab;
@@ -1007,6 +1094,11 @@
         });
       });
 
+      document.getElementById("btn-test-dm-sound").addEventListener("click", () => {
+        playDmSound();
+        showToast("Played DM chime");
+      });
+
       document.querySelectorAll("[data-accent]").forEach(btn => {
         btn.addEventListener("click", () => {
           document.body.classList.remove("accent-cyan", "accent-blurple");
@@ -1016,6 +1108,7 @@
         });
       });
 
+      // Auth
       document.getElementById("tab-signin").addEventListener("click", () => {
         state.authMode = "signin";
         document.getElementById("field-display-name").classList.add("hidden");
@@ -1048,6 +1141,7 @@
       });
       document.getElementById("guest-signin-btn").addEventListener("click", () => signInAnonymously(auth));
 
+      // Navigation
       document.getElementById("btn-dm-mode").addEventListener("click", () => {
         state.activeMode = "dm";
         renderChannels();
@@ -1060,11 +1154,6 @@
         document.getElementById("mobile-backdrop").classList.remove("hidden");
       });
       document.getElementById("btn-close-mobile-drawer").addEventListener("click", closeMobileDrawer);
-      document.getElementById("btn-toggle-members").addEventListener("click", () => {
-        const panel = document.getElementById("members-sidebar");
-        if (window.innerWidth < 1024) panel.classList.toggle("hidden");
-        else panel.classList.toggle("lg:flex");
-      });
 
       const openSettings = () => {
         if (!state.profile) return;
@@ -1101,6 +1190,7 @@
         showToast("Profile saved");
       });
 
+      // Member modal
       document.getElementById("btn-start-dm-from-modal").addEventListener("click", () => {
         const target = state.selectedMemberForModal;
         if (!target || !state.user || target.uid === state.user.uid) return;
@@ -1120,18 +1210,12 @@
           (f.fromUid === state.user.uid && f.toUid === target.uid) ||
           (f.fromUid === target.uid && f.toUid === state.user.uid)
         );
-        if (rel?.status === "accepted") {
-          showToast("Already friends");
-        } else if (rel?.toUid === state.user.uid && rel?.status === "pending") {
+        if (rel?.status === "accepted") showToast("Already friends");
+        else if (rel?.toUid === state.user.uid && rel?.status === "pending") {
           await updateDoc(pubDoc("sylkin_friends", rel.id), { status: "accepted" });
           showToast("Friend request accepted");
         } else if (!rel) {
-          await addDoc(pubCol("sylkin_friends"), {
-            fromUid: state.user.uid,
-            toUid: target.uid,
-            status: "pending",
-            createdAt: Date.now()
-          });
+          await addDoc(pubCol("sylkin_friends"), { fromUid: state.user.uid, toUid: target.uid, status: "pending", createdAt: Date.now() });
           showToast("Friend request sent");
         }
       });
@@ -1141,9 +1225,7 @@
         if (!target) return;
         const data = await fetchOwnerIp(target.uid);
         const box = document.getElementById("modal-ip-output");
-        box.textContent = data?.currentIp
-          ? `IP: ${data.currentIp} (${data.logs?.[0]?.country || "unknown"})`
-          : "No IP logged yet.";
+        box.textContent = data?.currentIp ? `IP: ${data.currentIp} (${data.logs?.[0]?.country || "unknown"})` : "No IP logged yet.";
         box.classList.remove("hidden");
         renderMembers();
       });
@@ -1154,17 +1236,7 @@
         await setUserBan(target.uid, !state.bannedUids.has(target.uid));
       });
 
-      document.getElementById("btn-modal-clear-chat").addEventListener("click", async () => {
-        const target = state.selectedMemberForModal;
-        if (!target || !isOwner()) return;
-        await fetch(`${WORKER_URL}/api/owner/clear-chat`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-User-Id": OWNER_UID },
-          body: JSON.stringify({ targetUid: target.uid })
-        });
-        showToast("Cleared AI chat memory");
-      });
-
+      // Realms
       document.getElementById("create-server-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("new-server-name").value.trim();
@@ -1193,6 +1265,7 @@
         showToast(`Joined ${match.name}`);
       });
 
+      // Send message
       const msgForm = document.getElementById("message-form");
       const msgInput = document.getElementById("message-input");
       msgInput.addEventListener("keydown", (e) => {
@@ -1247,3 +1320,4 @@
   </script>
 </body>
 </html>
+```
