@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -88,6 +87,14 @@
     }
     .reduce-motion * { animation: none !important; transition: none !important; }
     .safe-pb { padding-bottom: max(0.35rem, env(safe-area-inset-bottom)); }
+    /* Dark ambient & telemetry polish */
+    .syl-glass {
+      background: linear-gradient(180deg, rgba(19, 21, 28, 0.94), rgba(11, 12, 16, 0.96));
+      backdrop-filter: blur(14px);
+    }
+    .syl-ambient-pulse {
+      box-shadow: 0 0 0 1px rgba(0, 229, 143, 0.14), 0 0 28px rgba(0, 229, 143, 0.08);
+    }
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden select-none bg-syl-void text-syl-text">
@@ -218,6 +225,7 @@
         </div>
         <div class="flex items-center gap-1.5">
           <button id="btn-owner-purge-room" type="button" class="hidden px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition">Remove All Messages</button>
+          <button id="btn-toggle-soundscape" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-syl-mint transition">Nocturne: Off</button>
           <input id="message-search" type="text" placeholder="Search" class="hidden sm:block w-36 px-2.5 py-1 bg-syl-void border border-syl-border rounded-md text-xs text-zinc-200 focus:outline-none focus:border-syl-mint" />
           <button id="btn-toggle-members" type="button" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-zinc-200 hover:text-white">Members</button>
         </div>
@@ -360,6 +368,24 @@
               <span class="text-sm font-semibold text-white">DM Notification Sound</span>
               <input id="set-notif-sound" type="checkbox" checked class="accent-[#00e58f] w-4 h-4" />
             </label>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-syl-void border border-syl-border cursor-pointer">
+              <span class="text-sm font-semibold text-white">Background Tab Audio Keepalive</span>
+              <input id="set-bg-audio" type="checkbox" checked class="accent-[#00e58f] w-4 h-4" />
+            </label>
+            <div class="p-3.5 rounded-xl bg-syl-void border border-syl-border space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-white">Dark Cathedral Soundscape</span>
+                <button id="btn-modal-toggle-soundscape" type="button" class="px-3 py-1 rounded-lg bg-syl-elevated border border-syl-border text-xs font-bold text-syl-mint">Toggle</button>
+              </div>
+              <label class="block text-[11px] font-mono text-zinc-400">
+                Master Depth
+                <input id="set-soundscape-gain" type="range" min="0" max="100" value="42" class="w-full accent-[#00e58f] mt-1" />
+              </label>
+              <label class="block text-[11px] font-mono text-zinc-400">
+                Abyssal Filter Cutoff (Hz)
+                <input id="set-soundscape-cutoff" type="range" min="160" max="1400" value="520" class="w-full accent-[#00e58f] mt-1" />
+              </label>
+            </div>
             <button id="btn-test-dm-sound" type="button" class="px-3 py-2 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-bold text-syl-mint">Test DM Chime</button>
           </div>
 
@@ -488,23 +514,194 @@
       presenceTimer: null,
       initialMessagesLoaded: false,
       seenMessageIds: new Set(),
-      membersVisible: true
+      membersVisible: true,
+      soundscapeEnabled: false,
+      soundscapeGain: 0.42,
+      soundscapeCutoff: 520
     };
 
     const pubCol = (name) => collection(db, "artifacts", appId, "public", "data", name);
     const pubDoc = (name, id) => doc(db, "artifacts", appId, "public", "data", name, id);
     const isOwner = () => Boolean(state.user && state.user.uid === OWNER_UID);
 
-    // Web Audio DM notification chime
+    // Web Audio DM notification chime + Dark Cathedral background soundscape
     let audioCtx = null;
+    let keepaliveOsc = null;
+    let keepaliveGain = null;
+    let soundscapeTimer = null;
+    let soundscapeMaster = null;
+    let soundscapeFilter = null;
+    let soundscapeBus = null;
+
+    function createImpulseResponse(ctx, duration = 4.2, decay = 2.8) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * duration);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env * (ch === 0 ? 1 : 0.96);
+        }
+      }
+      return impulse;
+    }
+
     function unlockAudio() {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
         if (audioCtx.state === "suspended") audioCtx.resume();
+        ensureBackgroundKeepalive();
       } catch (e) {}
     }
+
+    // Silent sub-audible keepalive prevents browsers from suspending Web Audio in background tabs
+    function ensureBackgroundKeepalive() {
+      const bgEnabled = document.getElementById("set-bg-audio")?.checked ?? true;
+      if (!audioCtx || !bgEnabled) {
+        if (keepaliveGain) keepaliveGain.gain.value = 0;
+        return;
+      }
+      if (!keepaliveOsc) {
+        keepaliveOsc = audioCtx.createOscillator();
+        keepaliveGain = audioCtx.createGain();
+        keepaliveOsc.type = "sine";
+        keepaliveOsc.frequency.value = 18;
+        keepaliveGain.gain.value = 0.00015;
+        keepaliveOsc.connect(keepaliveGain);
+        keepaliveGain.connect(audioCtx.destination);
+        keepaliveOsc.start();
+      } else {
+        keepaliveGain.gain.value = 0.00015;
+      }
+    }
+
+    function initDarkSoundscapeGraph() {
+      if (!audioCtx || soundscapeMaster) return;
+      soundscapeMaster = audioCtx.createGain();
+      soundscapeMaster.gain.value = state.soundscapeGain * 0.35;
+
+      soundscapeFilter = audioCtx.createBiquadFilter();
+      soundscapeFilter.type = "lowpass";
+      soundscapeFilter.frequency.value = state.soundscapeCutoff;
+      soundscapeFilter.Q.value = 1.6;
+
+      const convolver = audioCtx.createConvolver();
+      convolver.buffer = createImpulseResponse(audioCtx, 4.8, 3.1);
+
+      const wetGain = audioCtx.createGain();
+      wetGain.gain.value = 0.55;
+
+      soundscapeBus = audioCtx.createGain();
+      soundscapeBus.gain.value = 0.85;
+
+      soundscapeBus.connect(soundscapeFilter);
+      soundscapeFilter.connect(soundscapeMaster);
+      soundscapeFilter.connect(convolver);
+      convolver.connect(wetGain);
+      wetGain.connect(soundscapeMaster);
+      soundscapeMaster.connect(audioCtx.destination);
+
+      // Continuous sub-drone in D minor / Phrygian dark register
+      [36.71, 55.0, 73.42].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        const droneGain = audioCtx.createGain();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.value = freq;
+        lfo.type = "sine";
+        lfo.frequency.value = 0.05 + idx * 0.023;
+        lfoGain.gain.value = 0.55;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.detune);
+        droneGain.gain.value = idx === 0 ? 0.24 : 0.09;
+        osc.connect(droneGain);
+        droneGain.connect(soundscapeBus);
+        osc.start();
+        lfo.start();
+      });
+
+      // Filtered dark pink/brown noise bed for distant rain & cavern air
+      const noiseLen = audioCtx.sampleRate * 3;
+      const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+      const out = noiseBuf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < noiseLen; i++) {
+        const white = Math.random() * 2 - 1;
+        out[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = out[i];
+        out[i] *= 1.8;
+      }
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      noiseSrc.loop = true;
+      const noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.value = 340;
+      noiseFilter.Q.value = 0.7;
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0.07;
+      noiseSrc.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(soundscapeBus);
+      noiseSrc.start();
+    }
+
+    function triggerDarkChordVoice() {
+      if (!audioCtx || !soundscapeBus || !state.soundscapeEnabled) return;
+      const now = audioCtx.currentTime;
+      // Dark Dorian/Phrygian voicings (D, F, Ab, A, C, E)
+      const chords = [
+        [146.83, 220.0, 261.63, 329.63],
+        [130.81, 196.0, 233.08, 311.13],
+        [110.0, 164.81, 220.0, 261.63],
+        [146.83, 174.61, 261.63, 349.23]
+      ];
+      const chord = chords[Math.floor(Math.random() * chords.length)];
+      chord.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = i % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq * (1 + (Math.random() - 0.5) * 0.004), now);
+        const attack = 1.6 + i * 0.25;
+        const release = 5.5 + Math.random() * 2.5;
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.055 / (i + 1), now + attack);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + attack + release);
+        osc.connect(env);
+        env.connect(soundscapeBus);
+        osc.start(now);
+        osc.stop(now + attack + release + 0.2);
+      });
+    }
+
+    function setSoundscapeEnabled(enabled) {
+      unlockAudio();
+      state.soundscapeEnabled = enabled;
+      initDarkSoundscapeGraph();
+      if (soundscapeMaster && audioCtx) {
+        soundscapeMaster.gain.setTargetAtTime(enabled ? state.soundscapeGain * 0.35 : 0.0001, audioCtx.currentTime, 0.35);
+      }
+      if (soundscapeTimer) {
+        clearInterval(soundscapeTimer);
+        soundscapeTimer = null;
+      }
+      if (enabled) {
+        triggerDarkChordVoice();
+        soundscapeTimer = setInterval(triggerDarkChordVoice, 7200);
+      }
+      const btn = document.getElementById("btn-toggle-soundscape");
+      if (btn) btn.textContent = enabled ? "Nocturne: On" : "Nocturne: Off";
+    }
+
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
     window.addEventListener("keydown", unlockAudio, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      ensureBackgroundKeepalive();
+    });
 
     function playDmSound() {
       const enabled = document.getElementById("set-notif-sound")?.checked ?? true;
@@ -512,17 +709,19 @@
       try {
         unlockAudio();
         const now = audioCtx.currentTime;
-        [987.77, 1479.98, 1975.53].forEach((freq, idx) => {
+        // Darker, haunting harmonic bell chime (D5 -> A5 -> E6)
+        [587.33, 880.0, 1318.51].forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
-          gain.gain.setValueAtTime(0.08, now + idx * 0.065);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.45);
+          osc.type = idx === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+          gain.gain.linearRampToValueAtTime(0.09 / (idx + 1), now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 1.15);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.065);
-          osc.stop(now + idx * 0.065 + 0.5);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 1.25);
         });
       } catch (e) {}
     }
@@ -1096,7 +1295,35 @@
 
       document.getElementById("btn-test-dm-sound").addEventListener("click", () => {
         playDmSound();
-        showToast("Played DM chime");
+        showToast("Played dark DM chime");
+      });
+
+      document.getElementById("btn-toggle-soundscape").addEventListener("click", () => {
+        setSoundscapeEnabled(!state.soundscapeEnabled);
+        showToast(state.soundscapeEnabled ? "Dark Cathedral soundscape active" : "Soundscape paused");
+      });
+
+      document.getElementById("btn-modal-toggle-soundscape").addEventListener("click", () => {
+        setSoundscapeEnabled(!state.soundscapeEnabled);
+        showToast(state.soundscapeEnabled ? "Dark Cathedral soundscape active" : "Soundscape paused");
+      });
+
+      document.getElementById("set-soundscape-gain").addEventListener("input", (e) => {
+        state.soundscapeGain = Number(e.target.value) / 100;
+        if (soundscapeMaster && audioCtx && state.soundscapeEnabled) {
+          soundscapeMaster.gain.setTargetAtTime(state.soundscapeGain * 0.35, audioCtx.currentTime, 0.08);
+        }
+      });
+
+      document.getElementById("set-soundscape-cutoff").addEventListener("input", (e) => {
+        state.soundscapeCutoff = Number(e.target.value);
+        if (soundscapeFilter && audioCtx) {
+          soundscapeFilter.frequency.setTargetAtTime(state.soundscapeCutoff, audioCtx.currentTime, 0.08);
+        }
+      });
+
+      document.getElementById("set-bg-audio").addEventListener("change", () => {
+        ensureBackgroundKeepalive();
       });
 
       document.querySelectorAll("[data-accent]").forEach(btn => {
@@ -1320,4 +1547,3 @@
   </script>
 </body>
 </html>
-```
