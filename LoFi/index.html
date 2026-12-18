@@ -3,145 +3,369 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>LoFi — AI Assistant</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath fill='%2300e58f' d='M32 6c1.6 12.2 14.4 25 26 26-11.6 1.6-24.4 14.4-26 26-1.6-11.6-14.4-24.4-26-26 11.6-1.6 24.4-13.8 26-26Z'/%3E%3C/svg%3E" />
+  <title>LoFi — Sylkin Voice Companion</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            lofi: {
+              bg: '#0b0c0e',
+              panel: '#111216',
+              card: '#18191e',
+              elevated: '#22242c',
+              border: '#262832',
+              cyan: '#22d3ee',
+              mint: '#00e58f'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
     * { box-sizing: border-box; }
     html, body {
       height: 100dvh;
       margin: 0;
-      padding: 0;
-      background-color: #0b0c0e;
+      background: #0b0c0e;
       color: #e4e4e7;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       overflow: hidden;
     }
-    .paradise-bg {
+    .ambient-stage {
       background-image:
-        radial-gradient(circle at 18% 12%, rgba(0, 229, 143, 0.06), transparent 38%),
-        radial-gradient(circle at 86% 84%, rgba(34, 211, 238, 0.05), transparent 42%);
+        radial-gradient(circle at 18% 15%, rgba(34, 211, 238, 0.08), transparent 40%),
+        radial-gradient(circle at 82% 85%, rgba(0, 229, 143, 0.06), transparent 42%);
     }
     ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #262832; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #00e58f; }
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 0.4; }
-      50% { transform: scale(1.2); opacity: 1; }
-    }
-    .typing-dot { animation: pulseDot 1.2s infinite ease-in-out; }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
   </style>
 </head>
-<body class="flex flex-col h-[100dvh] w-screen paradise-bg">
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden ambient-stage">
+  <!-- Toast notification area -->
+  <div id="toast-container" class="fixed top-3 right-3 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
+
   <!-- Top Header -->
-  <header class="h-14 px-4 sm:px-6 border-b border-[#262832] bg-[#0f1014]/90 backdrop-blur flex items-center justify-between gap-3 shrink-0">
+  <header class="h-14 px-4 sm:px-6 border-b border-lofi-border bg-lofi-panel/95 backdrop-blur flex items-center justify-between gap-3 shrink-0">
     <div class="flex items-center gap-3 min-w-0">
-      <a href="/" class="px-3 py-1.5 rounded-lg bg-[#23252f] hover:bg-[#2c2f3b] border border-[#262832] text-xs font-semibold text-zinc-200 transition whitespace-nowrap">
-        ← Sylkin
-      </a>
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00e58f]/30 via-cyan-400/20 to-violet-500/30 border border-[#00e58f]/50 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-[#00e58f]" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2c.6 4.6 5.4 9.4 10 10-4.6.6-9.4 5.4-10 10-.6-4.6-5.4-9.4-10-10 4.6-.6 9.4-5.4 10-10Z"/>
-          </svg>
+      <div class="w-9 h-9 rounded-xl bg-lofi-elevated border border-lofi-cyan/40 flex items-center justify-center text-lofi-cyan font-extrabold text-sm shrink-0">
+        LF
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold text-white truncate">LoFi</h1>
+          <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono text-lofi-cyan uppercase">Male Voice · Free Plan</span>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm font-bold text-white leading-tight truncate">LoFi</h1>
-          <p class="text-[10px] text-zinc-400 font-mono truncate">AI Assistant</p>
-        </div>
+        <p id="voice-status-label" class="text-[11px] text-zinc-400 truncate">Ready · ElevenLabs Multilingual v2</p>
       </div>
     </div>
-    <button id="btn-clear-chat" type="button"
-      class="px-3 py-1.5 rounded-lg bg-[#16171d] hover:bg-[#23252f] border border-[#262832] text-xs font-semibold text-zinc-300 hover:text-white transition whitespace-nowrap">
-      New Chat
-    </button>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-toggle-voice" type="button" class="px-3 py-1.5 rounded-lg bg-lofi-cyan text-black font-bold text-xs transition hover:brightness-110">
+        Voice: ON
+      </button>
+      <button id="btn-stop-voice" type="button" class="px-3 py-1.5 rounded-lg bg-lofi-elevated hover:bg-rose-500/20 border border-lofi-border text-zinc-200 hover:text-rose-300 font-semibold text-xs transition">
+        Stop
+      </button>
+      <a href="/" class="px-3 py-1.5 rounded-lg bg-lofi-elevated hover:bg-zinc-700 border border-lofi-border text-zinc-300 text-xs font-semibold transition">
+        Sylkin
+      </a>
+    </div>
   </header>
 
   <!-- Main Chat Feed -->
-  <main class="flex-1 min-h-0 overflow-y-auto px-4 py-6">
-    <div id="lofi-ai-messages" class="max-w-3xl mx-auto space-y-4">
-      <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm leading-relaxed">
-        Hey! I'm <span class="text-[#00e58f] font-semibold">LoFi</span>, your AI assistant. Ask me anything..
-      </div>
-    </div>
+  <main id="chat-scroll" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-4">
+    <div id="messages-list" class="max-w-3xl mx-auto space-y-4"></div>
   </main>
 
-  <!-- Bottom Composer -->
-  <footer class="px-4 pb-4 pt-2 shrink-0 bg-[#0b0c0e]/80 backdrop-blur border-t border-[#262832]/60">
-    <form id="lofi-ai-form" class="max-w-3xl mx-auto flex items-end gap-2 bg-[#16171d] border border-[#262832] focus-within:border-[#00e58f]/60 rounded-2xl px-4 py-2.5 shadow-2xl transition">
-      <textarea id="lofi-ai-input" rows="1" placeholder="Ask LoFi..."
-        class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-36 py-1 leading-snug min-w-0"></textarea>
-      <button id="lofi-ai-send-btn" type="submit"
-        class="p-2.5 rounded-xl bg-[#00e58f] hover:bg-[#00c47a] text-black font-bold transition shrink-0" title="Send">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-        </svg>
+  <!-- Composer -->
+  <footer class="p-3 sm:p-4 border-t border-lofi-border bg-lofi-panel/95 shrink-0">
+    <form id="lofi-form" class="max-w-3xl mx-auto flex items-end gap-2 bg-lofi-card border border-lofi-border focus-within:border-lofi-cyan/70 rounded-xl px-3 py-2 shadow-xl">
+      <textarea
+        id="lofi-input"
+        rows="1"
+        maxlength="2000"
+        placeholder="Talk to LoFi..."
+        class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-32 py-1 leading-snug"
+      ></textarea>
+      <button id="btn-send" type="submit" class="px-4 py-2 rounded-lg bg-lofi-cyan hover:brightness-110 text-black font-bold text-xs transition shrink-0">
+        Send
       </button>
     </form>
   </footer>
 
   <script>
-    const form = document.getElementById('lofi-ai-form');
-    const input = document.getElementById('lofi-ai-input');
-    const messages = document.getElementById('lofi-ai-messages');
-    const clearBtn = document.getElementById('btn-clear-chat');
+    // ElevenLabs free-tier male voice configuration (no v4 / paid-only model)
+    const ELEVENLABS_API_KEY = "sk_a5be277fd77d34cc9b00945fb850cdc8c8ae14d160adc386";
+    const ELEVENLABS_MALE_VOICE_ID = "pNInz6obpgDQGcFmaJgB"; // Adam (classic male voice)
+    const ELEVENLABS_MODEL_ID = "eleven_multilingual_v2";
+    const ELEVENLABS_ENDPOINT = `https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_MALE_VOICE_ID}`;
 
-    input.addEventListener('input', () => {
-      input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 144) + 'px';
-    });
+    const WORKER_AI_ENDPOINT = "https://sylkin.cfd/api/ai";
 
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        form.requestSubmit();
+    const state = {
+      voiceEnabled: true,
+      isSpeaking: false,
+      audioPlayer: null,
+      audioCache: new Map(),
+      history: [
+        {
+          id: "welcome-lofi",
+          role: "assistant",
+          author: "LoFi",
+          text: "Hey. I'm LoFi. Type anything and I'll reply—with my voice turned on, you'll hear me too.",
+          ts: Date.now()
+        }
+      ]
+    };
+
+    const messagesListEl = document.getElementById("messages-list");
+    const chatScrollEl = document.getElementById("chat-scroll");
+    const formEl = document.getElementById("lofi-form");
+    const inputEl = document.getElementById("lofi-input");
+    const sendBtnEl = document.getElementById("btn-send");
+    const toggleVoiceBtn = document.getElementById("btn-toggle-voice");
+    const stopVoiceBtn = document.getElementById("btn-stop-voice");
+    const statusLabelEl = document.getElementById("voice-status-label");
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value || "";
+      return div.innerHTML;
+    }
+
+    function formatTime(ts) {
+      return new Date(ts || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function showToast(text, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const border = type === "error" ? "border-rose-500 text-rose-200" : "border-lofi-cyan text-zinc-100";
+      el.className = `px-3 py-2 rounded-lg bg-lofi-panel border-l-4 ${border} shadow-2xl text-xs font-semibold`;
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function setVoiceStatus(label) {
+      statusLabelEl.textContent = label;
+    }
+
+    function updateVoiceButton() {
+      if (state.voiceEnabled) {
+        toggleVoiceBtn.textContent = "Voice: ON";
+        toggleVoiceBtn.className = "px-3 py-1.5 rounded-lg bg-lofi-cyan text-black font-bold text-xs transition hover:brightness-110";
+      } else {
+        toggleVoiceBtn.textContent = "Voice: OFF";
+        toggleVoiceBtn.className = "px-3 py-1.5 rounded-lg bg-lofi-elevated text-zinc-400 border border-lofi-border font-bold text-xs transition hover:text-white";
       }
-    });
+    }
 
-    clearBtn.addEventListener('click', () => {
-      messages.innerHTML = `
-        <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm leading-relaxed">
-          Hey! I'm <span class="text-[#00e58f] font-semibold">LoFi</span>, your AI assistant. Ask me anything—brainstorming, writing, code, or cozy late-night ideas.
-        </div>`;
-    });
+    function stopAudio() {
+      if (state.audioPlayer) {
+        state.audioPlayer.pause();
+        state.audioPlayer.currentTime = 0;
+      }
+      state.isSpeaking = false;
+      setVoiceStatus("Ready · ElevenLabs Multilingual v2");
+    }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const prompt = input.value.trim();
-      if (!prompt) return;
-      input.value = '';
-      input.style.height = 'auto';
+    function cleanTextForSpeech(text) {
+      return (text || "")
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/[*_~#>-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 900);
+    }
 
-      const userBubble = document.createElement('div');
-      userBubble.className = 'p-4 rounded-2xl bg-[#23252f] border border-[#262832] text-white text-sm ml-10 sm:ml-20 leading-relaxed whitespace-pre-wrap break-words';
-      userBubble.textContent = prompt;
-      messages.appendChild(userBubble);
-
-      const botBubble = document.createElement('div');
-      botBubble.className = 'p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm mr-10 sm:mr-20 leading-relaxed whitespace-pre-wrap break-words';
-      botBubble.innerHTML = `<span class="inline-flex items-center gap-1.5 text-zinc-400"><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span></span>`;
-      messages.appendChild(botBubble);
-      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+    async function speakWithElevenLabs(text, cacheKey = null, force = false) {
+      if (!state.voiceEnabled && !force) return;
+      const cleanText = cleanTextForSpeech(text);
+      if (!cleanText) return;
 
       try {
-        const res = await fetch('/api/ai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: prompt })
-        });
-        const data = await res.json();
-        botBubble.textContent = !res.ok
-          ? (data?.error || 'LoFi ran into an issue.')
-          : (data?.reply || "I didn't catch that—try asking again!");
+        setVoiceStatus("Synthesizing male voice...");
+        let audioUrl = cacheKey ? state.audioCache.get(cacheKey) : null;
+
+        if (!audioUrl) {
+          const response = await fetch(ELEVENLABS_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "xi-api-key": ELEVENLABS_API_KEY,
+              "Accept": "audio/mpeg"
+            },
+            body: JSON.stringify({
+              text: cleanText,
+              model_id: ELEVENLABS_MODEL_ID,
+              voice_settings: {
+                stability: 0.58,
+                similarity_boost: 0.75,
+                style: 0.0,
+                use_speaker_boost: false
+              }
+            })
+          });
+
+          if (!response.ok) {
+            const errText = await response.text().catch(() => "");
+            throw new Error(`ElevenLabs error (${response.status}) ${errText.slice(0, 140)}`);
+          }
+
+          const blob = await response.blob();
+          audioUrl = URL.createObjectURL(blob);
+          if (cacheKey) {
+            state.audioCache.set(cacheKey, audioUrl);
+          }
+        }
+
+        stopAudio();
+        const player = new Audio(audioUrl);
+        state.audioPlayer = player;
+        state.isSpeaking = true;
+        setVoiceStatus("LoFi is speaking...");
+
+        player.onended = () => {
+          state.isSpeaking = false;
+          setVoiceStatus("Ready · ElevenLabs Multilingual v2");
+        };
+        player.onerror = () => {
+          state.isSpeaking = false;
+          setVoiceStatus("Audio playback error");
+        };
+
+        await player.play();
       } catch (err) {
-        botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
+        state.isSpeaking = false;
+        setVoiceStatus("Ready · ElevenLabs Multilingual v2");
+        showToast(err?.message || "Failed to generate voice", "error");
       }
-      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+    }
+
+    function renderMessages() {
+      messagesListEl.innerHTML = state.history.map((msg) => {
+        const isUser = msg.role === "user";
+        return `
+          <div class="flex items-start gap-3 ${isUser ? "justify-end" : "justify-start"}">
+            ${!isUser ? `<div class="w-9 h-9 rounded-full bg-lofi-cyan/20 border border-lofi-cyan/40 text-lofi-cyan font-bold text-xs flex items-center justify-center shrink-0">LF</div>` : ""}
+            <div class="max-w-[82%] sm:max-w-[72%] rounded-2xl px-4 py-3 border ${isUser ? "bg-lofi-elevated border-lofi-border text-white" : "bg-lofi-card border-lofi-border text-zinc-100"}">
+              <div class="flex items-center justify-between gap-3 mb-1">
+                <span class="text-xs font-bold ${isUser ? "text-emerald-300" : "text-lofi-cyan"}">${escapeHtml(msg.author)}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] text-zinc-500">${formatTime(msg.ts)}</span>
+                  ${!isUser ? `<button type="button" data-speak-id="${msg.id}" class="px-1.5 py-0.5 rounded bg-lofi-elevated hover:bg-zinc-700 border border-lofi-border text-[10px] font-mono text-lofi-cyan">Speak</button>` : ""}
+                </div>
+              </div>
+              <p class="text-sm whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(msg.text)}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      messagesListEl.querySelectorAll("[data-speak-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.history.find((m) => m.id === btn.dataset.speakId);
+          if (item) speakWithElevenLabs(item.text, item.id, true);
+        });
+      });
+
+      chatScrollEl.scrollTop = chatScrollEl.scrollHeight;
+    }
+
+    async function fetchLoFiReply(promptText) {
+      try {
+        const res = await fetch(WORKER_AI_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: promptText,
+            persona: "LoFi",
+            history: state.history.slice(-8).map((m) => ({ role: m.role, text: m.text }))
+          })
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data.reply || data.text || data.response) {
+            return String(data.reply || data.text || data.response);
+          }
+        }
+      } catch (e) {
+        // Fallback to local conversational response if Worker endpoint is unreachable
+      }
+      return `I'm here with you. About "${promptText.slice(0, 120)}"—take a breath, keep it steady, and tell me what you want to build next.`;
+    }
+
+    toggleVoiceBtn.addEventListener("click", () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      if (!state.voiceEnabled) stopAudio();
+      updateVoiceButton();
+      showToast(state.voiceEnabled ? "LoFi voice enabled" : "LoFi voice muted");
     });
+
+    stopVoiceBtn.addEventListener("click", () => {
+      stopAudio();
+      showToast("Stopped speaking");
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      inputEl.value = "";
+      sendBtnEl.disabled = true;
+
+      state.history.push({
+        id: `u_${Date.now()}`,
+        role: "user",
+        author: "You",
+        text,
+        ts: Date.now()
+      });
+      renderMessages();
+
+      const replyText = await fetchLoFiReply(text);
+      const replyId = `lofi_${Date.now()}`;
+      state.history.push({
+        id: replyId,
+        role: "assistant",
+        author: "LoFi",
+        text: replyText,
+        ts: Date.now()
+      });
+      renderMessages();
+
+      if (state.voiceEnabled) {
+        await speakWithElevenLabs(replyText, replyId, false);
+      }
+
+      sendBtnEl.disabled = false;
+      inputEl.focus();
+    });
+
+    updateVoiceButton();
+    renderMessages();
   </script>
 </body>
 </html>
