@@ -54,6 +54,42 @@ export default {
       return Response.json({ ok: true, targetIp, action: action || "ban" });
     }
 
+    // 3b. AI Chat endpoint (Cerebras)
+    if (url.pathname === "/api/ai" && request.method === "POST") {
+      try {
+        if (!env.AI_API_KEY) {
+          return Response.json({ error: "AI_API_KEY is not configured" }, { status: 500 });
+        }
+
+        const { message } = await request.json();
+        if (!message) {
+          return Response.json({ error: "Missing message" }, { status: 400 });
+        }
+
+        const aiRes = await fetch("https://api.cerebras.ai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${env.AI_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: "llama3.1-8b",
+            messages: [{ role: "user", content: message }]
+          })
+        });
+
+        const aiData = await aiRes.json();
+        if (!aiRes.ok) {
+          return Response.json({ error: aiData?.error?.message || "AI request failed" }, { status: aiRes.status });
+        }
+
+        const reply = aiData?.choices?.[0]?.message?.content || "No reply returned.";
+        return Response.json({ reply });
+      } catch (err) {
+        return Response.json({ error: "AI request failed" }, { status: 500 });
+      }
+    }
+
     // 4. Serve static site files (such as index.html)
     return env.ASSETS.fetch(request);
   }
