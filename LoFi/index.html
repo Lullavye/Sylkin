@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LoFi — AI Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath fill='%2300e58f' d='M32 6c1.6 12.2 14.4 25 26 26-11.6 1.6-24.4 14.4-26 26-1.6-11.6-14.4-24.4-26-26 11.6-1.6 24.4-13.8 26-26Z'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background-color: #0b0c0e;
+      color: #e4e4e7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    .paradise-bg {
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(0, 229, 143, 0.06), transparent 38%),
+        radial-gradient(circle at 86% 84%, rgba(34, 211, 238, 0.05), transparent 42%);
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #262832; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00e58f; }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.4; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+    .typing-dot { animation: pulseDot 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-screen paradise-bg">
+  <!-- Top Header -->
+  <header class="h-14 px-4 sm:px-6 border-b border-[#262832] bg-[#0f1014]/90 backdrop-blur flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="/" class="px-3 py-1.5 rounded-lg bg-[#23252f] hover:bg-[#2c2f3b] border border-[#262832] text-xs font-semibold text-zinc-200 transition whitespace-nowrap">
+        ← Sylkin
+      </a>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00e58f]/30 via-cyan-400/20 to-violet-500/30 border border-[#00e58f]/50 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-[#00e58f]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2c.6 4.6 5.4 9.4 10 10-4.6.6-9.4 5.4-10 10-.6-4.6-5.4-9.4-10-10 4.6-.6 9.4-5.4 10-10Z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold text-white leading-tight truncate">LoFi</h1>
+          <p class="text-[10px] text-zinc-400 font-mono truncate">AI Assistant</p>
+        </div>
+      </div>
+    </div>
+    <button id="btn-clear-chat" type="button"
+      class="px-3 py-1.5 rounded-lg bg-[#16171d] hover:bg-[#23252f] border border-[#262832] text-xs font-semibold text-zinc-300 hover:text-white transition whitespace-nowrap">
+      New Chat
+    </button>
+  </header>
+
+  <!-- Main Chat Feed -->
+  <main class="flex-1 min-h-0 overflow-y-auto px-4 py-6">
+    <div id="lofi-ai-messages" class="max-w-3xl mx-auto space-y-4">
+      <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm leading-relaxed">
+        Hey! I'm <span class="text-[#00e58f] font-semibold">LoFi</span>, your AI assistant. Ask me anything—brainstorming, writing, code, or cozy late-night ideas.
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Composer -->
+  <footer class="px-4 pb-4 pt-2 shrink-0 bg-[#0b0c0e]/80 backdrop-blur border-t border-[#262832]/60">
+    <form id="lofi-ai-form" class="max-w-3xl mx-auto flex items-end gap-2 bg-[#16171d] border border-[#262832] focus-within:border-[#00e58f]/60 rounded-2xl px-4 py-2.5 shadow-2xl transition">
+      <textarea id="lofi-ai-input" rows="1" placeholder="Ask LoFi..."
+        class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-36 py-1 leading-snug min-w-0"></textarea>
+      <button id="lofi-ai-send-btn" type="submit"
+        class="p-2.5 rounded-xl bg-[#00e58f] hover:bg-[#00c47a] text-black font-bold transition shrink-0" title="Send">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+      </button>
+    </form>
+  </footer>
+
+  <script>
+    const form = document.getElementById('lofi-ai-form');
+    const input = document.getElementById('lofi-ai-input');
+    const messages = document.getElementById('lofi-ai-messages');
+    const clearBtn = document.getElementById('btn-clear-chat');
+
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 144) + 'px';
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      messages.innerHTML = `
+        <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm leading-relaxed">
+          Hey! I'm <span class="text-[#00e58f] font-semibold">LoFi</span>, your AI assistant. Ask me anything—brainstorming, writing, code, or cozy late-night ideas.
+        </div>`;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      input.value = '';
+      input.style.height = 'auto';
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'p-4 rounded-2xl bg-[#23252f] border border-[#262832] text-white text-sm ml-10 sm:ml-20 leading-relaxed whitespace-pre-wrap break-words';
+      userBubble.textContent = prompt;
+      messages.appendChild(userBubble);
+
+      const botBubble = document.createElement('div');
+      botBubble.className = 'p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm mr-10 sm:mr-20 leading-relaxed whitespace-pre-wrap break-words';
+      botBubble.innerHTML = `<span class="inline-flex items-center gap-1.5 text-zinc-400"><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span></span>`;
+      messages.appendChild(botBubble);
+      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+
+      try {
+        const res = await fetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: prompt })
+        });
+        const data = await res.json();
+        botBubble.textContent = !res.ok
+          ? (data?.error || 'LoFi ran into an issue.')
+          : (data?.reply || "I didn't catch that—try asking again!");
+      } catch (err) {
+        botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
+      }
+      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+    });
+  </script>
+</body>
+</html>
