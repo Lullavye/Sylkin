@@ -1,9 +1,8 @@
 const OWNER_UID = "nFFzJ6FrAXQ0uRv0tg0YWCJcwhd2";
-
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-User-Id, X-Admin-Key"
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-User-Id, Authorization"
 };
 
 function jsonResponse(data, status = 200) {
@@ -20,126 +19,87 @@ function getClientIp(request) {
   return (
     request.headers.get("CF-Connecting-IP") ||
     request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
-    request.headers.get("X-Real-IP") ||
-    "0.0.0.0"
+    "unknown"
   );
 }
 
-function isOwner(request, body = {}) {
-  const uid =
-    request.headers.get("X-User-Id") ||
-    body.uid ||
-    body.userId ||
-    "";
-  return uid === OWNER_UID;
+function getUserId(request) {
+  return (request.headers.get("X-User-Id") || "").trim();
 }
 
-// In-memory fallback when KV is not bound (resets on worker cold start)
-const memoryStore = {
-  bans: new Map(),      // uid -> { reason, bannedAt, bannedBy, ip }
-  ipLogs: new Map(),    // uid -> [{ ip, country, city, asn, path, seenAt }]
-  chats: new Map()      // chatKey -> [{ role, content, ts }]
-};
+function isOwner(request) {
+  return getUserId(request) === OWNER_UID;
+}
 
 async function getBanRecord(env, uid) {
-  if (!uid) return null;
-  if (env.SYLKIN_KV) {
-    const raw = await env.SYLKIN_KV.get(`ban:${uid}`);
-    return raw ? JSON.parse(raw) : null;
-  }
-  return memoryStore.bans.get(uid) || null;
+  if (!uid || !env.SYLKIN_KV) return null;
+  return await env.SYLKIN_KV.get(`ban:${uid}`, { type: "json" });
 }
 
-async function setBanRecord(env, uid, record) {
-  if (env.SYLKIN_KV) {
-    await env.SYLKIN_KV.put(`ban:${uid}`, JSON.stringify(record));
-  } else {
-    memoryStore.bans.set(uid, record);
-  }
-}
-
-async function deleteBanRecord(env, uid) {
-  if (env.SYLKIN_KV) {
-    await env.SYLKIN_KV.delete(`ban:${uid}`);
-  } else {
-    memoryStore.bans.delete(uid);
-  }
-}
-
-async function listBanRecords(env) {
-  if (env.SYLKIN_KV) {
-    const keys = await env.SYLKIN_KV.list({ prefix: "ban:" });
-    const results = [];
-    for (const k of keys.keys) {
-      const val = await env.SYLKIN_KV.get(k.name);
-      if (val) results.push({ uid: k.name.slice(4), ...JSON.parse(val) });
-    }
-    return results;
-  }
-  return Array.from(memoryStore.bans.entries()).map(([uid, rec]) => ({ uid, ...rec }));
-}
-
-async function recordIpLog(env, request, uid, path) {
-  if (!uid) return;
-  const cf = request.cf || {};
+async function logIpVisit(env, request, uid, path) {
+  if (!uid || !env.SYLKIN_KV) return;
+  const key = `iplog:${uid}`;
+  const existing = (await env.SYLKIN_KV.get(key, { type: "json" })) || [];
   const entry = {
     ip: getClientIp(request),
-    country: cf.country || null,
-    region: cf.region || null,
-    city: cf.city || null,
-    asn: cf.asn || null,
-    asOrganization: cf.asOrganization || null,
-    userAgent: request.headers.get("User-Agent") || "",
+    country: request.cf?.country || "unknown",
+    city: request.cf?.city || "unknown",
+    userAgent: request.headers.get("User-Agent") || "unknown",
     path,
-    seenAt: Date.now()
+    timestamp: new Date().toISOString()
   };
-
-  if (env.SYLKIN_KV) {
-    const key = `iplog:${uid}`;
-    const existing = JSON.parse((await env.SYLKIN_KV.get(key)) || "[]");
-    existing.push(entry);
-    const trimmed = existing.slice(-50);
-    await env.SYLKIN_KV.put(key, JSON.stringify(trimmed));
-  } else {
-    const existing = memoryStore.ipLogs.get(uid) || [];
-    existing.push(entry);
-    memoryStore.ipLogs.set(uid, existing.slice(-50));
-  }
+  const updated = [entry, ...existing].slice(0, 50);
+  await env.SYLKIN_KV.put(key, JSON.stringify(updated));
 }
 
-async function getIpLogs(env, uid) {
-  if (env.SYLKIN_KV) {
-    const raw = await env.SYLKIN_KV.get(`iplog:${uid}`);
-    return raw ? JSON.parse(raw) : [];
-  }
-  return memoryStore.ipLogs.get(uid) || [];
+async function getChatHistory(env, uid, sessionId) {
+  if (!uid || !sessionId || !env.SYLKIN_KV) return [];
+  const key = `chat:${uid}:${sessionId}`;
+  return (await env.SYLKIN_KV.get(key, { type: "json" })) || [];
 }
 
-async function loadChatHistory(env, chatKey) {
-  if (env.SYLKIN_KV) {
-    const raw = await env.SYLKIN_KV.get(`chat:${chatKey}`);
-    return raw ? JSON.parse(raw) : [];
-  }
-  return memoryStore.chats.get(chatKey) || [];
+async function saveChatHistory(env, uid, sessionId, messages) {
+  if (!uid || !sessionId || !env.SYLKIN_KV) return;
+  const key = `chat:${uid}:${sessionId}`;
+  const trimmed = messages.slice(-30);
+  await env.SYLKIN_KV.put(key, JSON.stringify(trimmed));
 }
 
-async function saveChatHistory(env, chatKey, messages) {
-  const trimmed = messages.slice(-30); // keep last 30 turns
-  if (env.SYLKIN_KV) {
-    await env.SYLKIN_KV.put(`chat:${chatKey}`, JSON.stringify(trimmed), {
-      expirationTtl: 60 * 60 * 24 * 14 // 14 days
+async function generateReply(env, conversation) {
+  const systemPrompt =
+    "You are LoFi, a calm, helpful, clean, and friendly AI assistant on Sylkin. Keep responses clear, concise, and free of profanity.";
+
+  const apiKey = env.AI_API_KEY || env.OPENAI_API_KEY;
+  if (apiKey) {
+    const endpoint = env.AI_BASE_URL || "https://api.openai.com/v1/chat/completions";
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: env.AI_MODEL || "gpt-4o-mini",
+        messages: [{ role: "system", content: systemPrompt }, ...conversation],
+        temperature: 0.7
+      })
     });
-  } else {
-    memoryStore.chats.set(chatKey, trimmed);
-  }
-}
 
-function normalizeHistory(history) {
-  if (!Array.isArray(history)) return [];
-  return history
-    .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .slice(-24)
-    .map(m => ({ role: m.role, content: m.content.slice(0, 4000) }));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `AI provider error (${res.status})`);
+    }
+    return (data?.choices?.[0]?.message?.content || "").trim();
+  }
+
+  if (env.AI && typeof env.AI.run === "function") {
+    const aiRes = await env.AI.run(env.CF_AI_MODEL || "@cf/meta/llama-3.1-8b-instruct", {
+      messages: [{ role: "system", content: systemPrompt }, ...conversation]
+    });
+    return (aiRes?.response || "").trim();
+  }
+
+  throw new Error("No AI binding or AI_API_KEY configured.");
 }
 
 export default {
@@ -150,168 +110,148 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname;
-    const reqUid = request.headers.get("X-User-Id") || url.searchParams.get("uid") || "";
+    const uid = getUserId(request);
 
-    if (reqUid) {
-      await recordIpLog(env, request, reqUid, path);
+    if (uid && path.startsWith("/api/")) {
+      await logIpVisit(env, request, uid, path);
     }
 
-    // 1. AI Chat endpoint with conversation memory + ban check
-    if (path === "/api/ai" && request.method === "POST") {
-      let body;
-      try {
-        body = await request.json();
-      } catch {
-        return jsonResponse({ error: "Invalid JSON body" }, 400);
+    // Owner endpoints
+    if (path.startsWith("/api/owner/")) {
+      if (!isOwner(request)) {
+        return jsonResponse({ error: "Owner privileges required." }, 403);
       }
 
-      const uid = body.uid || reqUid || "anonymous";
+      if (path === "/api/owner/me" && request.method === "GET") {
+        return jsonResponse({
+          ok: true,
+          ownerUid: OWNER_UID,
+          kvBound: Boolean(env.SYLKIN_KV),
+          hasAiKey: Boolean(env.AI_API_KEY || env.OPENAI_API_KEY),
+          hasWorkersAi: Boolean(env.AI)
+        });
+      }
+
+      if (path === "/api/owner/ip" && request.method === "GET") {
+        const targetUid = (url.searchParams.get("targetUid") || "").trim();
+        if (!targetUid) {
+          return jsonResponse({ error: "targetUid is required." }, 400);
+        }
+        const logs = (await env.SYLKIN_KV?.get(`iplog:${targetUid}`, { type: "json" })) || [];
+        const ban = await getBanRecord(env, targetUid);
+        return jsonResponse({ targetUid, banned: Boolean(ban), ban, logs });
+      }
+
+      if (path === "/api/owner/ban" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = (body.targetUid || "").trim();
+        if (!targetUid) {
+          return jsonResponse({ error: "targetUid is required." }, 400);
+        }
+        if (targetUid === OWNER_UID) {
+          return jsonResponse({ error: "Cannot ban the owner account." }, 400);
+        }
+        const record = {
+          uid: targetUid,
+          reason: (body.reason || "Banned by owner").toString().slice(0, 300),
+          bannedBy: OWNER_UID,
+          bannedAt: new Date().toISOString()
+        };
+        await env.SYLKIN_KV?.put(`ban:${targetUid}`, JSON.stringify(record));
+        return jsonResponse({ ok: true, ban: record });
+      }
+
+      if (path === "/api/owner/unban" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = (body.targetUid || "").trim();
+        if (!targetUid) {
+          return jsonResponse({ error: "targetUid is required." }, 400);
+        }
+        await env.SYLKIN_KV?.delete(`ban:${targetUid}`);
+        return jsonResponse({ ok: true, unbanned: targetUid });
+      }
+
+      if (path === "/api/owner/bans" && request.method === "GET") {
+        if (!env.SYLKIN_KV) {
+          return jsonResponse({ bans: [] });
+        }
+        const list = await env.SYLKIN_KV.list({ prefix: "ban:" });
+        const bans = [];
+        for (const key of list.keys) {
+          const record = await env.SYLKIN_KV.get(key.name, { type: "json" });
+          if (record) bans.push(record);
+        }
+        return jsonResponse({ bans });
+      }
+
+      return jsonResponse({ error: "Unknown owner route." }, 404);
+    }
+
+    // LoFi AI endpoint
+    if (path === "/api/ai" && request.method === "POST") {
       const ban = await getBanRecord(env, uid);
       if (ban) {
-        return jsonResponse({ error: "Account suspended.", reason: ban.reason || null }, 403);
+        return jsonResponse(
+          { error: "Access denied: this account has been banned.", reason: ban.reason },
+          403
+        );
       }
 
-      const message = (body.message || "").trim();
-      if (!message) {
-        return jsonResponse({ error: "Message is required" }, 400);
+      const body = await request.json().catch(() => ({}));
+      const prompt = (body.message || body.prompt || "").toString().trim();
+      const sessionId = (body.sessionId || "default").toString().slice(0, 80);
+      const clientHistory = Array.isArray(body.history) ? body.history : [];
+
+      if (!prompt) {
+        return jsonResponse({ error: "Message is required." }, 400);
       }
 
-      const sessionId = (body.sessionId || "default").replace(/[^a-zA-Z0-9_-]/g, "");
-      const chatKey = `${uid}:${sessionId}`;
+      const storedHistory = uid ? await getChatHistory(env, uid, sessionId) : [];
+      const baseHistory = storedHistory.length > 0 ? storedHistory : clientHistory;
 
-      // Merge server-stored history with client-sent history if provided
-      const storedHistory = await loadChatHistory(env, chatKey);
-      const clientHistory = normalizeHistory(body.history);
-      const baseHistory = clientHistory.length > 0 ? clientHistory : storedHistory;
+      const sanitizedHistory = baseHistory
+        .filter(
+          (m) =>
+            m &&
+            (m.role === "user" || m.role === "assistant") &&
+            typeof m.content === "string"
+        )
+        .slice(-20)
+        .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
 
-      const conversation = [
-        ...baseHistory.map(m => ({ role: m.role, content: m.content })),
-        { role: "user", content: message }
-      ];
+      const conversation = [...sanitizedHistory, { role: "user", content: prompt.slice(0, 4000) }];
 
-      const systemPrompt =
-        "You are LoFi, the cozy AI assistant inside Sylkin. Remember the conversation context and answer clearly and helpfully.";
-
-      let reply = "";
       try {
-        if (env.OPENAI_API_KEY) {
-          const aiRes = await fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${env.OPENAI_API_KEY}`
-            },
-            body: JSON.stringify({
-              model: env.AI_MODEL || "gpt-4o-mini",
-              messages: [{ role: "system", content: systemPrompt }, ...conversation],
-              temperature: 0.7
-            })
-          });
-          const aiData = await aiRes.json();
-          reply = aiData?.choices?.[0]?.message?.content?.trim() || "";
-        } else if (env.AI) {
-          const aiRes = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-            messages: [{ role: "system", content: systemPrompt }, ...conversation]
-          });
-          reply = (aiRes?.response || "").trim();
-        } else {
-          return jsonResponse({ error: "No AI binding or OPENAI_API_KEY configured." }, 500);
+        const reply = await generateReply(env, conversation);
+        const nextHistory = [...conversation, { role: "assistant", content: reply }];
+
+        if (uid) {
+          await saveChatHistory(env, uid, sessionId, nextHistory);
         }
+
+        return jsonResponse({
+          reply,
+          sessionId,
+          memorySaved: Boolean(uid && env.SYLKIN_KV)
+        });
       } catch (err) {
-        return jsonResponse({ error: "AI upstream error." }, 502);
+        return jsonResponse(
+          { error: err?.message || "Failed to generate AI response." },
+          500
+        );
       }
-
-      const updatedHistory = [
-        ...conversation,
-        { role: "assistant", content: reply }
-      ];
-      await saveChatHistory(env, chatKey, updatedHistory);
-
-      return jsonResponse({
-        reply,
-        isOwner: uid === OWNER_UID,
-        history: updatedHistory
-      });
     }
 
-    // 2. Clear AI chat memory
-    if (path === "/api/ai/history" && request.method === "DELETE") {
-      const uid = url.searchParams.get("uid") || reqUid || "anonymous";
-      const sessionId = (url.searchParams.get("sessionId") || "default").replace(/[^a-zA-Z0-9_-]/g, "");
-      const chatKey = `${uid}:${sessionId}`;
-      await saveChatHistory(env, chatKey, []);
-      return jsonResponse({ ok: true });
+    // Optional health check
+    if (path === "/api/health" && request.method === "GET") {
+      return jsonResponse({ ok: true, kvBound: Boolean(env.SYLKIN_KV) });
     }
 
-    // 3. Owner-only: Check role & current request IP
-    if (path === "/api/owner/me" && request.method === "GET") {
-      const owner = isOwner(request);
-      return jsonResponse({
-        isOwner: owner,
-        uid: reqUid || null,
-        ip: owner ? getClientIp(request) : undefined
-      });
+    // Pass non-API requests through if an ASSETS binding exists, otherwise 404
+    if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
+      return env.ASSETS.fetch(request);
     }
 
-    // 4. Owner-only: Ban a user
-    if (path === "/api/owner/ban" && request.method === "POST") {
-      const body = await request.json().catch(() => ({}));
-      if (!isOwner(request, body)) {
-        return jsonResponse({ error: "Forbidden: Owner only." }, 403);
-      }
-      const targetUid = (body.targetUid || "").trim();
-      if (!targetUid || targetUid === OWNER_UID) {
-        return jsonResponse({ error: "Invalid targetUid." }, 400);
-      }
-      const record = {
-        reason: (body.reason || "Banned by site owner").slice(0, 300),
-        bannedBy: OWNER_UID,
-        bannedAt: Date.now(),
-        ip: body.ip || null
-      };
-      await setBanRecord(env, targetUid, record);
-      return jsonResponse({ ok: true, targetUid, ban: record });
-    }
-
-    // 5. Owner-only: Unban a user
-    if (path === "/api/owner/unban" && request.method === "POST") {
-      const body = await request.json().catch(() => ({}));
-      if (!isOwner(request, body)) {
-        return jsonResponse({ error: "Forbidden: Owner only." }, 403);
-      }
-      const targetUid = (body.targetUid || "").trim();
-      if (!targetUid) return jsonResponse({ error: "targetUid required." }, 400);
-      await deleteBanRecord(env, targetUid);
-      return jsonResponse({ ok: true, targetUid, unbanned: true });
-    }
-
-    // 6. Owner-only: List banned users
-    if (path === "/api/owner/bans" && request.method === "GET") {
-      if (!isOwner(request)) {
-        return jsonResponse({ error: "Forbidden: Owner only." }, 403);
-      }
-      const bans = await listBanRecords(env);
-      return jsonResponse({ bans });
-    }
-
-    // 7. Owner-only: Check IP logs for a user
-    if (path === "/api/owner/ip" && request.method === "GET") {
-      if (!isOwner(request)) {
-        return jsonResponse({ error: "Forbidden: Owner only." }, 403);
-      }
-      const targetUid = (url.searchParams.get("targetUid") || "").trim();
-      if (!targetUid) return jsonResponse({ error: "targetUid required." }, 400);
-      const logs = await getIpLogs(env, targetUid);
-      const ban = await getBanRecord(env, targetUid);
-      return jsonResponse({
-        targetUid,
-        banned: Boolean(ban),
-        ban,
-        latestIp: logs[logs.length - 1]?.ip || null,
-        logs
-      });
-    }
-
-    return jsonResponse({ error: "Not found" }, 404);
+    return jsonResponse({ error: "Not found." }, 404);
   }
 };
