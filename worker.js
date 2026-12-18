@@ -74,19 +74,35 @@ export default {
           },
           body: JSON.stringify({
             model: "llama3.1-8b",
-            messages: [{ role: "user", content: message }]
+            messages: [{ role: "user", content: message }],
+            max_tokens: 512
           })
         });
 
-        const aiData = await aiRes.json();
+        const rawText = await aiRes.text();
+        let aiData = null;
+        try {
+          aiData = JSON.parse(rawText);
+        } catch {
+          return Response.json(
+            { error: `Cerebras HTTP ${aiRes.status}: ${rawText.slice(0, 200)}` },
+            { status: aiRes.status || 502 }
+          );
+        }
+
         if (!aiRes.ok) {
-          return Response.json({ error: aiData?.error?.message || "AI request failed" }, { status: aiRes.status });
+          const errMsg =
+            aiData?.error?.message ||
+            aiData?.message ||
+            aiData?.detail ||
+            `Cerebras HTTP ${aiRes.status}: ${rawText.slice(0, 200)}`;
+          return Response.json({ error: errMsg }, { status: aiRes.status });
         }
 
         const reply = aiData?.choices?.[0]?.message?.content || "No reply returned.";
         return Response.json({ reply });
       } catch (err) {
-        return Response.json({ error: "AI request failed" }, { status: 500 });
+        return Response.json({ error: `Worker error: ${err.message}` }, { status: 500 });
       }
     }
 
