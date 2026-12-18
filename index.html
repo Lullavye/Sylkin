@@ -77,7 +77,6 @@
     ::-webkit-scrollbar-thumb { background: #262832; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--syl-accent); }
 
-    /* Server Rail Pills */
     .server-pill { transition: height 0.16s ease, opacity 0.16s ease; }
     .server-btn:hover .server-pill { height: 20px; opacity: 1; }
     .server-btn.active .server-pill { height: 40px; opacity: 1; }
@@ -86,7 +85,6 @@
     }
     .server-btn:hover, .server-btn.active { border-radius: 14px; }
 
-    /* Subtle Paradise Starfield Accent on Chat Stage */
     .paradise-stage {
       background-image:
         radial-gradient(circle at 18% 12%, rgba(0, 229, 143, 0.035), transparent 36%),
@@ -101,7 +99,6 @@
     .typing-dot:nth-child(2) { animation-delay: 0.2s; }
     .typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
-    /* Custom Name Fonts */
     .font-sylkin-sans { font-family: 'Inter', sans-serif; }
     .font-sylkin-serif { font-family: 'Playfair Display', serif; }
     .font-sylkin-royal { font-family: 'Cinzel', serif; }
@@ -150,12 +147,6 @@
       transition: none !important;
     }
 
-    @keyframes catTrotBob {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      25% { transform: translateY(-2.5px) rotate(1deg); }
-      50% { transform: translateY(0px) rotate(-1deg); }
-      75% { transform: translateY(-2.5px) rotate(2deg); }
-    }
     @keyframes catFrameCycle {
       0%, 16.65% { opacity: 1; }
       16.66%, 100% { opacity: 0; }
@@ -163,10 +154,6 @@
     @keyframes spinRingSlow {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
-    }
-    .cat-trot {
-      animation: catTrotBob 0.55s ease-in-out infinite;
-      transform-origin: center bottom;
     }
     .cat-run-frame {
       opacity: 0;
@@ -199,14 +186,13 @@
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden select-none bg-syl-void text-syl-text">
-  <!-- Non-stacking Toast Container (max 2 compact toasts) -->
+  <!-- Non-stacking Toast Container -->
   <div id="toast-container" class="fixed top-3 right-3 z-[180] flex flex-col gap-1.5 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
   <!-- AUTHENTICATION SCREEN -->
   <div id="auth-screen" class="flex-1 min-h-0 w-full bg-syl-void paradise-stage flex items-center justify-center p-4 overflow-y-auto">
     <div class="relative w-full max-w-[430px] bg-syl-sidebar border border-syl-border rounded-2xl shadow-2xl p-7 my-auto">
       <div class="flex flex-col items-center text-center mb-6">
-        <!-- Brand Logo Badge: Minimal Sitting Cat Silhouette -->
         <div class="w-14 h-14 rounded-2xl bg-syl-void border border-syl-mint/40 flex items-center justify-center mb-3 shadow-lg overflow-hidden">
           <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sylkin Cat Logo">
             <path fill="#00e58f" d="M21 9l6.2 7.5c1.6-.4 3.2-.6 4.8-.6s3.2.2 4.8.6L43 9c.9-1.1 2.6-.5 2.6.9v8.8c0 4.6-2.4 8.6-6.2 10.8 2.6 2.8 4.4 7.4 4.4 13.5 0 2.6-.4 5.2-1.2 7.4 3.4-.8 6.4-3.2 7.2-6.8.5-2.2-.2-4.6-1.8-6.2-.8-.8-.7-2 .1-2.8.8-.8 2-.7 2.8.1 2.8 2.8 3.8 7 2.8 11-1.5 5.8-6.6 9.8-12.8 10.3H21.2c-1.8 0-3.2-1.4-3.2-3.2 0-7.2 2.2-13.6 5.8-17.8-3.8-2.2-6.2-6.2-6.2-10.8V9.9c0-1.4 1.7-2 2.6-.9z"/>
@@ -270,14 +256,11 @@
 
   <!-- MAIN WORKSPACE SHELL -->
   <div id="app-shell" class="hidden flex-1 min-h-0 flex w-full overflow-hidden relative bg-syl-chat">
-    <!-- Mobile Backdrop -->
     <div id="mobile-backdrop" class="fixed inset-0 bg-black/75 z-30 hidden md:hidden"></div>
 
-    <!-- LEFT NAV DRAWER (Rail + Channel Sidebar) -->
+    <!-- LEFT NAV DRAWER -->
     <div id="left-nav-drawer" class="fixed inset-y-0 left-0 z-40 flex h-full w-[312px] max-w-[90vw] transform -translate-x-full md:translate-x-0 md:static md:w-auto transition-transform duration-200 ease-out shrink-0 bg-syl-rail shadow-2xl md:shadow-none">
-      <!-- SERVER RAIL (72px) -->
       <nav class="w-[72px] bg-syl-rail border-r border-syl-border flex flex-col items-center py-3 gap-2 overflow-y-auto shrink-0">
-        <!-- Direct Messages / Home Button -->
         <div class="relative flex items-center justify-center w-full">
           <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-syl-mint rounded-r"></span>
           <button id="btn-dm-mode" title="Direct Messages"
@@ -292,7 +275,6 @@
         <div class="w-8 h-[2px] bg-syl-border rounded my-0.5"></div>
         <div id="server-list" class="flex flex-col items-center gap-2 w-full"></div>
 
-        <!-- Create Realm (+) -->
         <div class="relative flex items-center justify-center w-full mt-0.5">
           <button id="btn-open-create-realm" title="Create a Realm"
             class="server-btn w-12 h-12 rounded-[24px] bg-syl-sidebar hover:bg-syl-mint text-syl-mint hover:text-black flex items-center justify-center">
@@ -302,7 +284,6 @@
           </button>
         </div>
 
-        <!-- Join Realm -->
         <div class="relative flex items-center justify-center w-full">
           <button id="btn-open-join-realm" title="Join a Realm"
             class="server-btn w-12 h-12 rounded-[24px] bg-syl-sidebar hover:bg-syl-mint text-syl-mint hover:text-black flex items-center justify-center">
@@ -313,9 +294,8 @@
         </div>
       </nav>
 
-      <!-- CHANNEL SIDEBAR (240px) -->
+      <!-- CHANNEL SIDEBAR -->
       <aside class="flex-1 md:w-60 bg-syl-sidebar border-r border-syl-border flex flex-col h-full min-w-0 relative">
-        <!-- Realm Header -->
         <div class="h-12 px-3.5 border-b border-syl-border flex items-center justify-between shrink-0 hover:bg-syl-elevated/60 transition relative">
           <button id="btn-realm-header-menu" class="flex items-center justify-between min-w-0 flex-1 text-left gap-2">
             <div class="min-w-0">
@@ -328,7 +308,6 @@
           </button>
           <button id="btn-close-mobile-drawer" class="md:hidden p-1.5 ml-1 rounded text-zinc-400 hover:text-white">✕</button>
 
-          <!-- Realm Dropdown Menu -->
           <div id="realm-dropdown-menu" class="hidden absolute left-2 right-2 top-[52px] z-50 bg-syl-void border border-syl-border rounded-lg shadow-2xl p-1.5 space-y-0.5 text-xs font-medium">
             <button id="menu-copy-invite" class="w-full flex items-center justify-between px-2.5 py-2 rounded text-syl-mint hover:bg-syl-mint hover:text-black font-semibold transition">
               <span>Invite People</span>
@@ -351,10 +330,8 @@
           </div>
         </div>
 
-        <!-- Channels List -->
         <div class="flex-1 overflow-y-auto px-2 py-3 space-y-4">
           <div id="channels-section" class="space-y-4">
-            <!-- Discord-style Realm Utility Links -->
             <div class="space-y-0.5 pb-2 border-b border-syl-border/70">
               <button id="btn-open-events" type="button" class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-zinc-300 hover:text-white hover:bg-syl-elevated/60 transition">
                 <svg class="w-4 h-4 text-syl-mint shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -373,7 +350,6 @@
               </button>
             </div>
 
-            <!-- Text Channels -->
             <div>
               <div class="flex items-center justify-between px-1.5 mb-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
@@ -390,7 +366,6 @@
               <div id="channel-list" class="space-y-0.5"></div>
             </div>
 
-            <!-- Voice Channels -->
             <div>
               <div class="flex items-center justify-between px-1.5 mb-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
@@ -408,13 +383,11 @@
             </div>
           </div>
 
-          <!-- DM & Friends -->
           <div id="dm-section" class="hidden space-y-3">
             <div id="pending-friends-box" class="hidden space-y-1.5 pb-2 border-b border-syl-border">
               <div class="px-1.5 text-[10px] font-bold uppercase tracking-wider text-syl-mint">Pending Requests</div>
               <div id="pending-friends-list" class="space-y-1"></div>
             </div>
-
             <div>
               <div class="flex items-center justify-between px-1.5 mb-1.5">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Direct Messages</span>
@@ -424,7 +397,6 @@
           </div>
         </div>
 
-        <!-- Voice Connection Panel -->
         <div id="voice-connected-panel" class="hidden px-3 py-2 bg-syl-dock border-t border-syl-border flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 text-syl-mint font-bold text-xs">
@@ -441,7 +413,6 @@
           </button>
         </div>
 
-        <!-- Bottom User Dock -->
         <div class="h-[54px] px-2 bg-syl-dock border-t border-syl-border flex items-center justify-between gap-1 shrink-0">
           <button id="btn-open-profile" class="flex items-center gap-2 min-w-0 flex-1 p-1 rounded-lg hover:bg-syl-elevated transition text-left">
             <div class="relative shrink-0">
@@ -457,20 +428,17 @@
           </button>
 
           <div class="flex items-center shrink-0">
-            <button id="btn-toggle-mute" title="Mute"
-              class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
+            <button id="btn-toggle-mute" title="Mute" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
               </svg>
             </button>
-            <button id="btn-toggle-deafen" title="Deafen"
-              class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
+            <button id="btn-toggle-deafen" title="Deafen" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0118 0v6M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z" />
               </svg>
             </button>
-            <button id="btn-profile-gear" title="User Settings"
-              class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
+            <button id="btn-profile-gear" title="User Settings" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -483,7 +451,6 @@
 
     <!-- MAIN CHAT STAGE -->
     <main class="flex-1 flex flex-col min-w-0 bg-syl-chat paradise-stage h-full relative">
-      <!-- Top Channel Bar -->
       <header class="h-12 px-3 sm:px-4 border-b border-syl-border flex items-center justify-between gap-2 shrink-0 bg-syl-chat/95 backdrop-blur z-10">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-mobile-menu" class="md:hidden p-1.5 -ml-1 rounded text-zinc-300 hover:bg-syl-elevated">
@@ -503,10 +470,8 @@
             Join Realm
           </button>
 
-          <!-- Pinned Messages -->
           <div class="relative">
-            <button id="btn-toggle-pins" title="Pinned Messages"
-              class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition relative">
+            <button id="btn-toggle-pins" title="Pinned Messages" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition relative">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
               </svg>
@@ -523,10 +488,8 @@
             </div>
           </div>
 
-          <!-- Inbox -->
           <div class="relative">
-            <button id="btn-toggle-inbox" title="Inbox"
-              class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition relative">
+            <button id="btn-toggle-inbox" title="Inbox" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition relative">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
@@ -554,8 +517,7 @@
             </svg>
           </div>
 
-          <button id="btn-toggle-members" title="Toggle Member List"
-            class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
+          <button id="btn-toggle-members" title="Toggle Member List" class="p-1.5 rounded text-zinc-400 hover:text-white hover:bg-syl-elevated transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
@@ -563,19 +525,15 @@
         </div>
       </header>
 
-      <!-- Scrollable Message Feed -->
       <div id="messages-scroll-area" class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-0.5 select-text">
         <div id="channel-welcome-hero" class="pb-4 mb-4 border-b border-syl-border">
-          <div class="w-14 h-14 rounded-2xl bg-syl-elevated border border-syl-border flex items-center justify-center text-syl-mint text-3xl font-bold mb-3">
-            #
-          </div>
+          <div class="w-14 h-14 rounded-2xl bg-syl-elevated border border-syl-border flex items-center justify-center text-syl-mint text-3xl font-bold mb-3">#</div>
           <h2 id="hero-channel-title" class="text-2xl font-bold text-white tracking-tight">Welcome to #welcome!</h2>
           <p id="hero-channel-desc" class="text-sm text-zinc-400 mt-1">This is the start of the #welcome channel.</p>
         </div>
         <div id="messages-list" class="space-y-0.5"></div>
       </div>
 
-      <!-- Typing Indicator -->
       <div id="typing-indicator-bar" class="h-5 px-4 flex items-center gap-2 text-[11px] text-zinc-400 shrink-0">
         <div id="typing-indicator-content" class="hidden items-center gap-2">
           <span class="flex items-center gap-1">
@@ -588,7 +546,6 @@
         </div>
       </div>
 
-      <!-- Reply Preview Bar -->
       <div id="reply-preview-bar" class="hidden mx-3 sm:mx-4 px-3 py-1.5 bg-syl-elevated border border-b-0 border-syl-border rounded-t-lg flex items-center justify-between text-xs">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-zinc-400">Replying to</span>
@@ -598,9 +555,7 @@
         <button id="btn-cancel-reply" type="button" class="text-zinc-400 hover:text-white p-0.5">✕</button>
       </div>
 
-      <!-- Message Composer -->
       <div class="px-3 sm:px-4 pb-2 safe-pb pt-0.5 shrink-0 relative">
-        <!-- SYLKIN 504 EMBLEM PICKER -->
         <div id="composer-emoji-popover" class="hidden absolute bottom-16 right-3 sm:right-4 z-40 bg-syl-sidebar border border-syl-border rounded-xl shadow-2xl p-3 w-[340px] max-w-[calc(100vw-1.5rem)]">
           <div class="flex items-center justify-between gap-2 mb-2">
             <input id="composer-emoji-search" type="text" placeholder="Search 504 Sylkin emblems..."
@@ -611,7 +566,6 @@
           <div id="composer-sticker-grid" class="grid grid-cols-7 gap-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- PER-MESSAGE REACTION PICKER -->
         <div id="message-reaction-popover" class="hidden fixed z-50 bg-syl-sidebar border border-syl-border rounded-xl shadow-2xl p-2.5 w-[320px] max-w-[calc(100vw-1.5rem)]">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <input id="react-emoji-search" type="text" placeholder="Search reactions..."
@@ -624,15 +578,13 @@
         <form id="message-form" class="bg-syl-input border border-syl-border focus-within:border-syl-mint/60 rounded-xl px-3 py-2 flex items-end gap-2 transition shadow-lg">
           <textarea id="message-input" rows="1" maxlength="4000" placeholder="Message #welcome"
             class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-32 py-1 leading-snug min-w-0"></textarea>
-          <button id="btn-toggle-emoji" type="button" title="Sylkin Emblems (504)"
-            class="p-1.5 rounded-lg text-zinc-400 hover:text-syl-mint hover:bg-syl-elevated transition shrink-0">
+          <button id="btn-toggle-emoji" type="button" title="Sylkin Emblems (504)" class="p-1.5 rounded-lg text-zinc-400 hover:text-syl-mint hover:bg-syl-elevated transition shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
               <path d="M5 4l3 5h8l3-5 1 9c0 4.4-3.6 8-8 8s-8-3.6-8-8l1-9Z" stroke="currentColor" stroke-width="1.9"/>
               <circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/>
             </svg>
           </button>
-          <button id="btn-send-message" type="submit" title="Send"
-            class="p-1.5 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black transition shrink-0">
+          <button id="btn-send-message" type="submit" title="Send" class="p-1.5 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black transition shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
@@ -642,19 +594,19 @@
     </main>
 
     <!-- RIGHT MEMBER LIST SIDEBAR -->
-    <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-60 bg-syl-sidebar border-l border-syl-border hidden lg:flex flex-col h-full shrink-0 overflow-y-auto p-3 space-y-4 lg:relative">
+    <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-64 bg-syl-sidebar border-l border-syl-border hidden lg:flex flex-col h-full shrink-0 overflow-y-auto p-3 space-y-4 lg:relative">
       <div class="flex items-center justify-between lg:hidden pb-2 border-b border-syl-border">
         <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Members</span>
         <button id="btn-close-members-mobile" class="text-xs text-zinc-400 hover:text-white p-1">✕</button>
       </div>
       <div>
         <h3 class="px-2 text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Members — <span id="member-count">0</span></h3>
-        <div id="members-list" class="space-y-0.5"></div>
+        <div id="members-list" class="space-y-1"></div>
       </div>
     </aside>
   </div>
 
-  <!-- BOTTOM FOOTER BAR (Visible on both Auth Screen and App Shell, strictly inside viewport) -->
+  <!-- BOTTOM FOOTER BAR -->
   <footer id="site-footer" class="h-8 px-3 sm:px-5 bg-syl-dock border-t border-syl-border flex items-center justify-between gap-3 text-[11px] text-zinc-400 shrink-0 z-30">
     <div class="flex items-center gap-2 min-w-0 truncate">
       <span class="font-mono text-syl-mint font-semibold shrink-0">sylkin.cfd</span>
@@ -662,19 +614,13 @@
       <span class="hidden sm:inline truncate text-zinc-500">Paradise Sanctuary</span>
     </div>
     <nav aria-label="Footer navigation" class="flex items-center gap-3 sm:gap-4 shrink-0">
-      <button id="btn-open-partners" type="button" class="text-zinc-300 hover:text-syl-mint font-medium transition whitespace-nowrap">
-        Our partners
-      </button>
-      <button id="btn-open-terms" type="button" class="text-zinc-400 hover:text-white transition whitespace-nowrap">
-        Terms of Service
-      </button>
-      <button id="btn-open-privacy" type="button" class="text-zinc-400 hover:text-white transition whitespace-nowrap">
-        Privacy Policy
-      </button>
+      <button id="btn-open-partners" type="button" class="text-zinc-300 hover:text-syl-mint font-medium transition whitespace-nowrap">Our partners</button>
+      <button id="btn-open-terms" type="button" class="text-zinc-400 hover:text-white transition whitespace-nowrap">Terms of Service</button>
+      <button id="btn-open-privacy" type="button" class="text-zinc-400 hover:text-white transition whitespace-nowrap">Privacy Policy</button>
     </nav>
   </footer>
 
-  <!-- MODAL: OUR PARTNERS (https://sylkin.cfd/partners) -->
+  <!-- MODAL: OUR PARTNERS -->
   <div id="partners-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl my-auto">
       <div class="p-5 bg-gradient-to-r from-emerald-950/50 via-syl-sidebar to-cyan-950/40 border-b border-syl-border flex items-start justify-between gap-3">
@@ -686,57 +632,27 @@
         </div>
         <button id="btn-close-partners-modal" type="button" class="w-8 h-8 rounded-lg bg-syl-elevated hover:bg-syl-hover text-zinc-300 hover:text-white flex items-center justify-center shrink-0">✕</button>
       </div>
-
-      <!-- Minimal Partner List: Only Sponsor Name Embedded Links -->
       <div id="partners-list-grid" class="p-5 flex flex-col gap-3">
-        <a href="/LoFi/" data-partner-route="lofi"
-          class="w-full px-5 py-4 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-syl-mint/60 transition flex items-center justify-between text-base font-bold text-white hover:text-syl-mint">
+        <a href="/LoFi/" data-partner-route="lofi" class="w-full px-5 py-4 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-syl-mint/60 transition flex items-center justify-between text-base font-bold text-white hover:text-syl-mint">
           <span>LoFi</span>
           <span class="text-xs font-mono text-syl-mint">↗</span>
         </a>
-
-        <a href="https://Sylkin.cfd/BlueStabbas/" data-partner-route="bluestabbas"
-          class="w-full px-5 py-4 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-cyan-400/60 transition flex items-center justify-between text-base font-bold text-white hover:text-cyan-300">
+        <a href="https://Sylkin.cfd/BlueStabbas/" data-partner-route="bluestabbas" class="w-full px-5 py-4 rounded-xl bg-syl-void hover:bg-syl-elevated/80 border border-syl-border hover:border-cyan-400/60 transition flex items-center justify-between text-base font-bold text-white hover:text-cyan-300">
           <span>Blues Tabbas</span>
           <span class="text-xs font-mono text-cyan-300">↗</span>
         </a>
       </div>
-
-      <!-- Dedicated Partner Detail View (Blues Tabbas WIP) -->
       <div id="partner-detail-view" class="hidden p-5">
         <div class="flex items-center justify-between gap-2 mb-4">
-          <button id="btn-back-to-all-partners" type="button"
-            class="px-2.5 py-1 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-zinc-200 transition">
-            ← Our Partners
-          </button>
+          <button id="btn-back-to-all-partners" type="button" class="px-2.5 py-1 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-zinc-200 transition">← Our Partners</button>
           <span id="partner-detail-url" class="text-[11px] font-mono text-zinc-400 truncate"></span>
         </div>
-
-        <!-- Blues Tabbas: Work In Progress with Running Cat Frame Animation on Loading Circle -->
         <div id="partner-bluestabbas-wip-view" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-4">
           <div class="relative w-40 h-40 flex items-center justify-center">
-            <!-- Rotating Loading Circle -->
             <svg class="w-40 h-40 wip-ring-spin absolute inset-0" viewBox="0 0 120 120" fill="none">
               <circle cx="60" cy="60" r="46" stroke="#262832" stroke-width="4" />
               <path d="M60 14a46 46 0 0 1 40.5 24" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" />
             </svg>
-            <!-- Frame-by-Frame Running Cat Silhouette -->
-            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-12 pointer-events-none">
-              <svg class="w-24 h-12 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]" viewBox="0 0 100 50" fill="currentColor" aria-label="Running cat silhouette">
-                <!-- Frame 1: Reach / Arch -->
-                <path class="cat-run-frame cat-run-f1" d="M12 31 C18 28 24 22 30 18 C38 14 48 16 56 21 C63 23 70 22 75 19 L77 14 L80 19 C83 20 84 24 81 26 L77 27 C79 30 85 33 90 35 C91 36 90 38 87 37 C81 36 74 33 70 29 C65 30 61 29 58 27 C55 32 58 36 60 39 C61 41 59 42 57 40 C53 36 50 31 50 26 C44 25 38 25 33 27 C29 31 28 36 30 39 C31 41 29 42 26 40 C22 36 22 31 25 27 C20 30 15 33 10 34 C9 34 9 32 12 31 Z"/>
-                <!-- Frame 2: Mid-gather / Crouch -->
-                <path class="cat-run-frame cat-run-f2" d="M14 33 C20 30 26 24 31 19 C39 14 50 14 58 19 C64 21 71 21 76 19 L79 14 L82 19 C85 21 85 25 82 27 L77 28 C76 32 78 36 81 39 C82 41 79 42 77 40 C73 37 71 33 70 29 C64 29 58 29 53 28 C48 31 45 35 45 39 C45 41 42 41 41 38 C40 34 42 29 46 26 C40 25 35 26 31 29 C28 32 29 36 32 39 C34 41 31 42 29 40 C24 36 23 32 25 28 C20 31 16 34 11 35 C10 35 10 33 14 33 Z"/>
-                <!-- Frame 3: Tight Coiled Crouch -->
-                <path class="cat-run-frame cat-run-f3" d="M16 34 C22 31 28 24 34 18 C43 13 55 15 62 21 C68 22 75 21 80 18 L83 14 L85 19 C88 21 88 25 84 27 L79 29 C74 32 69 34 65 37 C63 38 61 36 63 34 C65 32 66 30 64 29 C58 29 52 29 46 31 C45 34 47 36 51 37 C53 38 52 40 49 40 C43 40 38 38 36 34 C32 33 28 31 24 33 C20 35 16 37 12 37 C11 37 11 35 16 34 Z"/>
-                <!-- Frame 4: Launch / Push-off -->
-                <path class="cat-run-frame cat-run-f4" d="M8 31 C16 31 24 27 32 22 C41 16 51 17 59 20 C66 20 73 18 79 14 L83 10 L85 15 C89 17 89 21 86 24 L80 26 C77 30 74 33 69 34 C66 34 66 31 68 30 C70 29 72 28 71 27 C65 27 59 28 53 29 C47 32 42 35 39 39 C37 41 34 40 35 37 C36 34 39 31 41 29 C35 28 29 29 24 31 C19 33 13 35 7 34 C5 34 5 31 8 31 Z"/>
-                <!-- Frame 5: Full Stretch Leap -->
-                <path class="cat-run-frame cat-run-f5" d="M4 33 C12 28 21 22 30 19 C42 15 56 16 68 18 C74 18 80 16 84 14 L88 10 L89 16 C92 18 92 22 88 24 L82 26 C78 29 75 33 72 36 C70 37 68 36 69 33 C70 31 71 29 69 27 C60 27 50 28 40 30 C32 32 24 36 16 40 C13 41 11 39 14 37 C17 34 21 31 24 29 C18 31 12 34 6 36 C4 37 3 34 4 33 Z"/>
-                <!-- Frame 6: Landing Reach -->
-                <path class="cat-run-frame cat-run-f6" d="M8 34 C14 27 22 20 32 18 C43 16 54 19 64 23 C70 24 76 23 81 20 L84 15 L86 20 C90 22 90 26 86 28 L81 30 C83 33 88 35 93 36 C95 37 94 39 91 39 C84 39 77 36 73 32 C68 32 63 31 59 30 C56 34 59 38 62 40 C63 42 61 43 58 41 C54 38 51 34 50 29 C43 28 36 28 30 30 C25 33 23 37 25 40 C26 42 23 42 21 40 C18 37 18 32 21 29 C17 32 13 35 9 37 C7 38 6 35 8 34 Z"/>
-              </svg>
-            </div>
           </div>
           <div>
             <h4 class="text-xl font-bold text-white tracking-tight">Work In progress</h4>
@@ -747,7 +663,7 @@
     </div>
   </div>
 
-  <!-- MODAL: TERMS OF SERVICE -->
+  <!-- OTHER MODALS -->
   <div id="terms-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
@@ -758,18 +674,16 @@
     </div>
   </div>
 
-  <!-- MODAL: PRIVACY POLICY -->
   <div id="privacy-modal" class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">Privacy Policy</h3>
         <button data-close-modal="privacy-modal" class="text-zinc-400 hover:text-white p-1">✕</button>
       </div>
-      <p class="text-xs text-zinc-400 leading-relaxed">Sylkin stores only your profile settings, realms, and messages in Firebase Firestore to provide real-time chat. You can update or reset your profile at any time.</p>
+      <p class="text-xs text-zinc-400 leading-relaxed">Sylkin stores profile settings, realms, and messages in Firebase Firestore, plus session presence and moderation logs in Cloudflare KV.</p>
     </div>
   </div>
 
-  <!-- MODAL: SERVER BOOSTS -->
   <div id="boosts-modal" class="fixed inset-0 z-[70] bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
@@ -784,7 +698,6 @@
     </div>
   </div>
 
-  <!-- MODAL: EVENTS -->
   <div id="events-modal" class="fixed inset-0 z-[70] bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -799,7 +712,6 @@
     </div>
   </div>
 
-  <!-- MODAL: BROWSE CHANNELS -->
   <div id="browse-channels-modal" class="fixed inset-0 z-[70] bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
@@ -810,7 +722,6 @@
     </div>
   </div>
 
-  <!-- MODAL: IMAGE CROPPER -->
   <div id="image-cropper-modal" class="fixed inset-0 z-[95] bg-black/85 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -820,37 +731,25 @@
         </div>
         <button id="btn-cancel-crop" type="button" class="w-8 h-8 rounded-lg bg-syl-elevated text-zinc-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
-
       <div class="flex justify-center bg-syl-void p-4 rounded-xl border border-syl-border">
-        <div id="crop-viewport" class="relative overflow-hidden bg-zinc-950 border-2 border-syl-mint cursor-grab active:cursor-grabbing select-none"
-          style="width: 240px; height: 240px; border-radius: 9999px;">
+        <div id="crop-viewport" class="relative overflow-hidden bg-zinc-950 border-2 border-syl-mint cursor-grab active:cursor-grabbing select-none" style="width: 240px; height: 240px; border-radius: 9999px;">
           <img id="crop-source-img" alt="Crop preview" draggable="false" class="absolute max-w-none origin-center pointer-events-none" />
         </div>
       </div>
-
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-xs text-zinc-400">
           <span>Zoom</span>
           <span id="crop-zoom-label" class="font-mono text-syl-mint">1.0x</span>
         </div>
-        <input id="crop-zoom-slider" type="range" min="1" max="3" step="0.05" value="1"
-          class="w-full accent-[#00e58f] cursor-pointer" />
+        <input id="crop-zoom-slider" type="range" min="1" max="3" step="0.05" value="1" class="w-full accent-[#00e58f] cursor-pointer" />
       </div>
-
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button id="btn-cancel-crop-2" type="button"
-          class="py-2 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-zinc-300 font-semibold text-xs transition">
-          Cancel
-        </button>
-        <button id="btn-apply-crop" type="button"
-          class="py-2 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs transition">
-          Apply
-        </button>
+        <button id="btn-cancel-crop-2" type="button" class="py-2 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-zinc-300 font-semibold text-xs transition">Cancel</button>
+        <button id="btn-apply-crop" type="button" class="py-2 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs transition">Apply</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: CREATE REALM -->
   <div id="create-realm-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -864,20 +763,15 @@
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Icon &amp; Realm Name</label>
           <div class="flex gap-2">
-            <input id="new-server-icon" type="text" maxlength="2" value="✦"
-              class="w-12 text-center px-2 py-2 bg-syl-void border border-syl-border rounded-lg text-lg text-syl-mint focus:outline-none focus:border-syl-mint" />
-            <input id="new-server-name" type="text" required maxlength="32" placeholder="Server name"
-              class="flex-1 px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
+            <input id="new-server-icon" type="text" maxlength="2" value="✦" class="w-12 text-center px-2 py-2 bg-syl-void border border-syl-border rounded-lg text-lg text-syl-mint focus:outline-none focus:border-syl-mint" />
+            <input id="new-server-name" type="text" required maxlength="32" placeholder="Server name" class="flex-1 px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
           </div>
         </div>
-        <button type="submit" class="w-full py-2.5 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">
-          Create Realm
-        </button>
+        <button type="submit" class="w-full py-2.5 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">Create Realm</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: JOIN REALM -->
   <div id="join-realm-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -890,17 +784,13 @@
       <form id="join-server-form" class="space-y-3">
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Invite Code</label>
-          <input id="join-invite-code" type="text" required placeholder="SYLKIN-HUB"
-            class="w-full px-3 py-2.5 bg-syl-void border border-syl-border rounded-lg text-sm font-mono uppercase text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
+          <input id="join-invite-code" type="text" required placeholder="SYLKIN-HUB" class="w-full px-3 py-2.5 bg-syl-void border border-syl-border rounded-lg text-sm font-mono uppercase text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
         </div>
-        <button type="submit" class="w-full py-2.5 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">
-          Join Realm
-        </button>
+        <button type="submit" class="w-full py-2.5 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">Join Realm</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: CREATE CHANNEL -->
   <div id="channel-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -922,18 +812,14 @@
           <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Channel Name</label>
           <div class="flex items-center bg-syl-void border border-syl-border rounded-lg px-3">
             <span class="text-zinc-400 font-bold mr-1.5">#</span>
-            <input id="new-channel-name" type="text" required maxlength="28" placeholder="new-channel"
-              class="w-full py-2 bg-transparent text-sm text-white placeholder-zinc-600 focus:outline-none" />
+            <input id="new-channel-name" type="text" required maxlength="28" placeholder="new-channel" class="w-full py-2 bg-transparent text-sm text-white placeholder-zinc-600 focus:outline-none" />
           </div>
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Topic</label>
-          <input id="new-channel-topic" type="text" maxlength="100" placeholder="Channel topic"
-            class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
+          <input id="new-channel-topic" type="text" maxlength="100" placeholder="Channel topic" class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
         </div>
-        <button type="submit" class="w-full py-2.5 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">
-          Create Channel
-        </button>
+        <button type="submit" class="w-full py-2.5 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">Create Channel</button>
       </form>
     </div>
   </div>
@@ -959,46 +845,30 @@
         </div>
 
         <form id="profile-form" class="flex-1 overflow-y-auto p-5 space-y-5">
-          <!-- TAB 1: MY ACCOUNT & CUSTOM PROFILE -->
           <div id="uset-panel-profile" class="uset-panel space-y-4">
             <div class="rounded-xl bg-syl-void border border-syl-border overflow-hidden">
               <div id="profile-preview-banner" class="h-24 bg-gradient-to-r from-emerald-950 via-zinc-900 to-cyan-950 border-b border-syl-border relative bg-cover bg-center">
                 <div class="absolute bottom-2 right-2 flex items-center gap-1.5">
-                  <label for="banner-file-input"
-                    class="px-2.5 py-1 rounded-md bg-black/80 hover:bg-black text-white text-[11px] font-semibold cursor-pointer border border-syl-border transition">
-                    Change Banner
-                  </label>
-                  <button id="btn-remove-banner" type="button" title="Reset Banner"
-                    class="px-2 py-1 rounded-md bg-black/80 hover:bg-rose-600 text-zinc-200 text-[11px] font-semibold transition">
-                    ✕
-                  </button>
+                  <label for="banner-file-input" class="px-2.5 py-1 rounded-md bg-black/80 hover:bg-black text-white text-[11px] font-semibold cursor-pointer border border-syl-border transition">Change Banner</label>
+                  <button id="btn-remove-banner" type="button" title="Reset Banner" class="px-2 py-1 rounded-md bg-black/80 hover:bg-rose-600 text-zinc-200 text-[11px] font-semibold transition">✕</button>
                 </div>
                 <input id="banner-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
               </div>
-
               <div class="p-4 pt-3 flex items-center gap-4">
                 <div class="relative shrink-0 -mt-10">
-                  <div id="profile-preview-avatar" class="w-16 h-16 rounded-full bg-syl-mint flex items-center justify-center text-black text-2xl font-bold overflow-hidden ring-4 ring-syl-void">
-                    S
-                  </div>
-                  <label for="pfp-file-input" title="Upload Avatar"
-                    class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-syl-mint hover:bg-syl-mintHover text-black flex items-center justify-center cursor-pointer transition">
+                  <div id="profile-preview-avatar" class="w-16 h-16 rounded-full bg-syl-mint flex items-center justify-center text-black text-2xl font-bold overflow-hidden ring-4 ring-syl-void">S</div>
+                  <label for="pfp-file-input" title="Upload Avatar" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-syl-mint hover:bg-syl-mintHover text-black flex items-center justify-center cursor-pointer transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                     </svg>
                   </label>
                   <input id="pfp-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
                 </div>
-
                 <div class="min-w-0 flex-1">
                   <div id="profile-live-name-preview" class="text-lg font-bold text-white truncate">Member</div>
                   <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                    <label for="pfp-file-input" class="px-2.5 py-1 rounded-md bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-syl-mint cursor-pointer transition">
-                      Upload Avatar
-                    </label>
-                    <button id="btn-remove-pfp" type="button" class="px-2 py-1 rounded-md bg-syl-elevated hover:bg-rose-500/20 border border-syl-border text-xs font-medium text-zinc-400 hover:text-rose-300 transition">
-                      Reset
-                    </button>
+                    <label for="pfp-file-input" class="px-2.5 py-1 rounded-md bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-syl-mint cursor-pointer transition">Upload Avatar</label>
+                    <button id="btn-remove-pfp" type="button" class="px-2.5 py-1 rounded-md bg-syl-elevated hover:bg-rose-500/20 border border-syl-border text-xs font-medium text-zinc-400 hover:text-rose-300 transition">Reset</button>
                   </div>
                 </div>
               </div>
@@ -1014,18 +884,14 @@
                   <span class="text-zinc-500 block text-[10px] uppercase font-bold">User ID</span>
                   <span id="uset-uid-display" class="text-zinc-300 font-mono truncate block select-text">uid</span>
                 </div>
-                <button id="btn-copy-uid" type="button"
-                  class="px-2.5 py-1 rounded-md bg-syl-elevated hover:bg-syl-mint hover:text-black border border-syl-border text-[11px] font-bold text-syl-mint transition shrink-0">
-                  Copy
-                </button>
+                <button id="btn-copy-uid" type="button" class="px-2.5 py-1 rounded-md bg-syl-elevated hover:bg-syl-mint hover:text-black border border-syl-border text-[11px] font-bold text-syl-mint transition shrink-0">Copy</button>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Display Name</label>
-                <input id="profile-display-name" type="text" required maxlength="24"
-                  class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white focus:outline-none focus:border-syl-mint" />
+                <input id="profile-display-name" type="text" required maxlength="24" class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white focus:outline-none focus:border-syl-mint" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Status</label>
@@ -1072,15 +938,12 @@
             <div>
               <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">About Me &amp; Age</label>
               <div class="grid grid-cols-3 gap-2">
-                <input id="profile-bio" type="text" maxlength="190" placeholder="Custom status or bio..."
-                  class="col-span-2 px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
-                <input id="profile-age" type="number" min="13" max="120" placeholder="Age"
-                  class="px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
+                <input id="profile-bio" type="text" maxlength="190" placeholder="Custom status or bio..." class="col-span-2 px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
+                <input id="profile-age" type="number" min="13" max="120" placeholder="Age" class="px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-syl-mint" />
               </div>
             </div>
           </div>
 
-          <!-- TAB 2: PRIVACY -->
           <div id="uset-panel-privacy" class="uset-panel hidden space-y-4">
             <div class="p-4 rounded-xl bg-syl-void border border-syl-border space-y-3">
               <h4 class="text-xs font-bold uppercase tracking-wider text-syl-mint">Privacy &amp; Safety</h4>
@@ -1108,7 +971,6 @@
             </div>
           </div>
 
-          <!-- TAB 3: APPEARANCE -->
           <div id="uset-panel-appearance" class="uset-panel hidden space-y-4">
             <div class="p-4 rounded-xl bg-syl-void border border-syl-border space-y-3">
               <h4 class="text-xs font-bold uppercase tracking-wider text-syl-mint">Display &amp; Theme</h4>
@@ -1143,7 +1005,6 @@
             </div>
           </div>
 
-          <!-- TAB 4: VOICE & AUDIO -->
           <div id="uset-panel-notifications" class="uset-panel hidden space-y-4">
             <div class="p-4 rounded-xl bg-syl-void border border-syl-border space-y-3">
               <h4 class="text-xs font-bold uppercase tracking-wider text-syl-mint">Voice &amp; Audio</h4>
@@ -1159,9 +1020,7 @@
                   <div class="text-sm font-semibold text-white">Preview Chime</div>
                   <div class="text-xs text-zinc-400">Test the Web Audio glass sparkle triad.</div>
                 </div>
-                <button id="btn-test-sound" type="button" class="px-3 py-1.5 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-bold text-syl-mint transition">
-                  Test Sound
-                </button>
+                <button id="btn-test-sound" type="button" class="px-3 py-1.5 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-bold text-syl-mint transition">Test Sound</button>
               </div>
               <div class="py-2">
                 <div class="flex justify-between text-xs text-zinc-300 mb-1">
@@ -1174,9 +1033,7 @@
           </div>
 
           <div class="pt-3 border-t border-syl-border flex justify-end">
-            <button type="submit" class="px-6 py-2 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs rounded-lg transition">
-              Save Changes
-            </button>
+            <button type="submit" class="px-6 py-2 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs rounded-lg transition">Save Changes</button>
           </div>
         </form>
       </div>
@@ -1209,24 +1066,19 @@
             <div class="flex gap-3">
               <div>
                 <label class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">Emblem</label>
-                <input id="rset-icon" type="text" maxlength="2"
-                  class="w-16 text-center px-2 py-2 bg-syl-void border border-syl-border rounded-lg text-xl text-syl-mint focus:outline-none focus:border-syl-mint" />
+                <input id="rset-icon" type="text" maxlength="2" class="w-16 text-center px-2 py-2 bg-syl-void border border-syl-border rounded-lg text-xl text-syl-mint focus:outline-none focus:border-syl-mint" />
               </div>
               <div class="flex-1">
                 <label class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">Realm Name</label>
-                <input id="rset-name" type="text" required maxlength="32"
-                  class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white focus:outline-none focus:border-syl-mint" />
+                <input id="rset-name" type="text" required maxlength="32" class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white focus:outline-none focus:border-syl-mint" />
               </div>
             </div>
             <div>
               <label class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">Description</label>
-              <textarea id="rset-desc" rows="2" maxlength="160" placeholder="Realm description"
-                class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white focus:outline-none focus:border-syl-mint"></textarea>
+              <textarea id="rset-desc" rows="2" maxlength="160" placeholder="Realm description" class="w-full px-3 py-2 bg-syl-void border border-syl-border rounded-lg text-sm text-white focus:outline-none focus:border-syl-mint"></textarea>
             </div>
             <div id="rset-owner-save-row" class="pt-2">
-              <button type="submit" class="px-5 py-2 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs rounded-lg transition">
-                Save Overview
-              </button>
+              <button type="submit" class="px-5 py-2 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs rounded-lg transition">Save Overview</button>
             </div>
             <p id="rset-readonly-note" class="hidden text-xs text-zinc-400">Only the owner can edit realm overview.</p>
           </form>
@@ -1236,14 +1088,9 @@
               <div class="text-xs font-bold uppercase tracking-wider text-syl-mint">Invite Code</div>
               <p class="text-xs text-zinc-400">Share this code so others can join this realm.</p>
               <div class="flex items-center gap-2">
-                <input id="rset-invite-code-input" type="text" readonly
-                  class="flex-1 px-3 py-2 bg-syl-sidebar border border-syl-border rounded-lg text-sm font-mono font-bold text-white" />
-                <button id="rset-copy-code-btn" type="button" class="px-4 py-2 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs transition">
-                  Copy
-                </button>
-                <button id="rset-regen-code-btn" type="button" class="hidden px-3 py-2 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-zinc-200 font-bold text-xs transition">
-                  Regenerate
-                </button>
+                <input id="rset-invite-code-input" type="text" readonly class="flex-1 px-3 py-2 bg-syl-sidebar border border-syl-border rounded-lg text-sm font-mono font-bold text-white" />
+                <button id="rset-copy-code-btn" type="button" class="px-4 py-2 rounded-lg bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs transition">Copy</button>
+                <button id="rset-regen-code-btn" type="button" class="hidden px-3 py-2 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-zinc-200 font-bold text-xs transition">Regenerate</button>
               </div>
             </div>
           </div>
@@ -1265,31 +1112,20 @@
     </div>
   </div>
 
-  <!-- MODAL: MEMBER PROFILE CARD -->
+  <!-- MODAL: MEMBER PROFILE CARD (WITH OWNER IP + BAN CONTROLS) -->
   <div id="member-view-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div id="view-member-banner" class="h-24 bg-gradient-to-r from-emerald-950 via-zinc-900 to-cyan-950 border-b border-syl-border relative bg-cover bg-center">
-        <button data-close-modal="member-view-modal"
-          class="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-black/70 hover:bg-black text-white flex items-center justify-center text-xs transition">
-          ✕
-        </button>
+        <button data-close-modal="member-view-modal" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-black/70 hover:bg-black text-white flex items-center justify-center text-xs transition">✕</button>
       </div>
 
       <div class="px-4 pb-4">
         <div class="relative -mt-10 mb-3 flex items-end justify-between">
           <div class="relative">
-            <div id="view-member-avatar"
-              class="w-20 h-20 rounded-full ring-4 ring-syl-sidebar bg-syl-mint flex items-center justify-center text-black text-2xl font-bold overflow-hidden">
-              S
-            </div>
-            <span id="view-member-status-dot"
-              class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-syl-mint ring-4 ring-syl-sidebar"></span>
+            <div id="view-member-avatar" class="w-20 h-20 rounded-full ring-4 ring-syl-sidebar bg-syl-mint flex items-center justify-center text-black text-2xl font-bold overflow-hidden">S</div>
+            <span id="view-member-status-dot" class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-syl-mint ring-4 ring-syl-sidebar"></span>
           </div>
-
-          <button id="btn-friend-action" type="button"
-            class="px-3 py-1.5 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-bold text-syl-mint transition">
-            Add Friend
-          </button>
+          <button id="btn-friend-action" type="button" class="px-3 py-1.5 rounded-lg bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-bold text-syl-mint transition">Add Friend</button>
         </div>
 
         <div class="bg-syl-void border border-syl-border rounded-xl p-3.5 space-y-2.5">
@@ -1297,22 +1133,27 @@
             <h4 id="view-member-name" class="text-lg font-bold text-white leading-tight">Member</h4>
             <p id="view-member-handle" class="text-xs font-mono text-zinc-400 mt-0.5">@member</p>
           </div>
-
           <div class="border-t border-syl-border pt-2">
             <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">About Me</div>
             <p id="view-member-bio" class="text-sm text-zinc-200 leading-snug">Sanctuary Member</p>
           </div>
-
           <div id="view-member-age-row" class="hidden border-t border-syl-border pt-2 flex items-center justify-between text-xs">
             <span class="text-zinc-500 font-bold uppercase text-[10px] tracking-wider">Age</span>
             <span id="view-member-age" class="text-zinc-200 font-medium"></span>
           </div>
+
+          <!-- Owner Controls inside Profile Card -->
+          <div id="owner-member-controls" class="hidden border-t border-syl-border pt-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btn-modal-show-ip" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-hover border border-syl-border text-[11px] font-mono text-syl-mint transition">Show IP</button>
+              <button id="btn-modal-clear-chat" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-hover border border-syl-border text-[11px] font-semibold text-zinc-300 transition">Clear AI Chat</button>
+              <button id="btn-modal-ban-user" type="button" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold transition">Ban</button>
+            </div>
+            <div id="modal-ip-output" class="hidden text-[11px] font-mono text-zinc-300 bg-syl-sidebar border border-syl-border rounded px-2.5 py-1.5 break-all"></div>
+          </div>
         </div>
 
-        <button id="btn-start-dm-from-modal"
-          class="mt-3 w-full py-2 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">
-          Message
-        </button>
+        <button id="btn-start-dm-from-modal" class="mt-3 w-full py-2 bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-sm rounded-lg transition">Message</button>
       </div>
     </div>
   </div>
@@ -1343,6 +1184,9 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const WORKER_URL = "https://sylkin.cfd";
+    const OWNER_UID = "nFFzJ6FrAXQ0uRv0tg0YWCJcwhd2";
+
     const appId = 'sylkin-cfd-chat';
     const firebaseConfig = {
       apiKey: "AIzaSyB4COaq7MTC37UCKHxy5QqMs5KtnoAI3WM",
@@ -1371,6 +1215,8 @@
       friends: [],
       typingUsers: [],
       inboxItems: [],
+      ownerBannedUids: new Set(),
+      ownerIpCache: {},
       activeMode: 'server',
       activeServerId: 'sylkin-hub',
       activeChannelId: 'welcome',
@@ -1406,10 +1252,88 @@
       })()
     };
 
-    const NAME_COLORS = [
-      '#ffffff', '#00e58f', '#10b981', '#34d399',
-      '#a1a1aa', '#71717a', '#f43f5e', '#fbbf24'
-    ];
+    function isCurrentUserOwner() {
+      return Boolean(state.user && state.user.uid === OWNER_UID);
+    }
+
+    async function pingPresence(profileObj) {
+      if (!state.user || !profileObj) return;
+      try {
+        const res = await fetch(`${WORKER_URL}/api/presence`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-User-Id': state.user.uid,
+            'X-User-Name': profileObj.displayName || 'Member',
+            'X-User-Avatar': profileObj.avatarUrl || ''
+          },
+          body: JSON.stringify({
+            displayName: profileObj.displayName || 'Member',
+            avatarUrl: profileObj.avatarUrl || ''
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.banned) {
+          showToast(`Account restricted: ${data.banReason || 'Banned by owner'}`, 'error');
+        }
+      } catch (e) {}
+    }
+
+    async function fetchOwnerBans() {
+      if (!isCurrentUserOwner()) return;
+      try {
+        const res = await fetch(`${WORKER_URL}/api/owner/bans`, {
+          headers: { 'X-User-Id': OWNER_UID }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        state.ownerBannedUids = new Set((data.bans || []).map(b => b.uid));
+        renderMembers();
+      } catch (e) {}
+    }
+
+    async function fetchOwnerIp(targetUid) {
+      if (!isCurrentUserOwner() || !targetUid) return null;
+      try {
+        const res = await fetch(`${WORKER_URL}/api/owner/ip?targetUid=${encodeURIComponent(targetUid)}`, {
+          headers: { 'X-User-Id': OWNER_UID }
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const ipText = data.currentIp || 'No IP logged';
+        state.ownerIpCache[targetUid] = ipText;
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function toggleOwnerBan(targetUid, reason = 'Removed by owner') {
+      if (!isCurrentUserOwner() || !targetUid || targetUid === OWNER_UID) return;
+      const isBanned = state.ownerBannedUids.has(targetUid);
+      const endpoint = isBanned ? '/api/owner/unban' : '/api/owner/ban';
+      const res = await fetch(`${WORKER_URL}${endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-User-Id': OWNER_UID
+        },
+        body: JSON.stringify({ targetUid, reason })
+      });
+      if (res.ok) {
+        if (isBanned) state.ownerBannedUids.delete(targetUid);
+        else state.ownerBannedUids.add(targetUid);
+        showToast(isBanned ? 'User unbanned' : 'User banned');
+        renderMembers();
+        if (state.selectedMemberForModal?.uid === targetUid) {
+          openMemberProfileCard(state.selectedMemberForModal);
+        }
+      } else {
+        showToast('Moderation action failed', 'error');
+      }
+    }
+
+    const NAME_COLORS = ['#ffffff', '#00e58f', '#10b981', '#34d399', '#a1a1aa', '#71717a', '#f43f5e', '#fbbf24'];
 
     const SYLKIN_PALETTES = [
       { name: 'mint', fill: '#00e58f', stroke: '#34d399', accent: '#a7f3d0' },
@@ -1428,47 +1352,10 @@
 
     const SYLKIN_SHAPES = [
       { id: 'lynx', cat: 'creatures', label: 'Lynx', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 4l3 5h8l3-5 1 9c0 4.4-3.6 8-8 8s-8-3.6-8-8l1-9Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="13" r="1.2" fill="${p.accent}"/><circle cx="14.5" cy="13" r="1.2" fill="${p.accent}"/></svg>` },
-      { id: 'fox', cat: 'creatures', label: 'Fox', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M4 5l4 4h8l4-4-2 10-6 5-6-5L4 5Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M10 15l2 2 2-2" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
-      { id: 'wolf', cat: 'creatures', label: 'Wolf', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 3l3 5h6l3-5 2 8-4 7-4 3-4-3-4-7 2-8Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
-      { id: 'owl', cat: 'creatures', label: 'Owl', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="12" height="15" rx="6" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="11" r="1.6" stroke="${p.accent}" stroke-width="1.4"/><circle cx="14.5" cy="11" r="1.6" stroke="${p.accent}" stroke-width="1.4"/></svg>` },
-      { id: 'paw', cat: 'creatures', label: 'Paw', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="4" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.6"/><circle cx="7" cy="9" r="1.6" fill="${p.accent}"/><circle cx="10.5" cy="6.5" r="1.6" fill="${p.accent}"/><circle cx="14" cy="6.5" r="1.6" fill="${p.accent}"/><circle cx="17" cy="9" r="1.6" fill="${p.accent}"/></svg>` },
-      { id: 'wing', cat: 'creatures', label: 'Wing', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M4 17c4-8 10-12 16-12-2 6-5 10-10 12l-6 0Z" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
       { id: 'heart', cat: 'vibes', label: 'Heart', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10Z" fill="${p.fill}" fill-opacity=".32" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
-      { id: 'spark', cat: 'vibes', label: 'Spark', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
       { id: 'flame', cat: 'vibes', label: 'Flame', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 11-12 0C6 10 8.5 7 12 3Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
       { id: 'star', cat: 'vibes', label: 'Star', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
-      { id: 'bolt', cat: 'vibes', label: 'Bolt', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
-      { id: 'crown', cat: 'vibes', label: 'Crown', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M3 18L5 7l5 4 2-6 2 6 5-4 2 11H3Z" fill="${p.fill}" fill-opacity=".26" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
-      { id: 'lotus', cat: 'nature', label: 'Lotus', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 4c2.5 3.5 3 7 0 11-3-4-2.5-7.5 0-11ZM5 11c3.5 0 6 2 7 5-4 0-6.5-1.5-7-5Zm14 0c-3.5 0-6 2-7 5 4 0 6.5-1.5 7-5Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.5"/></svg>` },
-      { id: 'leaf', cat: 'nature', label: 'Leaf', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14Z" fill="${p.fill}" fill-opacity=".25" stroke="${p.stroke}" stroke-width="1.8"/><path d="M5 19l8-8" stroke="${p.accent}" stroke-width="1.5"/></svg>` },
-      { id: 'moon', cat: 'nature', label: 'Moon', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M19 14.5A7.5 7.5 0 019.5 5a6 6 0 109.5 9.5Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
-      { id: 'sun', cat: 'nature', label: 'Sun', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
-      { id: 'wave', cat: 'nature', label: 'Wave', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M3 13c3-4 6-4 9 0s6 4 9 0" stroke="${p.stroke}" stroke-width="2" stroke-linecap="round"/><path d="M3 17c3-4 6-4 9 0s6 4 9 0" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
-      { id: 'cloud', cat: 'nature', label: 'Cloud', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 17h12a4 4 0 000-8 5 5 0 00-9.6-1.4A3.5 3.5 0 006 17Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
-      { id: 'gem', cat: 'sigils', label: 'Gem', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 4h12l4 5-10 11L2 9l4-5Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
-      { id: 'shield', cat: 'sigils', label: 'Shield', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z" fill="${p.fill}" fill-opacity=".25" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
-      { id: 'rune', cat: 'sigils', label: 'Rune', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l6 9-6 9-6-9 6-9Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="${p.accent}"/></svg>` },
-      { id: 'orbit', cat: 'sigils', label: 'Orbit', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" fill="${p.accent}"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)" stroke="${p.stroke}" stroke-width="1.6"/></svg>` },
-      { id: 'hex', cat: 'sigils', label: 'Hex', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/></svg>` },
-      { id: 'halo', cat: 'sigils', label: 'Halo', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="9" rx="8" ry="3.5" stroke="${p.stroke}" stroke-width="1.9"/><path d="M8 17c1.5 1.5 6.5 1.5 8 0" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/></svg>` },
-      { id: 'smile', cat: 'faces', label: 'Smile', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="${p.accent}"/><circle cx="15" cy="10" r="1.2" fill="${p.accent}"/></svg>` },
-      { id: 'wink', cat: 'faces', label: 'Wink', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5M14 10h2.5" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="${p.accent}"/></svg>` },
-      { id: 'catface', cat: 'faces', label: 'Catface', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M5 7l3 3h8l3-3 1 9c0 3.3-3.6 5-8 5s-8-1.7-8-5l1-9Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.7"/><circle cx="9.5" cy="13.5" r="1.1" fill="${p.accent}"/><circle cx="14.5" cy="13.5" r="1.1" fill="${p.accent}"/></svg>` },
-      { id: 'sleepy', cat: 'faces', label: 'Sleepy', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.8"/><path d="M7.5 11h3M13.5 11h3M10 15.5h4" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/></svg>` },
-      { id: 'cool', cat: 'faces', label: 'Cool', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><path d="M6.5 10h5l-1 2.5h-3L6.5 10Zm6 0h5l-1 2.5h-3l-1-2.5Z" fill="${p.accent}"/></svg>` },
-      { id: 'blush', cat: 'faces', label: 'Blush', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="${p.fill}" fill-opacity=".22" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="8" cy="13.5" r="1.4" fill="${p.fill}"/><circle cx="16" cy="13.5" r="1.4" fill="${p.fill}"/><path d="M9.5 15c1 1 4 1 5 0" stroke="${p.accent}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
-      { id: 'sword', cat: 'items', label: 'Blade', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M18 4l2 2-9 9-2-2 9-9ZM7 13l4 4M5 19l3-3" stroke="${p.stroke}" stroke-width="1.9" stroke-linecap="round"/></svg>` },
-      { id: 'key', cat: 'items', label: 'Key', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="12" r="4" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.8"/><path d="M12 12h9M17 12v3M20 12v2" stroke="${p.accent}" stroke-width="1.8" stroke-linecap="round"/></svg>` },
-      { id: 'note', cat: 'items', label: 'Music', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="7" cy="18" r="2.2" fill="${p.accent}"/><circle cx="17" cy="16" r="2.2" fill="${p.accent}"/></svg>` },
-      { id: 'bell', cat: 'items', label: 'Bell', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 16v-5a6 6 0 1112 0v5l2 2H4l2-2Z" fill="${p.fill}" fill-opacity=".24" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
-      { id: 'cup', cat: 'items', label: 'Chalice', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M6 5h12v4a6 6 0 01-12 0V5ZM12 15v4M8 19h8" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
-      { id: 'orb', cat: 'items', label: 'Orb', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="${p.fill}" fill-opacity=".26" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="9.5" cy="9.5" r="1.8" fill="${p.accent}"/></svg>` },
-      { id: 'diamond', cat: 'sigils', label: 'Shard', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 2l7 10-7 10-7-10 7-10Z" fill="${p.fill}" fill-opacity=".26" stroke="${p.stroke}" stroke-width="1.7"/></svg>` },
-      { id: 'plus', cat: 'sigils', label: 'Nova', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="${p.stroke}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="${p.accent}"/></svg>` },
-      { id: 'eye', cat: 'sigils', label: 'Sight', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z" fill="${p.fill}" fill-opacity=".2" stroke="${p.stroke}" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="${p.accent}"/></svg>` },
-      { id: 'rose', cat: 'nature', label: 'Bloom', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="4" fill="${p.fill}" fill-opacity=".3" stroke="${p.stroke}" stroke-width="1.6"/><path d="M12 13v8M12 17l3-2" stroke="${p.accent}" stroke-width="1.7" stroke-linecap="round"/></svg>` },
-      { id: 'snow', cat: 'nature', label: 'Frost', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" stroke="${p.stroke}" stroke-width="1.8" stroke-linecap="round"/></svg>` },
-      { id: 'infinity', cat: 'vibes', label: 'Loop', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M18.5 12c0 2-1.5 3.5-3.5 3.5-2.5 0-4-3.5-6-3.5S5.5 10 5.5 12 7 15.5 9 15.5c2 0 3.5-3.5 6-3.5s3.5-2 3.5 0Z" stroke="${p.stroke}" stroke-width="1.8"/></svg>` }
+      { id: 'lotus', cat: 'nature', label: 'Lotus', svg: (p) => `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><path d="M12 4c2.5 3.5 3 7 0 11-3-4-2.5-7.5 0-11ZM5 11c3.5 0 6 2 7 5-4 0-6.5-1.5-7-5Zm14 0c-3.5 0-6 2-7 5 4 0 6.5-1.5 7-5Z" fill="${p.fill}" fill-opacity=".28" stroke="${p.stroke}" stroke-width="1.5"/></svg>` }
     ];
 
     const SYLKIN_EMBLEMS = {};
@@ -1476,21 +1363,13 @@
       all: { label: 'All (504)', codes: [] },
       creatures: { label: 'Creatures', codes: [] },
       vibes: { label: 'Vibes', codes: [] },
-      nature: { label: 'Nature', codes: [] },
-      sigils: { label: 'Sigils', codes: [] },
-      faces: { label: 'Faces', codes: [] },
-      items: { label: 'Items', codes: [] }
+      nature: { label: 'Nature', codes: [] }
     };
 
     for (const shape of SYLKIN_SHAPES) {
       for (const pal of SYLKIN_PALETTES) {
         const code = `:sylkin_${shape.id}_${pal.name}:`;
-        SYLKIN_EMBLEMS[code] = {
-          code,
-          cat: shape.cat,
-          label: `${shape.label} (${pal.name})`,
-          svg: shape.svg(pal)
-        };
+        SYLKIN_EMBLEMS[code] = { code, cat: shape.cat, label: `${shape.label} (${pal.name})`, svg: shape.svg(pal) };
         SYLKIN_CATEGORIES.all.codes.push(code);
         if (SYLKIN_CATEGORIES[shape.cat]) SYLKIN_CATEGORIES[shape.cat].codes.push(code);
       }
@@ -1519,40 +1398,18 @@
       try {
         unlockAudioContext();
         const now = audioCtx.currentTime;
-        const masterFilter = audioCtx.createBiquadFilter();
-        masterFilter.type = 'lowpass';
-        masterFilter.frequency.setValueAtTime(4200, now);
-        masterFilter.connect(audioCtx.destination);
-        const notes = kind === 'dm'
-          ? [987.77, 1479.98, 1975.53]
-          : [1046.50, 1318.51, 1567.98];
-
+        const notes = kind === 'dm' ? [987.77, 1479.98, 1975.53] : [1046.50, 1318.51, 1567.98];
         notes.forEach((freq, i) => {
-          const start = now + i * 0.068;
-          const dur = i === notes.length - 1 ? 0.72 : 0.48;
-          const oscSine = audioCtx.createOscillator();
-          const gainSine = audioCtx.createGain();
-          oscSine.type = 'sine';
-          oscSine.frequency.setValueAtTime(freq, start);
-          gainSine.gain.setValueAtTime(0.0001, start);
-          gainSine.gain.linearRampToValueAtTime(i === 2 ? 0.11 : 0.09, start + 0.008);
-          gainSine.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-          oscSine.connect(gainSine);
-          gainSine.connect(masterFilter);
-          oscSine.start(start);
-          oscSine.stop(start + dur + 0.05);
-
-          const oscTri = audioCtx.createOscillator();
-          const gainTri = audioCtx.createGain();
-          oscTri.type = 'triangle';
-          oscTri.frequency.setValueAtTime(freq * 2, start);
-          gainTri.gain.setValueAtTime(0.0001, start);
-          gainTri.gain.linearRampToValueAtTime(0.022, start + 0.006);
-          gainTri.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.65);
-          oscTri.connect(gainTri);
-          gainTri.connect(masterFilter);
-          oscTri.start(start);
-          oscTri.stop(start + dur);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.068);
+          gain.gain.setValueAtTime(0.06, now + i * 0.068);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.068 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.068);
+          osc.stop(now + i * 0.068 + 0.5);
         });
       } catch (e) {}
     }
@@ -1573,10 +1430,7 @@
 
     function renderReplyBar() {
       const bar = document.getElementById('reply-preview-bar');
-      if (!state.replyTo) {
-        bar.classList.add('hidden');
-        return;
-      }
+      if (!state.replyTo) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
       document.getElementById('reply-target-author').textContent = state.replyTo.authorName || 'User';
       document.getElementById('reply-target-snippet').textContent = state.replyTo.text || '';
@@ -1585,11 +1439,7 @@
     function renderTypingIndicator() {
       const wrap = document.getElementById('typing-indicator-content');
       const namesEl = document.getElementById('typing-names');
-      if (!state.typingUsers.length) {
-        wrap.classList.add('hidden');
-        wrap.classList.remove('flex');
-        return;
-      }
+      if (!state.typingUsers.length) { wrap.classList.add('hidden'); wrap.classList.remove('flex'); return; }
       wrap.classList.remove('hidden');
       wrap.classList.add('flex');
       namesEl.textContent = state.typingUsers.join(', ');
@@ -1617,6 +1467,7 @@
         });
         state.replyTo = null;
         renderReplyBar();
+        await pingPresence(state.profile);
       } catch (err) {
         showToast('Could not send message', 'error');
       }
@@ -1625,9 +1476,7 @@
     function markRoomAsRead(roomId) {
       if (!roomId) return;
       state.lastReadRoomTimestamps[roomId] = Date.now();
-      try {
-        localStorage.setItem('sylkin_last_read', JSON.stringify(state.lastReadRoomTimestamps));
-      } catch (e) {}
+      try { localStorage.setItem('sylkin_last_read', JSON.stringify(state.lastReadRoomTimestamps)); } catch (e) {}
       const before = state.inboxItems.length;
       state.inboxItems = state.inboxItems.filter(item => item.roomId !== roomId);
       if (state.inboxItems.length !== before) renderInbox();
@@ -1642,10 +1491,7 @@
       el.className = `px-3 py-1.5 rounded-lg bg-syl-void border-l-4 ${borderClass} shadow-2xl text-xs font-semibold transition-all duration-200`;
       el.textContent = text;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 220);
-      }, 2400);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2400);
     }
 
     function getNameStyleProps(userObj) {
@@ -1653,28 +1499,18 @@
       const color = userObj?.nameColor ? userObj.nameColor : '#ffffff';
       const shiny = Boolean(userObj?.nameShiny);
       const shifting = Boolean(userObj?.nameShifting);
-
       let effectClass = '';
       if (shiny && shifting) effectClass = 'name-shiny-shifting';
       else if (shifting) effectClass = 'name-shifting';
       else if (shiny) effectClass = 'name-shiny';
-
-      return {
-        className: `${fontClass} ${effectClass}`.trim(),
-        styleAttr: `--name-color: ${color}; color: ${color};`
-      };
+      return { className: `${fontClass} ${effectClass}`.trim(), styleAttr: `--name-color: ${color}; color: ${color};` };
     }
 
     function renderAvatarContent(el, userObj, fallbackLetter = 'S') {
       if (!el) return;
-      const pfp = userObj?.avatarUrl;
-      const bg = userObj?.avatarColor || '#00e58f';
-      el.style.backgroundColor = bg;
-      if (pfp) {
-        el.innerHTML = `<img src="${pfp}" alt="Avatar" class="w-full h-full object-cover" />`;
-      } else {
-        el.textContent = (userObj?.displayName || fallbackLetter).charAt(0).toUpperCase();
-      }
+      el.style.backgroundColor = userObj?.avatarColor || '#00e58f';
+      if (userObj?.avatarUrl) el.innerHTML = `<img src="${userObj.avatarUrl}" alt="Avatar" class="w-full h-full object-cover" />`;
+      else el.textContent = (userObj?.displayName || fallbackLetter).charAt(0).toUpperCase();
     }
 
     function applyBannerStyle(el, bannerUrl) {
@@ -1683,9 +1519,7 @@
         el.style.backgroundImage = `url("${bannerUrl}")`;
         el.style.backgroundSize = 'cover';
         el.style.backgroundPosition = 'center';
-      } else {
-        el.style.backgroundImage = '';
-      }
+      } else el.style.backgroundImage = '';
     }
 
     function readFileAsDataURL(file) {
@@ -1702,28 +1536,21 @@
       state.cropZoom = 1;
       state.cropOffsetX = 0;
       state.cropOffsetY = 0;
-
       const viewport = document.getElementById('crop-viewport');
       const titleEl = document.getElementById('cropper-title');
       if (target === 'banner') {
         titleEl.textContent = 'Crop Banner';
-        viewport.style.width = '300px';
-        viewport.style.height = '112px';
-        viewport.style.borderRadius = '8px';
+        viewport.style.width = '300px'; viewport.style.height = '112px'; viewport.style.borderRadius = '8px';
       } else {
         titleEl.textContent = 'Crop Avatar';
-        viewport.style.width = '220px';
-        viewport.style.height = '220px';
-        viewport.style.borderRadius = '9999px';
+        viewport.style.width = '220px'; viewport.style.height = '220px'; viewport.style.borderRadius = '9999px';
       }
-
       const img = document.getElementById('crop-source-img');
       img.onload = () => {
         state.cropImageObj = img;
         const vw = parseInt(viewport.style.width, 10);
         const vh = parseInt(viewport.style.height, 10);
-        const baseScale = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
-        img.dataset.baseScale = String(baseScale);
+        img.dataset.baseScale = String(Math.max(vw / img.naturalWidth, vh / img.naturalHeight));
         updateCropTransform();
         openModal('image-cropper-modal');
       };
@@ -1736,18 +1563,14 @@
       if (!img || !img.naturalWidth) return;
       const vw = parseInt(viewport.style.width, 10);
       const vh = parseInt(viewport.style.height, 10);
-      const baseScale = parseFloat(img.dataset.baseScale || '1');
-      const scale = baseScale * state.cropZoom;
+      const scale = parseFloat(img.dataset.baseScale || '1') * state.cropZoom;
       const dispW = img.naturalWidth * scale;
       const dispH = img.naturalHeight * scale;
-
       const maxPanX = Math.max(0, (dispW - vw) / 2);
       const maxPanY = Math.max(0, (dispH - vh) / 2);
       state.cropOffsetX = Math.max(-maxPanX, Math.min(maxPanX, state.cropOffsetX));
       state.cropOffsetY = Math.max(-maxPanY, Math.min(maxPanY, state.cropOffsetY));
-
-      img.style.width = `${dispW}px`;
-      img.style.height = `${dispH}px`;
+      img.style.width = `${dispW}px`; img.style.height = `${dispH}px`;
       img.style.left = `${(vw - dispW) / 2 + state.cropOffsetX}px`;
       img.style.top = `${(vh - dispH) / 2 + state.cropOffsetY}px`;
       document.getElementById('crop-zoom-label').textContent = `${state.cropZoom.toFixed(1)}x`;
@@ -1759,51 +1582,47 @@
       const viewport = document.getElementById('crop-viewport');
       const vw = parseInt(viewport.style.width, 10);
       const vh = parseInt(viewport.style.height, 10);
-      const baseScale = parseFloat(img.dataset.baseScale || '1');
-      const scale = baseScale * state.cropZoom;
-      const dispW = img.naturalWidth * scale;
-      const dispH = img.naturalHeight * scale;
-
-      const imgLeft = (vw - dispW) / 2 + state.cropOffsetX;
-      const imgTop = (vh - dispH) / 2 + state.cropOffsetY;
-
+      const scale = parseFloat(img.dataset.baseScale || '1') * state.cropZoom;
+      const imgLeft = (vw - img.naturalWidth * scale) / 2 + state.cropOffsetX;
+      const imgTop = (vh - img.naturalHeight * scale) / 2 + state.cropOffsetY;
       const outW = state.cropTarget === 'banner' ? 640 : 256;
       const outH = state.cropTarget === 'banner' ? 240 : 256;
       const canvas = document.createElement('canvas');
-      canvas.width = outW;
-      canvas.height = outH;
+      canvas.width = outW; canvas.height = outH;
       const ctx = canvas.getContext('2d');
-
-      const sx = Math.max(0, -imgLeft / scale);
-      const sy = Math.max(0, -imgTop / scale);
-      const sWidth = Math.min(img.naturalWidth - sx, vw / scale);
-      const sHeight = Math.min(img.naturalHeight - sy, vh / scale);
-
-      ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
+      ctx.drawImage(
+        img,
+        Math.max(0, -imgLeft / scale),
+        Math.max(0, -imgTop / scale),
+        Math.min(img.naturalWidth, vw / scale),
+        Math.min(img.naturalHeight, vh / scale),
+        0, 0, outW, outH
+      );
       return canvas.toDataURL('image/jpeg', 0.88);
     }
 
-    function renderInlineEmblemHtml(code) {
-      const item = SYLKIN_EMBLEMS[code];
-      if (!item) return escapeHtml(code);
-      return `<span title="${item.label}" class="inline-flex items-center justify-center align-text-bottom mx-0.5">${item.svg}</span>`;
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
     function formatMessageBodyHtml(rawText) {
       const escaped = escapeHtml(rawText || '');
       const withEmblems = escaped.replace(/:([a-z0-9_]+):/gi, (full) => {
-        if (SYLKIN_EMBLEMS[full]) return renderInlineEmblemHtml(full);
-        return full;
+        const item = SYLKIN_EMBLEMS[full];
+        return item ? `<span title="${item.label}" class="inline-flex items-center justify-center align-text-bottom mx-0.5">${item.svg}</span>` : full;
       });
       return `<p class="text-[14px] text-zinc-200 whitespace-pre-wrap break-words leading-[1.375rem]">${withEmblems}</p>`;
     }
 
-    function pubCol(name) {
-      return collection(db, 'artifacts', appId, 'public', 'data', name);
-    }
-    function pubDoc(name, id) {
-      return doc(db, 'artifacts', appId, 'public', 'data', name, id);
-    }
+    function pubCol(name) { return collection(db, 'artifacts', appId, 'public', 'data', name); }
+    function pubDoc(name, id) { return doc(db, 'artifacts', appId, 'public', 'data', name, id); }
 
     async function seedDefaultCommunity() {
       if (!db || !state.user) return;
@@ -1812,24 +1631,15 @@
         const hubSnap = await getDoc(hubRef);
         if (!hubSnap.exists()) {
           await setDoc(hubRef, {
-            name: 'Sylkin Sanctuary',
-            icon: '✦',
-            description: 'Official gathering space on Sylkin Paradise.',
-            inviteCode: 'SYLKIN-HUB',
-            ownerId: 'system',
-            isPublic: true,
-            members: [state.user.uid],
-            createdAt: Date.now()
+            name: 'Sylkin Sanctuary', icon: '✦', description: 'Official gathering space on Sylkin Paradise.',
+            inviteCode: 'SYLKIN-HUB', ownerId: 'system', isPublic: true, members: [state.user.uid], createdAt: Date.now()
           });
           const defaultChannels = [
             { id: 'welcome', serverId: 'sylkin-hub', type: 'text', name: 'welcome', topic: 'Arrivals and introductions.' },
             { id: 'general', serverId: 'sylkin-hub', type: 'text', name: 'general', topic: 'Open chat across Sylkin.' },
-            { id: 'emblems', serverId: 'sylkin-hub', type: 'text', name: 'emblems', topic: 'Share your favorite Sylkin emblems.' },
             { id: 'voice-lounge', serverId: 'sylkin-hub', type: 'voice', name: 'General Lounge', topic: 'Hangout voice channel' }
           ];
-          for (const ch of defaultChannels) {
-            await setDoc(pubDoc('sylkin_channels', ch.id), { ...ch, createdAt: Date.now() });
-          }
+          for (const ch of defaultChannels) await setDoc(pubDoc('sylkin_channels', ch.id), { ...ch, createdAt: Date.now() });
         }
       } catch (err) {}
     }
@@ -1838,46 +1648,26 @@
       if (!db || !firebaseUser) return;
       const uRef = pubDoc('sylkin_users', firebaseUser.uid);
       const snap = await getDoc(uRef);
-      const fallbackName = customDisplayName
-        || firebaseUser.displayName
-        || (firebaseUser.email ? firebaseUser.email.split('@')[0] : `Sylkin_${firebaseUser.uid.slice(0, 4)}`);
+      const fallbackName = customDisplayName || firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split('@')[0] : `Sylkin_${firebaseUser.uid.slice(0, 4)}`);
 
       if (!snap.exists()) {
         const newProfile = {
-          uid: firebaseUser.uid,
-          email: firebaseUser.email || '',
-          displayName: fallbackName,
+          uid: firebaseUser.uid, email: firebaseUser.email || '', displayName: fallbackName,
           handle: `@${fallbackName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'sylkin'}`,
-          avatarColor: '#00e58f',
-          avatarUrl: firebaseUser.photoURL || '',
-          bannerUrl: '',
-          status: 'online',
-          nameFont: 'font-sylkin-sans',
-          nameColor: '#ffffff',
-          nameShiny: false,
-          nameShifting: false,
-          age: null,
-          bio: '',
-          lastSeen: Date.now()
+          avatarColor: '#00e58f', avatarUrl: firebaseUser.photoURL || '', bannerUrl: '',
+          status: 'online', nameFont: 'font-sylkin-sans', nameColor: '#ffffff',
+          nameShiny: false, nameShifting: false, age: null, bio: '', lastSeen: Date.now()
         };
         await setDoc(uRef, newProfile);
         state.profile = newProfile;
       } else {
         const existing = snap.data();
-        const updated = {
-          ...existing,
-          displayName: customDisplayName || existing.displayName || fallbackName,
-          status: 'online',
-          lastSeen: Date.now()
-        };
-        await updateDoc(uRef, {
-          displayName: updated.displayName,
-          status: 'online',
-          lastSeen: Date.now()
-        });
+        const updated = { ...existing, displayName: customDisplayName || existing.displayName || fallbackName, status: 'online', lastSeen: Date.now() };
+        await updateDoc(uRef, { displayName: updated.displayName, status: 'online', lastSeen: Date.now() });
         state.profile = updated;
       }
       renderCurrentUserBar();
+      await pingPresence(state.profile);
     }
 
     function isActiveRealmOwner() {
@@ -1896,16 +1686,14 @@
       if (!state.user) return false;
       if (srv.id === 'sylkin-hub' || srv.isPublic === true) return true;
       if (srv.ownerId === state.user.uid) return true;
-      if (Array.isArray(srv.members) && srv.members.includes(state.user.uid)) return true;
-      return false;
+      return Array.isArray(srv.members) && srv.members.includes(state.user.uid);
     }
 
     function renderInbox() {
       const badge = document.getElementById('inbox-badge');
       const listEl = document.getElementById('inbox-list');
       if (state.inboxItems.length > 0) {
-        badge.classList.remove('hidden');
-        badge.textContent = String(state.inboxItems.length);
+        badge.classList.remove('hidden'); badge.textContent = String(state.inboxItems.length);
         listEl.innerHTML = state.inboxItems.map(item => `
           <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border space-y-1 cursor-pointer hover:border-syl-mint/60 transition" data-inbox-room="${escapeHtml(item.roomId || '')}">
             <div class="flex items-center justify-between">
@@ -1915,13 +1703,6 @@
             <p class="text-zinc-300 truncate">${escapeHtml(item.text)}</p>
           </div>
         `).join('');
-        listEl.querySelectorAll('[data-inbox-room]').forEach(el => {
-          el.addEventListener('click', () => {
-            const rid = el.dataset.inboxRoom;
-            if (rid) markRoomAsRead(rid);
-            document.getElementById('inbox-popover').classList.add('hidden');
-          });
-        });
       } else {
         badge.classList.add('hidden');
         listEl.innerHTML = `<p class="py-4 text-center text-zinc-500">No mentions or new DMs yet.</p>`;
@@ -1930,18 +1711,18 @@
 
     function startGlobalListeners() {
       if (!db || !state.user) return;
+      if (isCurrentUserOwner()) fetchOwnerBans();
+
       onSnapshot(pubCol('sylkin_servers'), (snapshot) => {
         const all = [];
         snapshot.forEach(d => all.push({ id: d.id, ...d.data() }));
         all.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         state.allServers = all;
         state.servers = all.filter(userHasAccessToRealm);
-
         if (state.activeMode === 'server' && !state.servers.some(s => s.id === state.activeServerId)) {
           state.activeServerId = state.servers[0]?.id || 'sylkin-hub';
         }
-        renderServers();
-        renderChannels();
+        renderServers(); renderChannels();
       });
 
       onSnapshot(pubCol('sylkin_channels'), (snapshot) => {
@@ -1958,10 +1739,7 @@
         list.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
         state.users = list;
         const me = list.find(u => u.uid === state.user.uid);
-        if (me) {
-          state.profile = me;
-          renderCurrentUserBar();
-        }
+        if (me) { state.profile = me; renderCurrentUserBar(); }
         renderMembers();
         if (state.activeMode === 'dm') renderDmUsers();
       });
@@ -1970,16 +1748,10 @@
         const list = [];
         snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
         state.friends = list;
-
         const incomingCount = list.filter(f => f.toUid === state.user.uid && f.status === 'pending').length;
         const badge = document.getElementById('friend-req-badge');
-        if (incomingCount > 0) {
-          badge.classList.remove('hidden');
-          badge.textContent = String(incomingCount);
-        } else {
-          badge.classList.add('hidden');
-        }
-
+        if (incomingCount > 0) { badge.classList.remove('hidden'); badge.textContent = String(incomingCount); }
+        else badge.classList.add('hidden');
         if (state.activeMode === 'dm') renderDmUsers();
       });
 
@@ -1987,49 +1759,14 @@
         const allMsgs = [];
         snapshot.forEach(d => allMsgs.push({ id: d.id, ...d.data() }));
         allMsgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
         if (!state.initialMessagesLoaded) {
           allMsgs.forEach(m => state.seenMessageIds.add(m.id));
           state.initialMessagesLoaded = true;
-        } else {
-          const myName = (state.profile?.displayName || '').toLowerCase();
-          const activeRoom = getActiveRoomId();
-          allMsgs.forEach(m => {
-            if (!state.seenMessageIds.has(m.id)) {
-              state.seenMessageIds.add(m.id);
-              if (m.authorId !== state.user?.uid) {
-                const isDmForMe = typeof m.roomId === 'string' && m.roomId.startsWith('dm_') && m.roomId.includes(state.user?.uid);
-                const textLower = (m.text || '').toLowerCase();
-                const isMention = myName && (textLower.includes(`@${myName}`) || textLower.includes('@everyone'));
-                if (isDmForMe || isMention) {
-                  playNotificationChime(isDmForMe ? 'dm' : 'mention');
-                  if (m.roomId === activeRoom) {
-                    markRoomAsRead(activeRoom);
-                  } else {
-                    const lastRead = state.lastReadRoomTimestamps[m.roomId] || 0;
-                    if ((m.createdAt || Date.now()) > lastRead) {
-                      state.inboxItems.unshift({
-                        roomId: m.roomId,
-                        authorName: m.authorName || 'Member',
-                        kind: isDmForMe ? 'DM' : 'Mention',
-                        text: m.text || ''
-                      });
-                      state.inboxItems = state.inboxItems.slice(0, 20);
-                      renderInbox();
-                    }
-                  }
-                }
-              }
-            }
-          });
         }
-
         state.allMessages = allMsgs;
-        const roomId = getActiveRoomId();
-        state.messages = allMsgs.filter(m => m.roomId === roomId);
+        state.messages = allMsgs.filter(m => m.roomId === getActiveRoomId());
         renderMessages();
         renderPinnedMessages();
-        if (state.activeMode === 'dm') renderDmUsers();
       });
 
       subscribeToActiveRoom();
@@ -2048,11 +1785,9 @@
       if (state.unsubTyping) state.unsubTyping();
       const roomId = getActiveRoomId();
       markRoomAsRead(roomId);
-
       state.messages = state.allMessages.filter(m => m.roomId === roomId);
       renderMessages();
       renderPinnedMessages();
-
       state.unsubTyping = onSnapshot(pubCol('sylkin_typing'), (snapshot) => {
         const now = Date.now();
         const activeTypers = [];
@@ -2070,69 +1805,40 @@
     async function broadcastTypingState(isTyping) {
       if (!db || !state.user || !state.profile) return;
       if (!document.getElementById('set-show-typing')?.checked) return;
-      const roomId = getActiveRoomId();
       try {
-        await setDoc(pubDoc('sylkin_typing', `${roomId}_${state.user.uid}`), {
-          roomId,
-          uid: state.user.uid,
-          displayName: state.profile.displayName,
-          isTyping,
-          updatedAt: Date.now()
+        await setDoc(pubDoc('sylkin_typing', `${getActiveRoomId()}_${state.user.uid}`), {
+          roomId: getActiveRoomId(), uid: state.user.uid, displayName: state.profile.displayName, isTyping, updatedAt: Date.now()
         });
       } catch (e) {}
     }
 
     function renderCurrentUserBar() {
       if (!state.profile) return;
-      const avatar = document.getElementById('current-user-avatar');
+      renderAvatarContent(document.getElementById('current-user-avatar'), state.profile, 'S');
       const nameEl = document.getElementById('current-user-name');
-      const statusDot = document.getElementById('current-user-status-dot');
-      const statusText = document.getElementById('current-user-status-text');
-
-      renderAvatarContent(avatar, state.profile, 'S');
-      const styleProps = getNameStyleProps(state.profile);
-      nameEl.className = `text-[13px] font-semibold truncate leading-tight ${styleProps.className}`;
-      nameEl.setAttribute('style', styleProps.styleAttr);
+      const sp = getNameStyleProps(state.profile);
+      nameEl.className = `text-[13px] font-semibold truncate leading-tight ${sp.className}`;
+      nameEl.setAttribute('style', sp.styleAttr);
       nameEl.textContent = state.profile.displayName || 'Member';
-
-      const statusMap = {
-        online: { color: 'bg-syl-mint', label: 'Online' },
-        idle: { color: 'bg-amber-400', label: 'Idle' },
-        dnd: { color: 'bg-rose-500', label: 'Do Not Disturb' }
-      };
-      const st = statusMap[state.profile.status] || statusMap.online;
-      statusDot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${st.color} border-2 border-syl-dock`;
-      statusText.textContent = st.label;
+      const statusMap = { online: ['bg-syl-mint', 'Online'], idle: ['bg-amber-400', 'Idle'], dnd: ['bg-rose-500', 'Do Not Disturb'] };
+      const [color, label] = statusMap[state.profile.status] || statusMap.online;
+      document.getElementById('current-user-status-dot').className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${color} border-2 border-syl-dock`;
+      document.getElementById('current-user-status-text').textContent = label;
     }
 
     function renderServers() {
       const container = document.getElementById('server-list');
-      const dmBtn = document.getElementById('btn-dm-mode');
-      dmBtn.classList.toggle('active', state.activeMode === 'dm');
-      dmBtn.classList.toggle('bg-syl-mint', state.activeMode === 'dm');
-      dmBtn.classList.toggle('text-black', state.activeMode === 'dm');
-
       container.innerHTML = state.servers.map(srv => {
         const isActive = state.activeMode === 'server' && state.activeServerId === srv.id;
-        return `
-          <div class="relative flex items-center justify-center w-full">
-            <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-syl-mint rounded-r"></span>
-            <button data-server-id="${srv.id}" title="${escapeHtml(srv.name)}"
-              class="server-btn ${isActive ? 'active bg-syl-mint text-black' : 'bg-syl-sidebar hover:bg-syl-mint text-zinc-200 hover:text-black'} w-12 h-12 rounded-[24px] flex items-center justify-center text-lg font-extrabold">
-              ${srv.icon || srv.name.charAt(0).toUpperCase()}
-            </button>
-          </div>
-        `;
+        return `<div class="relative flex items-center justify-center w-full">
+          <span class="server-pill absolute left-0 w-1 h-0 opacity-0 bg-syl-mint rounded-r"></span>
+          <button data-server-id="${srv.id}" title="${escapeHtml(srv.name)}" class="server-btn ${isActive ? 'active bg-syl-mint text-black' : 'bg-syl-sidebar hover:bg-syl-mint text-zinc-200 hover:text-black'} w-12 h-12 rounded-[24px] flex items-center justify-center text-lg font-extrabold">${srv.icon || srv.name.charAt(0).toUpperCase()}</button>
+        </div>`;
       }).join('');
       container.querySelectorAll('[data-server-id]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.activeMode = 'server';
-          state.activeServerId = btn.dataset.serverId;
-          const serverTextChannels = state.channels.filter(c => c.serverId === state.activeServerId && (c.type || 'text') === 'text');
-          if (serverTextChannels.length > 0) state.activeChannelId = serverTextChannels[0].id;
-          renderServers();
-          renderChannels();
-          subscribeToActiveRoom();
+          state.activeMode = 'server'; state.activeServerId = btn.dataset.serverId;
+          renderServers(); renderChannels(); subscribeToActiveRoom();
         });
       });
     }
@@ -2142,342 +1848,137 @@
       const dmSection = document.getElementById('dm-section');
       const headerTitle = document.getElementById('sidebar-header-title');
       const headerSub = document.getElementById('sidebar-header-subtitle');
-
       if (state.activeMode === 'dm') {
-        channelsSection.classList.add('hidden');
-        dmSection.classList.remove('hidden');
-        headerTitle.textContent = 'Direct Messages';
-        headerSub.textContent = 'Friends';
-        renderDmUsers();
-        return;
+        channelsSection.classList.add('hidden'); dmSection.classList.remove('hidden');
+        headerTitle.textContent = 'Direct Messages'; headerSub.textContent = 'Friends';
+        renderDmUsers(); return;
       }
-
-      channelsSection.classList.remove('hidden');
-      dmSection.classList.add('hidden');
-
+      channelsSection.classList.remove('hidden'); dmSection.classList.add('hidden');
       const activeSrv = state.servers.find(s => s.id === state.activeServerId) || { name: 'Sylkin Sanctuary', inviteCode: 'SYLKIN-HUB', ownerId: 'system' };
-      headerTitle.textContent = activeSrv.name;
-      headerSub.textContent = activeSrv.inviteCode || 'SYLKIN';
+      headerTitle.textContent = activeSrv.name; headerSub.textContent = activeSrv.inviteCode || 'SYLKIN';
       document.getElementById('menu-invite-code-pill').textContent = activeSrv.inviteCode || 'CODE';
-
       const isOwner = state.user && activeSrv.ownerId === state.user.uid;
-      const isDefaultHub = activeSrv.id === 'sylkin-hub';
-
       document.getElementById('btn-new-channel').classList.toggle('hidden', !isOwner);
       document.getElementById('btn-new-voice-channel').classList.toggle('hidden', !isOwner);
       document.getElementById('menu-create-channel').classList.toggle('hidden', !isOwner);
 
-      const delBtn = document.getElementById('menu-delete-realm');
-      const leaveBtn = document.getElementById('menu-leave-realm');
-      const dangerDiv = document.getElementById('menu-danger-divider');
-      if (isDefaultHub) {
-        delBtn.classList.add('hidden');
-        leaveBtn.classList.add('hidden');
-        dangerDiv.classList.add('hidden');
-      } else if (isOwner) {
-        delBtn.classList.remove('hidden');
-        leaveBtn.classList.add('hidden');
-        dangerDiv.classList.remove('hidden');
-      } else {
-        delBtn.classList.add('hidden');
-        leaveBtn.classList.remove('hidden');
-        dangerDiv.classList.remove('hidden');
-      }
-
-      const listEl = document.getElementById('channel-list');
-      const voiceEl = document.getElementById('voice-channel-list');
-      const serverChannels = state.channels.filter(c => c.serverId === state.activeServerId);
-      const textChannels = serverChannels.filter(c => (c.type || 'text') === 'text');
-      const voiceChannels = serverChannels.filter(c => c.type === 'voice');
-
-      if (textChannels.length > 0 && !textChannels.some(c => c.id === state.activeChannelId)) {
-        state.activeChannelId = textChannels[0].id;
-      }
-
-      listEl.innerHTML = textChannels.map(ch => {
-        const active = ch.id === state.activeChannelId;
-        return `
-          <button data-channel-id="${ch.id}"
-            class="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[15px] font-medium transition ${active ? 'bg-syl-elevated text-white' : 'text-zinc-400 hover:text-zinc-200 hover:bg-syl-elevated/50'}">
-            <span class="${active ? 'text-syl-mint' : 'text-zinc-500'} font-bold text-base leading-none">#</span>
-            <span class="truncate">${escapeHtml(ch.name)}</span>
-          </button>
-        `;
-      }).join('');
-
-      listEl.querySelectorAll('[data-channel-id]').forEach(btn => {
+      const textChannels = state.channels.filter(c => c.serverId === state.activeServerId && (c.type || 'text') === 'text');
+      const voiceChannels = state.channels.filter(c => c.serverId === state.activeServerId && c.type === 'voice');
+      document.getElementById('channel-list').innerHTML = textChannels.map(ch => `
+        <button data-channel-id="${ch.id}" class="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[15px] font-medium transition ${ch.id === state.activeChannelId ? 'bg-syl-elevated text-white' : 'text-zinc-400 hover:text-zinc-200 hover:bg-syl-elevated/50'}">
+          <span class="${ch.id === state.activeChannelId ? 'text-syl-mint' : 'text-zinc-500'} font-bold">#</span><span class="truncate">${escapeHtml(ch.name)}</span>
+        </button>`).join('');
+      document.getElementById('channel-list').querySelectorAll('[data-channel-id]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.activeChannelId = btn.dataset.channelId;
-          state.replyTo = null;
-          renderReplyBar();
-          renderChannels();
-          subscribeToActiveRoom();
-          closeMobileDrawer();
+          state.activeChannelId = btn.dataset.channelId; renderChannels(); subscribeToActiveRoom(); closeMobileDrawer();
         });
       });
-
-      voiceEl.innerHTML = voiceChannels.map(vc => {
-        const connected = state.activeVoiceChannel?.id === vc.id;
-        return `
-          <div>
-            <button data-voice-id="${vc.id}"
-              class="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[15px] font-medium transition ${connected ? 'bg-syl-mintDim text-syl-mint' : 'text-zinc-400 hover:text-zinc-200 hover:bg-syl-elevated/50'}">
-              <svg class="w-4 h-4 shrink-0 ${connected ? 'text-syl-mint' : 'text-zinc-500'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-              <span class="truncate">${escapeHtml(vc.name)}</span>
-            </button>
-            ${connected && state.profile ? `
-              <div class="pl-7 pr-2 py-1 flex items-center gap-2 text-xs text-zinc-200">
-                <span class="w-2 h-2 rounded-full bg-syl-mint"></span>
-                <span class="truncate font-semibold">${escapeHtml(state.profile.displayName)}</span>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      voiceEl.querySelectorAll('[data-voice-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const vc = voiceChannels.find(v => v.id === btn.dataset.voiceId);
-          if (!vc) return;
-          state.activeVoiceChannel = vc;
-          document.getElementById('voice-connected-panel').classList.remove('hidden');
-          document.getElementById('voice-connected-channel-name').textContent = `${vc.name} / ${activeSrv.name}`;
-          renderChannels();
-          showToast(`Connected to ${vc.name}`);
-        });
-      });
-
-      const activeCh = textChannels.find(c => c.id === state.activeChannelId) || textChannels[0];
-      if (activeCh) {
-        document.getElementById('header-channel-icon').textContent = '#';
-        document.getElementById('header-channel-name').textContent = activeCh.name;
-        document.getElementById('header-channel-topic').textContent = activeCh.topic || '';
-        document.getElementById('hero-channel-title').textContent = `Welcome to #${activeCh.name}!`;
-        document.getElementById('hero-channel-desc').textContent = activeCh.topic || `This is the start of the #${activeCh.name} channel.`;
-        document.getElementById('message-input').placeholder = `Message #${activeCh.name}`;
-      }
-    }
-
-    function getEligibleDmUserIds() {
-      const ids = new Set();
-      if (!state.user) return ids;
-      if (state.activeDmPartnerId) ids.add(state.activeDmPartnerId);
-      for (const f of state.friends) {
-        if (f.status === 'accepted') {
-          if (f.fromUid === state.user.uid) ids.add(f.toUid);
-          if (f.toUid === state.user.uid) ids.add(f.fromUid);
-        }
-      }
-      for (const m of state.allMessages) {
-        if (typeof m.roomId === 'string' && m.roomId.startsWith('dm_')) {
-          const parts = m.roomId.split('_');
-          if (parts.length === 3 && (parts[1] === state.user.uid || parts[2] === state.user.uid)) {
-            ids.add(parts[1] === state.user.uid ? parts[2] : parts[1]);
-          }
-        }
-      }
-      ids.delete(state.user.uid);
-      return ids;
+      document.getElementById('voice-channel-list').innerHTML = voiceChannels.map(vc => `
+        <button data-voice-id="${vc.id}" class="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[15px] font-medium text-zinc-400 hover:text-white hover:bg-syl-elevated/50">
+          <span>🔊</span><span class="truncate">${escapeHtml(vc.name)}</span>
+        </button>`).join('');
     }
 
     function renderDmUsers() {
-      const listEl = document.getElementById('dm-user-list');
-      const pendingBox = document.getElementById('pending-friends-box');
-      const pendingListEl = document.getElementById('pending-friends-list');
-
-      const incoming = state.friends.filter(f => f.toUid === state.user?.uid && f.status === 'pending');
-      if (incoming.length > 0) {
-        pendingBox.classList.remove('hidden');
-        pendingListEl.innerHTML = incoming.map(req => {
-          const sender = state.users.find(u => u.uid === req.fromUid) || { displayName: 'Member' };
-          return `
-            <div class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-syl-void border border-syl-border text-xs">
-              <span class="font-bold text-white truncate">${escapeHtml(sender.displayName)}</span>
-              <div class="flex items-center gap-1 shrink-0">
-                <button data-accept-friend="${req.id}" class="px-2 py-0.5 rounded bg-syl-mint text-black font-bold">Accept</button>
-                <button data-decline-friend="${req.id}" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        pendingListEl.querySelectorAll('[data-accept-friend]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            await updateDoc(pubDoc('sylkin_friends', btn.dataset.acceptFriend), { status: 'accepted' });
-            showToast('Friend request accepted');
-          });
-        });
-        pendingListEl.querySelectorAll('[data-decline-friend]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            await deleteDoc(pubDoc('sylkin_friends', btn.dataset.declineFriend));
-            showToast('Request declined');
-          });
-        });
-      } else {
-        pendingBox.classList.add('hidden');
+      const ids = new Set();
+      if (state.user) {
+        if (state.activeDmPartnerId) ids.add(state.activeDmPartnerId);
+        for (const f of state.friends) {
+          if (f.status === 'accepted') ids.add(f.fromUid === state.user.uid ? f.toUid : f.fromUid);
+        }
+        ids.delete(state.user.uid);
       }
-
-      const eligibleIds = getEligibleDmUserIds();
-      const dmPartners = state.users.filter(u => eligibleIds.has(u.uid));
-
-      if (dmPartners.length === 0) {
-        listEl.innerHTML = `<p class="px-2 py-3 text-xs text-zinc-500 leading-relaxed">No direct messages yet. Click a member in any realm to message or add them.</p>`;
-        document.getElementById('header-channel-icon').textContent = '@';
-        document.getElementById('header-channel-name').textContent = 'Direct Messages';
-        document.getElementById('header-channel-topic').textContent = '';
+      const partners = state.users.filter(u => ids.has(u.uid));
+      const listEl = document.getElementById('dm-user-list');
+      if (!partners.length) {
+        listEl.innerHTML = `<p class="px-2 py-3 text-xs text-zinc-500">No direct messages yet.</p>`;
         return;
       }
-
-      if (!state.activeDmPartnerId || !eligibleIds.has(state.activeDmPartnerId)) {
-        state.activeDmPartnerId = dmPartners[0].uid;
-      }
-
-      listEl.innerHTML = dmPartners.map(u => {
-        const active = u.uid === state.activeDmPartnerId;
-        const avatarInner = u.avatarUrl
-          ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />`
-          : (u.displayName || 'U').charAt(0).toUpperCase();
-        const styleProps = getNameStyleProps(u);
-        return `
-          <button data-dm-uid="${u.uid}"
-            class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-sm font-medium transition ${active ? 'bg-syl-elevated text-white' : 'text-zinc-400 hover:text-zinc-200 hover:bg-syl-elevated/50'}">
-            <div class="w-7 h-7 rounded-full flex items-center justify-center text-black text-xs font-bold shrink-0 overflow-hidden" style="background-color: ${u.avatarColor || '#00e58f'}">
-              ${avatarInner}
-            </div>
-            <span class="truncate ${styleProps.className}" style="${styleProps.styleAttr}">${escapeHtml(u.displayName)}</span>
-          </button>
-        `;
-      }).join('');
-
+      listEl.innerHTML = partners.map(u => `
+        <button data-dm-uid="${u.uid}" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-sm ${u.uid === state.activeDmPartnerId ? 'bg-syl-elevated text-white' : 'text-zinc-400 hover:text-white'}">
+          <span class="truncate">${escapeHtml(u.displayName)}</span>
+        </button>`).join('');
       listEl.querySelectorAll('[data-dm-uid]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeDmPartnerId = btn.dataset.dmUid;
-          renderDmUsers();
-          subscribeToActiveRoom();
-          closeMobileDrawer();
-        });
+        btn.addEventListener('click', () => { state.activeDmPartnerId = btn.dataset.dmUid; renderDmUsers(); subscribeToActiveRoom(); });
       });
-
-      const partner = dmPartners.find(u => u.uid === state.activeDmPartnerId);
-      if (partner) {
-        document.getElementById('header-channel-icon').textContent = '@';
-        document.getElementById('header-channel-name').textContent = partner.displayName;
-        document.getElementById('header-channel-topic').textContent = partner.bio || '';
-        document.getElementById('hero-channel-title').textContent = partner.displayName;
-        document.getElementById('hero-channel-desc').textContent = `Direct message history with ${partner.displayName}.`;
-        document.getElementById('message-input').placeholder = `Message @${partner.displayName}`;
-      }
     }
 
     function openMemberProfileCard(member) {
       if (!member) return;
       state.selectedMemberForModal = member;
-
       applyBannerStyle(document.getElementById('view-member-banner'), member.bannerUrl || '');
       renderAvatarContent(document.getElementById('view-member-avatar'), member, 'M');
-
-      const dotEl = document.getElementById('view-member-status-dot');
-      const statusColors = { online: 'bg-syl-mint', idle: 'bg-amber-400', dnd: 'bg-rose-500' };
-      dotEl.className = `absolute bottom-1 right-1 w-4 h-4 rounded-full ${statusColors[member.status] || 'bg-syl-mint'} ring-4 ring-syl-sidebar`;
-
-      const nameEl = document.getElementById('view-member-name');
-      const styleProps = getNameStyleProps(member);
-      nameEl.className = `text-lg font-bold leading-tight ${styleProps.className}`;
-      nameEl.setAttribute('style', styleProps.styleAttr);
-      nameEl.textContent = member.displayName || 'Member';
-
-      const cleanHandle = member.handle || `@${(member.displayName || 'member').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
-      document.getElementById('view-member-handle').textContent = cleanHandle;
+      document.getElementById('view-member-name').textContent = member.displayName || 'Member';
+      document.getElementById('view-member-handle').textContent = member.handle || `@${member.uid.slice(0, 8)}`;
       document.getElementById('view-member-bio').textContent = member.bio || 'No bio set.';
 
-      const ageRow = document.getElementById('view-member-age-row');
-      if (member.age && state.showAgePublic) {
-        ageRow.classList.remove('hidden');
-        document.getElementById('view-member-age').textContent = `${member.age} yrs`;
+      const ownerBox = document.getElementById('owner-member-controls');
+      const ipOut = document.getElementById('modal-ip-output');
+      ipOut.classList.add('hidden');
+      if (isCurrentUserOwner() && member.uid !== OWNER_UID) {
+        ownerBox.classList.remove('hidden');
+        const banBtn = document.getElementById('btn-modal-ban-user');
+        banBtn.textContent = state.ownerBannedUids.has(member.uid) ? 'Unban' : 'Ban';
       } else {
-        ageRow.classList.add('hidden');
+        ownerBox.classList.add('hidden');
       }
-
-      const friendBtn = document.getElementById('btn-friend-action');
-      if (member.uid === state.user?.uid) {
-        friendBtn.classList.add('hidden');
-      } else {
-        friendBtn.classList.remove('hidden');
-        const rel = state.friends.find(f =>
-          (f.fromUid === state.user.uid && f.toUid === member.uid) ||
-          (f.toUid === state.user.uid && f.fromUid === member.uid)
-        );
-        if (!rel) {
-          friendBtn.textContent = 'Add Friend';
-          friendBtn.disabled = false;
-        } else if (rel.status === 'accepted') {
-          friendBtn.textContent = 'Friends';
-          friendBtn.disabled = true;
-        } else if (rel.fromUid === state.user.uid) {
-          friendBtn.textContent = 'Pending';
-          friendBtn.disabled = true;
-        } else {
-          friendBtn.textContent = 'Accept';
-          friendBtn.disabled = false;
-        }
-      }
-
       openModal('member-view-modal');
     }
 
     function renderMembers() {
       const listEl = document.getElementById('members-list');
-      const countEl = document.getElementById('member-count');
       const activeSrv = state.servers.find(s => s.id === state.activeServerId);
       const visibleUsers = activeSrv && activeSrv.id !== 'sylkin-hub' && Array.isArray(activeSrv.members)
         ? state.users.filter(u => activeSrv.members.includes(u.uid) || u.uid === activeSrv.ownerId)
         : state.users;
+      document.getElementById('member-count').textContent = visibleUsers.length;
 
-      countEl.textContent = visibleUsers.length;
-      const statusColors = { online: 'bg-syl-mint', idle: 'bg-amber-400', dnd: 'bg-rose-500' };
-
+      const ownerMode = isCurrentUserOwner();
       listEl.innerHTML = visibleUsers.map(u => {
-        const dot = statusColors[u.status] || 'bg-syl-mint';
-        const avatarInner = u.avatarUrl
-          ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />`
-          : (u.displayName || 'M').charAt(0).toUpperCase();
-        const styleProps = getNameStyleProps(u);
+        const avatarInner = u.avatarUrl ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />` : (u.displayName || 'M').charAt(0).toUpperCase();
+        const isBanned = state.ownerBannedUids.has(u.uid);
+        const cachedIp = state.ownerIpCache[u.uid];
+        const canModerate = ownerMode && u.uid !== OWNER_UID;
         return `
-          <button data-member-uid="${u.uid}"
-            class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-syl-elevated transition text-left">
-            <div class="relative shrink-0">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center text-black text-xs font-bold overflow-hidden" style="background-color: ${u.avatarColor || '#00e58f'}">
-                ${avatarInner}
-              </div>
-              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${dot} border-2 border-syl-sidebar"></span>
+          <div class="px-2 py-1.5 rounded-lg hover:bg-syl-elevated/70 transition space-y-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <button data-member-uid="${u.uid}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center text-black text-xs font-bold shrink-0 overflow-hidden" style="background-color: ${u.avatarColor || '#00e58f'}">${avatarInner}</div>
+                <span class="text-sm font-medium truncate ${isBanned ? 'line-through text-rose-400' : 'text-zinc-200'}">${escapeHtml(u.displayName)}</span>
+              </button>
+              ${canModerate ? `
+                <button data-row-ip="${u.uid}" type="button" class="px-1.5 py-0.5 rounded bg-syl-void border border-syl-border text-[10px] font-mono text-syl-mint hover:bg-syl-hover shrink-0">IP</button>
+                <button data-row-ban="${u.uid}" type="button" class="px-1.5 py-0.5 rounded ${isBanned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white'} text-[10px] font-bold shrink-0">${isBanned ? 'Unban' : 'Ban'}</button>
+              ` : ''}
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-medium truncate ${styleProps.className}" style="${styleProps.styleAttr}">${escapeHtml(u.displayName)}</div>
-              <div class="text-[11px] text-zinc-500 truncate">${escapeHtml(u.bio || 'Online')}</div>
-            </div>
-          </button>
+            ${canModerate && cachedIp ? `<div class="text-[10px] font-mono text-zinc-400 pl-9 select-text">${escapeHtml(cachedIp)}</div>` : ''}
+          </div>
         `;
       }).join('');
 
       listEl.querySelectorAll('[data-member-uid]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const member = state.users.find(u => u.uid === btn.dataset.memberUid);
-          openMemberProfileCard(member);
+          const m = state.users.find(u => u.uid === btn.dataset.memberUid);
+          if (m) openMemberProfileCard(m);
         });
       });
-    }
 
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
+      listEl.querySelectorAll('[data-row-ip]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const targetUid = btn.dataset.rowIp;
+          const res = await fetchOwnerIp(targetUid);
+          showToast(res?.currentIp ? `IP: ${res.currentIp}` : 'No IP logged', 'info', true);
+          renderMembers();
+        });
+      });
 
-    function formatTime(ts) {
-      if (!ts) return '';
-      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      listEl.querySelectorAll('[data-row-ban]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await toggleOwnerBan(btn.dataset.rowBan);
+        });
+      });
     }
 
     function renderPinnedMessages() {
@@ -2485,17 +1986,8 @@
       const badge = document.getElementById('pins-badge');
       const listEl = document.getElementById('pinned-messages-list');
       if (pinned.length > 0) {
-        badge.classList.remove('hidden');
-        badge.textContent = String(pinned.length);
-        listEl.innerHTML = pinned.map(m => `
-          <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-white">${escapeHtml(m.authorName)}</span>
-              <span class="text-[10px] text-zinc-500">${formatTime(m.createdAt)}</span>
-            </div>
-            <div class="text-zinc-200 break-words">${formatMessageBodyHtml(m.text)}</div>
-          </div>
-        `).join('');
+        badge.classList.remove('hidden'); badge.textContent = String(pinned.length);
+        listEl.innerHTML = pinned.map(m => `<div class="p-2 rounded bg-syl-void border border-syl-border"><span class="font-bold text-white">${escapeHtml(m.authorName)}</span>: ${escapeHtml(m.text)}</div>`).join('');
       } else {
         badge.classList.add('hidden');
         listEl.innerHTML = `<p class="py-4 text-center text-zinc-500">No pinned messages in this channel yet.</p>`;
@@ -2504,279 +1996,28 @@
 
     function renderMessages() {
       const listEl = document.getElementById('messages-list');
-      const scrollArea = document.getElementById('messages-scroll-area');
-      const wasAtBottom = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight < 140;
       const q = state.searchQuery.toLowerCase();
-      const visible = q
-        ? state.messages.filter(m => (m.text || '').toLowerCase().includes(q) || (m.authorName || '').toLowerCase().includes(q))
-        : state.messages;
-
-      const padClass = state.messageDensity === 'compact' ? 'py-0.5' : 'py-1.5';
-      const allowPin = canPinInCurrentRoom();
-
+      const visible = q ? state.messages.filter(m => (m.text || '').toLowerCase().includes(q) || (m.authorName || '').toLowerCase().includes(q)) : state.messages;
       listEl.innerHTML = visible.map(msg => {
-        const isOwn = state.user && msg.authorId === state.user.uid;
-        const liveUser = state.users.find(u => u.uid === msg.authorId) || {
-          displayName: msg.authorName,
-          avatarColor: msg.authorColor,
-          avatarUrl: msg.authorAvatarUrl,
-          nameFont: msg.authorFont || 'font-sylkin-sans',
-          nameColor: msg.authorNameColor || '#ffffff',
-          nameShiny: msg.authorShiny || false,
-          nameShifting: msg.authorShifting || false
-        };
-        const styleProps = getNameStyleProps(liveUser);
-        const avatarInner = liveUser.avatarUrl
-          ? `<img src="${liveUser.avatarUrl}" class="w-full h-full object-cover" />`
-          : (liveUser.displayName || 'S').charAt(0).toUpperCase();
-
-        const reactions = msg.reactions || {};
-        const reactionHtml = Object.entries(reactions)
-          .filter(([code, users]) => SYLKIN_EMBLEMS[code] && Array.isArray(users) && users.length > 0)
-          .map(([code, users]) => {
-            const reacted = state.user && users.includes(state.user.uid);
-            const item = SYLKIN_EMBLEMS[code];
-            return `
-              <button data-react-msg="${msg.id}" data-react-emoji="${escapeHtml(code)}" title="${escapeHtml(item.label)}"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs whitespace-nowrap border transition ${reacted ? 'bg-syl-mintDim border-syl-mint text-syl-mint' : 'bg-syl-elevated border-syl-border text-zinc-300 hover:border-zinc-500'}">
-                ${item.svg}
-                <span class="font-bold text-[11px] leading-none">${users.length}</span>
-              </button>
-            `;
-          }).join('');
-
-        const replyHtml = msg.replyTo ? `
-          <div class="flex items-center text-xs text-zinc-400 mb-0.5">
-            <div class="discord-reply-spine"></div>
-            <span class="font-semibold text-zinc-300 mr-1.5">@${escapeHtml(msg.replyTo.authorName)}</span>
-            <span class="truncate max-w-[200px] sm:max-w-md text-zinc-400">${escapeHtml(msg.replyTo.text)}</span>
-          </div>
-        ` : '';
-
-        return `
-          <div class="group relative ${padClass} px-3 -mx-3 rounded-lg hover:bg-syl-elevated/40 transition ${msg.pinned ? 'bg-syl-mintDim border-l-2 border-syl-mint' : ''}">
-            ${replyHtml}
-            <div class="flex items-start gap-3.5">
-              <button data-open-author="${msg.authorId}" class="w-10 h-10 rounded-full flex items-center justify-center text-black font-bold text-sm shrink-0 mt-0.5 overflow-hidden"
-                style="background-color: ${liveUser.avatarColor || '#00e58f'}">
-                ${avatarInner}
-              </button>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-baseline gap-2 flex-wrap">
-                  <button data-open-author="${msg.authorId}" class="font-semibold text-[15px] hover:underline leading-tight ${styleProps.className}" style="${styleProps.styleAttr}">
-                    ${escapeHtml(liveUser.displayName || 'Member')}
-                  </button>
-                  <span class="text-[11px] text-zinc-500 font-medium">${formatTime(msg.createdAt)}</span>
-                  ${msg.pinned ? `<span class="text-[10px] text-syl-mint font-bold uppercase tracking-wider">Pinned</span>` : ''}
-                </div>
-                ${formatMessageBodyHtml(msg.text)}
-                ${reactionHtml ? `<div class="flex flex-wrap items-center gap-1 mt-1">${reactionHtml}</div>` : ''}
-              </div>
+        const liveUser = state.users.find(u => u.uid === msg.authorId) || { displayName: msg.authorName, avatarColor: msg.authorColor, avatarUrl: msg.authorAvatarUrl };
+        const avatarInner = liveUser.avatarUrl ? `<img src="${liveUser.avatarUrl}" class="w-full h-full object-cover" />` : (liveUser.displayName || 'S').charAt(0).toUpperCase();
+        return `<div class="py-1.5 px-3 -mx-3 rounded-lg hover:bg-syl-elevated/40 flex items-start gap-3.5">
+          <button data-open-author="${msg.authorId}" class="w-10 h-10 rounded-full flex items-center justify-center text-black font-bold text-sm shrink-0 overflow-hidden" style="background-color: ${liveUser.avatarColor || '#00e58f'}">${avatarInner}</button>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline gap-2">
+              <button data-open-author="${msg.authorId}" class="font-semibold text-[15px] text-white hover:underline">${escapeHtml(liveUser.displayName || 'Member')}</button>
+              <span class="text-[11px] text-zinc-500">${formatTime(msg.createdAt)}</span>
             </div>
-
-            <!-- Hover Action Toolbar -->
-            <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center gap-0.5 bg-syl-sidebar border border-syl-border rounded-lg px-1 py-0.5 shadow-xl absolute -top-3 right-3 z-10">
-              ${QUICK_REACTIONS.map(code => {
-                const item = SYLKIN_EMBLEMS[code];
-                return `<button data-react-msg="${msg.id}" data-react-emoji="${code}" title="${item.label}"
-                  class="hover:bg-syl-elevated p-1 rounded transition">${item.svg}</button>`;
-              }).join('')}
-              <button data-open-react-picker="${msg.id}" title="Add Reaction"
-                class="hover:bg-syl-elevated px-1.5 py-1 rounded text-xs font-bold text-zinc-300 hover:text-white transition">+</button>
-              <button data-reply-msg="${msg.id}" title="Reply"
-                class="p-1 text-zinc-300 hover:text-white rounded hover:bg-syl-elevated transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                </svg>
-              </button>
-              ${allowPin ? `
-                <button data-pin-msg="${msg.id}" title="${msg.pinned ? 'Unpin' : 'Pin'}"
-                  class="p-1 text-zinc-300 hover:text-syl-mint rounded hover:bg-syl-elevated transition">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                  </svg>
-                </button>
-              ` : ''}
-              ${isOwn ? `
-                <button data-delete-msg="${msg.id}" title="Delete"
-                  class="p-1 text-zinc-300 hover:text-rose-400 rounded hover:bg-syl-elevated transition">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
-              ` : ''}
-            </div>
+            ${formatMessageBodyHtml(msg.text)}
           </div>
-        `;
+        </div>`;
       }).join('');
-
       listEl.querySelectorAll('[data-open-author]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const member = state.users.find(u => u.uid === btn.dataset.openAuthor);
-          if (member) openMemberProfileCard(member);
+          const m = state.users.find(u => u.uid === btn.dataset.openAuthor);
+          if (m) openMemberProfileCard(m);
         });
       });
-
-      listEl.querySelectorAll('[data-react-msg]').forEach(btn => {
-        btn.addEventListener('click', () => toggleReaction(btn.dataset.reactMsg, btn.dataset.reactEmoji));
-      });
-
-      listEl.querySelectorAll('[data-open-react-picker]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          state.activeReactTargetMsgId = btn.dataset.openReactPicker;
-          const pop = document.getElementById('message-reaction-popover');
-          const rect = btn.getBoundingClientRect();
-          pop.style.top = `${Math.max(12, Math.min(window.innerHeight - 260, rect.bottom + 6))}px`;
-          pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 332, rect.left - 220))}px`;
-          pop.classList.remove('hidden');
-          document.getElementById('react-emoji-search').value = '';
-          renderReactionPickerGrid('');
-        });
-      });
-
-      listEl.querySelectorAll('[data-reply-msg]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = state.messages.find(m => m.id === btn.dataset.replyMsg);
-          if (target) {
-            state.replyTo = { id: target.id, authorName: target.authorName, text: target.text };
-            renderReplyBar();
-            document.getElementById('message-input').focus();
-          }
-        });
-      });
-
-      listEl.querySelectorAll('[data-pin-msg]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (!canPinInCurrentRoom()) return;
-          const target = state.messages.find(m => m.id === btn.dataset.pinMsg);
-          if (!target) return;
-          try {
-            await updateDoc(pubDoc('sylkin_messages', target.id), { pinned: !target.pinned });
-            showToast(target.pinned ? 'Message unpinned' : 'Message pinned');
-          } catch (e) {}
-        });
-      });
-
-      listEl.querySelectorAll('[data-delete-msg]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          try {
-            await deleteDoc(pubDoc('sylkin_messages', btn.dataset.deleteMsg));
-            showToast('Message deleted');
-          } catch (err) {
-            showToast('Could not delete message', 'error');
-          }
-        });
-      });
-
-      if (wasAtBottom) scrollArea.scrollTop = scrollArea.scrollHeight;
-    }
-
-    async function toggleReaction(msgId, code) {
-      if (!db || !state.user || !SYLKIN_EMBLEMS[code]) return;
-      const msg = state.messages.find(m => m.id === msgId);
-      if (!msg) return;
-      const reactions = { ...(msg.reactions || {}) };
-      const users = Array.isArray(reactions[code]) ? [...reactions[code]] : [];
-      const idx = users.indexOf(state.user.uid);
-      if (idx >= 0) users.splice(idx, 1);
-      else users.push(state.user.uid);
-      if (users.length > 0) reactions[code] = users;
-      else delete reactions[code];
-      try {
-        await updateDoc(pubDoc('sylkin_messages', msgId), { reactions });
-      } catch (err) {}
-    }
-
-    const PARTNER_PROFILES = {
-      bluestabbas: {
-        key: 'bluestabbas',
-        name: 'Blues Tabbas',
-        sylkinUrl: 'https://Sylkin.cfd/BlueStabbas/'
-      }
-    };
-
-    function parsePartnerRouteFromLocation() {
-      const pathLower = (window.location.pathname || '').toLowerCase();
-      const hashLower = (window.location.hash || '').toLowerCase();
-      if (pathLower.includes('/bluestabbas') || hashLower === '#bluestabbas' || hashLower === '#/bluestabbas') {
-        return { open: true, partner: 'bluestabbas' };
-      }
-      if (pathLower.includes('/partners') || hashLower === '#partners' || hashLower === '#/partners') {
-        return { open: true, partner: null };
-      }
-      return { open: false, partner: null };
-    }
-
-    function setPartnerDetailView(partnerKey) {
-      const listEl = document.getElementById('partners-list-grid');
-      const detailEl = document.getElementById('partner-detail-view');
-      const tabbasView = document.getElementById('partner-bluestabbas-wip-view');
-      const headingEl = document.getElementById('partners-modal-heading');
-      const urlPill = document.getElementById('partners-modal-url-pill');
-
-      const profile = partnerKey ? PARTNER_PROFILES[partnerKey] : null;
-      if (!profile) {
-        listEl?.classList.remove('hidden');
-        detailEl?.classList.add('hidden');
-        tabbasView?.classList.add('hidden');
-        if (headingEl) headingEl.textContent = 'Our Partners';
-        if (urlPill) urlPill.textContent = 'https://sylkin.cfd/partners';
-        return;
-      }
-
-      listEl?.classList.add('hidden');
-      detailEl?.classList.remove('hidden');
-      if (headingEl) headingEl.textContent = profile.name;
-      if (urlPill) urlPill.textContent = profile.sylkinUrl;
-      document.getElementById('partner-detail-url').textContent = profile.sylkinUrl;
-      tabbasView?.classList.remove('hidden');
-    }
-
-    function navigatePartnerRoute(targetPath, partnerKey) {
-      setPartnerDetailView(partnerKey || null);
-      openModal('partners-modal');
-      try {
-        if (window.location.hostname === 'sylkin.cfd') {
-          history.pushState({ view: 'partners', partner: partnerKey || null }, '', targetPath);
-        } else {
-          history.replaceState({ view: 'partners', partner: partnerKey || null }, '', `#${partnerKey || 'partners'}`);
-        }
-      } catch (e) {
-        try { window.location.hash = partnerKey || 'partners'; } catch (err) {}
-      }
-    }
-
-    function openPartnersView(updateUrl = true, partnerKey = null) {
-      setPartnerDetailView(partnerKey);
-      openModal('partners-modal');
-      if (updateUrl) {
-        const targetPath = partnerKey === 'bluestabbas' ? '/BlueStabbas/' : '/partners';
-        try {
-          if (window.location.hostname === 'sylkin.cfd' || window.location.pathname.endsWith('/')) {
-            history.pushState({ view: 'partners', partner: partnerKey }, '', targetPath);
-          } else {
-            history.replaceState({ view: 'partners', partner: partnerKey }, '', `#${partnerKey || 'partners'}`);
-          }
-        } catch (e) {
-          try { window.location.hash = partnerKey || 'partners'; } catch (err) {}
-        }
-      }
-    }
-
-    function closePartnersView(restoreUrl = true) {
-      setPartnerDetailView(null);
-      closeModal('partners-modal');
-      if (restoreUrl) {
-        try {
-          const p = (window.location.pathname || '').toLowerCase();
-          if (p.includes('/partners') || p.includes('/bluestabbas')) {
-            history.pushState({ view: 'home' }, '', '/');
-          } else if (['#partners', '#bluestabbas'].includes((window.location.hash || '').toLowerCase())) {
-            history.replaceState({ view: 'home' }, '', '#');
-          }
-        } catch (e) {}
-      }
     }
 
     function closeMobileDrawer() {
@@ -2784,225 +2025,57 @@
       document.getElementById('mobile-backdrop').classList.add('hidden');
     }
 
-    function renderComposerEmojiGrid(filterText = '') {
-      const grid = document.getElementById('composer-sticker-grid');
-      const msgInput = document.getElementById('message-input');
-      const q = filterText.trim().toLowerCase();
-
-      const sourceCodes = q
-        ? SYLKIN_CATEGORIES.all.codes.filter(code => {
-            const item = SYLKIN_EMBLEMS[code];
-            return item.label.toLowerCase().includes(q) || code.includes(q);
-          })
-        : (SYLKIN_CATEGORIES[state.activeEmojiCategory]?.codes || SYLKIN_CATEGORIES.all.codes);
-
-      grid.innerHTML = sourceCodes.map(code => {
-        const item = SYLKIN_EMBLEMS[code];
-        return `
-          <button type="button" data-insert-emoji="${code}" title="${item.label}"
-            class="flex items-center justify-center p-1.5 rounded-lg hover:bg-syl-elevated transition">
-            ${item.svg}
-          </button>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('[data-insert-emoji]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.insertEmoji;
-          msgInput.value += (msgInput.value && !msgInput.value.endsWith(' ') ? ' ' : '') + val + ' ';
-          msgInput.focus();
-        });
-      });
-    }
-
-    function renderReactionPickerGrid(filterText = '') {
-      const grid = document.getElementById('msg-react-sticker-grid');
-      const q = filterText.trim().toLowerCase();
-
-      const codes = SYLKIN_CATEGORIES.all.codes.filter(code => {
-        if (!q) return true;
-        const item = SYLKIN_EMBLEMS[code];
-        return item.label.toLowerCase().includes(q) || code.includes(q);
-      });
-
-      grid.innerHTML = codes.map(code => {
-        const item = SYLKIN_EMBLEMS[code];
-        return `
-          <button type="button" data-pick-reaction="${code}" title="${item.label}"
-            class="flex items-center justify-center p-1.5 rounded-lg hover:bg-syl-elevated transition">
-            ${item.svg}
-          </button>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('[data-pick-reaction]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const targetId = state.activeReactTargetMsgId;
-          document.getElementById('message-reaction-popover').classList.add('hidden');
-          if (targetId) await toggleReaction(targetId, btn.dataset.pickReaction);
-        });
-      });
-    }
-
-    async function leaveCurrentRealm() {
-      const srv = state.servers.find(s => s.id === state.activeServerId);
-      if (!srv || srv.id === 'sylkin-hub' || !state.user) return;
-      const updatedMembers = (srv.members || []).filter(uid => uid !== state.user.uid);
-      await updateDoc(pubDoc('sylkin_servers', srv.id), { members: updatedMembers });
-      state.activeServerId = 'sylkin-hub';
-      state.activeChannelId = 'welcome';
-      closeModal('realm-settings-modal');
-      document.getElementById('realm-dropdown-menu').classList.add('hidden');
-      subscribeToActiveRoom();
-      showToast(`Left ${srv.name}`);
-    }
-
-    async function deleteCurrentRealm() {
-      const srv = state.servers.find(s => s.id === state.activeServerId);
-      if (!srv || srv.id === 'sylkin-hub' || srv.ownerId !== state.user?.uid) return;
-      await deleteDoc(pubDoc('sylkin_servers', srv.id));
-      state.activeServerId = 'sylkin-hub';
-      state.activeChannelId = 'welcome';
-      closeModal('realm-settings-modal');
-      document.getElementById('realm-dropdown-menu').classList.add('hidden');
-      subscribeToActiveRoom();
-      showToast(`Deleted realm ${srv.name}`);
-    }
-
-    function openRealmSettingsModal() {
-      const srv = state.servers.find(s => s.id === state.activeServerId);
-      if (!srv) return;
-      const isOwner = state.user && srv.ownerId === state.user.uid;
-      const isDefaultHub = srv.id === 'sylkin-hub';
-
-      document.getElementById('rset-icon').value = srv.icon || '✦';
-      document.getElementById('rset-name').value = srv.name || '';
-      document.getElementById('rset-desc').value = srv.description || '';
-      document.getElementById('rset-invite-code-input').value = srv.inviteCode || 'SYLKIN-HUB';
-
-      document.getElementById('rset-icon').disabled = !isOwner;
-      document.getElementById('rset-name').disabled = !isOwner;
-      document.getElementById('rset-desc').disabled = !isOwner;
-      document.getElementById('rset-owner-save-row').classList.toggle('hidden', !isOwner);
-      document.getElementById('rset-readonly-note').classList.toggle('hidden', isOwner);
-      document.getElementById('rset-regen-code-btn').classList.toggle('hidden', !isOwner || isDefaultHub);
-      document.getElementById('rset-add-channel-btn').classList.toggle('hidden', !isOwner);
-
-      const leaveBtn = document.getElementById('rset-leave-btn');
-      const delBtn = document.getElementById('rset-delete-btn');
-      if (isDefaultHub) {
-        leaveBtn.classList.add('hidden');
-        delBtn.classList.add('hidden');
-      } else if (isOwner) {
-        delBtn.classList.remove('hidden');
-        leaveBtn.classList.add('hidden');
-      } else {
-        leaveBtn.classList.remove('hidden');
-        delBtn.classList.add('hidden');
-      }
-
-      const rChList = document.getElementById('rset-channels-list');
-      const srvChannels = state.channels.filter(c => c.serverId === srv.id);
-      rChList.innerHTML = srvChannels.map(ch => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-syl-void border border-syl-border text-xs">
-          <span class="font-semibold text-white">${ch.type === 'voice' ? 'Voice' : '#'} ${escapeHtml(ch.name)}</span>
-          ${isOwner && srvChannels.length > 1 ? `<button data-del-rchannel="${ch.id}" class="text-rose-400 hover:text-rose-300 font-bold">Delete</button>` : ''}
-        </div>
-      `).join('');
-      rChList.querySelectorAll('[data-del-rchannel]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (!isOwner) return;
-          await deleteDoc(pubDoc('sylkin_channels', btn.dataset.delRchannel));
-          openRealmSettingsModal();
-          showToast('Channel deleted');
-        });
-      });
-
-      const rMemList = document.getElementById('rset-members-list');
-      const srvMembers = srv.id === 'sylkin-hub'
-        ? state.users
-        : state.users.filter(u => (srv.members || []).includes(u.uid) || u.uid === srv.ownerId);
-      rMemList.innerHTML = srvMembers.map(u => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-syl-void border border-syl-border text-xs">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-white">${escapeHtml(u.displayName)}</span>
-            ${u.uid === srv.ownerId ? '<span class="px-1.5 py-0.5 rounded bg-syl-mintDim text-syl-mint text-[10px] font-bold">Owner</span>' : ''}
-          </div>
-          ${isOwner && u.uid !== srv.ownerId ? `<button data-kick-uid="${u.uid}" class="text-rose-400 hover:text-rose-300 font-bold">Remove</button>` : ''}
-        </div>
-      `).join('');
-
-      rMemList.querySelectorAll('[data-kick-uid]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (!isOwner) return;
-          const updated = (srv.members || []).filter(id => id !== btn.dataset.kickUid);
-          await updateDoc(pubDoc('sylkin_servers', srv.id), { members: updated });
-          openRealmSettingsModal();
-          showToast('Member removed');
-        });
-      });
-
-      openModal('realm-settings-modal');
-    }
-
     function setupUIEvents() {
-      // Footer modal triggers & partner links
-      document.getElementById('btn-open-partners').addEventListener('click', () => openPartnersView(true, null));
-      document.getElementById('btn-close-partners-modal').addEventListener('click', () => closePartnersView(true));
-      document.getElementById('btn-back-to-all-partners').addEventListener('click', () => openPartnersView(true, null));
-      document.querySelectorAll('[data-partner-route]').forEach(link => {
-        link.addEventListener('click', (e) => {
-          const key = link.dataset.partnerRoute;
-          if (key === 'lofi') {
-            e.preventDefault();
-            window.location.href = '/LoFi/';
-            return;
-          }
-          e.preventDefault();
-          navigatePartnerRoute('/BlueStabbas/', key);
+      document.getElementById('btn-modal-show-ip').addEventListener('click', async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        const data = await fetchOwnerIp(target.uid);
+        const out = document.getElementById('modal-ip-output');
+        out.textContent = data?.currentIp ? `IP: ${data.currentIp} (${data.logs?.[0]?.country || 'unknown'})` : 'No IP logs yet.';
+        out.classList.remove('hidden');
+        renderMembers();
+      });
+
+      document.getElementById('btn-modal-ban-user').addEventListener('click', async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        await toggleOwnerBan(target.uid);
+      });
+
+      document.getElementById('btn-modal-clear-chat').addEventListener('click', async () => {
+        const target = state.selectedMemberForModal;
+        if (!target || !isCurrentUserOwner()) return;
+        const res = await fetch(`${WORKER_URL}/api/owner/clear-chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-User-Id': OWNER_UID },
+          body: JSON.stringify({ targetUid: target.uid })
         });
+        if (res.ok) showToast('Cleared AI chat memory');
       });
 
-      // Copy User ID button
-      document.getElementById('btn-copy-uid').addEventListener('click', () => {
-        const uid = state.user?.uid || document.getElementById('uset-uid-display').textContent;
-        if (!uid) return;
-        navigator.clipboard?.writeText(uid);
-        showToast('User ID copied!', 'info', true);
-      });
-
+      document.getElementById('btn-open-partners').addEventListener('click', () => openModal('partners-modal'));
+      document.getElementById('btn-close-partners-modal').addEventListener('click', () => closeModal('partners-modal'));
       document.getElementById('btn-open-terms').addEventListener('click', () => openModal('terms-modal'));
       document.getElementById('btn-open-privacy').addEventListener('click', () => openModal('privacy-modal'));
-
-      window.addEventListener('popstate', () => {
-        const route = parsePartnerRouteFromLocation();
-        if (route.open) {
-          openPartnersView(false, route.partner);
-        } else {
-          setPartnerDetailView(null);
-          closeModal('partners-modal');
-        }
+      document.getElementById('btn-open-boosts').addEventListener('click', () => openModal('boosts-modal'));
+      document.getElementById('btn-open-events').addEventListener('click', () => openModal('events-modal'));
+      document.getElementById('btn-open-create-realm').addEventListener('click', () => openModal('create-realm-modal'));
+      document.getElementById('btn-open-join-realm').addEventListener('click', () => openModal('join-realm-modal'));
+      document.getElementById('btn-header-join-realm').addEventListener('click', () => openModal('join-realm-modal'));
+      document.getElementById('btn-dm-mode').addEventListener('click', () => { state.activeMode = 'dm'; renderChannels(); subscribeToActiveRoom(); });
+      document.getElementById('btn-copy-uid').addEventListener('click', () => {
+        if (state.user?.uid) { navigator.clipboard?.writeText(state.user.uid); showToast('User ID copied!', 'info', true); }
       });
 
-      const tabSignin = document.getElementById('tab-signin');
-      const tabSignup = document.getElementById('tab-signup');
-      const fieldName = document.getElementById('field-display-name');
-      const submitBtn = document.getElementById('auth-submit-btn');
-
-      tabSignin.addEventListener('click', () => {
+      document.getElementById('tab-signin').addEventListener('click', () => {
         state.authMode = 'signin';
-        tabSignin.className = 'py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg bg-syl-elevated text-white transition';
-        tabSignup.className = 'py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg text-syl-muted hover:text-white transition';
-        fieldName.classList.add('hidden');
-        submitBtn.textContent = 'Log In';
+        document.getElementById('field-display-name').classList.add('hidden');
+        document.getElementById('auth-submit-btn').textContent = 'Log In';
       });
-
-      tabSignup.addEventListener('click', () => {
+      document.getElementById('tab-signup').addEventListener('click', () => {
         state.authMode = 'signup';
-        tabSignup.className = 'py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg bg-syl-elevated text-white transition';
-        tabSignin.className = 'py-1.5 text-xs font-bold uppercase tracking-wider rounded-lg text-syl-muted hover:text-white transition';
-        fieldName.classList.remove('hidden');
-        submitBtn.textContent = 'Register';
+        document.getElementById('field-display-name').classList.remove('hidden');
+        document.getElementById('auth-submit-btn').textContent = 'Register';
       });
 
       document.getElementById('auth-form').addEventListener('submit', async (e) => {
@@ -3010,8 +2083,6 @@
         const email = document.getElementById('auth-email').value.trim();
         const password = document.getElementById('auth-password').value;
         const displayName = document.getElementById('auth-display-name').value.trim();
-        const errBox = document.getElementById('auth-error');
-        errBox.classList.add('hidden');
         try {
           if (state.authMode === 'signup') {
             const cred = await createUserWithEmailAndPassword(auth, email, password);
@@ -3021,631 +2092,77 @@
             await syncUserProfile(cred.user);
           }
         } catch (err) {
+          const errBox = document.getElementById('auth-error');
           errBox.textContent = err.message.replace('Firebase:', '').trim();
           errBox.classList.remove('hidden');
         }
       });
 
       document.getElementById('google-signin-btn').addEventListener('click', async () => {
-        try {
-          await signInWithPopup(auth, googleProvider);
-        } catch (err) {
-          if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-            await signInWithRedirect(auth, googleProvider);
-          } else {
-            showToast(err.message, 'error');
-          }
-        }
+        try { await signInWithPopup(auth, googleProvider); }
+        catch (err) { await signInWithRedirect(auth, googleProvider); }
       });
-
       document.getElementById('guest-signin-btn').addEventListener('click', async () => {
-        try {
-          await signInAnonymously(auth);
-        } catch (err) {
-          showToast(err.message, 'error');
-        }
-      });
-
-      document.getElementById('btn-dm-mode').addEventListener('click', () => {
-        state.activeMode = 'dm';
-        renderServers();
-        renderChannels();
-        subscribeToActiveRoom();
-      });
-
-      document.getElementById('btn-open-boosts').addEventListener('click', () => openModal('boosts-modal'));
-      document.getElementById('btn-open-events').addEventListener('click', () => openModal('events-modal'));
-      document.getElementById('btn-open-browse').addEventListener('click', () => {
-        const listEl = document.getElementById('browse-channels-list');
-        const chs = state.channels.filter(c => c.serverId === state.activeServerId);
-        listEl.innerHTML = chs.map(ch => `
-          <button data-browse-ch="${ch.id}" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-syl-void hover:bg-syl-elevated border border-syl-border text-xs text-left transition">
-            <div>
-              <div class="font-bold text-white">${ch.type === 'voice' ? '🔊' : '#'} ${escapeHtml(ch.name)}</div>
-              <div class="text-zinc-500">${escapeHtml(ch.topic || 'Channel')}</div>
-            </div>
-            <span class="text-syl-mint font-bold">Open</span>
-          </button>
-        `).join('');
-        listEl.querySelectorAll('[data-browse-ch]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const ch = chs.find(c => c.id === btn.dataset.browseCh);
-            if (ch && ch.type !== 'voice') {
-              state.activeChannelId = ch.id;
-              renderChannels();
-              subscribeToActiveRoom();
-            }
-            closeModal('browse-channels-modal');
-            closeMobileDrawer();
-          });
-        });
-        openModal('browse-channels-modal');
-      });
-
-      const realmMenu = document.getElementById('realm-dropdown-menu');
-      document.getElementById('btn-realm-header-menu').addEventListener('click', (e) => {
-        e.stopPropagation();
-        realmMenu.classList.toggle('hidden');
-      });
-      document.addEventListener('click', () => realmMenu.classList.add('hidden'));
-
-      document.getElementById('menu-copy-invite').addEventListener('click', () => {
-        const srv = state.servers.find(s => s.id === state.activeServerId);
-        const code = srv?.inviteCode || 'SYLKIN-HUB';
-        navigator.clipboard?.writeText(code);
-        showToast(`Copied invite code: ${code}`);
-      });
-      document.getElementById('menu-realm-settings').addEventListener('click', openRealmSettingsModal);
-      document.getElementById('menu-create-channel').addEventListener('click', () => {
-        if (isActiveRealmOwner()) openModal('channel-modal');
-      });
-      document.getElementById('menu-leave-realm').addEventListener('click', leaveCurrentRealm);
-      document.getElementById('menu-delete-realm').addEventListener('click', deleteCurrentRealm);
-      document.getElementById('rset-leave-btn').addEventListener('click', leaveCurrentRealm);
-      document.getElementById('rset-delete-btn').addEventListener('click', deleteCurrentRealm);
-
-      document.querySelectorAll('.rset-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.rsetTab;
-          document.querySelectorAll('.rset-tab-btn').forEach(b => {
-            b.className = 'rset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap text-zinc-400 hover:text-white transition';
-          });
-          btn.className = 'rset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap bg-syl-elevated text-white transition';
-
-          document.getElementById('rset-overview-form').classList.toggle('hidden', target !== 'overview');
-          document.getElementById('rset-panel-invites').classList.toggle('hidden', target !== 'invites');
-          document.getElementById('rset-panel-channels').classList.toggle('hidden', target !== 'channels');
-          document.getElementById('rset-panel-members').classList.toggle('hidden', target !== 'members');
-          document.getElementById('rset-panel-title').textContent = btn.textContent;
-        });
-      });
-
-      document.getElementById('rset-overview-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const srv = state.servers.find(s => s.id === state.activeServerId);
-        if (!srv || srv.ownerId !== state.user?.uid) return;
-        await updateDoc(pubDoc('sylkin_servers', srv.id), {
-          icon: document.getElementById('rset-icon').value.trim() || '✦',
-          name: document.getElementById('rset-name').value.trim() || srv.name,
-          description: document.getElementById('rset-desc').value.trim()
-        });
-        showToast('Overview saved');
-      });
-
-      document.getElementById('rset-copy-code-btn').addEventListener('click', () => {
-        const code = document.getElementById('rset-invite-code-input').value;
-        navigator.clipboard?.writeText(code);
-        showToast(`Copied: ${code}`);
-      });
-
-      document.getElementById('rset-regen-code-btn').addEventListener('click', async () => {
-        const srv = state.servers.find(s => s.id === state.activeServerId);
-        if (!srv || srv.ownerId !== state.user?.uid) return;
-        const newCode = `${srv.name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-        await updateDoc(pubDoc('sylkin_servers', srv.id), { inviteCode: newCode });
-        document.getElementById('rset-invite-code-input').value = newCode;
-        showToast(`New code: ${newCode}`);
-      });
-
-      document.getElementById('rset-add-channel-btn').addEventListener('click', () => {
-        if (!isActiveRealmOwner()) return;
-        closeModal('realm-settings-modal');
-        openModal('channel-modal');
-      });
-
-      document.getElementById('btn-toggle-mute').addEventListener('click', () => {
-        state.isMuted = !state.isMuted;
-        document.getElementById('btn-toggle-mute').classList.toggle('text-rose-400', state.isMuted);
-        showToast(state.isMuted ? 'Muted' : 'Unmuted', 'info', true);
-      });
-      document.getElementById('btn-toggle-deafen').addEventListener('click', () => {
-        state.isDeafened = !state.isDeafened;
-        if (state.isDeafened) state.isMuted = true;
-        document.getElementById('btn-toggle-deafen').classList.toggle('text-rose-400', state.isDeafened);
-        document.getElementById('btn-toggle-mute').classList.toggle('text-rose-400', state.isMuted);
-        showToast(state.isDeafened ? 'Deafened' : 'Undeafened', 'info', true);
-      });
-      document.getElementById('btn-disconnect-voice').addEventListener('click', () => {
-        state.activeVoiceChannel = null;
-        document.getElementById('voice-connected-panel').classList.add('hidden');
-        renderChannels();
-        showToast('Disconnected');
-      });
-
-      document.getElementById('btn-toggle-pins').addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.getElementById('inbox-popover').classList.add('hidden');
-        document.getElementById('pinned-messages-popover').classList.toggle('hidden');
-      });
-      document.getElementById('btn-close-pins').addEventListener('click', () => {
-        document.getElementById('pinned-messages-popover').classList.add('hidden');
-      });
-
-      document.getElementById('btn-toggle-inbox').addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.getElementById('pinned-messages-popover').classList.add('hidden');
-        document.getElementById('inbox-popover').classList.toggle('hidden');
-      });
-      document.getElementById('btn-close-inbox').addEventListener('click', () => {
-        document.getElementById('inbox-popover').classList.add('hidden');
-      });
-      document.getElementById('btn-clear-inbox').addEventListener('click', () => {
-        const now = Date.now();
-        state.inboxItems.forEach(item => {
-          if (item.roomId) state.lastReadRoomTimestamps[item.roomId] = now;
-        });
-        try {
-          localStorage.setItem('sylkin_last_read', JSON.stringify(state.lastReadRoomTimestamps));
-        } catch (e) {}
-        state.inboxItems = [];
-        renderInbox();
+        await signInAnonymously(auth);
       });
 
       const msgInput = document.getElementById('message-input');
       const msgForm = document.getElementById('message-form');
-      msgInput.addEventListener('input', () => {
-        msgInput.style.height = 'auto';
-        msgInput.style.height = Math.min(msgInput.scrollHeight, 128) + 'px';
-        broadcastTypingState(true);
-        clearTimeout(state.typingTimeout);
-        state.typingTimeout = setTimeout(() => broadcastTypingState(false), 3000);
-      });
       msgInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          msgForm.requestSubmit();
-        }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); msgForm.requestSubmit(); }
       });
       msgForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const text = msgInput.value.trim();
         if (!text) return;
         msgInput.value = '';
-        msgInput.style.height = 'auto';
-        clearTimeout(state.typingTimeout);
-        broadcastTypingState(false);
         await sendChatMessageText(text);
       });
 
-      document.getElementById('btn-cancel-reply').addEventListener('click', () => {
-        state.replyTo = null;
-        renderReplyBar();
-      });
+      document.getElementById('message-search').addEventListener('input', (e) => { state.searchQuery = e.target.value; renderMessages(); });
 
-      const emojiTabsEl = document.getElementById('composer-emoji-tabs');
-      emojiTabsEl.innerHTML = Object.entries(SYLKIN_CATEGORIES).map(([key, cat]) => `
-        <button type="button" data-emoji-cat="${key}"
-          class="px-2 py-1 rounded-md font-bold whitespace-nowrap transition ${key === 'all' ? 'bg-syl-mintDim text-syl-mint' : 'text-zinc-400 hover:text-white'}">
-          ${cat.label}
-        </button>
-      `).join('');
-      emojiTabsEl.querySelectorAll('[data-emoji-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeEmojiCategory = btn.dataset.emojiCat;
-          emojiTabsEl.querySelectorAll('button').forEach(b => {
-            b.className = 'px-2 py-1 rounded-md font-bold whitespace-nowrap transition text-zinc-400 hover:text-white';
-          });
-          btn.className = 'px-2 py-1 rounded-md font-bold whitespace-nowrap transition bg-syl-mintDim text-syl-mint';
-          renderComposerEmojiGrid(document.getElementById('composer-emoji-search').value);
-        });
-      });
-
-      renderComposerEmojiGrid('');
-      document.getElementById('composer-emoji-search').addEventListener('input', (e) => {
-        renderComposerEmojiGrid(e.target.value);
-      });
-      document.getElementById('react-emoji-search').addEventListener('input', (e) => {
-        renderReactionPickerGrid(e.target.value);
-      });
-
-      document.getElementById('btn-toggle-emoji').addEventListener('click', () => {
-        document.getElementById('composer-emoji-popover').classList.toggle('hidden');
-      });
-      document.getElementById('btn-close-emoji-pop').addEventListener('click', () => {
-        document.getElementById('composer-emoji-popover').classList.add('hidden');
-      });
-      document.getElementById('btn-close-msg-react-popover').addEventListener('click', () => {
-        document.getElementById('message-reaction-popover').classList.add('hidden');
-      });
-
-      document.getElementById('message-search').addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        renderMessages();
-      });
-
-      document.getElementById('btn-open-create-realm').addEventListener('click', () => openModal('create-realm-modal'));
-      document.getElementById('btn-open-join-realm').addEventListener('click', () => openModal('join-realm-modal'));
-      document.getElementById('btn-header-join-realm').addEventListener('click', () => openModal('join-realm-modal'));
-
-      document.getElementById('create-server-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('new-server-name').value.trim();
-        const icon = document.getElementById('new-server-icon').value.trim() || '✦';
-        if (!name || !state.user) return;
-        const inviteCode = `${name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-
-        const srvDoc = await addDoc(pubCol('sylkin_servers'), {
-          name,
-          icon,
-          description: '',
-          inviteCode,
-          ownerId: state.user.uid,
-          isPublic: false,
-          members: [state.user.uid],
-          createdAt: Date.now()
-        });
-        const chDoc = await addDoc(pubCol('sylkin_channels'), {
-          serverId: srvDoc.id,
-          type: 'text',
-          name: 'general',
-          topic: `Welcome to ${name}`,
-          createdAt: Date.now()
-        });
-        await addDoc(pubCol('sylkin_channels'), {
-          serverId: srvDoc.id,
-          type: 'voice',
-          name: 'Lounge',
-          topic: 'Voice channel',
-          createdAt: Date.now() + 1
-        });
-        state.activeMode = 'server';
-        state.activeServerId = srvDoc.id;
-        state.activeChannelId = chDoc.id;
-        document.getElementById('new-server-name').value = '';
-        closeModal('create-realm-modal');
-        subscribeToActiveRoom();
-        showToast(`Created "${name}" (${inviteCode})`);
-      });
-
-      document.getElementById('join-server-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const code = document.getElementById('join-invite-code').value.trim().toUpperCase();
-        const found = (state.allServers || []).find(s => (s.inviteCode || '').toUpperCase() === code);
-        if (!found) {
-          showToast('Invalid invite code', 'error');
-          return;
-        }
-        const members = Array.isArray(found.members) ? [...found.members] : [];
-        if (!members.includes(state.user.uid)) {
-          members.push(state.user.uid);
-          await updateDoc(pubDoc('sylkin_servers', found.id), { members });
-        }
-        state.activeMode = 'server';
-        state.activeServerId = found.id;
-        const textChs = state.channels.filter(c => c.serverId === found.id && (c.type || 'text') === 'text');
-        if (textChs.length > 0) state.activeChannelId = textChs[0].id;
-        document.getElementById('join-invite-code').value = '';
-        closeModal('join-realm-modal');
-        subscribeToActiveRoom();
-        showToast(`Joined "${found.name}"`);
-      });
-
-      document.getElementById('btn-new-channel').addEventListener('click', () => {
-        if (!isActiveRealmOwner()) return;
-        document.querySelector('input[name="channel-type"][value="text"]').checked = true;
-        openModal('channel-modal');
-      });
-      document.getElementById('btn-new-voice-channel').addEventListener('click', () => {
-        if (!isActiveRealmOwner()) return;
-        document.querySelector('input[name="channel-type"][value="voice"]').checked = true;
-        openModal('channel-modal');
-      });
-      document.getElementById('create-channel-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!isActiveRealmOwner()) return;
-        const type = document.querySelector('input[name="channel-type"]:checked').value;
-        const raw = document.getElementById('new-channel-name').value.trim();
-        const name = type === 'text' ? raw.toLowerCase().replace(/[^a-z0-9-_]/g, '-') : raw;
-        const topic = document.getElementById('new-channel-topic').value.trim();
-        if (!name) return;
-        const chDoc = await addDoc(pubCol('sylkin_channels'), {
-          serverId: state.activeServerId,
-          type,
-          name,
-          topic: topic || '',
-          createdAt: Date.now()
-        });
-        if (type === 'text') state.activeChannelId = chDoc.id;
-        document.getElementById('new-channel-name').value = '';
-        document.getElementById('new-channel-topic').value = '';
-        closeModal('channel-modal');
-        subscribeToActiveRoom();
-        showToast(`Created ${type === 'voice' ? 'voice' : '#'}${name}`);
-      });
-
-      document.querySelectorAll('.uset-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.usetTab;
-          document.querySelectorAll('.uset-tab-btn').forEach(b => {
-            b.className = 'uset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap text-zinc-400 hover:text-white transition';
-          });
-          btn.className = 'uset-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-left whitespace-nowrap bg-syl-elevated text-white transition';
-          document.querySelectorAll('.uset-panel').forEach(p => p.classList.add('hidden'));
-          document.getElementById(`uset-panel-${target}`).classList.remove('hidden');
-          document.getElementById('uset-panel-title').textContent = btn.textContent;
-        });
-      });
-
-      document.querySelectorAll('.accent-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const acc = btn.dataset.accent;
-          document.body.classList.remove('accent-cyan', 'accent-blurple');
-          if (acc === 'cyan') document.body.classList.add('accent-cyan');
-          if (acc === 'blurple') document.body.classList.add('accent-blurple');
-          try { localStorage.setItem('sylkin_accent', acc); } catch (e) {}
-          showToast(`Accent set to ${btn.textContent}`);
-        });
-      });
-      try {
-        const savedAccent = localStorage.getItem('sylkin_accent');
-        if (savedAccent === 'cyan') document.body.classList.add('accent-cyan');
-        if (savedAccent === 'blurple') document.body.classList.add('accent-blurple');
-      } catch (e) {}
-
-      document.getElementById('set-message-density').addEventListener('change', (e) => {
-        state.messageDensity = e.target.value;
-        renderMessages();
-      });
-      document.getElementById('set-reduce-motion').addEventListener('change', (e) => {
-        document.body.classList.toggle('reduce-motion', e.target.checked);
-      });
-      document.getElementById('set-show-age').addEventListener('change', (e) => {
-        state.showAgePublic = e.target.checked;
-      });
-      document.getElementById('set-notif-sound').addEventListener('change', (e) => {
-        state.notifSoundEnabled = e.target.checked;
-      });
-      document.getElementById('btn-test-sound').addEventListener('click', () => playNotificationChime('dm'));
-      document.getElementById('set-voice-sens').addEventListener('input', (e) => {
-        document.getElementById('voice-sens-val').textContent = `${e.target.value}%`;
-      });
-
-      let selectedNameColor = '#ffffff';
-      const nameColorPicker = document.getElementById('name-color-picker');
-
-      function updateLiveNamePreview() {
-        const previewEl = document.getElementById('profile-live-name-preview');
-        const tempObj = {
-          displayName: document.getElementById('profile-display-name').value || 'Member',
-          nameFont: document.getElementById('profile-name-font').value,
-          nameColor: selectedNameColor,
-          nameShiny: document.getElementById('profile-name-shiny').checked,
-          nameShifting: document.getElementById('profile-name-shifting').checked
-        };
-        const sp = getNameStyleProps(tempObj);
-        previewEl.className = `text-lg font-bold truncate ${sp.className}`;
-        previewEl.setAttribute('style', sp.styleAttr);
-        previewEl.textContent = tempObj.displayName;
-      }
-
-      nameColorPicker.innerHTML = NAME_COLORS.map(c => `
-        <button type="button" data-name-color="${c}" class="w-5 h-5 rounded-full border border-white/25 transition hover:scale-110" style="background-color: ${c}"></button>
-      `).join('');
-      nameColorPicker.querySelectorAll('[data-name-color]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedNameColor = btn.dataset.nameColor;
-          updateLiveNamePreview();
-        });
-      });
-
-      document.getElementById('profile-display-name').addEventListener('input', updateLiveNamePreview);
-      document.getElementById('profile-name-font').addEventListener('change', updateLiveNamePreview);
-      document.getElementById('profile-name-shiny').addEventListener('change', updateLiveNamePreview);
-      document.getElementById('profile-name-shifting').addEventListener('change', updateLiveNamePreview);
-
-      const viewport = document.getElementById('crop-viewport');
-      viewport.addEventListener('pointerdown', (e) => {
-        state.isDraggingCrop = true;
-        state.dragStartX = e.clientX - state.cropOffsetX;
-        state.dragStartY = e.clientY - state.cropOffsetY;
-        viewport.setPointerCapture(e.pointerId);
-      });
-      viewport.addEventListener('pointermove', (e) => {
-        if (!state.isDraggingCrop) return;
-        state.cropOffsetX = e.clientX - state.dragStartX;
-        state.cropOffsetY = e.clientY - state.dragStartY;
-        updateCropTransform();
-      });
-      viewport.addEventListener('pointerup', () => { state.isDraggingCrop = false; });
-      viewport.addEventListener('pointercancel', () => { state.isDraggingCrop = false; });
-
-      document.getElementById('crop-zoom-slider').addEventListener('input', (e) => {
-        state.cropZoom = parseFloat(e.target.value);
-        updateCropTransform();
-      });
-      document.getElementById('btn-cancel-crop').addEventListener('click', () => closeModal('image-cropper-modal'));
-      document.getElementById('btn-cancel-crop-2').addEventListener('click', () => closeModal('image-cropper-modal'));
-      document.getElementById('btn-apply-crop').addEventListener('click', () => {
-        const resultUrl = renderCroppedResultDataUrl();
-        if (state.cropTarget === 'banner') {
-          state.pendingBannerDataUrl = resultUrl;
-          applyBannerStyle(document.getElementById('profile-preview-banner'), resultUrl);
-        } else {
-          state.pendingAvatarDataUrl = resultUrl;
-          renderAvatarContent(document.getElementById('profile-preview-avatar'), {
-            displayName: state.profile?.displayName || 'S',
-            avatarUrl: resultUrl,
-            avatarColor: state.profile?.avatarColor || '#00e58f'
-          });
-        }
-        closeModal('image-cropper-modal');
-        showToast('Crop applied — click Save Changes');
-      });
-
-      document.getElementById('pfp-file-input').addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const dataUrl = await readFileAsDataURL(file);
-        openInteractiveCropper(dataUrl, 'avatar');
-        e.target.value = '';
-      });
-      document.getElementById('btn-remove-pfp').addEventListener('click', () => {
-        state.pendingAvatarDataUrl = '';
-        renderAvatarContent(document.getElementById('profile-preview-avatar'), {
-          displayName: document.getElementById('profile-display-name').value || 'S',
-          avatarUrl: '',
-          avatarColor: '#00e58f'
-        });
-      });
-
-      document.getElementById('banner-file-input').addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const dataUrl = await readFileAsDataURL(file);
-        openInteractiveCropper(dataUrl, 'banner');
-        e.target.value = '';
-      });
-      document.getElementById('btn-remove-banner').addEventListener('click', () => {
-        state.pendingBannerDataUrl = '';
-        applyBannerStyle(document.getElementById('profile-preview-banner'), '');
-      });
-
-      const openUserSettings = () => {
+      document.getElementById('btn-open-profile').addEventListener('click', () => {
         if (!state.profile) return;
-        state.pendingAvatarDataUrl = state.profile.avatarUrl || '';
-        state.pendingBannerDataUrl = state.profile.bannerUrl || '';
         document.getElementById('uset-email-display').textContent = state.user?.email || 'Guest Account';
         document.getElementById('uset-uid-display').textContent = state.user?.uid || '';
         document.getElementById('profile-display-name').value = state.profile.displayName || '';
         document.getElementById('profile-status').value = state.profile.status || 'online';
-        document.getElementById('profile-age').value = state.profile.age || '';
         document.getElementById('profile-bio').value = state.profile.bio || '';
-        document.getElementById('profile-name-font').value = state.profile.nameFont || 'font-sylkin-sans';
-        selectedNameColor = state.profile.nameColor || '#ffffff';
-        document.getElementById('profile-name-shiny').checked = Boolean(state.profile.nameShiny);
-        document.getElementById('profile-name-shifting').checked = Boolean(state.profile.nameShifting);
-
-        applyBannerStyle(document.getElementById('profile-preview-banner'), state.pendingBannerDataUrl);
-        renderAvatarContent(document.getElementById('profile-preview-avatar'), {
-          displayName: state.profile.displayName || 'S',
-          avatarUrl: state.pendingAvatarDataUrl,
-          avatarColor: state.profile.avatarColor || '#00e58f'
-        });
-        updateLiveNamePreview();
         openModal('user-settings-modal');
-      };
-
-      document.getElementById('btn-open-profile').addEventListener('click', openUserSettings);
-      document.getElementById('btn-profile-gear').addEventListener('click', openUserSettings);
+      });
 
       document.getElementById('profile-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.user) return;
         const displayName = document.getElementById('profile-display-name').value.trim() || 'Member';
         const status = document.getElementById('profile-status').value;
-        const ageVal = document.getElementById('profile-age').value;
         const bio = document.getElementById('profile-bio').value.trim();
-        const nameFont = document.getElementById('profile-name-font').value;
-        const nameShiny = document.getElementById('profile-name-shiny').checked;
-        const nameShifting = document.getElementById('profile-name-shifting').checked;
-
-        await updateDoc(pubDoc('sylkin_users', state.user.uid), {
-          displayName,
-          status,
-          avatarUrl: state.pendingAvatarDataUrl !== null ? state.pendingAvatarDataUrl : (state.profile.avatarUrl || ''),
-          bannerUrl: state.pendingBannerDataUrl !== null ? state.pendingBannerDataUrl : (state.profile.bannerUrl || ''),
-          nameFont,
-          nameColor: selectedNameColor,
-          nameShiny,
-          nameShifting,
-          age: ageVal ? Number(ageVal) : null,
-          bio,
-          lastSeen: Date.now()
-        });
+        await updateDoc(pubDoc('sylkin_users', state.user.uid), { displayName, status, bio, lastSeen: Date.now() });
+        state.profile = { ...state.profile, displayName, status, bio };
+        renderCurrentUserBar();
+        await pingPresence(state.profile);
         closeModal('user-settings-modal');
         showToast('Settings saved');
       });
 
-      document.getElementById('btn-sign-out').addEventListener('click', async () => {
-        await signOut(auth);
-        closeModal('user-settings-modal');
-      });
-
-      document.getElementById('btn-friend-action').addEventListener('click', async () => {
-        const target = state.selectedMemberForModal;
-        if (!target || !state.user || target.uid === state.user.uid) return;
-        const incoming = state.friends.find(f => f.fromUid === target.uid && f.toUid === state.user.uid && f.status === 'pending');
-        if (incoming) {
-          await updateDoc(pubDoc('sylkin_friends', incoming.id), { status: 'accepted' });
-          document.getElementById('btn-friend-action').textContent = 'Friends';
-          showToast(`You are now friends with ${target.displayName}`);
-          return;
-        }
-        await addDoc(pubCol('sylkin_friends'), {
-          fromUid: state.user.uid,
-          toUid: target.uid,
-          status: 'pending',
-          createdAt: Date.now()
-        });
-        document.getElementById('btn-friend-action').textContent = 'Pending';
-        document.getElementById('btn-friend-action').disabled = true;
-        showToast(`Friend request sent to ${target.displayName}`);
-      });
-
-      document.getElementById('btn-start-dm-from-modal').addEventListener('click', () => {
-        if (!state.selectedMemberForModal) return;
-        state.activeMode = 'dm';
-        state.activeDmPartnerId = state.selectedMemberForModal.uid;
-        closeModal('member-view-modal');
-        renderServers();
-        renderChannels();
-        subscribeToActiveRoom();
-      });
+      document.getElementById('btn-sign-out').addEventListener('click', async () => { await signOut(auth); closeModal('user-settings-modal'); });
 
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
       });
-
       document.getElementById('btn-mobile-menu').addEventListener('click', () => {
         document.getElementById('left-nav-drawer').classList.remove('-translate-x-full');
         document.getElementById('mobile-backdrop').classList.remove('hidden');
       });
       document.getElementById('btn-close-mobile-drawer').addEventListener('click', closeMobileDrawer);
-      document.getElementById('mobile-backdrop').addEventListener('click', () => {
-        closeMobileDrawer();
-        document.getElementById('members-sidebar').classList.add('hidden');
-      });
       document.getElementById('btn-toggle-members').addEventListener('click', () => {
         const panel = document.getElementById('members-sidebar');
-        if (window.innerWidth < 1024) {
-          panel.classList.toggle('hidden');
-          document.getElementById('mobile-backdrop').classList.toggle('hidden', panel.classList.contains('hidden'));
-        } else {
-          panel.classList.toggle('lg:flex');
-        }
-      });
-      document.getElementById('btn-close-members-mobile').addEventListener('click', () => {
-        document.getElementById('members-sidebar').classList.add('hidden');
-        document.getElementById('mobile-backdrop').classList.add('hidden');
+        if (window.innerWidth < 1024) panel.classList.toggle('hidden');
+        else panel.classList.toggle('lg:flex');
       });
     }
 
     setupUIEvents();
-
-    const initialPartnerRoute = parsePartnerRouteFromLocation();
-    if (initialPartnerRoute.open) {
-      openPartnersView(false, initialPartnerRoute.partner);
-    }
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
