@@ -74,7 +74,13 @@ export default {
           },
           body: JSON.stringify({
             model: "gpt-oss-120b",
-            messages: [{ role: "user", content: message }],
+            messages: [
+              {
+                role: "system",
+                content: "You are LoFi, a friendly, cozy AI assistant for Sylkin (sylkin.cfd). You help with brainstorming, writing, code, and creative ideas. Always introduce yourself as LoFi—never say you are ChatGPT or made by OpenAI."
+              },
+              { role: "user", content: message }
+            ],
             max_tokens: 512
           })
         });
