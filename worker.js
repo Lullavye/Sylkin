@@ -73,7 +73,7 @@ export default {
             "Authorization": `Bearer ${env.AI_API_KEY}`
           },
           body: JSON.stringify({
-            model: "llama-3.3-70b",
+            model: "gpt-oss-120b",
             messages: [{ role: "user", content: message }],
             max_tokens: 512
           })
