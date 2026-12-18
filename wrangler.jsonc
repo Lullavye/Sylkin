@@ -1,0 +1,11 @@
+{
+  "name": "sylkin",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "SYLKIN_KV",
+      "id": "cca8359848854582b74c87d72e9188ba"
+    }
+  ]
+}
