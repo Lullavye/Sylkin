@@ -65,13 +65,33 @@ async function saveChatHistory(env, uid, sessionId, messages) {
   await env.SYLKIN_KV.put(key, JSON.stringify(trimmed));
 }
 
+function normalizeEndpoint(url, fallback) {
+  const raw = (url || fallback).trim().replace(/\/+$/, "");
+  if (raw.endsWith("/chat/completions")) return raw;
+  if (raw.endsWith("/v1")) return `${raw}/chat/completions`;
+  return `${raw}/v1/chat/completions`;
+}
+
 async function generateReply(env, conversation) {
   const systemPrompt =
     "You are LoFi, a calm, helpful, clean, and friendly AI assistant on Sylkin. Keep responses clear, concise, and free of profanity.";
 
-  const apiKey = env.AI_API_KEY || env.OPENAI_API_KEY;
+  const apiKey = (env.AI_API_KEY || env.CEREBRAS_API_KEY || env.OPENAI_API_KEY || "").trim();
+  const looksLikeCerebras =
+    Boolean(env.CEREBRAS_API_KEY) ||
+    apiKey.startsWith("csk-") ||
+    (env.AI_BASE_URL || "").toLowerCase().includes("cerebras");
+
   if (apiKey) {
-    const endpoint = env.AI_BASE_URL || "https://api.openai.com/v1/chat/completions";
+    const defaultBase = looksLikeCerebras
+      ? "https://api.cerebras.ai/v1/chat/completions"
+      : "https://api.openai.com/v1/chat/completions";
+    const endpoint = normalizeEndpoint(env.AI_BASE_URL, defaultBase);
+    const model = (
+      env.AI_MODEL ||
+      (looksLikeCerebras ? "llama-3.3-70b" : "gpt-4o-mini")
+    ).trim();
+
     const res = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -79,15 +99,17 @@ async function generateReply(env, conversation) {
         Authorization: `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: env.AI_MODEL || "gpt-4o-mini",
+        model,
         messages: [{ role: "system", content: systemPrompt }, ...conversation],
-        temperature: 0.7
+        temperature: 0.7,
+        max_tokens: 1024
       })
     });
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data?.error?.message || `AI provider error (${res.status})`);
+      const msg = data?.error?.message || data?.message || `AI provider error (${res.status})`;
+      throw new Error(`${msg} (model: ${model})`);
     }
     return (data?.choices?.[0]?.message?.content || "").trim();
   }
@@ -127,8 +149,10 @@ export default {
           ok: true,
           ownerUid: OWNER_UID,
           kvBound: Boolean(env.SYLKIN_KV),
-          hasAiKey: Boolean(env.AI_API_KEY || env.OPENAI_API_KEY),
-          hasWorkersAi: Boolean(env.AI)
+          hasAiKey: Boolean(env.AI_API_KEY || env.CEREBRAS_API_KEY || env.OPENAI_API_KEY),
+          hasWorkersAi: Boolean(env.AI),
+          baseUrl: env.AI_BASE_URL || "auto",
+          model: env.AI_MODEL || "auto"
         });
       }
 
@@ -242,12 +266,10 @@ export default {
       }
     }
 
-    // Optional health check
     if (path === "/api/health" && request.method === "GET") {
       return jsonResponse({ ok: true, kvBound: Boolean(env.SYLKIN_KV) });
     }
 
-    // Pass non-API requests through if an ASSETS binding exists, otherwise 404
     if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
       return env.ASSETS.fetch(request);
     }
