@@ -130,7 +130,7 @@ const BLUES_TABBAS_HTML = `<!DOCTYPE html>
       </div>
     </div>
     <h1 class="title">Blues Tabbas</h1>
-    <p class="sub">Work in progress — cat loading screen active.</p>
+    <p class="sub">Sorry, we are currently in the process of making the page.</p>
   </main>
 </body>
 </html>`;
