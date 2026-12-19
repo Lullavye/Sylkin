@@ -90,6 +90,20 @@
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden select-none bg-syl-void text-syl-text">
+  <!-- FULL-SCREEN MAINTENANCE OVERLAY (BLOCKS NON-OWNERS, OWNER BYPASSES) -->
+  <div id="maintenance-overlay" class="fixed inset-0 z-[200] bg-syl-void paradise-stage hidden flex-col items-center justify-center p-6 text-center">
+    <div class="w-full max-w-md bg-syl-sidebar border border-amber-500/40 rounded-2xl p-8 shadow-2xl space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-2xl font-bold text-amber-400">
+        !
+      </div>
+      <h1 class="text-xl font-bold text-white tracking-tight">Under Maintenance</h1>
+      <p id="maintenance-overlay-text" class="text-sm text-zinc-300 leading-relaxed">
+        Site is currently under maintenance. Please check back soon.
+      </p>
+      <div class="pt-2 text-[11px] font-mono text-zinc-500">sylkin.cfd</div>
+    </div>
+  </div>
+
   <!-- Non-stacking toast container -->
   <div id="toast-container" class="fixed top-3 right-3 z-[180] flex flex-col gap-1.5 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
@@ -229,9 +243,9 @@
         <span id="announcement-banner-text"></span>
       </div>
 
-      <!-- Maintenance Banner -->
+      <!-- Maintenance Banner (Owner-only reminder when maintenance is ON) -->
       <div id="maintenance-banner" class="hidden px-4 py-2.5 bg-amber-950/90 border-b border-amber-500/50 text-amber-200 text-xs font-semibold">
-        <span id="maintenance-banner-text">Site is currently under maintenance.</span>
+        <span id="maintenance-banner-text">Maintenance Mode Active (Owner Bypass).</span>
       </div>
 
       <!-- Optional Location Request Banner (No pressure / User choice) -->
@@ -1060,12 +1074,25 @@
       }
 
       const maintEl = document.getElementById("maintenance-banner");
+      const maintOverlay = document.getElementById("maintenance-overlay");
+      const msg = maintenance?.message || "Site is currently under maintenance. Please check back soon.";
+
       if (maintenance && maintenance.enabled) {
-        maintEl.classList.remove("hidden");
-        document.getElementById("maintenance-banner-text").textContent =
-          maintenance.message || "Site is currently under maintenance.";
+        if (isOwner()) {
+          maintOverlay.classList.add("hidden");
+          maintOverlay.classList.remove("flex");
+          maintEl.classList.remove("hidden");
+          document.getElementById("maintenance-banner-text").textContent = `Maintenance Mode Active (Owner Bypass): ${msg}`;
+        } else {
+          maintEl.classList.add("hidden");
+          maintOverlay.classList.remove("hidden");
+          maintOverlay.classList.add("flex");
+          document.getElementById("maintenance-overlay-text").textContent = msg;
+        }
       } else {
         maintEl.classList.add("hidden");
+        maintOverlay.classList.add("hidden");
+        maintOverlay.classList.remove("flex");
       }
     }
 
@@ -1863,8 +1890,9 @@
         const enabled = document.getElementById("own-maint-enabled").checked;
         const message = document.getElementById("own-maint-message").value.trim();
         try {
-          await ownerApi("/api/owner/maintenance", "POST", { enabled, message });
+          const res = await ownerApi("/api/owner/maintenance", "POST", { enabled, message });
           showToast(enabled ? "Maintenance enabled" : "Maintenance disabled");
+          applySystemBanners(null, res.maintenance);
           loadOwnerOverview();
         } catch (e) { showToast(e.message, "error"); }
       });
