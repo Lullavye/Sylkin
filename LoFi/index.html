@@ -90,6 +90,80 @@
     const messages = document.getElementById('lofi-ai-messages');
     const clearBtn = document.getElementById('btn-clear-chat');
 
+    // Persistent user ID for mobile + Worker KV
+    function getUserId() {
+      let uid = localStorage.getItem('sylkin_uid');
+      if (!uid) {
+        uid = 'guest_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem('sylkin_uid', uid);
+      }
+      return uid;
+    }
+
+    const USER_ID = getUserId();
+    const HISTORY_KEY = `lofi_chat_history_${USER_ID}`;
+    let chatHistory = [];
+
+    function saveLocalHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-40)));
+      } catch {}
+    }
+
+    function appendBubble(role, text) {
+      const bubble = document.createElement('div');
+      if (role === 'user') {
+        bubble.className = 'p-4 rounded-2xl bg-[#23252f] border border-[#262832] text-white text-sm ml-10 sm:ml-20 leading-relaxed whitespace-pre-wrap break-words';
+      } else {
+        bubble.className = 'p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm mr-10 sm:mr-20 leading-relaxed whitespace-pre-wrap break-words';
+      }
+      bubble.textContent = text;
+      messages.appendChild(bubble);
+      return bubble;
+    }
+
+    function renderWelcome() {
+      messages.innerHTML = `
+        <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm leading-relaxed">
+          Hey! I'm <span class="text-[#00e58f] font-semibold">LoFi</span> Send a message to start
+        </div>`;
+    }
+
+    function scrollToBottom() {
+      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+    }
+
+    async function loadHistory() {
+      // Try loading from Worker KV first
+      try {
+        const res = await fetch('/api/ai/history', {
+          headers: { 'X-User-Id': USER_ID }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.history) && data.history.length > 0) {
+            chatHistory = data.history;
+            saveLocalHistory();
+            messages.innerHTML = '';
+            chatHistory.forEach((m) => appendBubble(m.role, m.content));
+            scrollToBottom();
+            return;
+          }
+        }
+      } catch {}
+
+      // Fallback to localStorage on mobile
+      try {
+        const local = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        if (Array.isArray(local) && local.length > 0) {
+          chatHistory = local;
+          messages.innerHTML = '';
+          chatHistory.forEach((m) => appendBubble(m.role, m.content));
+          scrollToBottom();
+        }
+      } catch {}
+    }
+
     input.addEventListener('input', () => {
       input.style.height = 'auto';
       input.style.height = Math.min(input.scrollHeight, 144) + 'px';
@@ -103,48 +177,64 @@
     });
 
     clearBtn.addEventListener('click', () => {
-      messages.innerHTML = `
-        <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] textzinc-200 text-sm leading-relaxed">
-          Hey! I'm <span class="text-[#00e58f] font-semibold">LoFi</span> Send a message to start
-        </div>`;
+      chatHistory = [];
+      saveLocalHistory();
+      renderWelcome();
     });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const prompt = input.value.trim();
       if (!prompt) return;
+
+      const previousHistory = chatHistory.slice(-20).map((m) => ({
+        role: m.role,
+        content: m.content
+      }));
+
       input.value = '';
       input.style.height = 'auto';
 
-      const userBubble = document.createElement('div');
-      userBubble.className = 'p-4 rounded-2xl bg-[#23252f] border border-[#262832] text-white text-sm ml-10 sm:ml-20 leading-relaxed whitespace-pre-wrap break-words';
-      userBubble.textContent = prompt;
-      messages.appendChild(userBubble);
+      appendBubble('user', prompt);
+      chatHistory.push({ role: 'user', content: prompt, at: Date.now() });
+      saveLocalHistory();
 
       const botBubble = document.createElement('div');
       botBubble.className = 'p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm mr-10 sm:mr-20 leading-relaxed whitespace-pre-wrap break-words';
       botBubble.innerHTML = `<span class="inline-flex items-center gap-1.5 text-zinc-400"><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span></span>`;
       messages.appendChild(botBubble);
-      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+      scrollToBottom();
 
       try {
         const res = await fetch('/api/ai', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: prompt })
+          headers: {
+            'Content-Type': 'application/json',
+            'X-User-Id': USER_ID
+          },
+          body: JSON.stringify({
+            message: prompt,
+            uid: USER_ID,
+            history: previousHistory
+          })
         });
         const isJson = (res.headers.get('content-type') || '').includes('application/json');
         const data = isJson ? await res.json() : null;
         if (!res.ok) {
           botBubble.textContent = data?.error || `LoFi error (${res.status}).`;
         } else {
-          botBubble.textContent = data?.reply || "I didn't catch that—try asking again!";
+          const reply = data?.reply || "I didn't catch that—try asking again!";
+          botBubble.textContent = reply;
+          chatHistory.push({ role: 'assistant', content: reply, at: Date.now() });
+          saveLocalHistory();
         }
       } catch (err) {
         botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
       }
-      messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
+      scrollToBottom();
     });
+
+    loadHistory();
   </script>
 </body>
 </html>
