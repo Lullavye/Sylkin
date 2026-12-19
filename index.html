@@ -87,7 +87,6 @@
     }
     .reduce-motion * { animation: none !important; transition: none !important; }
     .safe-pb { padding-bottom: max(0.35rem, env(safe-area-inset-bottom)); }
-    /* Dark ambient & telemetry polish */
     .syl-glass {
       background: linear-gradient(180deg, rgba(19, 21, 28, 0.94), rgba(11, 12, 16, 0.96));
       backdrop-filter: blur(14px);
@@ -224,6 +223,7 @@
           <h1 id="header-channel-name" class="font-bold text-white text-[15px] truncate">welcome</h1>
         </div>
         <div class="flex items-center gap-1.5">
+          <button id="btn-open-owner-panel" type="button" class="hidden px-2.5 py-1 rounded bg-syl-mint/15 hover:bg-syl-mint text-syl-mint hover:text-black border border-syl-mint/40 text-xs font-bold transition">Owner Panel</button>
           <button id="btn-owner-purge-room" type="button" class="hidden px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-bold transition">Remove All Messages</button>
           <button id="btn-toggle-soundscape" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-hover border border-syl-border text-xs font-semibold text-syl-mint transition">Nocturne: Off</button>
           <input id="message-search" type="text" placeholder="Search" class="hidden sm:block w-36 px-2.5 py-1 bg-syl-void border border-syl-border rounded-md text-xs text-zinc-200 focus:outline-none focus:border-syl-mint" />
@@ -231,6 +231,22 @@
         </div>
       </header>
 
+      <!-- Global Announcement Banner -->
+      <div id="announcement-banner" class="hidden px-4 py-2 border-b text-xs font-semibold flex items-center justify-between gap-2">
+        <span id="announcement-banner-text"></span>
+      </div>
+
+      <!-- Maintenance Banner -->
+      <div id="maintenance-banner" class="hidden px-4 py-2.5 bg-amber-950/90 border-b border-amber-500/50 text-amber-200 text-xs font-semibold">
+        <span id="maintenance-banner-text">Site is currently under maintenance.</span>
+      </div>
+
+      <!-- Mute Banner -->
+      <div id="muted-banner" class="hidden px-4 py-2 bg-amber-950/80 border-b border-amber-500/40 text-amber-200 text-xs font-semibold">
+        <span id="muted-banner-text">You are muted.</span>
+      </div>
+
+      <!-- Ban Banner -->
       <div id="banned-banner" class="hidden px-4 py-2.5 bg-rose-950/90 border-b border-rose-500/50 text-rose-200 text-xs font-semibold flex items-center justify-between gap-2">
         <span id="banned-banner-text">Your account has been banned by the owner. Messaging is disabled.</span>
       </div>
@@ -247,7 +263,7 @@
       </div>
     </main>
 
-    <!-- MEMBERS SIDEBAR (Desktop: toggle via flex/hidden; Mobile: fixed drawer) -->
+    <!-- MEMBERS SIDEBAR -->
     <aside id="members-sidebar" class="fixed inset-y-0 right-0 z-40 w-64 bg-syl-sidebar border-l border-syl-border hidden flex-col h-full shrink-0 overflow-y-auto p-3 space-y-3 md:static md:flex">
       <div class="flex items-center justify-between pb-2 border-b border-syl-border">
         <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Members — <span id="member-count">0</span></span>
@@ -257,13 +273,13 @@
     </aside>
   </div>
 
-  <!-- FOOTER (Partners modal only; BluesTabbas is NOT shown on main screen) -->
+  <!-- FOOTER -->
   <footer id="site-footer" class="h-8 px-3 sm:px-5 bg-syl-dock border-t border-syl-border flex items-center justify-between gap-3 text-[11px] text-zinc-400 shrink-0 z-30">
     <span class="font-mono text-syl-mint font-semibold">sylkin.cfd</span>
     <button id="btn-open-partners" type="button" class="text-zinc-300 hover:text-syl-mint font-medium transition">Our partners</button>
   </footer>
 
-  <!-- PARTNERS MODAL (Only place Blues Tabbas appears) -->
+  <!-- PARTNERS MODAL -->
   <div id="partners-modal" data-modal-backdrop class="fixed inset-0 z-[80] bg-black/80 hidden items-center justify-center p-4">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-syl-border flex items-center justify-between">
@@ -279,6 +295,137 @@
           <span>Blues Tabbas</span>
           <span class="text-xs font-mono text-cyan-300">↗</span>
         </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER ADMIN PANEL MODAL (OWNER_UID ONLY) -->
+  <div id="owner-panel-modal" data-modal-backdrop class="fixed inset-0 z-[90] bg-black/85 hidden items-center justify-center p-2 sm:p-4">
+    <div class="bg-syl-sidebar border border-syl-mint/40 rounded-2xl w-full max-w-5xl h-[88dvh] max-h-[760px] flex flex-col overflow-hidden shadow-2xl">
+      <div class="h-12 px-4 border-b border-syl-border flex items-center justify-between shrink-0 bg-syl-void">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-syl-mint"></span>
+          <h3 class="text-sm font-bold text-white">Owner Control Panel</h3>
+          <span class="text-[10px] font-mono text-syl-mint px-1.5 py-0.5 rounded bg-syl-mint/10 border border-syl-mint/30">OWNER ONLY</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-owner-refresh-all" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-hover text-[11px] font-semibold text-zinc-200">Refresh</button>
+          <button type="button" data-close-modal="owner-panel-modal" class="w-8 h-8 rounded-lg bg-syl-elevated text-zinc-300 hover:text-white">✕</button>
+        </div>
+      </div>
+
+      <div class="flex border-b border-syl-border bg-syl-dock px-3 gap-1 overflow-x-auto shrink-0">
+        <button type="button" data-owner-tab="overview" class="owner-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-syl-mint text-white whitespace-nowrap">Overview &amp; System</button>
+        <button type="button" data-owner-tab="users" class="owner-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-transparent text-zinc-400 hover:text-white whitespace-nowrap">Users &amp; Presence</button>
+        <button type="button" data-owner-tab="bans" class="owner-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-transparent text-zinc-400 hover:text-white whitespace-nowrap">UID &amp; IP Bans</button>
+        <button type="button" data-owner-tab="audit" class="owner-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-transparent text-zinc-400 hover:text-white whitespace-nowrap">Audit Log</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- TAB: OVERVIEW & SYSTEM -->
+        <div id="owner-tab-overview" class="owner-panel-tab space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div class="p-3 rounded-xl bg-syl-void border border-syl-border">
+              <div class="text-[10px] uppercase font-bold text-zinc-500">Total Users</div>
+              <div id="own-stat-users" class="text-xl font-bold text-white mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-syl-void border border-syl-border">
+              <div class="text-[10px] uppercase font-bold text-zinc-500">Online (2m)</div>
+              <div id="own-stat-online" class="text-xl font-bold text-syl-mint mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-syl-void border border-syl-border">
+              <div class="text-[10px] uppercase font-bold text-zinc-500">UID Bans</div>
+              <div id="own-stat-bans" class="text-xl font-bold text-rose-400 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-syl-void border border-syl-border">
+              <div class="text-[10px] uppercase font-bold text-zinc-500">IP Bans</div>
+              <div id="own-stat-ipbans" class="text-xl font-bold text-rose-400 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-syl-void border border-syl-border">
+              <div class="text-[10px] uppercase font-bold text-zinc-500">Active Mutes</div>
+              <div id="own-stat-mutes" class="text-xl font-bold text-amber-400 mt-0.5">—</div>
+            </div>
+          </div>
+
+          <!-- Global Announcement -->
+          <div class="p-4 rounded-xl bg-syl-void border border-syl-border space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Global Announcement Banner</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="own-ann-message" type="text" placeholder="Announcement message (leave blank to clear)..." class="flex-1 px-3 py-2 bg-syl-sidebar border border-syl-border rounded-lg text-xs text-white" />
+              <select id="own-ann-type" class="px-3 py-2 bg-syl-sidebar border border-syl-border rounded-lg text-xs text-white">
+                <option value="info">Info</option>
+                <option value="warning">Warning</option>
+                <option value="alert">Alert</option>
+              </select>
+              <button id="btn-own-set-ann" type="button" class="px-4 py-2 rounded-lg bg-syl-mint text-black font-bold text-xs">Publish</button>
+              <button id="btn-own-clear-ann" type="button" class="px-3 py-2 rounded-lg bg-syl-elevated hover:bg-syl-hover text-zinc-200 font-bold text-xs">Clear</button>
+            </div>
+          </div>
+
+          <!-- Maintenance Mode -->
+          <div class="p-4 rounded-xl bg-syl-void border border-syl-border space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Maintenance Mode <span class="text-zinc-500 font-normal normal-case">(owner bypasses)</span></div>
+              <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+                <input id="own-maint-enabled" type="checkbox" class="accent-amber-400 w-4 h-4" />
+                <span>Enabled</span>
+              </label>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="own-maint-message" type="text" placeholder="Site is currently under maintenance." class="flex-1 px-3 py-2 bg-syl-sidebar border border-syl-border rounded-lg text-xs text-white" />
+              <button id="btn-own-save-maint" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs">Save Maintenance</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: USERS & PRESENCE -->
+        <div id="owner-tab-users" class="owner-panel-tab hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs text-zinc-400">All users logged in Worker KV presence. Click <strong>Dossier</strong> to view IP logs, notes, role, or AI chat.</div>
+            <button id="btn-own-load-users" type="button" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-syl-mint">Reload Users</button>
+          </div>
+          <div id="own-users-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB: BANS & IP BANS -->
+        <div id="owner-tab-bans" class="owner-panel-tab hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-syl-void border border-syl-border space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-300">Manual IP Ban</div>
+              <div class="flex flex-col gap-2">
+                <input id="own-manual-ip" type="text" placeholder="e.g. 203.0.113.42" class="px-3 py-1.5 bg-syl-sidebar border border-syl-border rounded-lg text-xs font-mono text-white" />
+                <input id="own-manual-ip-reason" type="text" placeholder="Reason (optional)" class="px-3 py-1.5 bg-syl-sidebar border border-syl-border rounded-lg text-xs text-white" />
+                <button id="btn-own-ban-ip-submit" type="button" class="py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs">Ban IP</button>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-syl-void border border-syl-border space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-300">Manual UID Ban</div>
+              <div class="flex flex-col gap-2">
+                <input id="own-manual-uid" type="text" placeholder="User UID" class="px-3 py-1.5 bg-syl-sidebar border border-syl-border rounded-lg text-xs font-mono text-white" />
+                <input id="own-manual-uid-reason" type="text" placeholder="Reason (optional)" class="px-3 py-1.5 bg-syl-sidebar border border-syl-border rounded-lg text-xs text-white" />
+                <button id="btn-own-ban-uid-submit" type="button" class="py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs">Ban UID</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Active UID Bans</div>
+            <div id="own-uid-bans-list" class="space-y-1.5"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Active IP Bans</div>
+            <div id="own-ip-bans-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB: AUDIT LOG -->
+        <div id="owner-tab-audit" class="owner-panel-tab hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs text-zinc-400">Recent owner actions (last 100 entries).</div>
+            <button id="btn-own-load-audit" type="button" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-syl-mint">Reload Audit</button>
+          </div>
+          <div id="own-audit-list" class="space-y-1.5"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -397,9 +544,9 @@
     </div>
   </div>
 
-  <!-- MEMBER PROFILE MODAL -->
-  <div id="member-view-modal" data-modal-backdrop class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+  <!-- MEMBER PROFILE MODAL (WITH FULL OWNER-ONLY DOSSIER CONTROLS) -->
+  <div id="member-view-modal" data-modal-backdrop class="fixed inset-0 z-[95] bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl my-auto">
       <div class="h-20 bg-gradient-to-r from-emerald-950 via-zinc-900 to-cyan-950 border-b border-syl-border relative">
         <button type="button" data-close-modal="member-view-modal" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/75 hover:bg-black text-white font-bold text-xs">✕</button>
       </div>
@@ -410,16 +557,63 @@
         </div>
 
         <div class="bg-syl-void border border-syl-border rounded-xl p-3.5 space-y-2">
-          <h4 id="view-member-name" class="text-lg font-bold text-white">Member</h4>
+          <div class="flex items-center justify-between gap-2">
+            <h4 id="view-member-name" class="text-lg font-bold text-white truncate">Member</h4>
+            <span id="view-member-role-badge" class="hidden px-2 py-0.5 rounded bg-syl-elevated border border-syl-border text-[10px] font-mono uppercase text-syl-mint"></span>
+          </div>
           <p id="view-member-handle" class="text-xs font-mono text-zinc-400">@member</p>
           <p id="view-member-bio" class="text-sm text-zinc-200 pt-1 border-t border-syl-border">No bio set.</p>
 
-          <div id="owner-member-controls" class="hidden border-t border-syl-border pt-2.5 space-y-2">
+          <!-- OWNER-ONLY FULL ACTION SUITE -->
+          <div id="owner-member-controls" class="hidden border-t border-syl-border pt-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-syl-mint">Owner Actions</span>
+              <button id="btn-modal-load-dossier" type="button" class="px-2 py-0.5 rounded bg-syl-elevated border border-syl-border text-[10px] font-mono text-zinc-200 hover:text-syl-mint">Load Dossier</button>
+            </div>
+
             <div class="flex items-center gap-1.5 flex-wrap">
               <button id="btn-modal-show-ip" type="button" class="px-2.5 py-1 rounded bg-syl-elevated border border-syl-border text-[11px] font-mono text-syl-mint">Show IP</button>
+              <button id="btn-modal-ban-ip" type="button" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold">Ban IP</button>
               <button id="btn-modal-ban-user" type="button" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold">Ban</button>
+              <button id="btn-modal-kick-user" type="button" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-black text-[11px] font-bold">Kick</button>
+              <button id="btn-modal-unmute-user" type="button" class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-black text-[11px] font-bold">Unmute</button>
             </div>
+
             <div id="modal-ip-output" class="hidden text-[11px] font-mono text-zinc-300 bg-syl-sidebar border border-syl-border rounded px-2.5 py-1.5 break-all"></div>
+
+            <!-- Mute with optional duration -->
+            <div class="flex items-center gap-1.5">
+              <input id="modal-mute-mins" type="number" min="1" placeholder="Mins (blank=perm)" class="w-32 px-2 py-1 bg-syl-sidebar border border-syl-border rounded text-[11px] text-white" />
+              <input id="modal-mute-reason" type="text" placeholder="Mute reason" class="flex-1 px-2 py-1 bg-syl-sidebar border border-syl-border rounded text-[11px] text-white" />
+              <button id="btn-modal-mute-user" type="button" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-black text-[11px] font-bold">Mute</button>
+            </div>
+
+            <!-- Set Role -->
+            <div class="flex items-center gap-1.5">
+              <select id="modal-role-select" class="flex-1 px-2 py-1 bg-syl-sidebar border border-syl-border rounded text-[11px] text-white">
+                <option value="member">member</option>
+                <option value="vip">vip</option>
+                <option value="mod">mod</option>
+                <option value="admin">admin</option>
+              </select>
+              <button id="btn-modal-set-role" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-mint hover:text-black border border-syl-border text-[11px] font-bold text-syl-mint">Set Role</button>
+            </div>
+
+            <!-- Private Owner Note -->
+            <div class="space-y-1">
+              <textarea id="modal-owner-note" rows="2" placeholder="Private owner note on this user..." class="w-full px-2 py-1.5 bg-syl-sidebar border border-syl-border rounded text-[11px] text-white resize-none"></textarea>
+              <div class="flex justify-end">
+                <button id="btn-modal-save-note" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-hover border border-syl-border text-[11px] font-bold text-zinc-200">Save Note</button>
+              </div>
+            </div>
+
+            <!-- AI Chat Inspection & Wipe -->
+            <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-syl-border">
+              <button id="btn-modal-view-chat" type="button" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-black text-[11px] font-bold">View AI Chat</button>
+              <button id="btn-modal-clear-chat" type="button" class="px-2.5 py-1 rounded bg-zinc-700 hover:bg-zinc-600 text-zinc-200 text-[11px] font-bold">Clear AI Chat</button>
+              <button id="btn-modal-wipe-user" type="button" class="px-2.5 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-bold ml-auto">Wipe Data</button>
+            </div>
+            <pre id="modal-chat-output" class="hidden max-h-36 overflow-y-auto text-[10px] font-mono text-zinc-300 bg-syl-sidebar border border-syl-border rounded p-2 whitespace-pre-wrap break-all"></pre>
           </div>
         </div>
 
@@ -503,6 +697,7 @@
       dmPartners: new Set(),
       bannedUids: new Set(),
       currentBanRecord: null,
+      currentMuteRecord: null,
       ownerIpCache: {},
       activeMode: "server",
       activeServerId: "sylkin-hub",
@@ -523,6 +718,23 @@
     const pubCol = (name) => collection(db, "artifacts", appId, "public", "data", name);
     const pubDoc = (name, id) => doc(db, "artifacts", appId, "public", "data", name, id);
     const isOwner = () => Boolean(state.user && state.user.uid === OWNER_UID);
+
+    // Helper for owner-only Worker API calls
+    async function ownerApi(path, method = "GET", body = null) {
+      if (!isOwner()) return null;
+      const opts = {
+        method,
+        headers: { "X-User-Id": OWNER_UID }
+      };
+      if (body !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(`${WORKER_URL}${path}`, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
 
     // Web Audio DM notification chime + Dark Cathedral background soundscape
     let audioCtx = null;
@@ -555,7 +767,6 @@
       } catch (e) {}
     }
 
-    // Silent sub-audible keepalive prevents browsers from suspending Web Audio in background tabs
     function ensureBackgroundKeepalive() {
       const bgEnabled = document.getElementById("set-bg-audio")?.checked ?? true;
       if (!audioCtx || !bgEnabled) {
@@ -602,7 +813,6 @@
       wetGain.connect(soundscapeMaster);
       soundscapeMaster.connect(audioCtx.destination);
 
-      // Continuous sub-drone in D minor / Phrygian dark register
       [36.71, 55.0, 73.42].forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const lfo = audioCtx.createOscillator();
@@ -622,7 +832,6 @@
         lfo.start();
       });
 
-      // Filtered dark pink/brown noise bed for distant rain & cavern air
       const noiseLen = audioCtx.sampleRate * 3;
       const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
       const out = noiseBuf.getChannelData(0);
@@ -651,7 +860,6 @@
     function triggerDarkChordVoice() {
       if (!audioCtx || !soundscapeBus || !state.soundscapeEnabled) return;
       const now = audioCtx.currentTime;
-      // Dark Dorian/Phrygian voicings (D, F, Ab, A, C, E)
       const chords = [
         [146.83, 220.0, 261.63, 329.63],
         [130.81, 196.0, 233.08, 311.13],
@@ -709,7 +917,6 @@
       try {
         unlockAudio();
         const now = audioCtx.currentTime;
-        // Darker, haunting harmonic bell chime (D5 -> A5 -> E6)
         [587.33, 880.0, 1318.51].forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -737,6 +944,11 @@
       return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
+    function formatDateTime(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
     function showToast(text, type = "info") {
       const container = document.getElementById("toast-container");
       const el = document.createElement("div");
@@ -744,7 +956,7 @@
       el.className = `px-3 py-2 rounded-lg bg-syl-void border-l-4 ${cls} shadow-2xl text-xs font-semibold`;
       el.textContent = text;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 2600);
+      setTimeout(() => el.remove(), 2800);
     }
 
     function openModal(id) {
@@ -794,13 +1006,17 @@
     }
 
     function applyOwnerToolbar() {
-      document.getElementById("btn-owner-purge-room").classList.toggle("hidden", !isOwner());
+      const show = isOwner();
+      document.getElementById("btn-open-owner-panel").classList.toggle("hidden", !show);
+      document.getElementById("btn-owner-purge-room").classList.toggle("hidden", !show);
     }
 
     function applyBanUI() {
       const banner = document.getElementById("banned-banner");
+      const muteBanner = document.getElementById("muted-banner");
       const input = document.getElementById("message-input");
       const sendBtn = document.getElementById("btn-send-message");
+
       if (state.currentBanRecord) {
         banner.classList.remove("hidden");
         document.getElementById("banned-banner-text").textContent =
@@ -808,10 +1024,46 @@
         input.disabled = true;
         sendBtn.disabled = true;
         input.placeholder = "Banned — you cannot send messages.";
+        muteBanner.classList.add("hidden");
+      } else if (state.currentMuteRecord) {
+        banner.classList.add("hidden");
+        muteBanner.classList.remove("hidden");
+        const exp = state.currentMuteRecord.expiresAt
+          ? ` until ${formatDateTime(state.currentMuteRecord.expiresAt)}`
+          : " permanently";
+        document.getElementById("muted-banner-text").textContent =
+          `You are muted${exp}${state.currentMuteRecord.reason ? `: ${state.currentMuteRecord.reason}` : ""}.`;
+        input.disabled = true;
+        sendBtn.disabled = true;
+        input.placeholder = "Muted — messaging disabled.";
       } else {
         banner.classList.add("hidden");
+        muteBanner.classList.add("hidden");
         input.disabled = false;
         sendBtn.disabled = false;
+      }
+    }
+
+    function applySystemBanners(announcement, maintenance) {
+      const annEl = document.getElementById("announcement-banner");
+      if (announcement && announcement.message) {
+        annEl.classList.remove("hidden");
+        annEl.className = "px-4 py-2 border-b text-xs font-semibold flex items-center justify-between gap-2 ";
+        if (announcement.type === "alert") annEl.className += "bg-rose-950/80 border-rose-500/40 text-rose-200";
+        else if (announcement.type === "warning") annEl.className += "bg-amber-950/80 border-amber-500/40 text-amber-200";
+        else annEl.className += "bg-cyan-950/80 border-cyan-500/40 text-cyan-200";
+        document.getElementById("announcement-banner-text").textContent = announcement.message;
+      } else {
+        annEl.classList.add("hidden");
+      }
+
+      const maintEl = document.getElementById("maintenance-banner");
+      if (maintenance && maintenance.enabled) {
+        maintEl.classList.remove("hidden");
+        document.getElementById("maintenance-banner-text").textContent =
+          maintenance.message || "Site is currently under maintenance.";
+      } else {
+        maintEl.classList.add("hidden");
       }
     }
 
@@ -832,20 +1084,28 @@
           })
         });
         const data = await res.json().catch(() => ({}));
+        if (data.kicked && !isOwner()) {
+          showToast("You were disconnected by the owner.", "error");
+          if (state.presenceTimer) clearInterval(state.presenceTimer);
+          await signOut(auth);
+          return;
+        }
         if (data.banned) {
           state.currentBanRecord = { reason: data.banReason || "Banned by owner" };
-          applyBanUI();
         }
+        state.currentMuteRecord = data.muted
+          ? { reason: data.muteReason || "Muted by owner", expiresAt: data.muteExpiresAt || null }
+          : null;
+        applyBanUI();
+        applySystemBanners(data.announcement, data.maintenance);
       } catch (e) {}
     }
 
     async function fetchOwnerBans() {
       if (!isOwner()) return;
       try {
-        const res = await fetch(`${WORKER_URL}/api/owner/bans`, { headers: { "X-User-Id": OWNER_UID } });
-        if (!res.ok) return;
-        const data = await res.json();
-        (data.bans || []).forEach(b => state.bannedUids.add(b.uid));
+        const data = await ownerApi("/api/owner/bans");
+        (data?.bans || []).forEach(b => state.bannedUids.add(b.uid));
         renderMembers();
       } catch (e) {}
     }
@@ -853,12 +1113,8 @@
     async function fetchOwnerIp(targetUid) {
       if (!isOwner() || !targetUid) return null;
       try {
-        const res = await fetch(`${WORKER_URL}/api/owner/ip?targetUid=${encodeURIComponent(targetUid)}`, {
-          headers: { "X-User-Id": OWNER_UID }
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (data.currentIp) state.ownerIpCache[targetUid] = data.currentIp;
+        const data = await ownerApi(`/api/owner/ip?targetUid=${encodeURIComponent(targetUid)}`);
+        if (data?.currentIp) state.ownerIpCache[targetUid] = data.currentIp;
         return data;
       } catch (e) {
         return null;
@@ -873,11 +1129,7 @@
         } else {
           await deleteDoc(pubDoc("sylkin_bans", targetUid));
         }
-        await fetch(`${WORKER_URL}${shouldBan ? "/api/owner/ban" : "/api/owner/unban"}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-User-Id": OWNER_UID },
-          body: JSON.stringify({ targetUid, reason })
-        });
+        await ownerApi(shouldBan ? "/api/owner/ban" : "/api/owner/unban", "POST", { targetUid, reason });
         if (shouldBan) state.bannedUids.add(targetUid);
         else state.bannedUids.delete(targetUid);
         showToast(shouldBan ? "User banned & notified" : "User unbanned");
@@ -898,6 +1150,188 @@
         showToast(`Removed ${targets.length} message(s)`);
       } catch (e) {
         showToast("Failed to remove messages", "error");
+      }
+    }
+
+    // ─── OWNER PANEL LOADERS ─────────────────────────────────────────────────
+    async function loadOwnerOverview() {
+      if (!isOwner()) return;
+      try {
+        const data = await ownerApi("/api/owner/overview");
+        document.getElementById("own-stat-users").textContent = data.totalUsers ?? 0;
+        document.getElementById("own-stat-online").textContent = data.onlineCount ?? 0;
+        document.getElementById("own-stat-bans").textContent = data.banCount ?? 0;
+        document.getElementById("own-stat-ipbans").textContent = data.ipBanCount ?? 0;
+        document.getElementById("own-stat-mutes").textContent = data.muteCount ?? 0;
+        document.getElementById("own-maint-enabled").checked = Boolean(data.maintenance?.enabled);
+        document.getElementById("own-maint-message").value = data.maintenance?.message || "";
+        document.getElementById("own-ann-message").value = data.announcement?.message || "";
+        document.getElementById("own-ann-type").value = data.announcement?.type || "info";
+      } catch (e) {
+        showToast(e.message, "error");
+      }
+    }
+
+    async function loadOwnerUsers() {
+      if (!isOwner()) return;
+      try {
+        const data = await ownerApi("/api/owner/users");
+        const users = data.users || [];
+        const el = document.getElementById("own-users-list");
+        el.innerHTML = users.length ? users.map(u => {
+          const online = Date.now() - (u.lastSeen || 0) < 2 * 60 * 1000;
+          return `
+            <div class="p-2.5 rounded-xl bg-syl-void border border-syl-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${online ? "bg-syl-mint" : "bg-zinc-600"}"></span>
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(u.displayName || "Member")}</span>
+                  <span class="text-[10px] font-mono text-zinc-500">${escapeHtml(u.country || "unknown")}</span>
+                </div>
+                <div class="text-[10px] font-mono text-zinc-400 truncate mt-0.5">UID: ${escapeHtml(u.uid)} • IP: ${escapeHtml(u.ip || "—")} • Seen: ${formatDateTime(u.lastSeen)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <button data-own-dossier="${escapeHtml(u.uid)}" type="button" class="px-2 py-1 rounded bg-syl-elevated hover:bg-syl-mint hover:text-black text-[11px] font-bold text-syl-mint">Dossier</button>
+                ${u.ip ? `<button data-own-quick-banip="${escapeHtml(u.ip)}" type="button" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold">Ban IP</button>` : ""}
+                ${u.uid !== OWNER_UID ? `<button data-own-quick-kick="${escapeHtml(u.uid)}" type="button" class="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-black text-[11px] font-bold">Kick</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("") : `<div class="text-xs text-zinc-500 py-4 text-center">No presence records yet.</div>`;
+
+        el.querySelectorAll("[data-own-dossier]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const uid = btn.dataset.ownDossier;
+            const found = state.users.find(x => x.uid === uid) || users.find(x => x.uid === uid) || { uid, displayName: uid.slice(0, 8) };
+            openMemberProfileCard(found, true);
+          });
+        });
+        el.querySelectorAll("[data-own-quick-banip]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            try {
+              await ownerApi("/api/owner/ban-ip", "POST", { ip: btn.dataset.ownQuickBanip, reason: "Banned from Owner Panel" });
+              showToast(`IP banned: ${btn.dataset.ownQuickBanip}`);
+              loadOwnerOverview();
+              loadOwnerBans();
+            } catch (e) { showToast(e.message, "error"); }
+          });
+        });
+        el.querySelectorAll("[data-own-quick-kick]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            try {
+              await ownerApi("/api/owner/kick", "POST", { targetUid: btn.dataset.ownQuickKick, reason: "Kicked by owner" });
+              showToast("Kick queued for next heartbeat");
+            } catch (e) { showToast(e.message, "error"); }
+          });
+        });
+      } catch (e) {
+        showToast(e.message, "error");
+      }
+    }
+
+    async function loadOwnerBans() {
+      if (!isOwner()) return;
+      try {
+        const [uidRes, ipRes] = await Promise.all([
+          ownerApi("/api/owner/bans"),
+          ownerApi("/api/owner/ip-bans")
+        ]);
+        const uidBans = uidRes.bans || [];
+        const ipBans = ipRes.ipBans || [];
+
+        const uidEl = document.getElementById("own-uid-bans-list");
+        uidEl.innerHTML = uidBans.length ? uidBans.map(b => `
+          <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-mono text-white truncate">${escapeHtml(b.uid)}</div>
+              <div class="text-[10px] text-zinc-400">${escapeHtml(b.reason || "")} • ${formatDateTime(b.createdAt)}</div>
+            </div>
+            <button data-own-unban-uid="${escapeHtml(b.uid)}" type="button" class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-black font-bold text-[11px]">Unban</button>
+          </div>
+        `).join("") : `<div class="text-xs text-zinc-500">No UID bans.</div>`;
+
+        uidEl.querySelectorAll("[data-own-unban-uid]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            await setUserBan(btn.dataset.ownUnbanUid, false);
+            loadOwnerBans();
+            loadOwnerOverview();
+          });
+        });
+
+        const ipEl = document.getElementById("own-ip-bans-list");
+        ipEl.innerHTML = ipBans.length ? ipBans.map(b => `
+          <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-mono text-white truncate">${escapeHtml(b.ip)}</div>
+              <div class="text-[10px] text-zinc-400">${escapeHtml(b.reason || "")} • ${formatDateTime(b.createdAt)}</div>
+            </div>
+            <button data-own-unban-ip="${escapeHtml(b.ip)}" type="button" class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-black font-bold text-[11px]">Unban IP</button>
+          </div>
+        `).join("") : `<div class="text-xs text-zinc-500">No IP bans.</div>`;
+
+        ipEl.querySelectorAll("[data-own-unban-ip]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            try {
+              await ownerApi("/api/owner/unban-ip", "POST", { ip: btn.dataset.ownUnbanIp });
+              showToast(`IP unbanned: ${btn.dataset.ownUnbanIp}`);
+              loadOwnerBans();
+              loadOwnerOverview();
+            } catch (e) { showToast(e.message, "error"); }
+          });
+        });
+      } catch (e) {
+        showToast(e.message, "error");
+      }
+    }
+
+    async function loadOwnerAudit() {
+      if (!isOwner()) return;
+      try {
+        const data = await ownerApi("/api/owner/audit");
+        const logs = data.logs || [];
+        document.getElementById("own-audit-list").innerHTML = logs.length ? logs.map(l => `
+          <div class="p-2.5 rounded-lg bg-syl-void border border-syl-border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div class="min-w-0">
+              <span class="font-mono font-bold text-syl-mint">${escapeHtml(l.action)}</span>
+              ${l.target ? `<span class="font-mono text-zinc-300 ml-1.5">${escapeHtml(l.target)}</span>` : ""}
+              ${l.details && Object.keys(l.details).length ? `<span class="text-[10px] text-zinc-500 ml-1.5">${escapeHtml(JSON.stringify(l.details))}</span>` : ""}
+            </div>
+            <span class="text-[10px] font-mono text-zinc-500 shrink-0">${formatDateTime(l.at)}</span>
+          </div>
+        `).join("") : `<div class="text-xs text-zinc-500">No audit entries yet.</div>`;
+      } catch (e) {
+        showToast(e.message, "error");
+      }
+    }
+
+    async function loadMemberDossier(targetUid) {
+      if (!isOwner() || !targetUid) return;
+      try {
+        const d = await ownerApi(`/api/owner/user?targetUid=${encodeURIComponent(targetUid)}`);
+        const ipBox = document.getElementById("modal-ip-output");
+        const currentIp = d.ip?.currentIp || d.presence?.ip || null;
+        if (currentIp) state.ownerIpCache[targetUid] = currentIp;
+        const country = d.ip?.logs?.[0]?.country || d.presence?.country || "unknown";
+        ipBox.textContent = currentIp
+          ? `IP: ${currentIp} (${country}) • Logs: ${d.ip?.logs?.length || 0}`
+          : "No IP logged yet.";
+        ipBox.classList.remove("hidden");
+
+        const role = d.role?.role || "member";
+        document.getElementById("modal-role-select").value = role;
+        const roleBadge = document.getElementById("view-member-role-badge");
+        roleBadge.textContent = role;
+        roleBadge.classList.remove("hidden");
+
+        document.getElementById("modal-owner-note").value = d.note?.text || "";
+        if (d.chat) {
+          const chatBox = document.getElementById("modal-chat-output");
+          chatBox.textContent = JSON.stringify(d.chat, null, 2);
+          chatBox.classList.remove("hidden");
+        }
+        renderMembers();
+      } catch (e) {
+        showToast(e.message, "error");
       }
     }
 
@@ -977,7 +1411,7 @@
         const partner = state.users.find(u => u.uid === state.activeDmPartnerId);
         iconEl.textContent = "@";
         titleEl.textContent = partner?.displayName || "Direct Message";
-        if (!state.currentBanRecord) inputEl.placeholder = `Message @${partner?.displayName || "user"}`;
+        if (!state.currentBanRecord && !state.currentMuteRecord) inputEl.placeholder = `Message @${partner?.displayName || "user"}`;
         renderDmUsers();
         return;
       }
@@ -993,7 +1427,7 @@
       const activeCh = textCh.find(c => c.id === state.activeChannelId);
       iconEl.textContent = "#";
       titleEl.textContent = activeCh?.name || "welcome";
-      if (!state.currentBanRecord) inputEl.placeholder = `Message #${activeCh?.name || "welcome"}`;
+      if (!state.currentBanRecord && !state.currentMuteRecord) inputEl.placeholder = `Message #${activeCh?.name || "welcome"}`;
 
       document.getElementById("channel-list").innerHTML = textCh.map(c => `
         <button data-channel-id="${c.id}" class="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm ${c.id === state.activeChannelId ? "bg-syl-elevated text-white" : "text-zinc-400 hover:text-white"}">
@@ -1062,7 +1496,7 @@
       });
     }
 
-    function openMemberProfileCard(member) {
+    function openMemberProfileCard(member, autoLoadDossier = false) {
       state.selectedMemberForModal = member;
       const av = document.getElementById("view-member-avatar");
       av.style.backgroundColor = member.avatarColor || "#00e58f";
@@ -1070,6 +1504,7 @@
       document.getElementById("view-member-name").textContent = member.displayName || "Member";
       document.getElementById("view-member-handle").textContent = member.handle || `@${member.uid.slice(0, 8)}`;
       document.getElementById("view-member-bio").textContent = member.bio || "No bio set.";
+      document.getElementById("view-member-role-badge").classList.add("hidden");
 
       const friendBtn = document.getElementById("btn-friend-action");
       if (state.user && member.uid === state.user.uid) {
@@ -1088,9 +1523,15 @@
 
       const ownerBox = document.getElementById("owner-member-controls");
       document.getElementById("modal-ip-output").classList.add("hidden");
+      document.getElementById("modal-chat-output").classList.add("hidden");
+      document.getElementById("modal-owner-note").value = "";
+      document.getElementById("modal-mute-mins").value = "";
+      document.getElementById("modal-mute-reason").value = "";
+
       if (isOwner() && member.uid !== OWNER_UID) {
         ownerBox.classList.remove("hidden");
         document.getElementById("btn-modal-ban-user").textContent = state.bannedUids.has(member.uid) ? "Unban" : "Ban";
+        if (autoLoadDossier) loadMemberDossier(member.uid);
       } else {
         ownerBox.classList.add("hidden");
       }
@@ -1275,8 +1716,94 @@
         setMembersSidebarVisible(false);
       });
 
-      // Owner remove all messages in active room
+      // Owner toolbar
       document.getElementById("btn-owner-purge-room").addEventListener("click", ownerRemoveAllMessagesInRoom);
+      document.getElementById("btn-open-owner-panel").addEventListener("click", () => {
+        if (!isOwner()) return;
+        openModal("owner-panel-modal");
+        loadOwnerOverview();
+        loadOwnerUsers();
+        loadOwnerBans();
+        loadOwnerAudit();
+      });
+      document.getElementById("btn-owner-refresh-all").addEventListener("click", () => {
+        loadOwnerOverview();
+        loadOwnerUsers();
+        loadOwnerBans();
+        loadOwnerAudit();
+        showToast("Owner Panel refreshed");
+      });
+
+      // Owner panel tabs
+      document.querySelectorAll(".owner-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.ownerTab;
+          document.querySelectorAll(".owner-tab-btn").forEach(b => {
+            b.classList.remove("border-syl-mint", "text-white");
+            b.classList.add("border-transparent", "text-zinc-400");
+          });
+          btn.classList.add("border-syl-mint", "text-white");
+          btn.classList.remove("border-transparent", "text-zinc-400");
+          document.querySelectorAll(".owner-panel-tab").forEach(p => p.classList.add("hidden"));
+          document.getElementById(`owner-tab-${tab}`)?.classList.remove("hidden");
+        });
+      });
+
+      // Owner Overview actions
+      document.getElementById("btn-own-set-ann").addEventListener("click", async () => {
+        const message = document.getElementById("own-ann-message").value.trim();
+        const type = document.getElementById("own-ann-type").value;
+        try {
+          const res = await ownerApi("/api/owner/announcement", "POST", { message, type });
+          showToast(message ? "Announcement published" : "Announcement cleared");
+          applySystemBanners(res.announcement, null);
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-own-clear-ann").addEventListener("click", async () => {
+        try {
+          await ownerApi("/api/owner/announcement", "POST", { message: "" });
+          document.getElementById("own-ann-message").value = "";
+          applySystemBanners(null, null);
+          showToast("Announcement cleared");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-own-save-maint").addEventListener("click", async () => {
+        const enabled = document.getElementById("own-maint-enabled").checked;
+        const message = document.getElementById("own-maint-message").value.trim();
+        try {
+          await ownerApi("/api/owner/maintenance", "POST", { enabled, message });
+          showToast(enabled ? "Maintenance enabled" : "Maintenance disabled");
+          loadOwnerOverview();
+        } catch (e) { showToast(e.message, "error"); }
+      });
+
+      document.getElementById("btn-own-load-users").addEventListener("click", loadOwnerUsers);
+      document.getElementById("btn-own-load-audit").addEventListener("click", loadOwnerAudit);
+
+      // Manual IP / UID ban forms
+      document.getElementById("btn-own-ban-ip-submit").addEventListener("click", async () => {
+        const ip = document.getElementById("own-manual-ip").value.trim();
+        const reason = document.getElementById("own-manual-ip-reason").value.trim();
+        if (!ip) return showToast("Enter an IP address", "error");
+        try {
+          await ownerApi("/api/owner/ban-ip", "POST", { ip, reason });
+          document.getElementById("own-manual-ip").value = "";
+          document.getElementById("own-manual-ip-reason").value = "";
+          showToast(`IP banned: ${ip}`);
+          loadOwnerBans();
+          loadOwnerOverview();
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-own-ban-uid-submit").addEventListener("click", async () => {
+        const uid = document.getElementById("own-manual-uid").value.trim();
+        const reason = document.getElementById("own-manual-uid-reason").value.trim() || "Banned by owner";
+        if (!uid) return showToast("Enter a UID", "error");
+        await setUserBan(uid, true, reason);
+        document.getElementById("own-manual-uid").value = "";
+        document.getElementById("own-manual-uid-reason").value = "";
+        loadOwnerBans();
+        loadOwnerOverview();
+      });
 
       // Partners modal
       document.getElementById("btn-open-partners").addEventListener("click", () => openModal("partners-modal"));
@@ -1447,6 +1974,10 @@
         }
       });
 
+      // Owner-only member modal action handlers
+      document.getElementById("btn-modal-load-dossier").addEventListener("click", () => {
+        if (state.selectedMemberForModal) loadMemberDossier(state.selectedMemberForModal.uid);
+      });
       document.getElementById("btn-modal-show-ip").addEventListener("click", async () => {
         const target = state.selectedMemberForModal;
         if (!target) return;
@@ -1456,11 +1987,106 @@
         box.classList.remove("hidden");
         renderMembers();
       });
-
+      document.getElementById("btn-modal-ban-ip").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        let ip = state.ownerIpCache[target.uid];
+        if (!ip) {
+          const data = await fetchOwnerIp(target.uid);
+          ip = data?.currentIp;
+        }
+        if (!ip) return showToast("No IP logged for this user", "error");
+        try {
+          await ownerApi("/api/owner/ban-ip", "POST", { ip, reason: `IP banned via ${target.displayName || target.uid}` });
+          showToast(`IP banned: ${ip}`);
+        } catch (e) { showToast(e.message, "error"); }
+      });
       document.getElementById("btn-modal-ban-user").addEventListener("click", async () => {
         const target = state.selectedMemberForModal;
         if (!target) return;
         await setUserBan(target.uid, !state.bannedUids.has(target.uid));
+      });
+      document.getElementById("btn-modal-kick-user").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        try {
+          await ownerApi("/api/owner/kick", "POST", { targetUid: target.uid, reason: "Kicked by owner" });
+          showToast("Kick queued for next heartbeat");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-mute-user").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        const mins = document.getElementById("modal-mute-mins").value.trim();
+        const reason = document.getElementById("modal-mute-reason").value.trim() || "Muted by owner";
+        try {
+          await ownerApi("/api/owner/mute", "POST", {
+            targetUid: target.uid,
+            reason,
+            durationMinutes: mins ? Number(mins) : undefined
+          });
+          showToast(mins ? `Muted for ${mins} min(s)` : "Permanently muted");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-unmute-user").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        try {
+          await ownerApi("/api/owner/unmute", "POST", { targetUid: target.uid });
+          showToast("User unmuted");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-set-role").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        const role = document.getElementById("modal-role-select").value;
+        try {
+          await ownerApi("/api/owner/set-role", "POST", { targetUid: target.uid, role });
+          const badge = document.getElementById("view-member-role-badge");
+          badge.textContent = role;
+          badge.classList.remove("hidden");
+          showToast(`Role set to ${role}`);
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-save-note").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        const text = document.getElementById("modal-owner-note").value;
+        try {
+          await ownerApi("/api/owner/note", "POST", { targetUid: target.uid, text });
+          showToast("Owner note saved");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-view-chat").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        try {
+          const data = await ownerApi(`/api/owner/chat?targetUid=${encodeURIComponent(target.uid)}`);
+          const box = document.getElementById("modal-chat-output");
+          box.textContent = data.chat ? JSON.stringify(data.chat, null, 2) : "No AI chat found for this user.";
+          box.classList.remove("hidden");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-clear-chat").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        try {
+          await ownerApi("/api/owner/clear-chat", "POST", { targetUid: target.uid });
+          document.getElementById("modal-chat-output").classList.add("hidden");
+          showToast("AI chat cleared");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-wipe-user").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        if (!confirm(`Wipe ALL Worker KV data (presence, IP, mute, note, role, chat) for ${target.displayName || target.uid}?`)) return;
+        try {
+          await ownerApi("/api/owner/wipe-user", "POST", { targetUid: target.uid });
+          delete state.ownerIpCache[target.uid];
+          showToast("User data wiped");
+          closeModal("member-view-modal");
+          renderMembers();
+        } catch (e) { showToast(e.message, "error"); }
       });
 
       // Realms
@@ -1505,6 +2131,11 @@
           applyBanUI();
           return;
         }
+        if (state.currentMuteRecord) {
+          showToast("You are muted and cannot send messages.", "error");
+          applyBanUI();
+          return;
+        }
         const text = msgInput.value.trim();
         if (!text || !state.user) return;
         msgInput.value = "";
@@ -1540,6 +2171,7 @@
         state.presenceTimer = setInterval(() => pingPresence(state.profile), 60000);
       } else {
         state.user = null;
+        document.getElementById("auth-screen").classList.add("hidden");
         document.getElementById("auth-screen").classList.remove("hidden");
         document.getElementById("app-shell").classList.add("hidden");
       }
