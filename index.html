@@ -87,13 +87,6 @@
     }
     .reduce-motion * { animation: none !important; transition: none !important; }
     .safe-pb { padding-bottom: max(0.35rem, env(safe-area-inset-bottom)); }
-    .syl-glass {
-      background: linear-gradient(180deg, rgba(19, 21, 28, 0.94), rgba(11, 12, 16, 0.96));
-      backdrop-filter: blur(14px);
-    }
-    .syl-ambient-pulse {
-      box-shadow: 0 0 0 1px rgba(0, 229, 143, 0.14), 0 0 28px rgba(0, 229, 143, 0.08);
-    }
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden select-none bg-syl-void text-syl-text">
@@ -241,6 +234,15 @@
         <span id="maintenance-banner-text">Site is currently under maintenance.</span>
       </div>
 
+      <!-- Optional Location Request Banner (No pressure / User choice) -->
+      <div id="track-request-banner" class="hidden px-4 py-2.5 bg-cyan-950/85 border-b border-cyan-500/40 text-cyan-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span id="track-request-text">The owner asked if you'd like to share your location (optional, so they can send a card).</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-allow-track" type="button" class="px-3 py-1 rounded bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs">Allow &amp; Share</button>
+          <button id="btn-decline-track" type="button" class="px-3 py-1 rounded bg-syl-elevated hover:bg-syl-hover text-zinc-200 font-semibold text-xs">No Thanks</button>
+        </div>
+      </div>
+
       <!-- Mute Banner -->
       <div id="muted-banner" class="hidden px-4 py-2 bg-amber-950/80 border-b border-amber-500/40 text-amber-200 text-xs font-semibold">
         <span id="muted-banner-text">You are muted.</span>
@@ -322,7 +324,6 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-4">
-        <!-- TAB: OVERVIEW & SYSTEM -->
         <div id="owner-tab-overview" class="owner-panel-tab space-y-4">
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             <div class="p-3 rounded-xl bg-syl-void border border-syl-border">
@@ -347,7 +348,6 @@
             </div>
           </div>
 
-          <!-- Global Announcement -->
           <div class="p-4 rounded-xl bg-syl-void border border-syl-border space-y-3">
             <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Global Announcement Banner</div>
             <div class="flex flex-col sm:flex-row gap-2">
@@ -362,7 +362,6 @@
             </div>
           </div>
 
-          <!-- Maintenance Mode -->
           <div class="p-4 rounded-xl bg-syl-void border border-syl-border space-y-3">
             <div class="flex items-center justify-between">
               <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Maintenance Mode <span class="text-zinc-500 font-normal normal-case">(owner bypasses)</span></div>
@@ -378,16 +377,14 @@
           </div>
         </div>
 
-        <!-- TAB: USERS & PRESENCE -->
         <div id="owner-tab-users" class="owner-panel-tab hidden space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-xs text-zinc-400">All users logged in Worker KV presence. Click <strong>Dossier</strong> to view IP logs, notes, role, or AI chat.</div>
+            <div class="text-xs text-zinc-400">All users logged in Worker KV presence. Use <strong>Track</strong> to send an optional location request, or <strong>Dossier</strong> to inspect.</div>
             <button id="btn-own-load-users" type="button" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-syl-mint">Reload Users</button>
           </div>
           <div id="own-users-list" class="space-y-2"></div>
         </div>
 
-        <!-- TAB: BANS & IP BANS -->
         <div id="owner-tab-bans" class="owner-panel-tab hidden space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="p-3.5 rounded-xl bg-syl-void border border-syl-border space-y-2">
@@ -418,7 +415,6 @@
           </div>
         </div>
 
-        <!-- TAB: AUDIT LOG -->
         <div id="owner-tab-audit" class="owner-panel-tab hidden space-y-2">
           <div class="flex items-center justify-between">
             <div class="text-xs text-zinc-400">Recent owner actions (last 100 entries).</div>
@@ -493,6 +489,10 @@
               <span class="text-sm font-semibold text-white">Show Typing Indicators</span>
               <input id="set-show-typing" type="checkbox" checked class="accent-[#00e58f] w-4 h-4" />
             </label>
+            <div class="p-3 rounded-xl bg-syl-void border border-syl-border flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-white">Stop Sharing My Location</span>
+              <button id="btn-user-clear-location" type="button" class="px-3 py-1 rounded bg-syl-elevated hover:bg-rose-500 text-xs font-bold text-zinc-200 hover:text-white transition">Clear Saved Location</button>
+            </div>
           </div>
 
           <div id="uset-panel-appearance" class="uset-panel hidden space-y-3">
@@ -544,7 +544,7 @@
     </div>
   </div>
 
-  <!-- MEMBER PROFILE MODAL (WITH FULL OWNER-ONLY DOSSIER CONTROLS) -->
+  <!-- MEMBER PROFILE MODAL (WITH FULL OWNER-ONLY DOSSIER + TRACK CONTROLS) -->
   <div id="member-view-modal" data-modal-backdrop class="fixed inset-0 z-[95] bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl my-auto">
       <div class="h-20 bg-gradient-to-r from-emerald-950 via-zinc-900 to-cyan-950 border-b border-syl-border relative">
@@ -572,6 +572,8 @@
             </div>
 
             <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-modal-track-user" type="button" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-black border border-cyan-500/30 text-[11px] font-bold">Track (Optional)</button>
+              <button id="btn-modal-clear-loc" type="button" class="px-2.5 py-1 rounded bg-syl-elevated hover:bg-syl-hover border border-syl-border text-[11px] text-zinc-300">Clear Loc</button>
               <button id="btn-modal-show-ip" type="button" class="px-2.5 py-1 rounded bg-syl-elevated border border-syl-border text-[11px] font-mono text-syl-mint">Show IP</button>
               <button id="btn-modal-ban-ip" type="button" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold">Ban IP</button>
               <button id="btn-modal-ban-user" type="button" class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold">Ban</button>
@@ -580,6 +582,7 @@
             </div>
 
             <div id="modal-ip-output" class="hidden text-[11px] font-mono text-zinc-300 bg-syl-sidebar border border-syl-border rounded px-2.5 py-1.5 break-all"></div>
+            <div id="modal-loc-output" class="hidden text-[11px] font-mono text-cyan-200 bg-syl-sidebar border border-cyan-500/30 rounded px-2.5 py-1.5 space-y-1"></div>
 
             <!-- Mute with optional duration -->
             <div class="flex items-center gap-1.5">
@@ -719,7 +722,6 @@
     const pubDoc = (name, id) => doc(db, "artifacts", appId, "public", "data", name, id);
     const isOwner = () => Boolean(state.user && state.user.uid === OWNER_UID);
 
-    // Helper for owner-only Worker API calls
     async function ownerApi(path, method = "GET", body = null) {
       if (!isOwner()) return null;
       const opts = {
@@ -1067,6 +1069,23 @@
       }
     }
 
+    function renderLocationBox(loc) {
+      const box = document.getElementById("modal-loc-output");
+      if (!loc || loc.lat == null || loc.lng == null) {
+        box.classList.add("hidden");
+        return;
+      }
+      const mapsUrl = `https://www.google.com/maps?q=${encodeURIComponent(`${loc.lat},${loc.lng}`)}`;
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span>Shared Location: ${Number(loc.lat).toFixed(5)}, ${Number(loc.lng).toFixed(5)}</span>
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="underline text-syl-mint font-bold">Open Map ↗</a>
+        </div>
+        <div class="text-[10px] text-zinc-400">Accuracy: ${loc.accuracy != null ? `±${Math.round(loc.accuracy)}m` : "—"} • ${formatDateTime(loc.updatedAt)}</div>
+      `;
+      box.classList.remove("hidden");
+    }
+
     async function pingPresence(profileObj) {
       if (!state.user || !profileObj) return;
       try {
@@ -1098,6 +1117,13 @@
           : null;
         applyBanUI();
         applySystemBanners(data.announcement, data.maintenance);
+
+        if (data.trackRequest) {
+          const banner = document.getElementById("track-request-banner");
+          document.getElementById("track-request-text").textContent =
+            data.trackRequest.message || "The owner asked if you'd like to share your location (optional, so they can send a card).";
+          banner.classList.remove("hidden");
+        }
       } catch (e) {}
     }
 
@@ -1153,7 +1179,6 @@
       }
     }
 
-    // ─── OWNER PANEL LOADERS ─────────────────────────────────────────────────
     async function loadOwnerOverview() {
       if (!isOwner()) return;
       try {
@@ -1191,6 +1216,7 @@
                 <div class="text-[10px] font-mono text-zinc-400 truncate mt-0.5">UID: ${escapeHtml(u.uid)} • IP: ${escapeHtml(u.ip || "—")} • Seen: ${formatDateTime(u.lastSeen)}</div>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <button data-own-track="${escapeHtml(u.uid)}" type="button" class="px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-black text-[11px] font-bold">Track</button>
                 <button data-own-dossier="${escapeHtml(u.uid)}" type="button" class="px-2 py-1 rounded bg-syl-elevated hover:bg-syl-mint hover:text-black text-[11px] font-bold text-syl-mint">Dossier</button>
                 ${u.ip ? `<button data-own-quick-banip="${escapeHtml(u.ip)}" type="button" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-[11px] font-bold">Ban IP</button>` : ""}
                 ${u.uid !== OWNER_UID ? `<button data-own-quick-kick="${escapeHtml(u.uid)}" type="button" class="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-black text-[11px] font-bold">Kick</button>` : ""}
@@ -1199,6 +1225,14 @@
           `;
         }).join("") : `<div class="text-xs text-zinc-500 py-4 text-center">No presence records yet.</div>`;
 
+        el.querySelectorAll("[data-own-track]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            try {
+              await ownerApi("/api/owner/request-track", "POST", { targetUid: btn.dataset.ownTrack });
+              showToast("Optional location request sent");
+            } catch (e) { showToast(e.message, "error"); }
+          });
+        });
         el.querySelectorAll("[data-own-dossier]").forEach(btn => {
           btn.addEventListener("click", () => {
             const uid = btn.dataset.ownDossier;
@@ -1316,6 +1350,8 @@
           ? `IP: ${currentIp} (${country}) • Logs: ${d.ip?.logs?.length || 0}`
           : "No IP logged yet.";
         ipBox.classList.remove("hidden");
+
+        renderLocationBox(d.location);
 
         const role = d.role?.role || "member";
         document.getElementById("modal-role-select").value = role;
@@ -1523,6 +1559,7 @@
 
       const ownerBox = document.getElementById("owner-member-controls");
       document.getElementById("modal-ip-output").classList.add("hidden");
+      document.getElementById("modal-loc-output").classList.add("hidden");
       document.getElementById("modal-chat-output").classList.add("hidden");
       document.getElementById("modal-owner-note").value = "";
       document.getElementById("modal-mute-mins").value = "";
@@ -1695,6 +1732,61 @@
     }
 
     function setupUI() {
+      // Optional user location consent banner actions
+      document.getElementById("btn-decline-track").addEventListener("click", () => {
+        document.getElementById("track-request-banner").classList.add("hidden");
+        showToast("Location not shared");
+      });
+      document.getElementById("btn-allow-track").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          return showToast("Location is not supported by your browser.", "error");
+        }
+        showToast("Requesting location...");
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              await fetch(`${WORKER_URL}/api/location`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-User-Id": state.user.uid
+                },
+                body: JSON.stringify({
+                  lat: pos.coords.latitude,
+                  lng: pos.coords.longitude,
+                  accuracy: pos.coords.accuracy
+                })
+              });
+              document.getElementById("track-request-banner").classList.add("hidden");
+              showToast("Location shared with the owner");
+            } catch (e) {
+              showToast("Could not save location", "error");
+            }
+          },
+          () => {
+            showToast("Location permission denied or unavailable", "error");
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      document.getElementById("btn-user-clear-location").addEventListener("click", async () => {
+        if (!state.user) return;
+        try {
+          await fetch(`${WORKER_URL}/api/location`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-User-Id": state.user.uid
+            },
+            body: JSON.stringify({ clear: true })
+          });
+          showToast("Saved location cleared");
+        } catch (e) {
+          showToast("Could not clear location", "error");
+        }
+      });
+
       // Close modals
       document.querySelectorAll("[data-close-modal]").forEach(btn => {
         btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
@@ -1978,6 +2070,23 @@
       document.getElementById("btn-modal-load-dossier").addEventListener("click", () => {
         if (state.selectedMemberForModal) loadMemberDossier(state.selectedMemberForModal.uid);
       });
+      document.getElementById("btn-modal-track-user").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        try {
+          await ownerApi("/api/owner/request-track", "POST", { targetUid: target.uid });
+          showToast("Optional location request sent");
+        } catch (e) { showToast(e.message, "error"); }
+      });
+      document.getElementById("btn-modal-clear-loc").addEventListener("click", async () => {
+        const target = state.selectedMemberForModal;
+        if (!target) return;
+        try {
+          await ownerApi("/api/owner/clear-location", "POST", { targetUid: target.uid });
+          document.getElementById("modal-loc-output").classList.add("hidden");
+          showToast("Location cleared");
+        } catch (e) { showToast(e.message, "error"); }
+      });
       document.getElementById("btn-modal-show-ip").addEventListener("click", async () => {
         const target = state.selectedMemberForModal;
         if (!target) return;
@@ -2079,7 +2188,7 @@
       document.getElementById("btn-modal-wipe-user").addEventListener("click", async () => {
         const target = state.selectedMemberForModal;
         if (!target) return;
-        if (!confirm(`Wipe ALL Worker KV data (presence, IP, mute, note, role, chat) for ${target.displayName || target.uid}?`)) return;
+        if (!confirm(`Wipe ALL Worker KV data (presence, IP, mute, note, role, chat, location) for ${target.displayName || target.uid}?`)) return;
         try {
           await ownerApi("/api/owner/wipe-user", "POST", { targetUid: target.uid });
           delete state.ownerIpCache[target.uid];
@@ -2171,7 +2280,6 @@
         state.presenceTimer = setInterval(() => pingPresence(state.profile), 60000);
       } else {
         state.user = null;
-        document.getElementById("auth-screen").classList.add("hidden");
         document.getElementById("auth-screen").classList.remove("hidden");
         document.getElementById("app-shell").classList.add("hidden");
       }
