@@ -218,7 +218,7 @@ export default {
         const uid = request.headers.get("X-User-Id") || "";
         const systemPrompt =
           "You are LoFi, a AI assistant for Sylkin. " +
-          "Don't describe the mood or anything in your message, only send messages..";
+          "Don't describe the mood or anything in your message, only send messages.. nothing like '*whispers* hello' no saying your emotions in responses.";
 
         let history = [];
         if (kv && uid) {
