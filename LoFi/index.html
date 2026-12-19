@@ -133,10 +133,13 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: prompt })
         });
-        const data = await res.json();
-        botBubble.textContent = !res.ok
-          ? (data?.error || 'LoFi ran into an issue.')
-          : (data?.reply || "I didn't catch that—try asking again!");
+        const isJson = (res.headers.get('content-type') || '').includes('application/json');
+        const data = isJson ? await res.json() : null;
+        if (!res.ok) {
+          botBubble.textContent = data?.error || `LoFi error (${res.status}).`;
+        } else {
+          botBubble.textContent = data?.reply || "I didn't catch that—try asking again!";
+        }
       } catch (err) {
         botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
       }
