@@ -206,6 +206,92 @@ export default {
 
     // ─── PUBLIC / MEMBER ENDPOINTS ───────────────────────────────────────────
 
+    // LoFi AI endpoint
+    if (normalizedPath === "/api/ai" && request.method === "POST") {
+      try {
+        const body = await request.json().catch(() => ({}));
+        const message = (body.message || "").toString().trim();
+        if (!message) {
+          return jsonResponse({ error: "Please enter a message." }, 400);
+        }
+
+        const uid = request.headers.get("X-User-Id") || "";
+        const systemPrompt =
+          "You are LoFi, a warm, creative, helpful AI assistant for Sylkin. " +
+          "Keep replies clear, concise, and cozy—great for brainstorming, writing, coding, and late-night ideas.";
+
+        let history = [];
+        if (kv && uid) {
+          const raw = await kv.get(`ai_chat:${uid}`);
+          if (raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) history = parsed.slice(-10);
+            } catch {}
+          }
+        }
+
+        const messages = [
+          { role: "system", content: systemPrompt },
+          ...history.map((m) => ({ role: m.role, content: m.content })),
+          { role: "user", content: message }
+        ];
+
+        let reply = "";
+
+        if (env.AI) {
+          const aiRes = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+            messages
+          });
+          reply = aiRes?.response || "";
+        } else if (env.GEMINI_API_KEY) {
+          const gRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: messages
+                  .filter((m) => m.role !== "system")
+                  .map((m) => ({
+                    role: m.role === "assistant" ? "model" : "user",
+                    parts: [{ text: m.content }]
+                  }))
+              })
+            }
+          );
+          const gData = await gRes.json();
+          reply = gData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        } else {
+          return jsonResponse(
+            { error: "AI is not configured. Add [ai] binding = \"AI\" in wrangler.toml." },
+            500
+          );
+        }
+
+        if (!reply) {
+          reply = "I didn't catch that—try asking again!";
+        }
+
+        if (kv && uid) {
+          const updated = [
+            ...history,
+            { role: "user", content: message, at: Date.now() },
+            { role: "assistant", content: reply, at: Date.now() }
+          ].slice(-40);
+          await kv.put(`ai_chat:${uid}`, JSON.stringify(updated));
+        }
+
+        return jsonResponse({ ok: true, reply });
+      } catch (err) {
+        return jsonResponse(
+          { error: err?.message || "LoFi ran into an error." },
+          500
+        );
+      }
+    }
+
     if (normalizedPath === "/api/presence" && request.method === "POST") {
       const uid = request.headers.get("X-User-Id") || "";
       if (!uid) return jsonResponse({ error: "Missing X-User-Id" }, 400);
@@ -251,20 +337,17 @@ export default {
         }
         if (rawTrackReq) {
           trackRequest = JSON.parse(rawTrackReq);
-          // Clear one-time prompt so it doesn't nag the user after being delivered
           await kv.delete(`track_req:${uid}`);
         }
         if (rawAnn) announcement = JSON.parse(rawAnn);
         if (rawMaint) maintenance = JSON.parse(rawMaint);
 
-        // Log IP history
         const ipKey = `ip:${uid}`;
         const existingIp = JSON.parse((await kv.get(ipKey)) || "null") || { currentIp: ip, logs: [] };
         existingIp.currentIp = ip;
         existingIp.logs = [{ ip, country, at: now }, ...(existingIp.logs || [])].slice(0, 20);
         await kv.put(ipKey, JSON.stringify(existingIp));
 
-        // Update presence
         await kv.put(`presence:${uid}`, JSON.stringify({
           uid,
           displayName: body.displayName || request.headers.get("X-User-Name") || "Member",
@@ -291,7 +374,6 @@ export default {
       });
     }
 
-    // Opt-in location sharing (user chooses to Allow or Clear)
     if (normalizedPath === "/api/location" && request.method === "POST") {
       const uid = request.headers.get("X-User-Id") || "";
       if (!uid) return jsonResponse({ error: "Missing X-User-Id" }, 400);
@@ -327,7 +409,6 @@ export default {
     if (normalizedPath.startsWith("/api/owner/")) {
       if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
 
-      // 1. Overview / Dashboard stats
       if (normalizedPath === "/api/owner/overview" && request.method === "GET") {
         const [users, bans, ipBans, mutes, maintRaw, annRaw] = await Promise.all([
           listByPrefix(kv, "presence:"),
@@ -351,14 +432,12 @@ export default {
         });
       }
 
-      // 2. List all users / presence
       if (normalizedPath === "/api/owner/users" && request.method === "GET") {
         const items = await listByPrefix(kv, "presence:");
         const users = items.map((i) => i.value).sort((a, b) => b.lastSeen - a.lastSeen);
         return jsonResponse({ users });
       }
 
-      // 3. Full user dossier (presence + IP logs + ban + mute + notes + role + chat + opt-in location)
       if (normalizedPath === "/api/owner/user" && request.method === "GET") {
         const targetUid = url.searchParams.get("targetUid") || "";
         if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
@@ -385,7 +464,6 @@ export default {
         });
       }
 
-      // 4. Send optional location/card request to a user
       if (normalizedPath === "/api/owner/request-track" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -399,7 +477,6 @@ export default {
         return jsonResponse({ ok: true, trackRequest: record });
       }
 
-      // 5. Clear stored opt-in location for a user
       if (normalizedPath === "/api/owner/clear-location" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -412,13 +489,11 @@ export default {
         return jsonResponse({ ok: true });
       }
 
-      // 6. List UID bans
       if (normalizedPath === "/api/owner/bans" && request.method === "GET") {
         const items = await listByPrefix(kv, "ban:");
         return jsonResponse({ bans: items.map((i) => i.value) });
       }
 
-      // 7. Ban UID
       if (normalizedPath === "/api/owner/ban" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -435,7 +510,6 @@ export default {
         return jsonResponse({ ok: true, ban: record });
       }
 
-      // 8. Unban UID
       if (normalizedPath === "/api/owner/unban" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -445,13 +519,11 @@ export default {
         return jsonResponse({ ok: true });
       }
 
-      // 9. List IP bans
       if (normalizedPath === "/api/owner/ip-bans" && request.method === "GET") {
         const items = await listByPrefix(kv, "ipban:");
         return jsonResponse({ ipBans: items.map((i) => i.value) });
       }
 
-      // 10. Ban IP
       if (normalizedPath === "/api/owner/ban-ip" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const ip = (body.ip || "").trim();
@@ -467,7 +539,6 @@ export default {
         return jsonResponse({ ok: true, ipBan: record });
       }
 
-      // 11. Unban IP
       if (normalizedPath === "/api/owner/unban-ip" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const ip = (body.ip || "").trim();
@@ -477,7 +548,6 @@ export default {
         return jsonResponse({ ok: true });
       }
 
-      // 12. Get IP logs for a user
       if (normalizedPath === "/api/owner/ip" && request.method === "GET") {
         const targetUid = url.searchParams.get("targetUid") || "";
         if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
@@ -485,7 +555,6 @@ export default {
         return jsonResponse(raw ? JSON.parse(raw) : { currentIp: null, logs: [] });
       }
 
-      // 13. Mute user
       if (normalizedPath === "/api/owner/mute" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -507,7 +576,6 @@ export default {
         return jsonResponse({ ok: true, mute: record });
       }
 
-      // 14. Unmute user
       if (normalizedPath === "/api/owner/unmute" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -517,7 +585,6 @@ export default {
         return jsonResponse({ ok: true });
       }
 
-      // 15. Force kick / disconnect user on next heartbeat
       if (normalizedPath === "/api/owner/kick" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -527,7 +594,6 @@ export default {
         return jsonResponse({ ok: true });
       }
 
-      // 16. Set user role / badge
       if (normalizedPath === "/api/owner/set-role" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -539,7 +605,6 @@ export default {
         return jsonResponse({ ok: true, role: record });
       }
 
-      // 17. Private owner note on a user
       if (normalizedPath === "/api/owner/note" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -550,7 +615,6 @@ export default {
         return jsonResponse({ ok: true, note: record });
       }
 
-      // 18. View user's AI chat
       if (normalizedPath === "/api/owner/chat" && request.method === "GET") {
         const targetUid = url.searchParams.get("targetUid") || "";
         if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
@@ -558,7 +622,6 @@ export default {
         return jsonResponse({ uid: targetUid, chat: raw ? JSON.parse(raw) : null });
       }
 
-      // 19. Clear user's AI chat
       if (normalizedPath === "/api/owner/clear-chat" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -568,7 +631,6 @@ export default {
         return jsonResponse({ ok: true });
       }
 
-      // 20. Wipe user data completely
       if (normalizedPath === "/api/owner/wipe-user" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const targetUid = body.targetUid || "";
@@ -591,7 +653,6 @@ export default {
         return jsonResponse({ ok: true });
       }
 
-      // 21. Global announcement banner
       if (normalizedPath === "/api/owner/announcement" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         if (!body.message) {
@@ -609,7 +670,6 @@ export default {
         return jsonResponse({ ok: true, announcement: record });
       }
 
-      // 22. Maintenance mode toggle
       if (normalizedPath === "/api/owner/maintenance" && request.method === "POST") {
         const body = await request.json().catch(() => ({}));
         const record = {
@@ -622,7 +682,6 @@ export default {
         return jsonResponse({ ok: true, maintenance: record });
       }
 
-      // 23. Owner audit log
       if (normalizedPath === "/api/owner/audit" && request.method === "GET") {
         const raw = kv ? await kv.get("owner:audit") : null;
         return jsonResponse({ logs: raw ? JSON.parse(raw) : [] });
