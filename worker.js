@@ -2,7 +2,7 @@ const OWNER_UID = "nFFzJ6FrAXQ0uRv0tg0YWCJcwhd2";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, X-User-Id, X-User-Name, X-User-Avatar"
 };
 
@@ -154,6 +154,35 @@ function requireOwner(request) {
   return request.headers.get("X-User-Id") === OWNER_UID;
 }
 
+async function listByPrefix(kv, prefix) {
+  if (!kv) return [];
+  const items = [];
+  let cursor;
+  do {
+    const res = await kv.list({ prefix, cursor });
+    for (const k of res.keys) {
+      const val = await kv.get(k.name);
+      if (val) items.push({ key: k.name, value: JSON.parse(val) });
+    }
+    cursor = res.list_complete ? undefined : res.cursor;
+  } while (cursor);
+  return items;
+}
+
+async function logAudit(kv, action, target = null, details = {}) {
+  if (!kv) return;
+  const key = "owner:audit";
+  const logs = JSON.parse((await kv.get(key)) || "[]");
+  logs.unshift({
+    action,
+    target,
+    details,
+    by: OWNER_UID,
+    at: Date.now()
+  });
+  await kv.put(key, JSON.stringify(logs.slice(0, 100)));
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -175,92 +204,360 @@ export default {
 
     const kv = env.SYLKIN_KV;
 
+    // ─── PUBLIC / MEMBER ENDPOINTS ───────────────────────────────────────────
+
     if (normalizedPath === "/api/presence" && request.method === "POST") {
       const uid = request.headers.get("X-User-Id") || "";
       if (!uid) return jsonResponse({ error: "Missing X-User-Id" }, 400);
 
+      const isOwner = uid === OWNER_UID;
       const body = await request.json().catch(() => ({}));
       const ip = getClientIp(request);
       const country = request.cf?.country || "unknown";
       const now = Date.now();
 
       let ban = null;
-      if (kv) {
-        const rawBan = await kv.get(`ban:${uid}`);
-        if (rawBan) ban = JSON.parse(rawBan);
+      let ipBan = null;
+      let mute = null;
+      let kicked = false;
+      let announcement = null;
+      let maintenance = { enabled: false, message: "" };
 
+      if (kv) {
+        const [rawBan, rawIpBan, rawMute, rawKick, rawAnn, rawMaint] = await Promise.all([
+          kv.get(`ban:${uid}`),
+          kv.get(`ipban:${ip}`),
+          kv.get(`mute:${uid}`),
+          kv.get(`kick:${uid}`),
+          kv.get("system:announcement"),
+          kv.get("system:maintenance")
+        ]);
+
+        if (rawBan) ban = JSON.parse(rawBan);
+        if (rawIpBan) ipBan = JSON.parse(rawIpBan);
+        if (rawMute) {
+          const parsed = JSON.parse(rawMute);
+          if (!parsed.expiresAt || parsed.expiresAt > now) {
+            mute = parsed;
+          } else {
+            await kv.delete(`mute:${uid}`);
+          }
+        }
+        if (rawKick) {
+          kicked = true;
+          await kv.delete(`kick:${uid}`);
+        }
+        if (rawAnn) announcement = JSON.parse(rawAnn);
+        if (rawMaint) maintenance = JSON.parse(rawMaint);
+
+        // Log IP history
         const ipKey = `ip:${uid}`;
         const existingIp = JSON.parse((await kv.get(ipKey)) || "null") || { currentIp: ip, logs: [] };
         existingIp.currentIp = ip;
         existingIp.logs = [{ ip, country, at: now }, ...(existingIp.logs || [])].slice(0, 20);
         await kv.put(ipKey, JSON.stringify(existingIp));
 
+        // Update presence
         await kv.put(`presence:${uid}`, JSON.stringify({
           uid,
           displayName: body.displayName || request.headers.get("X-User-Name") || "Member",
           avatarUrl: body.avatarUrl || request.headers.get("X-User-Avatar") || "",
-          lastSeen: now
+          lastSeen: now,
+          ip,
+          country,
+          isOwner
         }));
       }
 
       return jsonResponse({
         ok: true,
-        banned: Boolean(ban),
-        banReason: ban?.reason || ""
+        isOwner,
+        banned: !isOwner && Boolean(ban || ipBan),
+        banReason: ban?.reason || ipBan?.reason || "",
+        muted: !isOwner && Boolean(mute),
+        muteReason: mute?.reason || "",
+        muteExpiresAt: mute?.expiresAt || null,
+        kicked: !isOwner && kicked,
+        announcement,
+        maintenance: isOwner ? { enabled: false, message: "" } : maintenance
       });
     }
 
-    if (normalizedPath === "/api/owner/bans" && request.method === "GET") {
+    // ─── OWNER-ONLY ENDPOINTS ────────────────────────────────────────────────
+    if (normalizedPath.startsWith("/api/owner/")) {
       if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
-      const bans = [];
-      if (kv) {
-        const list = await kv.list({ prefix: "ban:" });
-        for (const k of list.keys) {
-          const val = await kv.get(k.name);
-          if (val) bans.push(JSON.parse(val));
-        }
+
+      // 1. Overview / Dashboard stats
+      if (normalizedPath === "/api/owner/overview" && request.method === "GET") {
+        const [users, bans, ipBans, mutes, maintRaw, annRaw] = await Promise.all([
+          listByPrefix(kv, "presence:"),
+          listByPrefix(kv, "ban:"),
+          listByPrefix(kv, "ipban:"),
+          listByPrefix(kv, "mute:"),
+          kv?.get("system:maintenance"),
+          kv?.get("system:announcement")
+        ]);
+        const onlineCutoff = Date.now() - 2 * 60 * 1000;
+        const onlineCount = users.filter((u) => u.value.lastSeen >= onlineCutoff).length;
+
+        return jsonResponse({
+          totalUsers: users.length,
+          onlineCount,
+          banCount: bans.length,
+          ipBanCount: ipBans.length,
+          muteCount: mutes.length,
+          maintenance: maintRaw ? JSON.parse(maintRaw) : { enabled: false, message: "" },
+          announcement: annRaw ? JSON.parse(annRaw) : null
+        });
       }
-      return jsonResponse({ bans });
-    }
 
-    if (normalizedPath === "/api/owner/ip" && request.method === "GET") {
-      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
-      const targetUid = url.searchParams.get("targetUid") || "";
-      if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
-      const raw = kv ? await kv.get(`ip:${targetUid}`) : null;
-      return jsonResponse(raw ? JSON.parse(raw) : { currentIp: null, logs: [] });
-    }
+      // 2. List all users / presence
+      if (normalizedPath === "/api/owner/users" && request.method === "GET") {
+        const items = await listByPrefix(kv, "presence:");
+        const users = items.map((i) => i.value).sort((a, b) => b.lastSeen - a.lastSeen);
+        return jsonResponse({ users });
+      }
 
-    if (normalizedPath === "/api/owner/ban" && request.method === "POST") {
-      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
-      const body = await request.json().catch(() => ({}));
-      const targetUid = body.targetUid || "";
-      if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
-      const record = {
-        uid: targetUid,
-        reason: body.reason || "Banned by owner",
-        bannedBy: OWNER_UID,
-        createdAt: Date.now()
-      };
-      if (kv) await kv.put(`ban:${targetUid}`, JSON.stringify(record));
-      return jsonResponse({ ok: true, ban: record });
-    }
+      // 3. Full user dossier (presence + IP logs + ban + mute + notes + chat)
+      if (normalizedPath === "/api/owner/user" && request.method === "GET") {
+        const targetUid = url.searchParams.get("targetUid") || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        const [presence, ip, ban, mute, note, role, chat] = await Promise.all([
+          kv?.get(`presence:${targetUid}`),
+          kv?.get(`ip:${targetUid}`),
+          kv?.get(`ban:${targetUid}`),
+          kv?.get(`mute:${targetUid}`),
+          kv?.get(`note:${targetUid}`),
+          kv?.get(`role:${targetUid}`),
+          kv?.get(`ai_chat:${targetUid}`)
+        ]);
+        return jsonResponse({
+          uid: targetUid,
+          presence: presence ? JSON.parse(presence) : null,
+          ip: ip ? JSON.parse(ip) : { currentIp: null, logs: [] },
+          ban: ban ? JSON.parse(ban) : null,
+          mute: mute ? JSON.parse(mute) : null,
+          note: note ? JSON.parse(note) : null,
+          role: role ? JSON.parse(role) : { role: "member" },
+          chat: chat ? JSON.parse(chat) : null
+        });
+      }
 
-    if (normalizedPath === "/api/owner/unban" && request.method === "POST") {
-      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
-      const body = await request.json().catch(() => ({}));
-      const targetUid = body.targetUid || "";
-      if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
-      if (kv) await kv.delete(`ban:${targetUid}`);
-      return jsonResponse({ ok: true });
-    }
+      // 4. List UID bans
+      if (normalizedPath === "/api/owner/bans" && request.method === "GET") {
+        const items = await listByPrefix(kv, "ban:");
+        return jsonResponse({ bans: items.map((i) => i.value) });
+      }
 
-    if (normalizedPath === "/api/owner/clear-chat" && request.method === "POST") {
-      if (!requireOwner(request)) return jsonResponse({ error: "Forbidden" }, 403);
-      const body = await request.json().catch(() => ({}));
-      const targetUid = body.targetUid || "";
-      if (kv && targetUid) await kv.delete(`ai_chat:${targetUid}`);
-      return jsonResponse({ ok: true });
+      // 5. Ban UID
+      if (normalizedPath === "/api/owner/ban" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        if (targetUid === OWNER_UID) return jsonResponse({ error: "Cannot ban owner" }, 400);
+        const record = {
+          uid: targetUid,
+          reason: body.reason || "Banned by owner",
+          bannedBy: OWNER_UID,
+          createdAt: Date.now()
+        };
+        if (kv) await kv.put(`ban:${targetUid}`, JSON.stringify(record));
+        await logAudit(kv, "BAN_USER", targetUid, { reason: record.reason });
+        return jsonResponse({ ok: true, ban: record });
+      }
+
+      // 6. Unban UID
+      if (normalizedPath === "/api/owner/unban" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        if (kv) await kv.delete(`ban:${targetUid}`);
+        await logAudit(kv, "UNBAN_USER", targetUid);
+        return jsonResponse({ ok: true });
+      }
+
+      // 7. List IP bans
+      if (normalizedPath === "/api/owner/ip-bans" && request.method === "GET") {
+        const items = await listByPrefix(kv, "ipban:");
+        return jsonResponse({ ipBans: items.map((i) => i.value) });
+      }
+
+      // 8. Ban IP
+      if (normalizedPath === "/api/owner/ban-ip" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const ip = (body.ip || "").trim();
+        if (!ip) return jsonResponse({ error: "Missing ip" }, 400);
+        const record = {
+          ip,
+          reason: body.reason || "IP banned by owner",
+          bannedBy: OWNER_UID,
+          createdAt: Date.now()
+        };
+        if (kv) await kv.put(`ipban:${ip}`, JSON.stringify(record));
+        await logAudit(kv, "BAN_IP", ip, { reason: record.reason });
+        return jsonResponse({ ok: true, ipBan: record });
+      }
+
+      // 9. Unban IP
+      if (normalizedPath === "/api/owner/unban-ip" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const ip = (body.ip || "").trim();
+        if (!ip) return jsonResponse({ error: "Missing ip" }, 400);
+        if (kv) await kv.delete(`ipban:${ip}`);
+        await logAudit(kv, "UNBAN_IP", ip);
+        return jsonResponse({ ok: true });
+      }
+
+      // 10. Get IP logs for a user
+      if (normalizedPath === "/api/owner/ip" && request.method === "GET") {
+        const targetUid = url.searchParams.get("targetUid") || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        const raw = kv ? await kv.get(`ip:${targetUid}`) : null;
+        return jsonResponse(raw ? JSON.parse(raw) : { currentIp: null, logs: [] });
+      }
+
+      // 11. Mute user (durationMinutes optional; omit for permanent mute)
+      if (normalizedPath === "/api/owner/mute" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        if (targetUid === OWNER_UID) return jsonResponse({ error: "Cannot mute owner" }, 400);
+        const durationMs = body.durationMinutes ? Number(body.durationMinutes) * 60 * 1000 : null;
+        const record = {
+          uid: targetUid,
+          reason: body.reason || "Muted by owner",
+          expiresAt: durationMs ? Date.now() + durationMs : null,
+          mutedBy: OWNER_UID,
+          createdAt: Date.now()
+        };
+        if (kv) await kv.put(`mute:${targetUid}`, JSON.stringify(record));
+        await logAudit(kv, "MUTE_USER", targetUid, {
+          reason: record.reason,
+          durationMinutes: body.durationMinutes || "permanent"
+        });
+        return jsonResponse({ ok: true, mute: record });
+      }
+
+      // 12. Unmute user
+      if (normalizedPath === "/api/owner/unmute" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        if (kv) await kv.delete(`mute:${targetUid}`);
+        await logAudit(kv, "UNMUTE_USER", targetUid);
+        return jsonResponse({ ok: true });
+      }
+
+      // 13. Force kick / disconnect user on next heartbeat
+      if (normalizedPath === "/api/owner/kick" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        if (kv) await kv.put(`kick:${targetUid}`, JSON.stringify({ at: Date.now(), reason: body.reason || "" }));
+        await logAudit(kv, "KICK_USER", targetUid, { reason: body.reason || "" });
+        return jsonResponse({ ok: true });
+      }
+
+      // 14. Set user role / badge (member, mod, vip, etc.)
+      if (normalizedPath === "/api/owner/set-role" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        const role = body.role || "member";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        const record = { uid: targetUid, role, updatedAt: Date.now(), updatedBy: OWNER_UID };
+        if (kv) await kv.put(`role:${targetUid}`, JSON.stringify(record));
+        await logAudit(kv, "SET_ROLE", targetUid, { role });
+        return jsonResponse({ ok: true, role: record });
+      }
+
+      // 15. Private owner note on a user
+      if (normalizedPath === "/api/owner/note" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        const record = { uid: targetUid, text: body.text || "", updatedAt: Date.now() };
+        if (kv) await kv.put(`note:${targetUid}`, JSON.stringify(record));
+        await logAudit(kv, "UPDATE_NOTE", targetUid);
+        return jsonResponse({ ok: true, note: record });
+      }
+
+      // 16. View user's AI chat
+      if (normalizedPath === "/api/owner/chat" && request.method === "GET") {
+        const targetUid = url.searchParams.get("targetUid") || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        const raw = kv ? await kv.get(`ai_chat:${targetUid}`) : null;
+        return jsonResponse({ uid: targetUid, chat: raw ? JSON.parse(raw) : null });
+      }
+
+      // 17. Clear user's AI chat
+      if (normalizedPath === "/api/owner/clear-chat" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        if (kv) await kv.delete(`ai_chat:${targetUid}`);
+        await logAudit(kv, "CLEAR_CHAT", targetUid);
+        return jsonResponse({ ok: true });
+      }
+
+      // 18. Wipe user data completely (presence, IP, mute, note, role, chat)
+      if (normalizedPath === "/api/owner/wipe-user" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const targetUid = body.targetUid || "";
+        if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
+        if (targetUid === OWNER_UID) return jsonResponse({ error: "Cannot wipe owner" }, 400);
+        if (kv) {
+          await Promise.all([
+            kv.delete(`presence:${targetUid}`),
+            kv.delete(`ip:${targetUid}`),
+            kv.delete(`mute:${targetUid}`),
+            kv.delete(`kick:${targetUid}`),
+            kv.delete(`note:${targetUid}`),
+            kv.delete(`role:${targetUid}`),
+            kv.delete(`ai_chat:${targetUid}`)
+          ]);
+        }
+        await logAudit(kv, "WIPE_USER", targetUid);
+        return jsonResponse({ ok: true });
+      }
+
+      // 19. Global announcement banner
+      if (normalizedPath === "/api/owner/announcement" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        if (!body.message) {
+          if (kv) await kv.delete("system:announcement");
+          await logAudit(kv, "CLEAR_ANNOUNCEMENT");
+          return jsonResponse({ ok: true, announcement: null });
+        }
+        const record = {
+          message: body.message,
+          type: body.type || "info", // info | warning | alert
+          createdAt: Date.now()
+        };
+        if (kv) await kv.put("system:announcement", JSON.stringify(record));
+        await logAudit(kv, "SET_ANNOUNCEMENT", null, record);
+        return jsonResponse({ ok: true, announcement: record });
+      }
+
+      // 20. Maintenance mode toggle (owner bypasses)
+      if (normalizedPath === "/api/owner/maintenance" && request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const record = {
+          enabled: Boolean(body.enabled),
+          message: body.message || "Site is currently under maintenance.",
+          updatedAt: Date.now()
+        };
+        if (kv) await kv.put("system:maintenance", JSON.stringify(record));
+        await logAudit(kv, "SET_MAINTENANCE", null, record);
+        return jsonResponse({ ok: true, maintenance: record });
+      }
+
+      // 21. Owner audit log
+      if (normalizedPath === "/api/owner/audit" && request.method === "GET") {
+        const raw = kv ? await kv.get("owner:audit") : null;
+        return jsonResponse({ logs: raw ? JSON.parse(raw) : [] });
+      }
+
+      return jsonResponse({ error: "Unknown owner endpoint" }, 404);
     }
 
     if (env.ASSETS) {
