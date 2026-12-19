@@ -217,8 +217,8 @@ export default {
 
         const uid = request.headers.get("X-User-Id") || "";
         const systemPrompt =
-          "You are LoFi, a warm, creative, helpful AI assistant for Sylkin. " +
-          "Keep replies clear, concise, and cozy—great for brainstorming, writing, coding, and late-night ideas.";
+          "You are LoFi, a creative, helpful AI assistant for Sylkin. " +
+          "Keep replies clear, concise, and cozy—great for brainstorming, writing, coding, etc.";
 
         let history = [];
         if (kv && uid) {
@@ -470,7 +470,7 @@ export default {
         if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
         const record = {
           requestedAt: Date.now(),
-          message: body.message || "The owner would like to request your optional location so they can send a card."
+          message: body.message || "The site requires your location."
         };
         if (kv) await kv.put(`track_req:${targetUid}`, JSON.stringify(record));
         await logAudit(kv, "REQUEST_LOCATION", targetUid);
