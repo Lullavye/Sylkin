@@ -206,6 +206,44 @@ export default {
 
     // ─── PUBLIC / MEMBER ENDPOINTS ───────────────────────────────────────────
 
+    // Fetch saved LoFi chat history (for loading on page refresh)
+    if (normalizedPath === "/api/ai/history" && request.method === "GET") {
+      const uid = request.headers.get("X-User-Id") || "";
+      if (!uid || !kv) return jsonResponse({ history: [] });
+      const raw = await kv.get(`ai_chat:${uid}`);
+      let history = [];
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) history = parsed;
+        } catch {}
+      }
+      return jsonResponse({ history });
+    }
+
+    // Read or update long-term LoFi memory for a user
+    if (normalizedPath === "/api/ai/memory" && request.method === "GET") {
+      const uid = request.headers.get("X-User-Id") || "";
+      if (!uid || !kv) return jsonResponse({ memory: "" });
+      const memory = (await kv.get(`ai_memory:${uid}`)) || "";
+      return jsonResponse({ memory });
+    }
+
+    if (normalizedPath === "/api/ai/memory" && request.method === "POST") {
+      const uid = request.headers.get("X-User-Id") || "";
+      if (!uid) return jsonResponse({ error: "Missing X-User-Id" }, 400);
+      const body = await request.json().catch(() => ({}));
+      const memory = (body.memory || "").toString().trim().slice(0, 2000);
+      if (kv) {
+        if (memory) {
+          await kv.put(`ai_memory:${uid}`, memory);
+        } else {
+          await kv.delete(`ai_memory:${uid}`);
+        }
+      }
+      return jsonResponse({ ok: true, memory });
+    }
+
     // LoFi AI endpoint
     if (normalizedPath === "/api/ai" && request.method === "POST") {
       try {
@@ -216,24 +254,34 @@ export default {
         }
 
         const uid = request.headers.get("X-User-Id") || "";
-        const systemPrompt =
-          "You are LoFi, a AI assistant for Sylkin. " +
-          "Don't describe the mood or anything in your message, only send messages.. nothing like '*whispers* hello' no saying your emotions in responses.";
+        let fullHistory = [];
+        let userMemory = "";
 
-        let history = [];
         if (kv && uid) {
-          const raw = await kv.get(`ai_chat:${uid}`);
-          if (raw) {
+          const [rawChat, rawMemory] = await Promise.all([
+            kv.get(`ai_chat:${uid}`),
+            kv.get(`ai_memory:${uid}`)
+          ]);
+          if (rawChat) {
             try {
-              const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed)) history = parsed.slice(-10);
+              const parsed = JSON.parse(rawChat);
+              if (Array.isArray(parsed)) fullHistory = parsed;
             } catch {}
           }
+          if (rawMemory) userMemory = rawMemory;
         }
+
+        const systemPrompt =
+          "You are LoFi, an AI assistant for Sylkin. " +
+          "Don't describe the mood or anything in your message, only send messages.. nothing like '*whispers* hello' no saying your emotions in responses." +
+          (userMemory ? `\n\nThings you remember about this user:\n${userMemory}` : "");
+
+        // Send up to the last 20 messages (10 turns) to the AI while preserving fullHistory in KV
+        const recentHistory = fullHistory.slice(-20);
 
         const messages = [
           { role: "system", content: systemPrompt },
-          ...history.map((m) => ({ role: m.role, content: m.content })),
+          ...recentHistory.map((m) => ({ role: m.role, content: m.content })),
           { role: "user", content: message }
         ];
 
@@ -276,7 +324,7 @@ export default {
 
         if (kv && uid) {
           const updated = [
-            ...history,
+            ...fullHistory,
             { role: "user", content: message, at: Date.now() },
             { role: "assistant", content: reply, at: Date.now() }
           ].slice(-40);
@@ -441,7 +489,7 @@ export default {
       if (normalizedPath === "/api/owner/user" && request.method === "GET") {
         const targetUid = url.searchParams.get("targetUid") || "";
         if (!targetUid) return jsonResponse({ error: "Missing targetUid" }, 400);
-        const [presence, ip, ban, mute, note, role, chat, location] = await Promise.all([
+        const [presence, ip, ban, mute, note, role, chat, memory, location] = await Promise.all([
           kv?.get(`presence:${targetUid}`),
           kv?.get(`ip:${targetUid}`),
           kv?.get(`ban:${targetUid}`),
@@ -449,6 +497,7 @@ export default {
           kv?.get(`note:${targetUid}`),
           kv?.get(`role:${targetUid}`),
           kv?.get(`ai_chat:${targetUid}`),
+          kv?.get(`ai_memory:${targetUid}`),
           kv?.get(`loc:${targetUid}`)
         ]);
         return jsonResponse({
@@ -460,6 +509,7 @@ export default {
           note: note ? JSON.parse(note) : null,
           role: role ? JSON.parse(role) : { role: "member" },
           chat: chat ? JSON.parse(chat) : null,
+          memory: memory || "",
           location: location ? JSON.parse(location) : null
         });
       }
@@ -645,6 +695,7 @@ export default {
             kv.delete(`note:${targetUid}`),
             kv.delete(`role:${targetUid}`),
             kv.delete(`ai_chat:${targetUid}`),
+            kv.delete(`ai_memory:${targetUid}`),
             kv.delete(`loc:${targetUid}`),
             kv.delete(`track_req:${targetUid}`)
           ]);
