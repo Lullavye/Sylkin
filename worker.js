@@ -240,7 +240,7 @@ export default {
         let reply = "";
 
         if (env.AI) {
-          const aiRes = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+          const aiRes = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", {
             messages
           });
           reply = aiRes?.response || "";
