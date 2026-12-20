@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050707'/%3E%3Cpath fill='%235eead4' d='M32 6c1.6 12.2 14.4 25 26 26-11.6 1.6-24.4 14.4-26 26-1.6-11.6-14.4-24.4-26-26 11.6-1.6 24.4-13.8 26-26Z'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #050707;
-      --bg-glow: rgba(94, 234, 212, 0.14);
+      --bg: #040606;
+      --bg-glow: rgba(94, 234, 212, 0.16);
       --surface: #0c1010;
       --card: #121717;
       --card-2: #1a2121;
@@ -50,37 +50,40 @@
     }
 
     body {
-      display: flex; flex-direction: column;
-      position: relative;
+      display: flex; flex-direction: column; position: relative;
       background-image: radial-gradient(ellipse 95% 38% at 50% 102%, var(--bg-glow), transparent 72%);
     }
 
-    /* ---------- PROCEDURAL THINKING AURA ---------- */
+    /* ---------- HIGH-INTENSITY GEMINI-STYLE THINKING AURA ---------- */
     #thinking-aura {
-      position: fixed; inset: -15%; z-index: 0;
+      position: fixed;
+      top: -18vh; left: -20vw; right: -20vw; height: 85vh;
+      z-index: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.65s ease;
-      filter: blur(55px) saturate(1.25);
+      transition: opacity 0.45s ease;
+      filter: blur(48px) saturate(1.65) brightness(1.15);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 45%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 45%, rgba(0,0,0,0) 100%);
     }
     #thinking-aura.active { opacity: 1; }
     #thinking-aura.climax {
       opacity: 1;
-      transition: opacity 0.18s ease-out, filter 0.25s ease-out, transform 0.35s ease-out;
-      filter: blur(36px) saturate(1.6) brightness(1.45);
-      transform: scale(1.08);
+      transition: opacity 0.16s ease-out, filter 0.22s ease-out, transform 0.3s ease-out;
+      filter: blur(32px) saturate(2.1) brightness(1.75);
+      transform: scale(1.12);
     }
     #thinking-aura.fade-out {
       opacity: 0;
-      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
-      transform: scale(1.14);
+      transition: opacity 0.75s ease-out, transform 0.75s ease-out;
+      transform: scale(1.18);
     }
 
     .aura-orb {
       position: absolute; border-radius: 50%;
-      width: 56vw; height: 56vw; max-width: 460px; max-height: 460px;
+      width: 82vw; height: 82vw; max-width: 680px; max-height: 680px;
       will-change: transform, opacity;
-      opacity: 0.42;
+      opacity: 0.85;
       mix-blend-mode: screen;
     }
 
@@ -95,7 +98,7 @@
 
     .icon-btn {
       width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: transparent; color: var(--text);
+      background: rgba(0,0,0,0.28); color: var(--text);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .icon-btn:active { background: var(--card-2); }
@@ -120,14 +123,15 @@
     /* ---------- FLOATING MENUS ---------- */
     .float-menu {
       position: fixed; background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-      z-index: 55; display: none; flex-direction: column; gap: 2px;
+      border-radius: 22px; padding: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      z-index: 65; display: none; flex-direction: column; gap: 2px;
     }
     .float-menu.open { display: flex; }
 
     #model-menu { top: 56px; left: 50%; transform: translateX(-50%); width: min(88vw, 310px); }
     #more-menu { bottom: 96px; left: 50%; transform: translateX(-50%); width: min(86vw, 290px); }
-    #filter-menu { top: 310px; left: 26px; width: 230px; }
+    #filter-menu { top: 275px; left: 26px; width: 230px; }
+    #user-msg-menu { width: 170px; }
 
     .m-opt {
       display: flex; align-items: center; gap: 12px; padding: 12px 14px;
@@ -141,7 +145,6 @@
     .m-opt-sub { font-size: 12.5px; color: var(--muted); }
     .m-divider { height: 1px; background: var(--border); margin: 4px 10px; }
     .think-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 14.5px; color: var(--text); cursor: pointer; border-radius: 12px; }
-    .think-row:active { background: var(--card-2); }
 
     /* ---------- MAIN SCROLL ---------- */
     main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 18px; }
@@ -177,7 +180,8 @@
     #messages.visible { display: flex; }
 
     .share-banner {
-      display: flex; align-items: center; gap: 14px; background: var(--card);
+      display: flex; align-items: center; gap: 14px; background: rgba(18,23,23,0.82);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border); border-radius: 20px; padding: 12px 14px;
     }
     .share-thumb {
@@ -188,7 +192,7 @@
     }
 
     .bubble { padding: 12px 16px; border-radius: 20px; font-size: 15.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-    .bubble.user { align-self: flex-end; max-width: 82%; background: var(--card-2); color: var(--text); border-bottom-right-radius: 6px; }
+    .bubble.user { align-self: flex-end; max-width: 82%; background: rgba(26,33,33,0.9); color: var(--text); border-bottom-right-radius: 6px; cursor: pointer; }
     .bubble.assistant { align-self: flex-start; max-width: 96%; background: transparent; color: var(--text); padding: 4px 2px; display: flex; flex-direction: column; gap: 8px; }
 
     .msg-actions { display: flex; align-items: center; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
@@ -200,7 +204,7 @@
     .act-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .ai-disclaimer { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    details.thought-box { border-radius: 12px; background: var(--card); border: 1px solid var(--border); overflow: hidden; }
+    details.thought-box { border-radius: 12px; background: rgba(18,23,23,0.8); border: 1px solid var(--border); overflow: hidden; }
     details.thought-box > summary {
       list-style: none; cursor: pointer; padding: 8px 12px; font-size: 12px; font-weight: 500;
       color: var(--accent); display: flex; align-items: center; justify-content: space-between; user-select: none;
@@ -243,22 +247,22 @@
     .send-circle svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
     .thinking-dots { display: inline-flex; gap: 5px; padding: 8px 4px; }
-    .thinking-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: td 1.1s infinite ease-in-out; }
+    .thinking-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: td 1.1s infinite ease-in-out; }
     .thinking-dots span:nth-child(2) { animation-delay: 0.15s; background: var(--accent-2); }
     .thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes td { 0%,80%,100% { transform: scale(0.7); opacity: 0.45; } 40% { transform: scale(1.2); opacity: 1; } }
+    @keyframes td { 0%,80%,100% { transform: scale(0.7); opacity: 0.45; } 40% { transform: scale(1.25); opacity: 1; } }
 
-    /* ---------- ATTACHMENT BOTTOM SHEET ---------- */
-    #sheet-backdrop { position: fixed; inset: 0; z-index: 44; background: rgba(0,0,0,0.55); display: none; }
-    #sheet-backdrop.open { display: block; }
-    #attach-sheet {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 46;
+    /* ---------- BOTTOM SHEETS ---------- */
+    .sheet-backdrop { position: fixed; inset: 0; z-index: 52; background: rgba(0,0,0,0.58); display: none; }
+    .sheet-backdrop.open { display: block; }
+    .bottom-sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 54;
       background: var(--card); border-top: 1px solid var(--border);
       border-radius: 26px 26px 0 0;
       padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
       transform: translateY(100%); transition: transform 0.24s ease;
     }
-    #attach-sheet.open { transform: translateY(0); }
+    .bottom-sheet.open { transform: translateY(0); }
     .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 14px; }
     .sheet-tiles { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 14px; }
     .sheet-tile {
@@ -277,6 +281,13 @@
     .sheet-title { font-size: 15.5px; font-weight: 500; }
     .sheet-sub { font-size: 12.5px; color: var(--muted); }
 
+    /* ---------- RENAME MODAL ---------- */
+    #modal-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 20px; }
+    #modal-backdrop.open { display: flex; }
+    .modal-card { width: min(100%, 340px); background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 22px; }
+    .modal-card h3 { margin: 0 0 14px; font-size: 20px; font-weight: 500; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
     /* ---------- DRAWER ---------- */
     #drawer-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.6); display: none; }
     #drawer-backdrop.open { display: block; }
@@ -291,14 +302,29 @@
     .drawer-hdr h2 { margin: 0; font-size: 20px; font-weight: 500; }
     .drawer-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
     .drawer-item {
-      display: flex; align-items: center; gap: 14px; padding: 12px 8px;
-      border-radius: 12px; border: none; background: transparent; color: var(--text);
-      font-size: 16px; text-align: left; cursor: pointer; width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 8px; border-radius: 12px; border: none; background: transparent; color: var(--text);
+      font-size: 15.5px; text-align: left; cursor: pointer; width: 100%;
     }
+    .drawer-item-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .drawer-item-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .drawer-item:active { background: var(--card); }
-    .drawer-item svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 1.7; flex-shrink: 0; }
+    .drawer-item svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 1.7; flex-shrink: 0; }
     .badge-new { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; border: 1px solid var(--accent); color: var(--accent); margin-left: 4px; }
-    .drawer-section-row { display: flex; align-items: center; justify-content: space-between; margin: 16px 8px 6px; font-size: 13px; color: var(--muted); font-weight: 500; }
+    .drawer-section-row { display: flex; align-items: center; justify-content: space-between; margin: 14px 8px 6px; font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    #select-bar {
+      display: none; align-items: center; justify-content: space-between;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; margin-bottom: 10px; font-size: 14px;
+    }
+    #select-bar.open { display: flex; }
+    .sel-check {
+      width: 20px; height: 20px; border-radius: 50%; border: 1.8px solid var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px;
+    }
+    .sel-check.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+
     .drawer-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; }
     .fab-gear {
       width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
@@ -349,14 +375,12 @@
     }
     .pill-btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .text-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 14px; font-family: inherit; outline: none; }
-
-    /* Search row */
     .search-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 6px; border-bottom: 1px solid var(--border); font-size: 15px; }
     .search-row span:last-child { color: var(--muted); font-size: 13px; flex-shrink: 0; }
   </style>
 </head>
 <body data-accent="seafoam">
-  <!-- PROCEDURAL THINKING AURA -->
+  <!-- HIGH-INTENSITY THINKING AURA -->
   <div id="thinking-aura" aria-hidden="true"></div>
 
   <!-- TOP HEADER -->
@@ -401,6 +425,12 @@
       <span>Thinking level</span>
       <span id="think-label" style="color:var(--accent);font-weight:600">Deep ▾</span>
     </div>
+  </div>
+
+  <!-- USER BUBBLE COPY / EDIT POPOVER -->
+  <div id="user-msg-menu" class="float-menu">
+    <button class="m-opt" id="um-copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+    <button class="m-opt" id="um-edit"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button>
   </div>
 
   <!-- MORE (...) MESSAGE MENU -->
@@ -454,7 +484,7 @@
     </div>
 
     <form id="composer">
-      <button type="button" id="btn-plus" class="icon-btn" title="Tools">
+      <button type="button" id="btn-plus" class="icon-btn" style="background:transparent" title="Tools">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <textarea id="prompt-input" rows="1" placeholder="Ask LoFi"></textarea>
@@ -464,40 +494,42 @@
     </form>
   </footer>
 
-  <!-- ATTACHMENT / TOOLS BOTTOM SHEET -->
-  <div id="sheet-backdrop"></div>
-  <div id="attach-sheet">
+  <!-- ATTACHMENT SHEET -->
+  <div id="sheet-backdrop" class="sheet-backdrop"></div>
+  <div id="attach-sheet" class="bottom-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-tiles">
-      <button class="sheet-tile" data-tool="Canvas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg><span>Notebooks</span></button>
+      <button class="sheet-tile" data-tool="Notebooks"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg><span>Notebooks</span></button>
       <button class="sheet-tile" data-tool="Files"><svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span>Files</span></button>
       <button class="sheet-tile" data-tool="Avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg><span>Avatar</span></button>
       <button class="sheet-tile" data-tool="Map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/></svg><span>Map</span></button>
     </div>
-    <button class="sheet-row" data-prompt="Help me code or write a doc in Canvas: ">
-      <div class="sheet-row-left">
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg>
-        <div><div class="sheet-title">Canvas</div><div class="sheet-sub">Code, write, or outline ideas</div></div>
+    <button class="sheet-row" data-prompt="Help me code or write a doc in Canvas: "><div class="sheet-row-left"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg><div><div class="sheet-title">Canvas</div><div class="sheet-sub">Code, write, or outline ideas</div></div></div></button>
+    <button class="sheet-row" data-prompt="Do deep research on: "><div class="sheet-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18"/></svg><div><div class="sheet-title">Deep research</div><div class="sheet-sub">Get detailed reports</div></div></div></button>
+    <button class="sheet-row" data-prompt="Walk me step-by-step through learning: "><div class="sheet-row-left"><svg viewBox="0 0 24 24"><path d="M2 6h8a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H2Z"/><path d="M22 6h-8a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h8Z"/></svg><div><div class="sheet-title">Guided learning</div><div class="sheet-sub">Get step-by-step help</div></div></div></button>
+    <div class="sheet-row"><div class="sheet-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><div><div class="sheet-title">Personal Intelligence <span class="badge-new">Labs</span></div><div class="sheet-sub">Personalize chat if helpful</div></div></div><div class="toggle on" id="toggle-pi-sheet"></div></div>
+  </div>
+
+  <!-- CHAT ACTION SHEET (PIN / RENAME / SELECT / DELETE) -->
+  <div id="chat-sheet-backdrop" class="sheet-backdrop"></div>
+  <div id="chat-sheet" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-row" id="cs-share"><div class="sheet-row-left"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span class="sheet-title">Share conversation</span></div></button>
+    <button class="sheet-row" id="cs-pin"><div class="sheet-row-left"><svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7Z"/></svg><span class="sheet-title">Pin</span></div></button>
+    <button class="sheet-row" id="cs-rename"><div class="sheet-row-left"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="sheet-title">Rename</span></div></button>
+    <button class="sheet-row" id="cs-select"><div class="sheet-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg><span class="sheet-title">Select</span></div></button>
+    <button class="sheet-row" id="cs-delete"><div class="sheet-row-left"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span class="sheet-title" style="color:#f87171">Delete</span></div></button>
+  </div>
+
+  <!-- RENAME MODAL -->
+  <div id="modal-backdrop">
+    <div class="modal-card">
+      <h3>Rename this chat?</h3>
+      <input id="rename-input" class="text-input" />
+      <div class="modal-actions">
+        <button class="pill-btn ghost" id="btn-rename-cancel" type="button">Cancel</button>
+        <button class="pill-btn" id="btn-rename-save" type="button">Rename</button>
       </div>
-    </button>
-    <button class="sheet-row" data-prompt="Do deep research on: ">
-      <div class="sheet-row-left">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18"/></svg>
-        <div><div class="sheet-title">Deep research</div><div class="sheet-sub">Get detailed reports</div></div>
-      </div>
-    </button>
-    <button class="sheet-row" data-prompt="Walk me step-by-step through learning: ">
-      <div class="sheet-row-left">
-        <svg viewBox="0 0 24 24"><path d="M2 6h8a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H2Z"/><path d="M22 6h-8a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h8Z"/></svg>
-        <div><div class="sheet-title">Guided learning</div><div class="sheet-sub">Get step-by-step help</div></div>
-      </div>
-    </button>
-    <div class="sheet-row">
-      <div class="sheet-row-left">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
-        <div><div class="sheet-title">Personal Intelligence <span class="badge-new">Labs</span></div><div class="sheet-sub">Personalize chat if helpful</div></div>
-      </div>
-      <div class="toggle on" id="toggle-pi-sheet"></div>
     </div>
   </div>
 
@@ -507,35 +539,38 @@
     <div class="drawer-hdr">
       <h2>LoFi</h2>
       <div style="display:flex;gap:4px">
-        <button id="btn-drawer-search" class="icon-btn" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-        <button id="btn-drawer-close" class="icon-btn" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button id="btn-drawer-search" class="icon-btn" style="background:transparent" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <button id="btn-drawer-close" class="icon-btn" style="background:transparent" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
     </div>
+
+    <div id="select-bar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="btn-sel-cancel" class="icon-btn" style="width:28px;height:28px;background:transparent">×</button>
+        <span id="sel-count">0 selected</span>
+      </div>
+      <div style="display:flex;gap:4px">
+        <button id="btn-sel-del" class="icon-btn" style="width:30px;height:30px;background:transparent;color:#f87171" title="Delete selected">
+          <svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        </button>
+      </div>
+    </div>
+
     <div class="drawer-scroll">
-      <button class="drawer-item" id="d-agent">
-        <svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 4.2 7.5 8 8-3.8.5-7.5 4.2-8 8-.5-3.8-4.2-7.5-8-8 3.8-.5 7.5-4.2 8-8Z"/></svg>
-        <span>Agent <span class="badge-new">NEW</span></span>
-      </button>
-      <button class="drawer-item" id="d-pi">
-        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
-        <span>Library &amp; Memory</span>
-      </button>
-      <button class="drawer-item" id="d-customize">
-        <svg viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Customize</span>
-      </button>
-      <button class="drawer-item" onclick="location.href='/'">
-        <svg viewBox="0 0 24 24"><path d="M4 12h16M4 12l5-5M4 12l5 5"/></svg>
-        <span>Back to Sylkin</span>
-      </button>
+      <button class="drawer-item" id="d-agent"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 4.2 7.5 8 8-3.8.5-7.5 4.2-8 8-.5-3.8-4.2-7.5-8-8 3.8-.5 7.5-4.2 8-8Z"/></svg><span>Agent <span class="badge-new">NEW</span></span></div></button>
+      <button class="drawer-item" id="d-pi"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Library &amp; Memory</span></div></button>
+      <button class="drawer-item" id="d-customize"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/><circle cx="12" cy="12" r="3"/></svg><span>Customize</span></div></button>
+      <button class="drawer-item" onclick="location.href='/'"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><path d="M4 12h16M4 12l5-5M4 12l5 5"/></svg><span>Back to Sylkin</span></div></button>
+
       <div class="drawer-section-row">
         <span id="filter-label">All</span>
-        <button id="btn-filter" class="icon-btn" style="width:28px;height:28px" title="Filter">
+        <button id="btn-filter" class="icon-btn" style="width:28px;height:28px;background:transparent" title="Filter">
           <svg viewBox="0 0 24 24" style="width:16px;height:16px"><polygon points="3 4 21 4 14 13 14 19 10 21 10 13 3 4"/></svg>
         </button>
       </div>
       <div id="drawer-history"></div>
     </div>
+
     <div class="drawer-footer">
       <button id="btn-open-settings" class="fab-gear" title="Settings">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
@@ -544,13 +579,9 @@
     </div>
   </aside>
 
-  <!-- SEARCH SUBVIEW -->
+  <!-- SEARCH -->
   <section id="view-search" class="subview">
-    <div class="sv-hdr">
-      <button class="icon-btn" data-close="view-search"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <h2>Recent</h2>
-      <div style="width:38px"></div>
-    </div>
+    <div class="sv-hdr"><button class="icon-btn" style="background:transparent" data-close="view-search"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Recent</h2><div style="width:38px"></div></div>
     <div class="sv-body">
       <input id="search-input" class="text-input" placeholder="Search chats..." style="margin-bottom:12px" />
       <div id="search-results"></div>
@@ -559,7 +590,7 @@
 
   <!-- PROFILE -->
   <section id="view-profile" class="subview">
-    <div class="sv-hdr"><div style="width:38px"></div><h2>Account</h2><button class="icon-btn" data-close="view-profile"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sv-hdr"><div style="width:38px"></div><h2>Account</h2><button class="icon-btn" style="background:transparent" data-close="view-profile"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sv-body">
       <div class="big-card">
         <div class="big-card-row">
@@ -581,7 +612,7 @@
 
   <!-- SETTINGS -->
   <section id="view-settings" class="subview">
-    <div class="sv-hdr"><button class="icon-btn" data-close="view-settings"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Settings</h2><div style="width:38px"></div></div>
+    <div class="sv-hdr"><button class="icon-btn" style="background:transparent" data-close="view-settings"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Settings</h2><div style="width:38px"></div></div>
     <div class="sv-body">
       <div class="s-group">
         <button class="s-row" data-open="view-profile"><span>Manage account</span><span class="s-value">›</span></button>
@@ -609,81 +640,53 @@
 
   <!-- USAGE LIMITS -->
   <section id="view-usage" class="subview">
-    <div class="sv-hdr"><button class="icon-btn" data-close="view-usage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Usage limits</h2><div style="width:38px"></div></div>
+    <div class="sv-hdr"><button class="icon-btn" style="background:transparent" data-close="view-usage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Usage limits</h2><div style="width:38px"></div></div>
     <div class="sv-body">
       <p style="font-size:14px;color:var(--muted)">Tracks your usage across LoFi's models.</p>
-      <div class="big-card">
-        <div style="display:flex;justify-content:space-between"><span>Current usage</span><span>4% used</span></div>
-        <div class="prog-track"><div class="prog-fill" style="width:4%"></div></div>
-        <div style="font-size:12.5px;color:var(--muted)">Resets daily</div>
-      </div>
-      <div class="big-card">
-        <div style="display:flex;justify-content:space-between"><span>Weekly limit</span><span>12% used</span></div>
-        <div class="prog-track"><div class="prog-fill" style="width:12%"></div></div>
-        <div style="font-size:12.5px;color:var(--muted)">All models active</div>
-      </div>
+      <div class="big-card"><div style="display:flex;justify-content:space-between"><span>Current usage</span><span>4% used</span></div><div class="prog-track"><div class="prog-fill" style="width:4%"></div></div><div style="font-size:12.5px;color:var(--muted)">Resets daily</div></div>
+      <div class="big-card"><div style="display:flex;justify-content:space-between"><span>Weekly limit</span><span>12% used</span></div><div class="prog-track"><div class="prog-fill" style="width:12%"></div></div><div style="font-size:12.5px;color:var(--muted)">All models active</div></div>
     </div>
   </section>
 
   <!-- PERSONAL INTELLIGENCE -->
   <section id="view-pi" class="subview">
-    <div class="sv-hdr"><button class="icon-btn" data-close="view-pi"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Personal Intelligence</h2><div style="width:38px"></div></div>
+    <div class="sv-hdr"><button class="icon-btn" style="background:transparent" data-close="view-pi"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Personal Intelligence</h2><div style="width:38px"></div></div>
     <div class="sv-body">
-      <div class="big-card">
-        <div class="big-card-row" style="justify-content:space-between">
-          <div><div style="font-size:17px;font-weight:600">Memory</div><div style="font-size:13px;color:var(--muted);margin-top:4px">LoFi remembers details from your instructions and chats.</div></div>
-          <div class="toggle on" id="toggle-mem"></div>
-        </div>
-      </div>
-      <div class="big-card" style="cursor:pointer" data-open="view-instructions">
-        <div style="font-size:17px;font-weight:600">Instructions for LoFi</div>
-        <div style="font-size:13px;color:var(--muted);margin-top:4px">Add custom rules for every response.</div>
-      </div>
-      <div class="big-card">
-        <div style="font-size:17px;font-weight:600;margin-bottom:8px">Memory summary</div>
-        <textarea id="memory-input" class="text-input" rows="4" placeholder="Facts LoFi should always remember..."></textarea>
-        <div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="btn-mem-save" class="pill-btn" type="button">Save Memory</button></div>
-      </div>
+      <div class="big-card"><div class="big-card-row" style="justify-content:space-between"><div><div style="font-size:17px;font-weight:600">Memory</div><div style="font-size:13px;color:var(--muted);margin-top:4px">LoFi remembers details from your instructions and chats.</div></div><div class="toggle on" id="toggle-mem"></div></div></div>
+      <div class="big-card" style="cursor:pointer" data-open="view-instructions"><div style="font-size:17px;font-weight:600">Instructions for LoFi</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Add custom rules for every response.</div></div>
+      <div class="big-card"><div style="font-size:17px;font-weight:600;margin-bottom:8px">Memory summary</div><textarea id="memory-input" class="text-input" rows="4" placeholder="Facts LoFi should always remember..."></textarea><div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="btn-mem-save" class="pill-btn" type="button">Save Memory</button></div></div>
     </div>
   </section>
 
   <!-- INSTRUCTIONS -->
   <section id="view-instructions" class="subview">
-    <div class="sv-hdr"><button class="icon-btn" data-close="view-instructions"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Instructions for LoFi</h2><div style="width:38px"></div></div>
+    <div class="sv-hdr"><button class="icon-btn" style="background:transparent" data-close="view-instructions"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Instructions for LoFi</h2><div style="width:38px"></div></div>
     <div class="sv-body">
-      <div style="display:flex;gap:8px;margin-bottom:14px">
-        <input id="instr-new" class="text-input" placeholder="e.g. Start replies with a TL;DR" />
-        <button id="btn-instr-add" class="pill-btn" type="button">+ Add</button>
-      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px"><input id="instr-new" class="text-input" placeholder="e.g. Start replies with a TL;DR" /><button id="btn-instr-add" class="pill-btn" type="button">+ Add</button></div>
       <div id="instr-list"></div>
     </div>
   </section>
 
   <!-- AVATAR -->
   <section id="view-avatar" class="subview">
-    <div class="sv-hdr"><button class="icon-btn" data-close="view-avatar"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Your avatar <span class="badge-new">BETA</span></h2><div style="width:38px"></div></div>
+    <div class="sv-hdr"><button class="icon-btn" style="background:transparent" data-close="view-avatar"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Your avatar <span class="badge-new">BETA</span></h2><div style="width:38px"></div></div>
     <div class="sv-body">
-      <div class="big-card" style="text-align:center;padding:24px">
-        <div class="avatar-btn" style="width:72px;height:72px;font-size:28px;margin:0 auto 14px">L</div>
-        <input id="display-name-input" class="text-input" placeholder="Your display name" style="text-align:center;margin-bottom:12px" />
-        <button id="btn-save-name" class="pill-btn" type="button" style="width:100%;justify-content:center">Save Name</button>
-      </div>
+      <div class="big-card" style="text-align:center;padding:24px"><div class="avatar-btn" style="width:72px;height:72px;font-size:28px;margin:0 auto 14px">L</div><input id="display-name-input" class="text-input" placeholder="Your display name" style="text-align:center;margin-bottom:12px" /><button id="btn-save-name" class="pill-btn" type="button" style="width:100%;justify-content:center">Save Name</button></div>
     </div>
   </section>
 
   <script>
     const USER_ID = (() => {
       let uid = localStorage.getItem('sylkin_uid');
-      if (!uid) {
-        uid = 'guest_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        localStorage.setItem('sylkin_uid', uid);
-      }
+      if (!uid) { uid = 'guest_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('sylkin_uid', uid); }
       return uid;
     })();
     const HISTORY_KEY = `lofi_chat_history_${USER_ID}`;
     const INSTR_KEY = `lofi_instructions_${USER_ID}`;
+    const META_KEY = `lofi_chat_meta_${USER_ID}`;
 
     let chatHistory = [];
+    let chatMeta = JSON.parse(localStorage.getItem(META_KEY) || '{}'); // { [idx]: { title, pinned } }
     let currentMode = 'chat';
     let isTempChat = false;
     let thinkLevels = ['Normal', 'Deep', 'Max'];
@@ -691,44 +694,46 @@
     let activeAbort = null;
     let activeMenuText = '';
     let activeModelLabel = 'LoFi Max';
+    let activeChatIdx = null;
+    let selectMode = false;
+    let selectedSet = new Set();
 
+    // High-intensity Gemini-style randomized aurora
     const auraEl = document.getElementById('thinking-aura');
     let auraAnims = [];
     const auraPalettes = [
-      ['#5eead4', '#2dd4bf', '#38bdf8', '#a7f3d0'],
-      ['#34d399', '#22d3ee', '#5eead4', '#0ea5e9'],
-      ['#67e8f9', '#5eead4', '#818cf8', '#2dd4bf'],
-      ['#2dd4bf', '#4ade80', '#38bdf8', '#99f6e4'],
-      ['#5eead4', '#c084fc', '#22d3ee', '#6ee7b7']
+      ['#5eead4', '#2dd4bf', '#38bdf8', '#a7f3d0'], // Seafoam / Sky
+      ['#2563eb', '#3b82f6', '#22d3ee', '#60a5fa'], // Deep Gemini Blue
+      ['#10b981', '#2dd4bf', '#06b6d4', '#6ee7b7'], // Emerald / Cyan
+      ['#eab308', '#84cc16', '#facc15', '#22c55e'], // Solar Gold / Lime
+      ['#34d399', '#818cf8', '#22d3ee', '#c084fc']  // Aurora Mint / Violet
     ];
 
     function startThinkingAura() {
       stopAuraImmediate();
       const pal = auraPalettes[Math.floor(Math.random() * auraPalettes.length)];
-      const orbCount = 4;
-      for (let i = 0; i < orbCount; i++) {
+      for (let i = 0; i < 4; i++) {
         const orb = document.createElement('div');
         orb.className = 'aura-orb';
         const color = pal[(i + Math.floor(Math.random() * pal.length)) % pal.length];
-        orb.style.background = `radial-gradient(circle, ${color} 0%, transparent 70%)`;
-        orb.style.left = `${Math.random() * 65}%`;
-        orb.style.top = `${Math.random() * 65}%`;
+        orb.style.background = `radial-gradient(circle, ${color} 0%, transparent 66%)`;
+        orb.style.left = `${-10 + Math.random() * 65}%`;
+        orb.style.top = `${-12 + Math.random() * 45}%`;
         auraEl.appendChild(orb);
 
-        const dx1 = (Math.random() - 0.5) * 45;
-        const dy1 = (Math.random() - 0.5) * 45;
-        const dx2 = (Math.random() - 0.5) * 55;
-        const dy2 = (Math.random() - 0.5) * 55;
-        const sc = 0.85 + Math.random() * 0.55;
-        const dur = 4200 + Math.random() * 3400;
+        const dx1 = (Math.random() - 0.5) * 60;
+        const dy1 = (Math.random() - 0.5) * 30;
+        const dx2 = (Math.random() - 0.5) * 65;
+        const dy2 = (Math.random() - 0.5) * 35;
+        const sc1 = 0.9 + Math.random() * 0.55;
+        const dur = 3200 + Math.random() * 2600;
 
-        const anim = orb.animate([
-          { transform: 'translate(0vw, 0vh) scale(1)', opacity: 0.35 },
-          { transform: `translate(${dx1}vw, ${dy1}vh) scale(${sc})`, opacity: 0.55 },
-          { transform: `translate(${dx2}vw, ${dy2}vh) scale(${0.9 + Math.random() * 0.4})`, opacity: 0.4 },
-          { transform: 'translate(0vw, 0vh) scale(1)', opacity: 0.35 }
-        ], { duration: dur, iterations: Infinity, easing: 'ease-in-out' });
-        auraAnims.push(anim);
+        auraAnims.push(orb.animate([
+          { transform: 'translate(0vw, 0vh) scale(1)', opacity: 0.72 },
+          { transform: `translate(${dx1}vw, ${dy1}vh) scale(${sc1})`, opacity: 1 },
+          { transform: `translate(${dx2}vw, ${dy2}vh) scale(${0.85 + Math.random() * 0.5})`, opacity: 0.78 },
+          { transform: 'translate(0vw, 0vh) scale(1)', opacity: 0.72 }
+        ], { duration: dur, iterations: Infinity, easing: 'ease-in-out' }));
       }
       auraEl.classList.remove('climax', 'fade-out');
       void auraEl.offsetWidth;
@@ -741,15 +746,12 @@
       setTimeout(() => {
         auraEl.classList.remove('climax', 'active');
         auraEl.classList.add('fade-out');
-        setTimeout(stopAuraImmediate, 720);
-      }, 220);
+        setTimeout(stopAuraImmediate, 780);
+      }, 240);
     }
-
     function stopAuraImmediate() {
-      auraAnims.forEach(a => a.cancel());
-      auraAnims = [];
-      auraEl.innerHTML = '';
-      auraEl.classList.remove('active', 'climax', 'fade-out');
+      auraAnims.forEach(a => a.cancel()); auraAnims = [];
+      auraEl.innerHTML = ''; auraEl.classList.remove('active', 'climax', 'fade-out');
     }
 
     const homeState = document.getElementById('home-state');
@@ -763,10 +765,14 @@
     const modelMenu = document.getElementById('model-menu');
     const moreMenu = document.getElementById('more-menu');
     const filterMenu = document.getElementById('filter-menu');
+    const userMsgMenu = document.getElementById('user-msg-menu');
     const drawer = document.getElementById('drawer');
     const backdrop = document.getElementById('drawer-backdrop');
     const attachSheet = document.getElementById('attach-sheet');
     const sheetBackdrop = document.getElementById('sheet-backdrop');
+    const chatSheet = document.getElementById('chat-sheet');
+    const chatSheetBackdrop = document.getElementById('chat-sheet-backdrop');
+    const modalBackdrop = document.getElementById('modal-backdrop');
 
     // Theme & Style
     const themeModes = ['system', 'dark', 'light'];
@@ -774,12 +780,8 @@
       const m = mode || localStorage.getItem('lofi_theme') || 'system';
       localStorage.setItem('lofi_theme', m);
       document.getElementById('theme-label').textContent = m.charAt(0).toUpperCase() + m.slice(1) + ' ▾';
-      if (m === 'system') {
-        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-        document.body.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
-      } else {
-        document.body.setAttribute('data-theme', m);
-      }
+      if (m === 'system') document.body.setAttribute('data-theme', (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
+      else document.body.setAttribute('data-theme', m);
     }
     function applyAccent(acc) {
       const a = acc || localStorage.getItem('lofi_accent') || 'seafoam';
@@ -788,10 +790,7 @@
       document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.accent === a));
     }
     applyTheme(); applyAccent();
-    document.getElementById('row-theme').onclick = () => {
-      const cur = localStorage.getItem('lofi_theme') || 'system';
-      applyTheme(themeModes[(themeModes.indexOf(cur) + 1) % themeModes.length]);
-    };
+    document.getElementById('row-theme').onclick = () => { const cur = localStorage.getItem('lofi_theme') || 'system'; applyTheme(themeModes[(themeModes.indexOf(cur) + 1) % themeModes.length]); };
     document.querySelectorAll('.swatch').forEach(s => s.onclick = () => applyAccent(s.dataset.accent));
 
     // Name
@@ -800,15 +799,12 @@
       document.getElementById('prof-name').textContent = name;
       document.getElementById('display-name-input').value = name;
       document.getElementById('prof-uid').textContent = USER_ID.slice(0, 14);
-      if (currentMode === 'chat' && !isTempChat) {
-        document.getElementById('hero-title').textContent = `The mic is yours, ${name.split(' ')[0]}`;
-      }
+      if (currentMode === 'chat' && !isTempChat) document.getElementById('hero-title').textContent = `The mic is yours, ${name.split(' ')[0]}`;
     }
     document.getElementById('btn-save-name').onclick = () => {
       const val = document.getElementById('display-name-input').value.trim();
       if (val) localStorage.setItem('lofi_display_name', val);
-      refreshName();
-      document.getElementById('view-avatar').classList.remove('open');
+      refreshName(); document.getElementById('view-avatar').classList.remove('open');
     };
 
     // Home
@@ -820,11 +816,8 @@
       const box = document.getElementById('suggestions-box');
       if (isTempChat) {
         title.textContent = 'Just stopping by?';
-        sub.style.display = 'block';
-        sub.textContent = "Temporary chats don't appear in recent chats and aren't saved to history.";
-        box.innerHTML = '';
-        input.placeholder = 'Ask LoFi (temporary)';
-        return;
+        sub.style.display = 'block'; sub.textContent = "Temporary chats don't appear in recent chats and aren't saved to history.";
+        box.innerHTML = ''; input.placeholder = 'Ask LoFi (temporary)'; return;
       }
       sub.style.display = 'none';
       const name = (localStorage.getItem('lofi_display_name') || '').split(' ')[0];
@@ -838,79 +831,109 @@
 
     document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
       btn.onclick = () => {
-        currentMode = btn.dataset.mode;
-        isTempChat = false;
+        currentMode = btn.dataset.mode; isTempChat = false;
         document.querySelectorAll('.mode-btn[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
         renderHome();
       };
     });
     document.getElementById('btn-temp').onclick = () => { isTempChat = !isTempChat; clearMessagesUI(); renderHome(); };
 
-    // Attachment Sheet
-    function setSheet(open) {
-      attachSheet.classList.toggle('open', open);
-      sheetBackdrop.classList.toggle('open', open);
-    }
+    // Sheets & Menus
+    function setSheet(open) { attachSheet.classList.toggle('open', open); sheetBackdrop.classList.toggle('open', open); }
+    function setChatSheet(open) { chatSheet.classList.toggle('open', open); chatSheetBackdrop.classList.toggle('open', open); }
     document.getElementById('btn-plus').onclick = () => setSheet(true);
     sheetBackdrop.onclick = () => setSheet(false);
-    document.querySelectorAll('#attach-sheet [data-prompt]').forEach(btn => {
-      btn.onclick = () => { setSheet(false); input.value = btn.dataset.prompt; input.focus(); };
-    });
-    document.querySelectorAll('#attach-sheet .sheet-tile').forEach(btn => {
-      btn.onclick = () => {
-        setSheet(false);
-        if (btn.dataset.tool === 'Avatar') document.getElementById('view-avatar').classList.add('open');
-        else { input.value = `[${btn.dataset.tool}] `; input.focus(); }
-      };
-    });
+    chatSheetBackdrop.onclick = () => setChatSheet(false);
+    document.querySelectorAll('#attach-sheet [data-prompt]').forEach(b => b.onclick = () => { setSheet(false); input.value = b.dataset.prompt; input.focus(); });
+    document.querySelectorAll('#attach-sheet .sheet-tile').forEach(b => b.onclick = () => { setSheet(false); if (b.dataset.tool === 'Avatar') document.getElementById('view-avatar').classList.add('open'); else { input.value = `[${b.dataset.tool}] `; input.focus(); } });
     document.getElementById('toggle-pi-sheet').onclick = (e) => e.currentTarget.classList.toggle('on');
 
-    // Menus
-    document.getElementById('btn-model').onclick = (e) => { e.stopPropagation(); moreMenu.classList.remove('open'); filterMenu.classList.remove('open'); modelMenu.classList.toggle('open'); };
+    document.getElementById('btn-model').onclick = (e) => { e.stopPropagation(); moreMenu.classList.remove('open'); filterMenu.classList.remove('open'); userMsgMenu.classList.remove('open'); modelMenu.classList.toggle('open'); };
     document.getElementById('btn-filter').onclick = (e) => { e.stopPropagation(); filterMenu.classList.toggle('open'); };
     document.addEventListener('click', (e) => {
       if (!modelMenu.contains(e.target) && e.target.id !== 'btn-model') modelMenu.classList.remove('open');
       if (!moreMenu.contains(e.target) && !e.target.closest('.btn-more-msg')) moreMenu.classList.remove('open');
       if (!filterMenu.contains(e.target) && !e.target.closest('#btn-filter')) filterMenu.classList.remove('open');
+      if (!userMsgMenu.contains(e.target) && !e.target.closest('.bubble.user')) userMsgMenu.classList.remove('open');
     });
-    document.querySelectorAll('#model-menu .m-opt').forEach(opt => {
-      opt.onclick = () => {
-        document.querySelectorAll('#model-menu .m-opt').forEach(o => { o.classList.remove('selected'); o.querySelector('.m-opt-check').textContent = ''; });
-        opt.classList.add('selected'); opt.querySelector('.m-opt-check').textContent = '✓';
-        activeModelLabel = opt.dataset.label;
-        document.getElementById('model-label').textContent = activeModelLabel;
-        document.getElementById('mm-model-used').textContent = `Used ${activeModelLabel}`;
-        modelMenu.classList.remove('open');
-      };
+    document.querySelectorAll('#model-menu .m-opt').forEach(opt => opt.onclick = () => {
+      document.querySelectorAll('#model-menu .m-opt').forEach(o => { o.classList.remove('selected'); o.querySelector('.m-opt-check').textContent = ''; });
+      opt.classList.add('selected'); opt.querySelector('.m-opt-check').textContent = '✓';
+      activeModelLabel = opt.dataset.label;
+      document.getElementById('model-label').textContent = activeModelLabel;
+      document.getElementById('mm-model-used').textContent = `Used ${activeModelLabel}`;
+      modelMenu.classList.remove('open');
     });
-    document.querySelectorAll('#filter-menu .m-opt').forEach(opt => {
-      opt.onclick = () => {
-        document.querySelectorAll('#filter-menu .m-opt').forEach(o => o.classList.remove('selected'));
-        opt.classList.add('selected');
-        document.getElementById('filter-label').textContent = opt.textContent.trim();
-        filterMenu.classList.remove('open');
-      };
+    document.querySelectorAll('#filter-menu .m-opt').forEach(opt => opt.onclick = () => {
+      document.querySelectorAll('#filter-menu .m-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected'); document.getElementById('filter-label').textContent = opt.textContent.trim();
+      filterMenu.classList.remove('open');
     });
-    document.getElementById('btn-think-level').onclick = () => {
-      thinkIdx = (thinkIdx + 1) % thinkLevels.length;
-      document.getElementById('think-label').textContent = thinkLevels[thinkIdx] + ' ▾';
-    };
+    document.getElementById('btn-think-level').onclick = () => { thinkIdx = (thinkIdx + 1) % thinkLevels.length; document.getElementById('think-label').textContent = thinkLevels[thinkIdx] + ' ▾'; };
+
+    // User bubble Copy/Edit
+    document.getElementById('um-copy').onclick = () => { navigator.clipboard?.writeText(activeMenuText); userMsgMenu.classList.remove('open'); };
+    document.getElementById('um-edit').onclick = () => { input.value = activeMenuText; input.focus(); userMsgMenu.classList.remove('open'); };
 
     // More Menu
     document.getElementById('mm-branch').onclick = () => { moreMenu.classList.remove('open'); startNewChat(); };
     document.getElementById('mm-copy-doc').onclick = () => { navigator.clipboard?.writeText(activeMenuText); moreMenu.classList.remove('open'); };
     document.getElementById('mm-mail').onclick = () => { location.href = `mailto:?body=${encodeURIComponent(activeMenuText)}`; moreMenu.classList.remove('open'); };
-    document.getElementById('btn-share-chat').onclick = () => {
-      const txt = chatHistory.map(m => `${m.role === 'user' ? 'You' : 'LoFi'}: ${m.content}`).join('\n\n');
-      navigator.clipboard?.writeText(txt);
+    document.getElementById('btn-share-chat').onclick = () => navigator.clipboard?.writeText(chatHistory.map(m => `${m.role === 'user' ? 'You' : 'LoFi'}: ${m.content}`).join('\n\n'));
+
+    // Drawer + Pin / Rename / Select / Delete
+    function setDrawer(open) {
+      drawer.classList.toggle('open', open); backdrop.classList.toggle('open', open);
+      if (open) renderDrawerHistory();
+      else exitSelectMode();
+    }
+    function exitSelectMode() { selectMode = false; selectedSet.clear(); document.getElementById('select-bar').classList.remove('open'); renderDrawerHistory(); }
+    document.getElementById('btn-sel-cancel').onclick = exitSelectMode;
+    document.getElementById('btn-sel-del').onclick = () => {
+      chatHistory = chatHistory.filter((_, i) => !selectedSet.has(i));
+      saveLocal(); exitSelectMode();
     };
 
-    // Drawer & Subviews
-    function setDrawer(open) {
-      drawer.classList.toggle('open', open);
-      backdrop.classList.toggle('open', open);
-      if (open) renderDrawerHistory();
-    }
+    document.getElementById('cs-share').onclick = () => {
+      if (activeChatIdx != null && chatHistory[activeChatIdx]) navigator.clipboard?.writeText(chatHistory[activeChatIdx].content);
+      setChatSheet(false);
+    };
+    document.getElementById('cs-pin').onclick = () => {
+      if (activeChatIdx != null) {
+        chatMeta[activeChatIdx] = { ...(chatMeta[activeChatIdx] || {}), pinned: !(chatMeta[activeChatIdx]?.pinned) };
+        localStorage.setItem(META_KEY, JSON.stringify(chatMeta));
+        renderDrawerHistory();
+      }
+      setChatSheet(false);
+    };
+    document.getElementById('cs-rename').onclick = () => {
+      setChatSheet(false);
+      if (activeChatIdx == null) return;
+      document.getElementById('rename-input').value = chatMeta[activeChatIdx]?.title || chatHistory[activeChatIdx]?.content?.slice(0, 32) || '';
+      modalBackdrop.classList.add('open');
+    };
+    document.getElementById('btn-rename-cancel').onclick = () => modalBackdrop.classList.remove('open');
+    document.getElementById('btn-rename-save').onclick = () => {
+      const val = document.getElementById('rename-input').value.trim();
+      if (activeChatIdx != null && val) {
+        chatMeta[activeChatIdx] = { ...(chatMeta[activeChatIdx] || {}), title: val };
+        localStorage.setItem(META_KEY, JSON.stringify(chatMeta));
+        renderDrawerHistory();
+      }
+      modalBackdrop.classList.remove('open');
+    };
+    document.getElementById('cs-select').onclick = () => {
+      setChatSheet(false); selectMode = true;
+      if (activeChatIdx != null) selectedSet.add(activeChatIdx);
+      document.getElementById('select-bar').classList.add('open');
+      document.getElementById('sel-count').textContent = `${selectedSet.size} selected`;
+      renderDrawerHistory();
+    };
+    document.getElementById('cs-delete').onclick = () => {
+      if (activeChatIdx != null) { chatHistory.splice(activeChatIdx, 1); saveLocal(); renderDrawerHistory(); }
+      setChatSheet(false);
+    };
+
     document.getElementById('btn-menu').onclick = () => setDrawer(true);
     document.getElementById('btn-drawer-close').onclick = () => setDrawer(false);
     backdrop.onclick = () => setDrawer(false);
@@ -935,40 +958,21 @@
     function loadInstructions() { try { return JSON.parse(localStorage.getItem(INSTR_KEY) || '[]'); } catch { return []; } }
     function renderInstructions() {
       const el = document.getElementById('instr-list');
-      el.innerHTML = loadInstructions().map((t, i) => `<div class="big-card" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px">${t}</span><button class="icon-btn" style="width:28px;height:28px" data-del="${i}">×</button></div>`).join('');
-      el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-        localStorage.setItem(INSTR_KEY, JSON.stringify(loadInstructions().filter((_, idx) => idx !== Number(b.dataset.del))));
-        renderInstructions();
-      });
+      el.innerHTML = loadInstructions().map((t, i) => `<div class="big-card" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px">${t}</span><button class="icon-btn" style="width:28px;height:28px;background:transparent" data-del="${i}">×</button></div>`).join('');
+      el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { localStorage.setItem(INSTR_KEY, JSON.stringify(loadInstructions().filter((_, idx) => idx !== Number(b.dataset.del)))); renderInstructions(); });
     }
-    document.getElementById('btn-instr-add').onclick = () => {
-      const v = document.getElementById('instr-new').value.trim();
-      if (!v) return;
-      localStorage.setItem(INSTR_KEY, JSON.stringify([...loadInstructions(), v]));
-      document.getElementById('instr-new').value = '';
-      renderInstructions();
-    };
+    document.getElementById('btn-instr-add').onclick = () => { const v = document.getElementById('instr-new').value.trim(); if (!v) return; localStorage.setItem(INSTR_KEY, JSON.stringify([...loadInstructions(), v])); document.getElementById('instr-new').value = ''; renderInstructions(); };
     renderInstructions();
 
     // Memory
     document.getElementById('btn-mem-save').onclick = async () => {
-      try {
-        await fetch('/api/ai/memory', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID },
-          body: JSON.stringify({ memory: document.getElementById('memory-input').value.trim() })
-        });
-      } catch {}
+      try { await fetch('/api/ai/memory', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID }, body: JSON.stringify({ memory: document.getElementById('memory-input').value.trim() }) }); } catch {}
       document.getElementById('view-pi').classList.remove('open');
     };
 
     // Chat helpers
     function saveLocal() { if (!isTempChat) try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-40))); } catch {} }
-    function clearMessagesUI() {
-      Array.from(messagesEl.children).forEach(ch => { if (ch.id !== 'share-banner') ch.remove(); });
-      shareBanner.style.display = 'none';
-      messagesEl.classList.remove('visible');
-      homeState.style.display = 'flex';
-    }
+    function clearMessagesUI() { Array.from(messagesEl.children).forEach(ch => { if (ch.id !== 'share-banner') ch.remove(); }); shareBanner.style.display = 'none'; messagesEl.classList.remove('visible'); homeState.style.display = 'flex'; }
     function startNewChat() { chatHistory = []; isTempChat = false; saveLocal(); clearMessagesUI(); renderHome(); setDrawer(false); }
     document.getElementById('btn-drawer-newchat').onclick = startNewChat;
     document.getElementById('row-clear-history').onclick = () => { startNewChat(); document.getElementById('view-settings').classList.remove('open'); };
@@ -976,12 +980,27 @@
     function renderDrawerHistory() {
       const box = document.getElementById('drawer-history');
       box.innerHTML = '';
-      chatHistory.filter(m => m.role === 'user').slice(-8).reverse().forEach(m => {
-        const b = document.createElement('button');
-        b.className = 'drawer-item'; b.style.fontSize = '14px';
-        b.textContent = m.content.slice(0, 36) + (m.content.length > 36 ? '…' : '');
-        b.onclick = () => setDrawer(false);
-        box.appendChild(b);
+      chatHistory.map((m, idx) => ({ m, idx })).filter(x => x.m.role === 'user').slice(-12).reverse().forEach(({ m, idx }) => {
+        const meta = chatMeta[idx] || {};
+        const title = meta.title || (m.content.slice(0, 34) + (m.content.length > 34 ? '…' : ''));
+        const row = document.createElement('button');
+        row.className = 'drawer-item';
+        const on = selectedSet.has(idx);
+        row.innerHTML = selectMode
+          ? `<div class="drawer-item-left"><span class="sel-check ${on ? 'on' : ''}">${on ? '✓' : ''}</span><span>${title}</span></div>`
+          : `<div class="drawer-item-left"><span>${meta.pinned ? '📌 ' : ''}${title}</span></div><span style="color:var(--muted);padding:0 6px" class="item-dots">⋯</span>`;
+        row.onclick = (e) => {
+          if (selectMode) {
+            if (selectedSet.has(idx)) selectedSet.delete(idx); else selectedSet.add(idx);
+            document.getElementById('sel-count').textContent = `${selectedSet.size} selected`;
+            renderDrawerHistory();
+          } else if (e.target.closest('.item-dots')) {
+            e.stopPropagation(); activeChatIdx = idx; setChatSheet(true);
+          } else {
+            setDrawer(false);
+          }
+        };
+        box.appendChild(row);
       });
     }
 
@@ -990,8 +1009,7 @@
       sendIcon.innerHTML = on
         ? '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'
         : '<path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>';
-      if (on) startThinkingAura();
-      else climaxAndStopAura();
+      if (on) startThinkingAura(); else climaxAndStopAura();
     }
 
     function appendBubble(role, text, mode = null, thoughts = '') {
@@ -1002,43 +1020,40 @@
       el.className = 'bubble ' + role;
       if (role === 'user') {
         el.textContent = text;
+        el.onclick = (e) => {
+          e.stopPropagation();
+          activeMenuText = text;
+          const r = el.getBoundingClientRect();
+          userMsgMenu.style.top = `${Math.min(window.innerHeight - 130, r.bottom + 6)}px`;
+          userMsgMenu.style.right = '18px';
+          userMsgMenu.classList.toggle('open');
+        };
       } else {
         if (thoughts) {
-          const det = document.createElement('details');
-          det.className = 'thought-box';
+          const det = document.createElement('details'); det.className = 'thought-box';
           det.innerHTML = `<summary><span>Show thinking${mode ? ' • ' + mode : ''}</span><span>▾</span></summary>`;
-          const tb = document.createElement('div');
-          tb.className = 'thought-body'; tb.textContent = thoughts;
+          const tb = document.createElement('div'); tb.className = 'thought-body'; tb.textContent = thoughts;
           det.appendChild(tb); el.appendChild(det);
         }
-        const body = document.createElement('div');
-        body.textContent = text;
-        el.appendChild(body);
-
-        const actions = document.createElement('div');
-        actions.className = 'msg-actions';
+        const body = document.createElement('div'); body.textContent = text; el.appendChild(body);
+        const actions = document.createElement('div'); actions.className = 'msg-actions';
         actions.innerHTML = `
           <button class="act-btn" title="Good"><svg viewBox="0 0 24 24"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button>
           <button class="act-btn" title="Bad"><svg viewBox="0 0 24 24"><path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button>
           <button class="act-btn btn-copy" title="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
           <button class="act-btn btn-more-msg" title="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
-          <button class="act-btn btn-speak" title="Listen"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-        `;
+          <button class="act-btn btn-speak" title="Listen"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>`;
         actions.querySelector('.btn-copy').onclick = () => navigator.clipboard?.writeText(text);
         actions.querySelector('.btn-more-msg').onclick = (e) => { e.stopPropagation(); activeMenuText = text; moreMenu.classList.toggle('open'); };
         actions.querySelector('.btn-speak').onclick = () => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } };
         actions.querySelectorAll('.act-btn')[0].onclick = (e) => e.currentTarget.classList.toggle('on');
         actions.querySelectorAll('.act-btn')[1].onclick = (e) => e.currentTarget.classList.toggle('on');
         el.appendChild(actions);
-
-        const disc = document.createElement('div');
-        disc.className = 'ai-disclaimer';
-        disc.textContent = 'LoFi is AI and can make mistakes.';
+        const disc = document.createElement('div'); disc.className = 'ai-disclaimer'; disc.textContent = 'LoFi is AI and can make mistakes.';
         el.appendChild(disc);
       }
       messagesEl.appendChild(el);
       chatScroll.scrollTop = chatScroll.scrollHeight;
-      return el;
     }
 
     input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 110) + 'px'; });
@@ -1073,17 +1088,13 @@
         if (!res.ok) appendBubble('assistant', data.error || `LoFi error (${res.status}).`);
         else {
           appendBubble('assistant', data.reply || 'Try asking again!', data.mode || 'chat', data.thoughts || '');
-          if (!isTempChat) {
-            chatHistory.push({ role: 'assistant', content: data.reply || '', mode: data.mode, thoughts: data.thoughts || '', at: Date.now() });
-            saveLocal();
-          }
+          if (!isTempChat) { chatHistory.push({ role: 'assistant', content: data.reply || '', mode: data.mode, thoughts: data.thoughts || '', at: Date.now() }); saveLocal(); }
         }
       } catch (err) {
         loader.remove();
         if (err.name !== 'AbortError') appendBubble('assistant', "Couldn't reach LoFi right now.");
       } finally {
-        activeAbort = null;
-        setThinking(false);
+        activeAbort = null; setThinking(false);
       }
     });
 
@@ -1101,10 +1112,7 @@
       } catch {}
       try {
         const local = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-        if (local.length > 0) {
-          chatHistory = local;
-          chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
-        }
+        if (local.length > 0) { chatHistory = local; chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || '')); }
       } catch {}
     })();
   </script>
