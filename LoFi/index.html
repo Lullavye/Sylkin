@@ -145,6 +145,37 @@
     .m-divider { height: 1px; background: var(--border); margin: 4px 10px; }
     .think-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 14.5px; color: var(--text); cursor: pointer; border-radius: 12px; }
 
+    /* ---------- AGENT CONTEXT OVERLAY ---------- */
+    #agent-ctx-overlay {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none; flex-direction: column; justify-content: center;
+      padding: 20px 18px;
+    }
+    #agent-ctx-overlay.open { display: flex; }
+    .ctx-reaction-pill {
+      align-self: flex-end;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #1c2222; border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 10px; margin-bottom: 8px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+    }
+    .ctx-preview {
+      background: #1c2222; border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px 16px; margin-bottom: 10px;
+      font-size: 15.5px; line-height: 1.45; color: var(--text);
+      max-height: 150px; overflow-y: auto;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.7);
+    }
+    .ctx-menu-card {
+      width: min(74vw, 250px);
+      background: #1a2020; border: 1px solid var(--border);
+      border-radius: 22px; padding: 6px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+
     /* ---------- MAIN SCROLL ---------- */
     main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 0 18px; }
     main::-webkit-scrollbar { width: 5px; }
@@ -271,6 +302,7 @@
       background: #171d1d; color: var(--text);
       padding: 13px 16px; border-radius: 20px; border-top-left-radius: 8px;
       font-size: 15.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+      cursor: pointer; user-select: none; -webkit-user-select: none;
     }
     .agent-bubble.user {
       align-self: flex-end; max-width: 80%;
@@ -453,6 +485,23 @@
       </button>
     </div>
   </section>
+
+  <!-- AGENT MESSAGE CONTEXT MENU OVERLAY -->
+  <div id="agent-ctx-overlay">
+    <div class="ctx-reaction-pill">
+      <button class="act-btn" id="ctx-like" title="Good"><svg viewBox="0 0 24 24"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button>
+      <button class="act-btn" id="ctx-dislike" title="Bad"><svg viewBox="0 0 24 24"><path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button>
+    </div>
+    <div class="ctx-preview" id="ctx-preview"></div>
+    <div class="ctx-menu-card">
+      <button class="m-opt" id="ctx-reply"><svg viewBox="0 0 24 24"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Reply</span></button>
+      <button class="m-opt" id="ctx-copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+      <button class="m-opt" id="ctx-share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>Share</span></button>
+      <button class="m-opt" id="ctx-select"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M12 8v8M9 10h6"/></svg><span>Select</span></button>
+      <button class="m-opt" id="ctx-listen"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Listen</span></button>
+      <button class="m-opt" id="ctx-report"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg><span>Report</span></button>
+    </div>
+  </div>
 
   <div id="agent-more-menu" class="float-menu">
     <button class="m-opt" id="am-back"><span>Back to Chat</span></button>
@@ -681,12 +730,49 @@
   </section>
 
   <script>
+    // ---------- ELEVENLABS VOICE TTS (ROTATE BEFORE PUBLIC LAUNCH) ----------
+    const ELEVENLABS_API_KEY = 'sk_eddaf4ae81511dade6bf169f631fbeccd95134dbeb77afa9';
+    const ELEVENLABS_VOICE_ID = 'EXAVITQu4vr4xnSDxMaL'; // Sarah (natural voice)
+    let activeAudio = null;
+
+    async function speakText(text) {
+      if (!text) return;
+      if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      try {
+        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}`, {
+          method: 'POST',
+          headers: {
+            'xi-api-key': ELEVENLABS_API_KEY,
+            'Content-Type': 'application/json',
+            'Accept': 'audio/mpeg'
+          },
+          body: JSON.stringify({
+            text: text.slice(0, 1200),
+            model_id: 'eleven_turbo_v2_5',
+            voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+          })
+        });
+        if (!res.ok) throw new Error('TTS failed');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        activeAudio = new Audio(url);
+        activeAudio.onended = () => URL.revokeObjectURL(url);
+        await activeAudio.play();
+      } catch {
+        if ('speechSynthesis' in window) {
+          speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+        }
+      }
+    }
+
     const USER_ID = (() => {
       let uid = localStorage.getItem('sylkin_uid');
       if (!uid) { uid = 'guest_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('sylkin_uid', uid); }
       return uid;
     })();
     const HISTORY_KEY = `lofi_chat_history_${USER_ID}`;
+    const CLEARED_KEY = `lofi_history_cleared_${USER_ID}`;
     const AGENT_KEY = `lofi_agent_history_${USER_ID}`;
     const INSTR_KEY = `lofi_instructions_${USER_ID}`;
     const META_KEY = `lofi_chat_meta_${USER_ID}`;
@@ -715,14 +801,10 @@
       let r, g, b;
       if (u < 0.5) {
         const k = u * 2;
-        r = 105 + (42 - 105) * k;
-        g = 240 + (195 - 240) * k;
-        b = 200 + (190 - 200) * k;
+        r = 105 + (42 - 105) * k; g = 240 + (195 - 240) * k; b = 200 + (190 - 200) * k;
       } else {
         const k = (u - 0.5) * 2;
-        r = 42 + (56 - 42) * k;
-        g = 195 + (178 - 195) * k;
-        b = 190 + (245 - 190) * k;
+        r = 42 + (56 - 42) * k; g = 195 + (178 - 195) * k; b = 190 + (245 - 190) * k;
       }
       const shade = 0.52 + light * 0.58 + pulseBoost * 0.14;
       r = Math.min(255, Math.max(0, Math.round(r * shade)));
@@ -737,23 +819,19 @@
       const px = Math.floor(size * dpr);
       if (canvas.width !== px || canvas.height !== px) {
         canvas.width = px; canvas.height = px;
-        canvas.style.width = size + 'px';
-        canvas.style.height = size + 'px';
+        canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
       }
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
 
-      const cx = size * 0.5;
-      const cy = size * 0.5;
+      const cx = size * 0.5, cy = size * 0.5;
       const baseRadius = size * 0.29;
       const P = 3, Q = 8;
       const SEGMENTS = size >= 50 ? 180 : 110;
       const pulse = 0.5 + 0.5 * Math.sin(t * 1.8);
       const pulseBoost = pulse * 0.85;
-      const rotX = Math.sin(t * 0.35) * 0.45;
-      const rotY = t * 0.28;
-      const rotZ = -t * 0.14;
+      const rotX = Math.sin(t * 0.35) * 0.45, rotY = t * 0.28, rotZ = -t * 0.14;
       const perspective = size * 1.65;
       const ribbonThickness = Math.max(2, size * 0.045);
 
@@ -819,8 +897,7 @@
     }
     function tickRibbons(now) {
       const dt = Math.min((now - ribbonLast) / 1000, 0.05);
-      ribbonLast = now;
-      ribbonTime += dt;
+      ribbonLast = now; ribbonTime += dt;
       ribbonCanvases.forEach(c => {
         if (!document.body.contains(c)) { ribbonCanvases.delete(c); return; }
         drawRibbonLogo(c, ribbonTime);
@@ -864,10 +941,39 @@
     }
     function stopAuraImmediate() { auraAnims.forEach(a => a.cancel()); auraAnims = []; auraEl.innerHTML = ''; auraEl.classList.remove('active', 'climax', 'fade-out'); }
 
-    // Agent View
+    // Agent View + Context Menu
     const viewAgent = document.getElementById('view-agent');
     const agentFeed = document.getElementById('agent-feed');
     const agentMoreMenu = document.getElementById('agent-more-menu');
+    const agentCtxOverlay = document.getElementById('agent-ctx-overlay');
+    const ctxPreview = document.getElementById('ctx-preview');
+    let ctxText = '';
+
+    function openAgentCtx(text) {
+      ctxText = text;
+      ctxPreview.textContent = text;
+      agentCtxOverlay.classList.add('open');
+    }
+    agentCtxOverlay.addEventListener('click', (e) => {
+      if (e.target === agentCtxOverlay) agentCtxOverlay.classList.remove('open');
+    });
+    document.getElementById('ctx-like').onclick = (e) => e.currentTarget.classList.toggle('on');
+    document.getElementById('ctx-dislike').onclick = (e) => e.currentTarget.classList.toggle('on');
+    document.getElementById('ctx-reply').onclick = () => {
+      agentCtxOverlay.classList.remove('open');
+      const inp = document.getElementById('agent-input');
+      inp.value = `Re: "${ctxText.slice(0, 40)}..." `;
+      inp.focus();
+    };
+    document.getElementById('ctx-copy').onclick = () => { navigator.clipboard?.writeText(ctxText); agentCtxOverlay.classList.remove('open'); };
+    document.getElementById('ctx-share').onclick = () => {
+      if (navigator.share) navigator.share({ text: ctxText }).catch(() => {});
+      else navigator.clipboard?.writeText(ctxText);
+      agentCtxOverlay.classList.remove('open');
+    };
+    document.getElementById('ctx-select').onclick = () => { navigator.clipboard?.writeText(ctxText); agentCtxOverlay.classList.remove('open'); };
+    document.getElementById('ctx-listen').onclick = () => { agentCtxOverlay.classList.remove('open'); speakText(ctxText); };
+    document.getElementById('ctx-report').onclick = () => { agentCtxOverlay.classList.remove('open'); };
 
     function renderAgentFeed() {
       const name = (localStorage.getItem('lofi_display_name') || 'there').split(' ')[0];
@@ -883,6 +989,9 @@
         html += `<div class="agent-bubble ${m.role === 'user' ? 'user' : ''}">${div.innerHTML}</div>`;
       });
       agentFeed.innerHTML = html;
+      agentFeed.querySelectorAll('.agent-bubble').forEach(b => {
+        b.addEventListener('click', () => openAgentCtx(b.textContent));
+      });
       agentFeed.scrollTop = agentFeed.scrollHeight;
     }
 
@@ -1029,17 +1138,39 @@
     document.getElementById('mm-mail').onclick = () => { location.href = `mailto:?body=${encodeURIComponent(activeMenuText)}`; moreMenu.classList.remove('open'); };
     document.getElementById('btn-share-chat').onclick = () => navigator.clipboard?.writeText(chatHistory.map(m => `${m.role === 'user' ? 'You' : 'LoFi'}: ${m.content}`).join('\n\n'));
 
+    // ---------- PERSISTENT DELETE / CLEAR (WON'T RETURN ON REFRESH) ----------
+    function markHistoryDeleted() {
+      localStorage.setItem(CLEARED_KEY, '1');
+    }
+
     function setDrawer(open) { drawer.classList.toggle('open', open); backdrop.classList.toggle('open', open); if (open) renderDrawerHistory(); else exitSelectMode(); }
     function exitSelectMode() { selectMode = false; selectedSet.clear(); document.getElementById('select-bar').classList.remove('open'); renderDrawerHistory(); }
     document.getElementById('btn-sel-cancel').onclick = exitSelectMode;
-    document.getElementById('btn-sel-del').onclick = () => { chatHistory = chatHistory.filter((_, i) => !selectedSet.has(i)); saveLocal(); exitSelectMode(); };
+    document.getElementById('btn-sel-del').onclick = () => {
+      chatHistory = chatHistory.filter((_, i) => !selectedSet.has(i));
+      markHistoryDeleted();
+      saveLocal();
+      clearMessagesUI();
+      chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
+      exitSelectMode();
+    };
     document.getElementById('cs-share').onclick = () => { if (activeChatIdx != null && chatHistory[activeChatIdx]) navigator.clipboard?.writeText(chatHistory[activeChatIdx].content); setChatSheet(false); };
     document.getElementById('cs-pin').onclick = () => { if (activeChatIdx != null) { chatMeta[activeChatIdx] = { ...(chatMeta[activeChatIdx] || {}), pinned: !(chatMeta[activeChatIdx]?.pinned) }; localStorage.setItem(META_KEY, JSON.stringify(chatMeta)); renderDrawerHistory(); } setChatSheet(false); };
     document.getElementById('cs-rename').onclick = () => { setChatSheet(false); if (activeChatIdx == null) return; document.getElementById('rename-input').value = chatMeta[activeChatIdx]?.title || chatHistory[activeChatIdx]?.content?.slice(0, 32) || ''; modalBackdrop.classList.add('open'); };
     document.getElementById('btn-rename-cancel').onclick = () => modalBackdrop.classList.remove('open');
     document.getElementById('btn-rename-save').onclick = () => { const v = document.getElementById('rename-input').value.trim(); if (activeChatIdx != null && v) { chatMeta[activeChatIdx] = { ...(chatMeta[activeChatIdx] || {}), title: v }; localStorage.setItem(META_KEY, JSON.stringify(chatMeta)); renderDrawerHistory(); } modalBackdrop.classList.remove('open'); };
     document.getElementById('cs-select').onclick = () => { setChatSheet(false); selectMode = true; if (activeChatIdx != null) selectedSet.add(activeChatIdx); document.getElementById('select-bar').classList.add('open'); document.getElementById('sel-count').textContent = `${selectedSet.size} selected`; renderDrawerHistory(); };
-    document.getElementById('cs-delete').onclick = () => { if (activeChatIdx != null) { chatHistory.splice(activeChatIdx, 1); saveLocal(); renderDrawerHistory(); } setChatSheet(false); };
+    document.getElementById('cs-delete').onclick = () => {
+      if (activeChatIdx != null) {
+        chatHistory.splice(activeChatIdx, 1);
+        markHistoryDeleted();
+        saveLocal();
+        clearMessagesUI();
+        chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
+        renderDrawerHistory();
+      }
+      setChatSheet(false);
+    };
 
     document.getElementById('btn-menu').onclick = () => setDrawer(true);
     document.getElementById('btn-drawer-close').onclick = () => setDrawer(false);
@@ -1076,7 +1207,16 @@
 
     function saveLocal() { if (!isTempChat) try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-40))); } catch {} }
     function clearMessagesUI() { Array.from(messagesEl.children).forEach(ch => { if (ch.id !== 'share-banner') ch.remove(); }); shareBanner.style.display = 'none'; messagesEl.classList.remove('visible'); homeState.style.display = 'flex'; }
-    function startNewChat() { chatHistory = []; isTempChat = false; saveLocal(); clearMessagesUI(); renderHome(); setDrawer(false); viewAgent.classList.remove('open'); }
+    function startNewChat() {
+      chatHistory = [];
+      isTempChat = false;
+      markHistoryDeleted();
+      saveLocal();
+      clearMessagesUI();
+      renderHome();
+      setDrawer(false);
+      viewAgent.classList.remove('open');
+    }
     document.getElementById('btn-drawer-newchat').onclick = startNewChat;
     document.getElementById('row-clear-history').onclick = () => { startNewChat(); document.getElementById('view-settings').classList.remove('open'); };
 
@@ -1118,7 +1258,7 @@
         actions.innerHTML = `<button class="act-btn" title="Good"><svg viewBox="0 0 24 24"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button><button class="act-btn" title="Bad"><svg viewBox="0 0 24 24"><path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button><button class="act-btn btn-copy" title="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button class="act-btn btn-more-msg" title="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button><button class="act-btn btn-speak" title="Listen"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>`;
         actions.querySelector('.btn-copy').onclick = () => navigator.clipboard?.writeText(text);
         actions.querySelector('.btn-more-msg').onclick = (e) => { e.stopPropagation(); activeMenuText = text; moreMenu.classList.toggle('open'); };
-        actions.querySelector('.btn-speak').onclick = () => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } };
+        actions.querySelector('.btn-speak').onclick = () => speakText(text);
         actions.querySelectorAll('.act-btn')[0].onclick = (e) => e.currentTarget.classList.toggle('on');
         actions.querySelectorAll('.act-btn')[1].onclick = (e) => e.currentTarget.classList.toggle('on');
         el.appendChild(actions);
@@ -1158,11 +1298,28 @@
     });
 
     (async () => {
+      // If user has deleted/cleared chats locally, trust localStorage instead of re-fetching old server rows
+      const clearedLocally = localStorage.getItem(CLEARED_KEY) === '1';
+      if (!clearedLocally) {
+        try {
+          const res = await fetch('/api/ai/history', { headers: { 'X-User-Id': USER_ID } });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.history) && data.history.length > 0) {
+              chatHistory = data.history; saveLocal();
+              chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
+              return;
+            }
+          }
+        } catch {}
+      }
       try {
-        const res = await fetch('/api/ai/history', { headers: { 'X-User-Id': USER_ID } });
-        if (res.ok) { const data = await res.json(); if (Array.isArray(data.history) && data.history.length > 0) { chatHistory = data.history; saveLocal(); chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || '')); return; } }
+        const local = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        if (local.length > 0) {
+          chatHistory = local;
+          chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
+        }
       } catch {}
-      try { const local = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); if (local.length > 0) { chatHistory = local; chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || '')); } } catch {}
     })();
   </script>
 </body>
