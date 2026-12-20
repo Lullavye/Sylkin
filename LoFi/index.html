@@ -853,13 +853,16 @@
   <script>
     // ---------- ELEVENLABS LOW-LATENCY CHUNKED TTS (ROTATE KEY BEFORE PUBLIC LAUNCH) ----------
     const ELEVENLABS_API_KEY = 'sk_eddaf4ae81511dade6bf169f631fbeccd95134dbeb77afa9';
-    const ELEVENLABS_VOICE_ID = 'hIreuBly94QFepU63yel';
+    const ELEVENLABS_VOICE_ID = 'EtsjFhqOd0YWASYxlmIg';
     const ELEVENLABS_MODEL_ID = 'eleven_turbo_v2_5';
-    const STALL_TIMEOUT_MS = 1100;
+    const STALL_TIMEOUT_MS = 1150;
     const STALL_RETRY_LINE = 'Hold on, let me try that again.';
+    const STALL_STORAGE_KEY = `lofi_eleven_stall_${ELEVENLABS_VOICE_ID}`;
 
     let activeAudio = null;
     let speechSessionId = 0;
+    let cachedStallBlobUrl = null;
+    let stallWarmupPromise = null;
 
     // Silent instruction sent to the AI so it naturally embeds [voice tags] that get hidden from UI text
     const VOICE_TAG_SYSTEM_HINT = 'When appropriate, include short ElevenLabs audio tags in square brackets inside your reply (e.g. [excited], [warmly], [thoughtful], [laughs], [clears throat], [sighs], [normal]) to express natural tone for text-to-speech. Keep replies natural and concise.';
@@ -896,37 +899,22 @@
       return chunks;
     }
 
-    function stopSpeaking() {
-      speechSessionId += 1;
-      if (activeAudio) {
-        try { activeAudio.pause(); } catch {}
-        activeAudio = null;
-      }
-      if ('speechSynthesis' in window) {
-        try { speechSynthesis.cancel(); } catch {}
-      }
-    }
-
-    function speakFallbackLine(line, sessionId) {
-      return new Promise((resolve) => {
-        if (sessionId !== speechSessionId || !('speechSynthesis' in window)) {
-          resolve();
-          return;
-        }
-        try {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(stripVoiceTags(line));
-          u.rate = 1.04;
-          u.onend = resolve;
-          u.onerror = resolve;
-          speechSynthesis.speak(u);
-        } catch {
-          resolve();
-        }
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
       });
     }
 
-    async function fetchElevenChunk(chunkText, signal) {
+    async function dataUrlToBlobUrl(dataUrl) {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      return URL.createObjectURL(blob);
+    }
+
+    async function synthesizeElevenBlob(chunkText, signal) {
       const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}/stream?optimize_streaming_latency=4`, {
         method: 'POST',
         signal,
@@ -942,39 +930,54 @@
         })
       });
       if (!res.ok) throw new Error('TTS failed');
-      const blob = await res.blob();
-      return URL.createObjectURL(blob);
+      return await res.blob();
     }
 
-    async function fetchChunkWithStallRecovery(chunkText, sessionId) {
-      const controller = new AbortController();
-      let announcedStall = false;
-      const timer = setTimeout(() => {
-        if (sessionId !== speechSessionId || announcedStall) return;
-        announcedStall = true;
-        if (activeAudio) {
-          try { activeAudio.pause(); } catch {}
-        }
-        speakFallbackLine(STALL_RETRY_LINE, sessionId);
-      }, STALL_TIMEOUT_MS);
+    async function ensureStallClipCached() {
+      if (cachedStallBlobUrl) return cachedStallBlobUrl;
+      if (stallWarmupPromise) return stallWarmupPromise;
 
-      try {
-        const url = await fetchElevenChunk(chunkText, controller.signal);
-        clearTimeout(timer);
-        if (announcedStall && 'speechSynthesis' in window) {
-          try { speechSynthesis.cancel(); } catch {}
+      stallWarmupPromise = (async () => {
+        try {
+          const savedDataUrl = localStorage.getItem(STALL_STORAGE_KEY);
+          if (savedDataUrl && savedDataUrl.startsWith('data:audio/')) {
+            cachedStallBlobUrl = await dataUrlToBlobUrl(savedDataUrl);
+            return cachedStallBlobUrl;
+          }
+        } catch {}
+
+        try {
+          const blob = await synthesizeElevenBlob(STALL_RETRY_LINE);
+          cachedStallBlobUrl = URL.createObjectURL(blob);
+          try {
+            const dataUrl = await blobToDataUrl(blob);
+            if (dataUrl.length < 450000) {
+              localStorage.setItem(STALL_STORAGE_KEY, dataUrl);
+            }
+          } catch {}
+          return cachedStallBlobUrl;
+        } catch {
+          return null;
+        } finally {
+          stallWarmupPromise = null;
         }
-        return url;
-      } catch {
-        clearTimeout(timer);
-        return null;
+      })();
+
+      return stallWarmupPromise;
+    }
+
+    function stopSpeaking() {
+      speechSessionId += 1;
+      if (activeAudio) {
+        try { activeAudio.pause(); } catch {}
+        activeAudio = null;
       }
     }
 
-    function playAudioUrl(url, sessionId) {
+    function playClipOnce(url, sessionId, revokeAfter = false) {
       return new Promise((resolve) => {
         if (sessionId !== speechSessionId || !url) {
-          if (url) URL.revokeObjectURL(url);
+          if (revokeAfter && url) URL.revokeObjectURL(url);
           resolve();
           return;
         }
@@ -982,7 +985,7 @@
         activeAudio = audio;
         const done = () => {
           if (activeAudio === audio) activeAudio = null;
-          URL.revokeObjectURL(url);
+          if (revokeAfter) URL.revokeObjectURL(url);
           resolve();
         };
         audio.onended = done;
@@ -991,11 +994,50 @@
       });
     }
 
+    async function fetchElevenChunk(chunkText, signal) {
+      const blob = await synthesizeElevenBlob(chunkText, signal);
+      return URL.createObjectURL(blob);
+    }
+
+    async function fetchChunkWithStallRecovery(chunkText, sessionId) {
+      const controller = new AbortController();
+      let triggeredStall = false;
+      let stallPlaybackPromise = null;
+
+      const timer = setTimeout(async () => {
+        if (sessionId !== speechSessionId || triggeredStall) return;
+        triggeredStall = true;
+        const stallUrl = await ensureStallClipCached();
+        if (sessionId !== speechSessionId || !stallUrl) return;
+        if (activeAudio && activeAudio.src !== stallUrl) {
+          try { activeAudio.pause(); } catch {}
+        }
+        stallPlaybackPromise = playClipOnce(stallUrl, sessionId, false);
+      }, STALL_TIMEOUT_MS);
+
+      try {
+        const url = await fetchElevenChunk(chunkText, controller.signal);
+        clearTimeout(timer);
+        if (stallPlaybackPromise) {
+          await stallPlaybackPromise;
+        }
+        return url;
+      } catch {
+        clearTimeout(timer);
+        if (stallPlaybackPromise) {
+          await stallPlaybackPromise;
+        }
+        return null;
+      }
+    }
+
     async function speakText(rawText, onEnd = null) {
       stopSpeaking();
       const sessionId = speechSessionId;
       const chunks = splitIntoVoiceChunks(rawText);
       if (!chunks.length) { if (onEnd) onEnd(); return; }
+
+      ensureStallClipCached();
 
       // Pipeline prefetch: start chunk 0 immediately, prefetch chunk 1 while 0 plays
       let nextPromise = fetchChunkWithStallRecovery(chunks[0], sessionId);
@@ -1011,14 +1053,14 @@
           nextPromise = fetchChunkWithStallRecovery(chunks[i + 1], sessionId);
         }
         if (url) {
-          await playAudioUrl(url, sessionId);
-        } else {
-          await speakFallbackLine(chunks[i], sessionId);
+          await playClipOnce(url, sessionId, true);
         }
       }
 
       if (sessionId === speechSessionId && onEnd) onEnd();
     }
+
+    ensureStallClipCached();
 
     const USER_ID = (() => {
       let uid = localStorage.getItem('sylkin_uid');
@@ -1429,6 +1471,7 @@
       liveTranscript.classList.add('muted');
       liveTranscript.textContent = 'Listening…';
       liveOverlay.classList.add('open');
+      ensureStallClipCached();
       startLiveListening();
     }
 
