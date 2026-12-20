@@ -815,6 +815,7 @@
       <div class="s-group">
         <button class="s-row" data-open="view-pi"><span>Personal Intelligence</span><span class="s-value">›</span></button>
         <button class="s-row" data-open="view-avatar"><span>Avatar</span><span class="s-value">›</span></button>
+        <div class="s-row" id="row-voice"><span>Voice</span><span class="s-value" id="voice-label">Plutum ▾</span></div>
         <div class="s-row" id="row-theme"><span>Theme</span><span class="s-value" id="theme-label">System ▾</span></div>
         <div class="s-row"><span>Style</span><div class="swatches"><button type="button" class="swatch" data-accent="seafoam" style="background:#5eead4"></button><button type="button" class="swatch" data-accent="mint" style="background:#34d399"></button><button type="button" class="swatch" data-accent="aqua" style="background:#38bdf8"></button><button type="button" class="swatch" data-accent="lagoon" style="background:#818cf8"></button></div></div>
       </div>
@@ -853,16 +854,46 @@
   <script>
     // ---------- ELEVENLABS LOW-LATENCY CHUNKED TTS (ROTATE KEY BEFORE PUBLIC LAUNCH) ----------
     const ELEVENLABS_API_KEY = 'sk_eddaf4ae81511dade6bf169f631fbeccd95134dbeb77afa9';
-    const ELEVENLABS_VOICE_ID = 'EtsjFhqOd0YWASYxlmIg';
+    const ELEVENLABS_VOICES = {
+      plutum: { name: 'Plutum', id: 'WzmlX931X1K9JlyMCDRq' },
+      alium:  { name: 'Alium',  id: 'L3NacDtfFuYL0m0wJjjq' }
+    };
+    const VOICE_STORAGE_KEY = 'lofi_eleven_voice_key';
     const ELEVENLABS_MODEL_ID = 'eleven_turbo_v2_5';
-    const STALL_TIMEOUT_MS = 1150;
+    const STALL_TIMEOUT_MS = 1800;
     const STALL_RETRY_LINE = 'Hold on, let me try that again.';
-    const STALL_STORAGE_KEY = `lofi_eleven_stall_${ELEVENLABS_VOICE_ID}`;
 
     let activeAudio = null;
     let speechSessionId = 0;
     let cachedStallBlobUrl = null;
     let stallWarmupPromise = null;
+
+    function getActiveVoiceKey() {
+      const saved = localStorage.getItem(VOICE_STORAGE_KEY);
+      return (saved && ELEVENLABS_VOICES[saved]) ? saved : 'plutum';
+    }
+    function getActiveVoiceId() {
+      return ELEVENLABS_VOICES[getActiveVoiceKey()].id;
+    }
+    function getStallStorageKey() {
+      return `lofi_eleven_stall_${getActiveVoiceId()}`;
+    }
+    function updateVoiceLabel() {
+      const el = document.getElementById('voice-label');
+      if (el) el.textContent = `${ELEVENLABS_VOICES[getActiveVoiceKey()].name} ▾`;
+    }
+    function setActiveVoice(key) {
+      if (!ELEVENLABS_VOICES[key]) return;
+      stopSpeaking();
+      localStorage.setItem(VOICE_STORAGE_KEY, key);
+      if (cachedStallBlobUrl) {
+        try { URL.revokeObjectURL(cachedStallBlobUrl); } catch {}
+        cachedStallBlobUrl = null;
+      }
+      stallWarmupPromise = null;
+      updateVoiceLabel();
+      ensureStallClipCached();
+    }
 
     // Silent instruction sent to the AI so it naturally embeds [voice tags] that get hidden from UI text
     const VOICE_TAG_SYSTEM_HINT = 'When appropriate, include short ElevenLabs audio tags in square brackets inside your reply (e.g. [excited], [warmly], [thoughtful], [laughs], [clears throat], [sighs], [normal]) to express natural tone for text-to-speech. Keep replies natural and concise.';
@@ -915,7 +946,8 @@
     }
 
     async function synthesizeElevenBlob(chunkText, signal) {
-      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE_ID}/stream?optimize_streaming_latency=4`, {
+      const voiceId = getActiveVoiceId();
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream?optimize_streaming_latency=4`, {
         method: 'POST',
         signal,
         headers: {
@@ -937,25 +969,30 @@
       if (cachedStallBlobUrl) return cachedStallBlobUrl;
       if (stallWarmupPromise) return stallWarmupPromise;
 
+      const expectedVoiceId = getActiveVoiceId();
+      const storageKey = getStallStorageKey();
+
       stallWarmupPromise = (async () => {
         try {
-          const savedDataUrl = localStorage.getItem(STALL_STORAGE_KEY);
+          const savedDataUrl = localStorage.getItem(storageKey);
           if (savedDataUrl && savedDataUrl.startsWith('data:audio/')) {
-            cachedStallBlobUrl = await dataUrlToBlobUrl(savedDataUrl);
-            return cachedStallBlobUrl;
+            const url = await dataUrlToBlobUrl(savedDataUrl);
+            if (getActiveVoiceId() === expectedVoiceId) cachedStallBlobUrl = url;
+            return url;
           }
         } catch {}
 
         try {
           const blob = await synthesizeElevenBlob(STALL_RETRY_LINE);
-          cachedStallBlobUrl = URL.createObjectURL(blob);
+          const url = URL.createObjectURL(blob);
+          if (getActiveVoiceId() === expectedVoiceId) cachedStallBlobUrl = url;
           try {
             const dataUrl = await blobToDataUrl(blob);
             if (dataUrl.length < 450000) {
-              localStorage.setItem(STALL_STORAGE_KEY, dataUrl);
+              localStorage.setItem(storageKey, dataUrl);
             }
           } catch {}
-          return cachedStallBlobUrl;
+          return url;
         } catch {
           return null;
         } finally {
@@ -999,36 +1036,36 @@
       return URL.createObjectURL(blob);
     }
 
-    async function fetchChunkWithStallRecovery(chunkText, sessionId) {
-      const controller = new AbortController();
-      let triggeredStall = false;
-      let stallPlaybackPromise = null;
+    async function fetchChunkWithStallRecovery(chunkText, sessionId, maxRetries = 2) {
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        if (sessionId !== speechSessionId) return null;
 
-      const timer = setTimeout(async () => {
-        if (sessionId !== speechSessionId || triggeredStall) return;
-        triggeredStall = true;
-        const stallUrl = await ensureStallClipCached();
-        if (sessionId !== speechSessionId || !stallUrl) return;
-        if (activeAudio && activeAudio.src !== stallUrl) {
-          try { activeAudio.pause(); } catch {}
-        }
-        stallPlaybackPromise = playClipOnce(stallUrl, sessionId, false);
-      }, STALL_TIMEOUT_MS);
+        const controller = new AbortController();
+        let stallPlaybackPromise = null;
 
-      try {
-        const url = await fetchElevenChunk(chunkText, controller.signal);
-        clearTimeout(timer);
-        if (stallPlaybackPromise) {
-          await stallPlaybackPromise;
+        const timer = setTimeout(async () => {
+          if (sessionId !== speechSessionId) return;
+          controller.abort();
+          const stallUrl = await ensureStallClipCached();
+          if (sessionId !== speechSessionId || !stallUrl) return;
+          stallPlaybackPromise = playClipOnce(stallUrl, sessionId, false);
+        }, STALL_TIMEOUT_MS);
+
+        try {
+          const url = await fetchElevenChunk(chunkText, controller.signal);
+          clearTimeout(timer);
+          if (stallPlaybackPromise) await stallPlaybackPromise;
+          if (url) return url;
+        } catch {
+          clearTimeout(timer);
+          if (stallPlaybackPromise) await stallPlaybackPromise;
         }
-        return url;
-      } catch {
-        clearTimeout(timer);
-        if (stallPlaybackPromise) {
-          await stallPlaybackPromise;
+
+        if (attempt < maxRetries && sessionId === speechSessionId) {
+          await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
         }
-        return null;
       }
+      return null;
     }
 
     async function speakText(rawText, onEnd = null) {
@@ -1039,27 +1076,36 @@
 
       ensureStallClipCached();
 
-      // Pipeline prefetch: start chunk 0 immediately, prefetch chunk 1 while 0 plays
-      let nextPromise = fetchChunkWithStallRecovery(chunks[0], sessionId);
-
       for (let i = 0; i < chunks.length; i++) {
         if (sessionId !== speechSessionId) break;
-        const url = await nextPromise;
+
+        const url = await fetchChunkWithStallRecovery(chunks[i], sessionId, 2);
         if (sessionId !== speechSessionId) {
           if (url) URL.revokeObjectURL(url);
           break;
         }
-        if (i + 1 < chunks.length) {
-          nextPromise = fetchChunkWithStallRecovery(chunks[i + 1], sessionId);
-        }
+
         if (url) {
+          const prefetchNext = (i + 1 < chunks.length)
+            ? synthesizeElevenBlob(chunks[i + 1]).then(b => URL.createObjectURL(b)).catch(() => null)
+            : null;
+
           await playClipOnce(url, sessionId, true);
+
+          if (prefetchNext && sessionId === speechSessionId) {
+            const nextUrl = await prefetchNext;
+            if (nextUrl && i + 1 < chunks.length) {
+              i += 1;
+              await playClipOnce(nextUrl, sessionId, true);
+            }
+          }
         }
       }
 
       if (sessionId === speechSessionId && onEnd) onEnd();
     }
 
+    updateVoiceLabel();
     ensureStallClipCached();
 
     const USER_ID = (() => {
@@ -1507,7 +1553,11 @@
     document.getElementById('live-more-btn').onclick = () => { closeLiveMode(); document.getElementById('view-settings').classList.add('open'); };
     document.getElementById('live-end-btn').onclick = closeLiveMode;
 
-    // Theme & Style
+    // Voice, Theme & Style
+    document.getElementById('row-voice').onclick = () => {
+      const next = getActiveVoiceKey() === 'plutum' ? 'alium' : 'plutum';
+      setActiveVoice(next);
+    };
     const themeModes = ['system', 'dark', 'light'];
     function applyTheme(mode) {
       const m = mode || localStorage.getItem('lofi_theme') || 'system';
