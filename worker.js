@@ -52,24 +52,16 @@ async function writeJson(kv, key, value) {
 
 async function logAudit(kv, action, target = "", details = {}) {
   const logs = (await readJson(kv, "owner:audit", [])) || [];
-  logs.unshift({
-    action,
-    target,
-    details,
-    at: Date.now()
-  });
-  await writeJson(kv, "owner:audit", logs.slice(0, 100));
+  logs.unshift({ action, target, details, at: Date.now() });
+  await writeJson(kv, "owner:audit", logs.slice(0, 150));
 }
 
 // ============================================================
-// SMART MULTI-MODEL ROUTER FOR LOFI
+// MULTI-MODEL DEEP THINKING PIPELINE FOR LOFI
 // ============================================================
 function classifyIntent(message, history = []) {
   const text = (message || "").toLowerCase();
-  const recent = history
-    .slice(-4)
-    .map((m) => (m.content || "").toLowerCase())
-    .join(" ");
+  const recent = history.slice(-4).map((m) => (m.content || "").toLowerCase()).join(" ");
 
   const codingKeywords = [
     "code", "html", "css", "javascript", "js", "python", "worker", "api",
@@ -77,61 +69,79 @@ function classifyIntent(message, history = []) {
     "react", "tailwind", "wrangler", "kv", "endpoint", "debug", "syntax",
     "deploy", "cloudflare", "firebase", "firestore", "```"
   ];
-  if (codingKeywords.some((k) => text.includes(k))) {
-    return "coding";
-  }
+  if (codingKeywords.some((k) => text.includes(k))) return "coding";
 
   const roleplayKeywords = [
     "roleplay", "rp", "pretend", "act as", "in character", "story", "scene",
     "scenario", "dialogue", "lore", "worldbuild", "character", "chapter",
     "write a scene", "let's play", "once upon"
   ];
-  if (roleplayKeywords.some((k) => text.includes(k) || recent.includes("roleplay"))) {
-    return "roleplay";
-  }
+  if (roleplayKeywords.some((k) => text.includes(k) || recent.includes("roleplay"))) return "roleplay";
 
   return "chat";
 }
 
-function getSystemPrompt(mode, userMemory = "") {
-  const base =
-    "You are LoFi, Sylkin's smart, chill, genuinely helpful AI assistant. " +
-    "Talk like a real, thoughtful person—natural, warm, concise, and never robotic or overly formal. " +
-    "Remember what the user just said in the conversation so follow-ups make sense. " +
-    "Never ask cold clinical therapy questions like 'What do you think is the main reason...'. " +
-    "Never randomly re-introduce yourself mid-conversation. Match the user's vibe and energy.";
-
-  const memoryBlock = userMemory
-    ? `\n\nThings the user asked you to remember about them:\n${userMemory}`
-    : "";
-
-  if (mode === "coding") {
-    return (
-      base +
-      "\n\nMode: CODING. Give clean, working, copy-paste-ready code with brief, clear explanations. " +
-      "Spot bugs directly and suggest the exact fix." +
-      memoryBlock
-    );
-  }
-
-  if (mode === "roleplay") {
-    return (
-      base +
-      "\n\nMode: ROLEPLAY / CREATIVE. Be expressive, stay in character when asked, build vivid scenes, " +
-      "and keep the story flowing naturally with the user." +
-      memoryBlock
-    );
-  }
-
+function isAdvancedTask(message) {
+  const text = (message || "").toLowerCase();
   return (
-    base +
-    "\n\nMode: NORMAL CHAT. Be empathetic, practical, witty when it fits, and directly helpful." +
-    memoryBlock
+    text.length > 140 ||
+    /explain|plan|design|build|create|compare|analyze|step by step|how do i|why does|fix|write/.test(text)
   );
 }
 
-async function runLofiModel(env, mode, messages) {
-  const modelQueues = {
+async function runFirstWorking(env, models, payload) {
+  let lastErr = null;
+  for (const model of models) {
+    try {
+      const res = await env.AI.run(model, payload);
+      const text = res?.response || res?.choices?.[0]?.message?.content || "";
+      if (text && text.trim()) {
+        return { text: text.trim(), model };
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("No AI model responded.");
+}
+
+async function runThinkingPipeline(env, mode, message, history, userMemory) {
+  const modelsUsed = [];
+  const advanced = isAdvancedTask(message) || mode === "coding";
+
+  // STAGE 1: Self-prompting / Deep Thinking
+  const plannerModels = [
+    "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+    "@cf/meta/llama-3.1-70b-instruct",
+    "@cf/meta/llama-3.1-8b-instruct"
+  ];
+
+  const plannerPrompt = advanced
+    ? `Think deeply step-by-step before answering. Break down the user's request, write internal sub-prompts to yourself, check for edge cases, and outline the best possible answer. Keep it structured and concise.\nUser request: "${message}"`
+    : `Briefly think through what the user is feeling or asking, what context from the conversation matters, and how to reply like a warm, chill, non-robotic friend.\nUser message: "${message}"`;
+
+  let thoughts = "";
+  try {
+    const planRes = await runFirstWorking(env, plannerModels, {
+      messages: [
+        { role: "system", content: "You are LoFi's internal reasoning scratchpad. Think clearly and honestly to yourself. Do not address the user directly." },
+        ...history.slice(-6).map((m) => ({
+          role: m.role === "assistant" ? "assistant" : "user",
+          content: String(m.content || "")
+        })),
+        { role: "user", content: plannerPrompt }
+      ],
+      max_tokens: advanced ? 600 : 220,
+      temperature: 0.6
+    });
+    thoughts = planRes.text.replace(/<\/?think>/g, "").trim();
+    modelsUsed.push(planRes.model);
+  } catch {
+    thoughts = "Reviewed conversation context and selected the best response strategy.";
+  }
+
+  // STAGE 2: Final Response with Specialist Heavy Model
+  const finalQueues = {
     coding: [
       "@cf/qwen/qwen2.5-coder-32b-instruct",
       "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -144,35 +154,45 @@ async function runLofiModel(env, mode, messages) {
     ],
     chat: [
       "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "@cf/meta/llama-3.1-70b-instruct",
       "@cf/meta/llama-3.1-8b-instruct"
     ]
   };
 
-  const candidates = modelQueues[mode] || modelQueues.chat;
-  let lastError = null;
+  const memoryBlock = userMemory ? `\n\nThings the user asked you to remember:\n${userMemory}` : "";
+  const systemPrompt =
+    "You are LoFi, Sylkin's smart, chill, genuinely helpful AI assistant. " +
+    "Talk like a real, thoughtful person—natural, warm, concise, and never robotic. " +
+    "Use your internal thinking below to give a great answer, without mentioning the scratchpad itself." +
+    (mode === "coding"
+      ? "\nMode: CODING. Give clean, working, copy-paste-ready code with concise explanations."
+      : mode === "roleplay"
+        ? "\nMode: ROLEPLAY. Be expressive, vivid, and stay in character."
+        : "\nMode: CHAT. Be empathetic, practical, and directly helpful.") +
+    memoryBlock +
+    `\n\n[Internal Thinking]\n${thoughts}\n[/Internal Thinking]`;
 
-  for (const model of candidates) {
-    try {
-      const result = await env.AI.run(model, {
-        messages,
-        max_tokens: mode === "coding" ? 1400 : 700,
-        temperature: mode === "roleplay" ? 0.85 : mode === "coding" ? 0.25 : 0.7
-      });
+  const finalRes = await runFirstWorking(env, finalQueues[mode] || finalQueues.chat, {
+    messages: [
+      { role: "system", content: systemPrompt },
+      ...history.slice(-16).map((m) => ({
+        role: m.role === "assistant" ? "assistant" : "user",
+        content: String(m.content || "")
+      })),
+      { role: "user", content: message }
+    ],
+    max_tokens: mode === "coding" ? 1600 : 800,
+    temperature: mode === "roleplay" ? 0.85 : mode === "coding" ? 0.2 : 0.72
+  });
 
-      const reply =
-        result?.response ||
-        result?.choices?.[0]?.message?.content ||
-        "";
-
-      if (reply && reply.trim()) {
-        return { reply: reply.trim(), model };
-      }
-    } catch (err) {
-      lastError = err;
-    }
-  }
-
-  throw lastError || new Error("All LoFi models failed.");
+  modelsUsed.push(finalRes.model);
+  return {
+    reply: finalRes.text,
+    thoughts,
+    mode,
+    model: finalRes.model,
+    modelsUsed
+  };
 }
 
 export default {
@@ -192,15 +212,13 @@ export default {
     if (path === "/api/ai/history" && method === "GET") {
       const uid = getUid(request);
       if (!uid) return json({ history: [] });
-      const history = (await readJson(kv, `chat:${uid}`, [])) || [];
-      return json({ history });
+      return json({ history: (await readJson(kv, `chat:${uid}`, [])) || [] });
     }
 
     if (path === "/api/ai/memory" && method === "GET") {
       const uid = getUid(request);
       if (!uid) return json({ memory: "" });
-      const memory = (await kv.get(`memory:${uid}`)) || "";
-      return json({ memory });
+      return json({ memory: (await kv.get(`memory:${uid}`)) || "" });
     }
 
     if (path === "/api/ai/memory" && method === "POST") {
@@ -216,37 +234,32 @@ export default {
       const uid = getUid(request, body) || "guest";
       const message = String(body.message || "").trim();
       if (!message) {
-        return json({ reply: "Hey! Say whatever's on your mind—I'm listening." });
+        return json({ reply: "Hey! Say whatever's on your mind—I'm listening.", thoughts: "Empty message received." });
       }
 
-      const clientHistory = Array.isArray(body.history) ? body.history : [];
       const savedHistory = (await readJson(kv, `chat:${uid}`, [])) || [];
-      const baseHistory = clientHistory.length > 0 ? clientHistory : savedHistory;
-
+      const baseHistory = Array.isArray(body.history) && body.history.length > 0 ? body.history : savedHistory;
       const userMemory = (await kv.get(`memory:${uid}`)) || "";
       const mode = classifyIntent(message, baseHistory);
-      const systemPrompt = getSystemPrompt(mode, userMemory);
-
-      const modelMessages = [
-        { role: "system", content: systemPrompt },
-        ...baseHistory.slice(-16).map((m) => ({
-          role: m.role === "assistant" ? "assistant" : "user",
-          content: String(m.content || "")
-        })),
-        { role: "user", content: message }
-      ];
 
       try {
-        const { reply, model } = await runLofiModel(env, mode, modelMessages);
-
+        const result = await runThinkingPipeline(env, mode, message, baseHistory, userMemory);
         const nextHistory = [
           ...savedHistory,
           { role: "user", content: message, at: Date.now() },
-          { role: "assistant", content: reply, mode, model, at: Date.now() }
+          {
+            role: "assistant",
+            content: result.reply,
+            thoughts: result.thoughts,
+            mode: result.mode,
+            model: result.model,
+            modelsUsed: result.modelsUsed,
+            at: Date.now()
+          }
         ].slice(-40);
 
         await writeJson(kv, `chat:${uid}`, nextHistory);
-        return json({ reply, mode, model });
+        return json(result);
       } catch (err) {
         return json({ error: `LoFi couldn't respond right now: ${err.message}` }, 500);
       }
@@ -264,63 +277,55 @@ export default {
       const country = request.cf?.country || "unknown";
       const now = Date.now();
 
-      const presence = {
+      await writeJson(kv, `presence:${uid}`, {
         uid,
         displayName: body.displayName || request.headers.get("X-User-Name") || "Member",
         avatarUrl: body.avatarUrl || request.headers.get("X-User-Avatar") || "",
         ip,
         country,
         lastSeen: now
-      };
-      await writeJson(kv, `presence:${uid}`, presence);
+      });
 
-      // Keep user index up to date
       const userIndex = new Set((await readJson(kv, "owner:user_index", [])) || []);
       userIndex.add(uid);
       await writeJson(kv, "owner:user_index", Array.from(userIndex));
 
-      // Log IP history
       const ipData = (await readJson(kv, `ip:${uid}`, { currentIp: ip, logs: [] })) || { currentIp: ip, logs: [] };
       ipData.currentIp = ip;
       ipData.logs = [{ ip, country, at: now }, ...(ipData.logs || []).slice(0, 19)];
       await writeJson(kv, `ip:${uid}`, ipData);
 
-      // Check kick flag (one-time)
       const kick = await readJson(kv, `kick:${uid}`, null);
-      if (kick) {
-        await kv.delete(`kick:${uid}`);
-      }
+      if (kick) await kv.delete(`kick:${uid}`);
 
-      // Check UID / IP bans
       const uidBan = await readJson(kv, `ban:${uid}`, null);
       const ipBan = await readJson(kv, `ipban:${ip}`, null);
-      const banned = Boolean(uidBan || ipBan);
-      const banReason = uidBan?.reason || ipBan?.reason || "";
 
-      // Check mute (auto-expire)
       let mute = await readJson(kv, `mute:${uid}`, null);
       if (mute && mute.expiresAt && now > mute.expiresAt) {
         await kv.delete(`mute:${uid}`);
         mute = null;
       }
 
-      // Check optional location tracking request
       const trackRequest = await readJson(kv, `trackreq:${uid}`, null);
-
       const announcement = await readJson(kv, "system:announcement", null);
       const maintenance = await readJson(kv, "system:maintenance", null);
+      const slowmode = await readJson(kv, "system:slowmode", null);
+      const locked = await readJson(kv, "system:lockdown", null);
 
       return json({
         ok: true,
         kicked: Boolean(kick),
-        banned,
-        banReason,
+        banned: Boolean(uidBan || ipBan),
+        banReason: uidBan?.reason || ipBan?.reason || "",
         muted: Boolean(mute),
         muteReason: mute?.reason || "",
         muteExpiresAt: mute?.expiresAt || null,
         trackRequest,
         announcement,
-        maintenance
+        maintenance,
+        slowmode,
+        locked
       });
     }
 
@@ -333,25 +338,35 @@ export default {
     }
 
     if (path === "/api/location" && method === "POST") {
-      const body = await request.json().catch(() => ({}));
-      const uid = getUid(request, body);
-      if (!uid) return json({ error: "Missing uid" }, 400);
+      try {
+        const body = await request.json().catch(() => ({}));
+        const uid = getUid(request, body);
+        if (!uid) return json({ error: "Missing uid" }, 400);
 
-      if (body.clear) {
-        await kv.delete(`location:${uid}`);
+        if (body.clear) {
+          await kv.delete(`location:${uid}`);
+          await kv.delete(`trackreq:${uid}`);
+          return json({ ok: true, cleared: true });
+        }
+
+        const lat = Number(body.lat);
+        const lng = Number(body.lng);
+        if (Number.isNaN(lat) || Number.isNaN(lng)) {
+          return json({ error: "Invalid coordinates" }, 400);
+        }
+
+        const loc = {
+          lat,
+          lng,
+          accuracy: body.accuracy != null ? Number(body.accuracy) : null,
+          updatedAt: Date.now()
+        };
+        await writeJson(kv, `location:${uid}`, loc);
         await kv.delete(`trackreq:${uid}`);
-        return json({ ok: true, cleared: true });
+        return json({ ok: true, location: loc });
+      } catch (err) {
+        return json({ error: `Save failed: ${err.message}` }, 500);
       }
-
-      const loc = {
-        lat: Number(body.lat),
-        lng: Number(body.lng),
-        accuracy: body.accuracy != null ? Number(body.accuracy) : null,
-        updatedAt: Date.now()
-      };
-      await writeJson(kv, `location:${uid}`, loc);
-      await kv.delete(`trackreq:${uid}`);
-      return json({ ok: true, location: loc });
     }
 
     // ============================================================
@@ -370,25 +385,22 @@ export default {
         const uidBans = (await readJson(kv, "owner:bans_list", [])) || [];
         const ipBans = (await readJson(kv, "owner:ipbans_list", [])) || [];
         const mutes = (await readJson(kv, "owner:mutes_list", [])) || [];
-
         let onlineCount = 0;
         const now = Date.now();
         for (const id of userIds) {
           const p = await readJson(kv, `presence:${id}`, null);
           if (p && now - (p.lastSeen || 0) < 2 * 60 * 1000) onlineCount++;
         }
-
-        const announcement = await readJson(kv, "system:announcement", null);
-        const maintenance = await readJson(kv, "system:maintenance", null);
-
         return json({
           totalUsers: userIds.length,
           onlineCount,
           banCount: uidBans.length,
           ipBanCount: ipBans.length,
           muteCount: mutes.length,
-          announcement,
-          maintenance
+          announcement: await readJson(kv, "system:announcement", null),
+          maintenance: await readJson(kv, "system:maintenance", null),
+          slowmode: await readJson(kv, "system:slowmode", null),
+          locked: await readJson(kv, "system:lockdown", null)
         });
       }
 
@@ -416,16 +428,12 @@ export default {
       }
 
       if (path === "/api/owner/ip" && method === "GET") {
-        const ip = await readJson(kv, `ip:${targetUid}`, null);
-        return json(ip || { currentIp: null, logs: [] });
+        return json((await readJson(kv, `ip:${targetUid}`, null)) || { currentIp: null, logs: [] });
       }
 
       if (path === "/api/owner/request-track" && method === "POST") {
-        if (!targetUid) return json({ error: "Missing targetUid" }, 400);
         const reqObj = {
-          message:
-            body.message ||
-            "The owner asked if you'd like to share your location (optional, so they can send a card).",
+          message: body.message || "The owner asked if you'd like to share your location (optional, so they can send a card).",
           requestedAt: Date.now()
         };
         await writeJson(kv, `trackreq:${targetUid}`, reqObj);
@@ -459,8 +467,7 @@ export default {
       }
 
       if (path === "/api/owner/bans" && method === "GET") {
-        const bans = (await readJson(kv, "owner:bans_list", [])) || [];
-        return json({ bans });
+        return json({ bans: (await readJson(kv, "owner:bans_list", [])) || [] });
       }
 
       if (path === "/api/owner/ban-ip" && method === "POST") {
@@ -484,8 +491,7 @@ export default {
       }
 
       if (path === "/api/owner/ip-bans" && method === "GET") {
-        const ipBans = (await readJson(kv, "owner:ipbans_list", [])) || [];
-        return json({ ipBans });
+        return json({ ipBans: (await readJson(kv, "owner:ipbans_list", [])) || [] });
       }
 
       if (path === "/api/owner/kick" && method === "POST") {
@@ -532,8 +538,7 @@ export default {
       }
 
       if (path === "/api/owner/chat" && method === "GET") {
-        const chat = await readJson(kv, `chat:${targetUid}`, null);
-        return json({ chat });
+        return json({ chat: await readJson(kv, `chat:${targetUid}`, null) });
       }
 
       if (path === "/api/owner/clear-chat" && method === "POST") {
@@ -564,11 +569,7 @@ export default {
           await logAudit(kv, "clear_announcement");
           return json({ ok: true, announcement: null });
         }
-        const announcement = {
-          message,
-          type: body.type || "info",
-          updatedAt: Date.now()
-        };
+        const announcement = { message, type: body.type || "info", updatedAt: Date.now() };
         await writeJson(kv, "system:announcement", announcement);
         await logAudit(kv, "set_announcement", "", { type: announcement.type });
         return json({ ok: true, announcement });
@@ -585,15 +586,27 @@ export default {
         return json({ ok: true, maintenance });
       }
 
+      if (path === "/api/owner/slowmode" && method === "POST") {
+        const seconds = Math.max(0, Number(body.seconds || 0));
+        await writeJson(kv, "system:slowmode", { seconds, updatedAt: Date.now() });
+        await logAudit(kv, "set_slowmode", "", { seconds });
+        return json({ ok: true, seconds });
+      }
+
+      if (path === "/api/owner/lockdown" && method === "POST") {
+        const enabled = Boolean(body.enabled);
+        await writeJson(kv, "system:lockdown", { enabled, updatedAt: Date.now() });
+        await logAudit(kv, "set_lockdown", "", { enabled });
+        return json({ ok: true, enabled });
+      }
+
       if (path === "/api/owner/audit" && method === "GET") {
-        const logs = (await readJson(kv, "owner:audit", [])) || [];
-        return json({ logs });
+        return json({ logs: (await readJson(kv, "owner:audit", [])) || [] });
       }
 
       return json({ error: "Unknown owner endpoint" }, 404);
     }
 
-    // Fallback to static assets (index.html, /LoFi/, etc.)
     return env.ASSETS.fetch(request);
   }
 };
