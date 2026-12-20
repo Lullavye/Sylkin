@@ -90,7 +90,7 @@
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden select-none bg-syl-void text-syl-text">
-  <!-- FULL-SCREEN MAINTENANCE OVERLAY (BLOCKS NON-OWNERS, OWNER BYPASSES) -->
+  <!-- FULL-SCREEN MAINTENANCE OVERLAY -->
   <div id="maintenance-overlay" class="fixed inset-0 z-[200] bg-syl-void paradise-stage hidden flex-col items-center justify-center p-6 text-center">
     <div class="w-full max-w-md bg-syl-sidebar border border-amber-500/40 rounded-2xl p-8 shadow-2xl space-y-4">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-2xl font-bold text-amber-400">
@@ -243,13 +243,13 @@
         <span id="announcement-banner-text"></span>
       </div>
 
-      <!-- Maintenance Banner (Owner-only reminder when maintenance is ON) -->
+      <!-- Maintenance Banner -->
       <div id="maintenance-banner" class="hidden px-4 py-2.5 bg-amber-950/90 border-b border-amber-500/50 text-amber-200 text-xs font-semibold">
         <span id="maintenance-banner-text">Maintenance Mode Active (Owner Bypass).</span>
       </div>
 
-      <!-- Optional Location Request Banner (No pressure / User choice) -->
-      <div id="track-request-banner" class="hidden px-4 py-2.5 bg-cyan-950/85 border-b border-cyan-500/40 text-cyan-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Optional Location Request Banner (Instant via Firestore + Worker KV fallback) -->
+      <div id="track-request-banner" class="hidden px-4 py-2.5 bg-cyan-950/90 border-b border-cyan-500/50 text-cyan-100 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 z-20">
         <span id="track-request-text">The owner asked if you'd like to share your location (optional, so they can send a card).</span>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-allow-track" type="button" class="px-3 py-1 rounded bg-syl-mint hover:bg-syl-mintHover text-black font-bold text-xs">Allow &amp; Share</button>
@@ -315,7 +315,7 @@
     </div>
   </div>
 
-  <!-- OWNER ADMIN PANEL MODAL (OWNER_UID ONLY) -->
+  <!-- OWNER ADMIN PANEL MODAL -->
   <div id="owner-panel-modal" data-modal-backdrop class="fixed inset-0 z-[90] bg-black/85 hidden items-center justify-center p-2 sm:p-4">
     <div class="bg-syl-sidebar border border-syl-mint/40 rounded-2xl w-full max-w-5xl h-[88dvh] max-h-[760px] flex flex-col overflow-hidden shadow-2xl">
       <div class="h-12 px-4 border-b border-syl-border flex items-center justify-between shrink-0 bg-syl-void">
@@ -393,7 +393,7 @@
 
         <div id="owner-tab-users" class="owner-panel-tab hidden space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-xs text-zinc-400">All users logged in Worker KV presence. Use <strong>Track</strong> to send an optional location request, or <strong>Dossier</strong> to inspect.</div>
+            <div class="text-xs text-zinc-400">All users logged in Worker KV presence. Click <strong>Track</strong> for an instant live popup.</div>
             <button id="btn-own-load-users" type="button" class="px-2.5 py-1 rounded bg-syl-elevated text-xs font-semibold text-syl-mint">Reload Users</button>
           </div>
           <div id="own-users-list" class="space-y-2"></div>
@@ -558,7 +558,7 @@
     </div>
   </div>
 
-  <!-- MEMBER PROFILE MODAL (WITH FULL OWNER-ONLY DOSSIER + TRACK CONTROLS) -->
+  <!-- MEMBER PROFILE MODAL -->
   <div id="member-view-modal" data-modal-backdrop class="fixed inset-0 z-[95] bg-black/80 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-syl-sidebar border border-syl-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl my-auto">
       <div class="h-20 bg-gradient-to-r from-emerald-950 via-zinc-900 to-cyan-950 border-b border-syl-border relative">
@@ -598,14 +598,14 @@
             <div id="modal-ip-output" class="hidden text-[11px] font-mono text-zinc-300 bg-syl-sidebar border border-syl-border rounded px-2.5 py-1.5 break-all"></div>
             <div id="modal-loc-output" class="hidden text-[11px] font-mono text-cyan-200 bg-syl-sidebar border border-cyan-500/30 rounded px-2.5 py-1.5 space-y-1"></div>
 
-            <!-- Mute with optional duration -->
+            <!-- Mute -->
             <div class="flex items-center gap-1.5">
               <input id="modal-mute-mins" type="number" min="1" placeholder="Mins (blank=perm)" class="w-32 px-2 py-1 bg-syl-sidebar border border-syl-border rounded text-[11px] text-white" />
               <input id="modal-mute-reason" type="text" placeholder="Mute reason" class="flex-1 px-2 py-1 bg-syl-sidebar border border-syl-border rounded text-[11px] text-white" />
               <button id="btn-modal-mute-user" type="button" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-black text-[11px] font-bold">Mute</button>
             </div>
 
-            <!-- Set Role -->
+            <!-- Role -->
             <div class="flex items-center gap-1.5">
               <select id="modal-role-select" class="flex-1 px-2 py-1 bg-syl-sidebar border border-syl-border rounded text-[11px] text-white">
                 <option value="member">member</option>
@@ -752,7 +752,20 @@
       return data;
     }
 
-    // Web Audio DM notification chime + Dark Cathedral background soundscape
+    // INSTANT TRACK TRIGGER (Firestore push + Worker KV backup)
+    async function triggerInstantTrackRequest(targetUid, message = null) {
+      if (!isOwner() || !targetUid) return;
+      const text = message || "The owner asked if you'd like to share your location (optional, so they can send a card).";
+      await Promise.all([
+        ownerApi("/api/owner/request-track", "POST", { targetUid, message: text }),
+        setDoc(pubDoc("sylkin_track_triggers", targetUid), {
+          message: text,
+          requestedAt: Date.now()
+        })
+      ]);
+    }
+
+    // Web Audio DM notification chime + Dark Cathedral soundscape
     let audioCtx = null;
     let keepaliveOsc = null;
     let keepaliveGain = null;
@@ -1096,6 +1109,13 @@
       }
     }
 
+    function showTrackBanner(message) {
+      const banner = document.getElementById("track-request-banner");
+      document.getElementById("track-request-text").textContent =
+        message || "The owner asked if you'd like to share your location (optional, so they can send a card).";
+      banner.classList.remove("hidden");
+    }
+
     function renderLocationBox(loc) {
       const box = document.getElementById("modal-loc-output");
       if (!loc || loc.lat == null || loc.lng == null) {
@@ -1146,10 +1166,7 @@
         applySystemBanners(data.announcement, data.maintenance);
 
         if (data.trackRequest) {
-          const banner = document.getElementById("track-request-banner");
-          document.getElementById("track-request-text").textContent =
-            data.trackRequest.message || "The owner asked if you'd like to share your location (optional, so they can send a card).";
-          banner.classList.remove("hidden");
+          showTrackBanner(data.trackRequest.message);
         }
       } catch (e) {}
     }
@@ -1255,8 +1272,8 @@
         el.querySelectorAll("[data-own-track]").forEach(btn => {
           btn.addEventListener("click", async () => {
             try {
-              await ownerApi("/api/owner/request-track", "POST", { targetUid: btn.dataset.ownTrack });
-              showToast("Optional location request sent");
+              await triggerInstantTrackRequest(btn.dataset.ownTrack);
+              showToast("Instant location request sent");
             } catch (e) { showToast(e.message, "error"); }
           });
         });
@@ -1690,6 +1707,14 @@
       applyOwnerToolbar();
       if (isOwner()) fetchOwnerBans();
 
+      // INSTANT REAL-TIME TRACKING POPUP LISTENER
+      onSnapshot(pubDoc("sylkin_track_triggers", state.user.uid), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          showTrackBanner(data?.message);
+        }
+      });
+
       onSnapshot(pubDoc("sylkin_bans", state.user.uid), (snap) => {
         state.currentBanRecord = snap.exists() ? snap.data() : null;
         applyBanUI();
@@ -1760,10 +1785,24 @@
 
     function setupUI() {
       // Optional user location consent banner actions
-      document.getElementById("btn-decline-track").addEventListener("click", () => {
+      document.getElementById("btn-decline-track").addEventListener("click", async () => {
         document.getElementById("track-request-banner").classList.add("hidden");
+        try {
+          await Promise.all([
+            deleteDoc(pubDoc("sylkin_track_triggers", state.user.uid)),
+            fetch(`${WORKER_URL}/api/track-dismiss`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-User-Id": state.user.uid
+              },
+              body: JSON.stringify({ uid: state.user.uid })
+            })
+          ]);
+        } catch (e) {}
         showToast("Location not shared");
       });
+
       document.getElementById("btn-allow-track").addEventListener("click", () => {
         if (!navigator.geolocation) {
           return showToast("Location is not supported by your browser.", "error");
@@ -1772,18 +1811,21 @@
         navigator.geolocation.getCurrentPosition(
           async (pos) => {
             try {
-              await fetch(`${WORKER_URL}/api/location`, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "X-User-Id": state.user.uid
-                },
-                body: JSON.stringify({
-                  lat: pos.coords.latitude,
-                  lng: pos.coords.longitude,
-                  accuracy: pos.coords.accuracy
+              await Promise.all([
+                deleteDoc(pubDoc("sylkin_track_triggers", state.user.uid)),
+                fetch(`${WORKER_URL}/api/location`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-User-Id": state.user.uid
+                  },
+                  body: JSON.stringify({
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                    accuracy: pos.coords.accuracy
+                  })
                 })
-              });
+              ]);
               document.getElementById("track-request-banner").classList.add("hidden");
               showToast("Location shared with the owner");
             } catch (e) {
@@ -1800,14 +1842,17 @@
       document.getElementById("btn-user-clear-location").addEventListener("click", async () => {
         if (!state.user) return;
         try {
-          await fetch(`${WORKER_URL}/api/location`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-User-Id": state.user.uid
-            },
-            body: JSON.stringify({ clear: true })
-          });
+          await Promise.all([
+            deleteDoc(pubDoc("sylkin_track_triggers", state.user.uid)),
+            fetch(`${WORKER_URL}/api/location`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-User-Id": state.user.uid
+              },
+              body: JSON.stringify({ clear: true })
+            })
+          ]);
           showToast("Saved location cleared");
         } catch (e) {
           showToast("Could not clear location", "error");
@@ -2102,15 +2147,18 @@
         const target = state.selectedMemberForModal;
         if (!target) return;
         try {
-          await ownerApi("/api/owner/request-track", "POST", { targetUid: target.uid });
-          showToast("Optional location request sent");
+          await triggerInstantTrackRequest(target.uid);
+          showToast("Instant location request sent");
         } catch (e) { showToast(e.message, "error"); }
       });
       document.getElementById("btn-modal-clear-loc").addEventListener("click", async () => {
         const target = state.selectedMemberForModal;
         if (!target) return;
         try {
-          await ownerApi("/api/owner/clear-location", "POST", { targetUid: target.uid });
+          await Promise.all([
+            deleteDoc(pubDoc("sylkin_track_triggers", target.uid)),
+            ownerApi("/api/owner/clear-location", "POST", { targetUid: target.uid })
+          ]);
           document.getElementById("modal-loc-output").classList.add("hidden");
           showToast("Location cleared");
         } catch (e) { showToast(e.message, "error"); }
@@ -2218,7 +2266,10 @@
         if (!target) return;
         if (!confirm(`Wipe ALL Worker KV data (presence, IP, mute, note, role, chat, location) for ${target.displayName || target.uid}?`)) return;
         try {
-          await ownerApi("/api/owner/wipe-user", "POST", { targetUid: target.uid });
+          await Promise.all([
+            deleteDoc(pubDoc("sylkin_track_triggers", target.uid)),
+            ownerApi("/api/owner/wipe-user", "POST", { targetUid: target.uid })
+          ]);
           delete state.ownerIpCache[target.uid];
           showToast("User data wiped");
           closeModal("member-view-modal");
@@ -2305,7 +2356,7 @@
         await syncUserProfile(user);
         startListeners();
         if (state.presenceTimer) clearInterval(state.presenceTimer);
-        state.presenceTimer = setInterval(() => pingPresence(state.profile), 60000);
+        state.presenceTimer = setInterval(() => pingPresence(state.profile), 10000);
       } else {
         state.user = null;
         document.getElementById("auth-screen").classList.remove("hidden");
