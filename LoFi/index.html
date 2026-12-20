@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>LoFi</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath fill='%2300e58f' d='M32 6c1.6 12.2 14.4 25 26 26-11.6 1.6-24.4 14.4-26 26-1.6-11.6-14.4-24.4-26-26 11.6-1.6 24.4-13.8 26-26Z'/%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>LoFi — Sylkin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath fill='%2300e58f' d='M32 6c1.6 12.2 14.4 25 26 26-11.6 1.6-24.4 14.4-26 26-1.6-11.6-14.4-24.4-26-26 11.6-1.6 24.4-13.8 26-26Z'/%3E%3C/svg%3E" />
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap)" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100dvh;
       margin: 0;
@@ -27,13 +27,66 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #262832; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #00e58f; }
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 0.4; }
-      50% { transform: scale(1.2); opacity: 1; }
+
+    /* Glowing LoFi icon while thinking */
+    @keyframes lofiGlow {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(0, 229, 143, 0.45)); transform: scale(0.95) rotate(0deg); }
+      50% { filter: drop-shadow(0 0 14px rgba(0, 229, 143, 0.95)); transform: scale(1.08) rotate(12deg); }
     }
-    .typing-dot { animation: pulseDot 1.2s infinite ease-in-out; }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    .lofi-glow-active {
+      animation: lofiGlow 2.2s ease-in-out infinite;
+    }
+
+    /* 3 dots merging together and moving around */
+    .merge-dots {
+      position: relative;
+      width: 28px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .merge-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #00e58f;
+    }
+    .merge-dot:nth-child(1) {
+      animation: orbitMergeA 1.6s ease-in-out infinite;
+    }
+    .merge-dot:nth-child(2) {
+      background: #22d3ee;
+      animation: orbitMergeB 1.6s ease-in-out infinite;
+    }
+    .merge-dot:nth-child(3) {
+      animation: orbitMergeC 1.6s ease-in-out infinite;
+    }
+    @keyframes orbitMergeA {
+      0%, 100% { transform: translateX(-9px) scale(0.85); opacity: 0.7; }
+      50% { transform: translateX(0px) scale(1.15); opacity: 1; }
+    }
+    @keyframes orbitMergeB {
+      0%, 100% { transform: translateY(-3px) scale(0.95); opacity: 0.9; }
+      50% { transform: translateY(2px) scale(1.25); opacity: 1; }
+    }
+    @keyframes orbitMergeC {
+      0%, 100% { transform: translateX(9px) scale(0.85); opacity: 0.7; }
+      50% { transform: translateX(0px) scale(1.15); opacity: 1; }
+    }
+
+    /* Dropdown reveal */
+    details.thought-box > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details.thought-box > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.thought-box[open] .chevron {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen paradise-bg">
@@ -51,21 +104,27 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm font-bold text-white leading-tight truncate">LoFi</h1>
-          <p class="text-[10px] text-zinc-400 font-mono truncate">AI Assistant</p>
+          <p class="text-[10px] text-zinc-400 font-mono truncate">Deep-Thinking Multi-Model AI</p>
         </div>
       </div>
     </div>
-    <button id="btn-clear-chat" type="button"
-      class="px-3 py-1.5 rounded-lg bg-[#16171d] hover:bg-[#23252f] border border-[#262832] text-xs font-semibold text-zinc-300 hover:text-white transition whitespace-nowrap">
-      New Chat
-    </button>
+    <div class="flex items-center gap-2">
+      <button id="btn-memory" type="button"
+        class="px-3 py-1.5 rounded-lg bg-[#16171d] hover:bg-[#23252f] border border-[#262832] text-xs font-semibold text-[#00e58f] transition whitespace-nowrap">
+        Memory
+      </button>
+      <button id="btn-clear-chat" type="button"
+        class="px-3 py-1.5 rounded-lg bg-[#16171d] hover:bg-[#23252f] border border-[#262832] text-xs font-semibold text-zinc-300 hover:text-white transition whitespace-nowrap">
+        New Chat
+      </button>
+    </div>
   </header>
 
   <!-- Main Chat Feed -->
   <main class="flex-1 min-h-0 overflow-y-auto px-4 py-6">
     <div id="lofi-ai-messages" class="max-w-3xl mx-auto space-y-4">
       <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm leading-relaxed">
-        Hello.. I am <span class="text-[#00e58f] font-semibold">LoFi</span>, just write and send a message to start.
+        Hey, I'm <span class="text-[#00e58f] font-semibold">LoFi</span>. I think things through with multiple models before replying—send a message to start.
       </div>
     </div>
   </main>
@@ -73,8 +132,21 @@
   <!-- Bottom Composer -->
   <footer class="px-4 pb-4 pt-2 shrink-0 bg-[#0b0c0e]/80 backdrop-blur border-t border-[#262832]/60">
     <form id="lofi-ai-form" class="max-w-3xl mx-auto flex items-end gap-2 bg-[#16171d] border border-[#262832] focus-within:border-[#00e58f]/60 rounded-2xl px-4 py-2.5 shadow-2xl transition">
-      <textarea id="lofi-ai-input" rows="1" placeholder="Ask LoFi..."
+      <textarea id="lofi-ai-input" rows="1" placeholder="Ask LoFi anything..."
         class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none resize-none max-h-36 py-1 leading-snug min-w-0"></textarea>
+
+      <!-- Glowing LoFi Icon + Merging 3 Dots (ONLY visible while processing) -->
+      <div id="lofi-processing-indicator" class="hidden items-center gap-1.5 pr-1 shrink-0" aria-hidden="true">
+        <svg class="w-5 h-5 text-[#00e58f] lofi-glow-active" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2c.6 4.6 5.4 9.4 10 10-4.6.6-9.4 5.4-10 10-.6-4.6-5.4-9.4-10-10 4.6-.6 9.4-5.4 10-10Z"/>
+        </svg>
+        <span class="merge-dots">
+          <span class="merge-dot"></span>
+          <span class="merge-dot"></span>
+          <span class="merge-dot"></span>
+        </span>
+      </div>
+
       <button id="lofi-ai-send-btn" type="submit"
         class="p-2.5 rounded-xl bg-[#00e58f] hover:bg-[#00c47a] text-black font-bold transition shrink-0" title="Send">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -84,13 +156,41 @@
     </form>
   </footer>
 
+  <!-- Long-Term Memory Modal -->
+  <div id="memory-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#111216] border border-[#262832] rounded-2xl p-5 space-y-3 shadow-2xl">
+      <div>
+        <h2 class="text-base font-bold text-white">LoFi Memory</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">Add facts or preferences you want LoFi to always remember.</p>
+      </div>
+      <textarea id="memory-input" rows="5" placeholder="Example: My name is... I like coding in JS..."
+        class="w-full bg-[#181a20] border border-[#262832] focus:border-[#00e58f] rounded-xl p-3 text-sm text-white placeholder-zinc-500 focus:outline-none resize-y"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-close-memory" type="button"
+          class="px-3.5 py-2 rounded-lg bg-[#23252f] hover:bg-[#2c2f3b] text-xs font-semibold text-zinc-200 transition">
+          Cancel
+        </button>
+        <button id="btn-save-memory" type="button"
+          class="px-4 py-2 rounded-lg bg-[#00e58f] hover:bg-[#00c47a] text-xs font-bold text-black transition">
+          Save Memory
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const form = document.getElementById('lofi-ai-form');
     const input = document.getElementById('lofi-ai-input');
     const messages = document.getElementById('lofi-ai-messages');
     const clearBtn = document.getElementById('btn-clear-chat');
+    const processingIndicator = document.getElementById('lofi-processing-indicator');
+    const sendBtn = document.getElementById('lofi-ai-send-btn');
+    const memoryBtn = document.getElementById('btn-memory');
+    const memoryModal = document.getElementById('memory-modal');
+    const memoryInput = document.getElementById('memory-input');
+    const closeMemoryBtn = document.getElementById('btn-close-memory');
+    const saveMemoryBtn = document.getElementById('btn-save-memory');
 
-    // Persistent user ID for mobile + Worker KV
     function getUserId() {
       let uid = localStorage.getItem('sylkin_uid');
       if (!uid) {
@@ -110,14 +210,46 @@
       } catch {}
     }
 
-    function appendBubble(role, text) {
+    function setProcessing(active) {
+      processingIndicator.classList.toggle('hidden', !active);
+      processingIndicator.classList.toggle('flex', active);
+      sendBtn.disabled = active;
+      sendBtn.classList.toggle('opacity-50', active);
+    }
+
+    function appendBubble(role, text, mode = null, thoughts = '') {
       const bubble = document.createElement('div');
       if (role === 'user') {
         bubble.className = 'p-4 rounded-2xl bg-[#23252f] border border-[#262832] text-white text-sm ml-10 sm:ml-20 leading-relaxed whitespace-pre-wrap break-words';
+        bubble.textContent = text;
       } else {
-        bubble.className = 'p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm mr-10 sm:mr-20 leading-relaxed whitespace-pre-wrap break-words';
+        bubble.className = 'p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm mr-10 sm:mr-20 leading-relaxed space-y-2.5';
+
+        if (thoughts) {
+          const details = document.createElement('details');
+          details.className = 'thought-box rounded-xl bg-[#0f1014] border border-[#262832] overflow-hidden';
+          const summary = document.createElement('summary');
+          summary.className = 'px-3 py-2 text-[11px] font-mono text-[#00e58f] flex items-center justify-between gap-2 select-none';
+          summary.innerHTML = `
+            <span class="flex items-center gap-1.5">
+              <span>Show thinking</span>
+              ${mode ? `<span class="text-zinc-500">• ${mode === 'coding' ? 'Code' : mode === 'roleplay' ? 'Roleplay' : 'Chat'}</span>` : ''}
+            </span>
+            <span class="chevron transition-transform duration-200">▾</span>
+          `;
+          const thoughtBody = document.createElement('div');
+          thoughtBody.className = 'px-3 pb-3 pt-1 text-xs text-zinc-400 whitespace-pre-wrap border-t border-[#262832]/70 leading-relaxed';
+          thoughtBody.textContent = thoughts;
+          details.appendChild(summary);
+          details.appendChild(thoughtBody);
+          bubble.appendChild(details);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'whitespace-pre-wrap break-words';
+        body.textContent = text;
+        bubble.appendChild(body);
       }
-      bubble.textContent = text;
       messages.appendChild(bubble);
       return bubble;
     }
@@ -125,7 +257,7 @@
     function renderWelcome() {
       messages.innerHTML = `
         <div class="p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm leading-relaxed">
-          Hey! I'm <span class="text-[#00e58f] font-semibold">LoFi</span> Send a message to start
+          Hey, I'm <span class="text-[#00e58f] font-semibold">LoFi</span>. I think things through with multiple models before replying—send a message to start.
         </div>`;
     }
 
@@ -134,31 +266,27 @@
     }
 
     async function loadHistory() {
-      // Try loading from Worker KV first
       try {
-        const res = await fetch('/api/ai/history', {
-          headers: { 'X-User-Id': USER_ID }
-        });
+        const res = await fetch('/api/ai/history', { headers: { 'X-User-Id': USER_ID } });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.history) && data.history.length > 0) {
             chatHistory = data.history;
             saveLocalHistory();
             messages.innerHTML = '';
-            chatHistory.forEach((m) => appendBubble(m.role, m.content));
+            chatHistory.forEach((m) => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
             scrollToBottom();
             return;
           }
         }
       } catch {}
 
-      // Fallback to localStorage on mobile
       try {
         const local = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
         if (Array.isArray(local) && local.length > 0) {
           chatHistory = local;
           messages.innerHTML = '';
-          chatHistory.forEach((m) => appendBubble(m.role, m.content));
+          chatHistory.forEach((m) => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
           scrollToBottom();
         }
       } catch {}
@@ -182,6 +310,38 @@
       renderWelcome();
     });
 
+    memoryBtn.addEventListener('click', async () => {
+      memoryModal.classList.remove('hidden');
+      memoryModal.classList.add('flex');
+      try {
+        const res = await fetch('/api/ai/memory', { headers: { 'X-User-Id': USER_ID } });
+        const data = await res.json();
+        memoryInput.value = data.memory || '';
+      } catch {}
+    });
+
+    closeMemoryBtn.addEventListener('click', () => {
+      memoryModal.classList.add('hidden');
+      memoryModal.classList.remove('flex');
+    });
+
+    saveMemoryBtn.addEventListener('click', async () => {
+      saveMemoryBtn.disabled = true;
+      try {
+        await fetch('/api/ai/memory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID },
+          body: JSON.stringify({ memory: memoryInput.value.trim() })
+        });
+        memoryModal.classList.add('hidden');
+        memoryModal.classList.remove('flex');
+      } catch {
+        alert('Failed to save memory.');
+      } finally {
+        saveMemoryBtn.disabled = false;
+      }
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const prompt = input.value.trim();
@@ -198,20 +358,15 @@
       appendBubble('user', prompt);
       chatHistory.push({ role: 'user', content: prompt, at: Date.now() });
       saveLocalHistory();
-
-      const botBubble = document.createElement('div');
-      botBubble.className = 'p-4 rounded-2xl bg-[#16171d] border border-[#262832] text-zinc-200 text-sm mr-10 sm:mr-20 leading-relaxed whitespace-pre-wrap break-words';
-      botBubble.innerHTML = `<span class="inline-flex items-center gap-1.5 text-zinc-400"><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-[#00e58f]"></span></span>`;
-      messages.appendChild(botBubble);
       scrollToBottom();
+
+      // Turn on glowing LoFi icon + merging 3 dots near Send button (no "typing" text)
+      setProcessing(true);
 
       try {
         const res = await fetch('/api/ai', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-User-Id': USER_ID
-          },
+          headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID },
           body: JSON.stringify({
             message: prompt,
             uid: USER_ID,
@@ -220,18 +375,23 @@
         });
         const isJson = (res.headers.get('content-type') || '').includes('application/json');
         const data = isJson ? await res.json() : null;
+
         if (!res.ok) {
-          botBubble.textContent = data?.error || `LoFi error (${res.status}).`;
+          appendBubble('assistant', data?.error || `LoFi error (${res.status}).`);
         } else {
           const reply = data?.reply || "I didn't catch that—try asking again!";
-          botBubble.textContent = reply;
-          chatHistory.push({ role: 'assistant', content: reply, at: Date.now() });
+          const mode = data?.mode || 'chat';
+          const thoughts = data?.thoughts || '';
+          appendBubble('assistant', reply, mode, thoughts);
+          chatHistory.push({ role: 'assistant', content: reply, mode, thoughts, at: Date.now() });
           saveLocalHistory();
         }
       } catch (err) {
-        botBubble.textContent = "Couldn't reach LoFi right now. Please try again in a moment.";
+        appendBubble('assistant', "Couldn't reach LoFi right now. Please try again in a moment.");
+      } finally {
+        setProcessing(false);
+        scrollToBottom();
       }
-      scrollToBottom();
     });
 
     loadHistory();
