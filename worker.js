@@ -1,6 +1,6 @@
 const OWNER_UID = "nFFzJ6FrAXQ0uRv0tg0YWCJcwhd2";
 
-const corsHeaders = {
+const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, X-User-Id, X-User-Name, X-User-Avatar"
@@ -9,204 +9,306 @@ const corsHeaders = {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders }
+    headers: {
+      "Content-Type": "application/json",
+      ...CORS_HEADERS
+    }
   });
 }
 
-async function readJson(req) {
+function getUid(request, body = null) {
+  return (
+    request.headers.get("X-User-Id") ||
+    body?.uid ||
+    new URL(request.url).searchParams.get("uid") ||
+    ""
+  ).trim();
+}
+
+function isOwnerRequest(request) {
+  return request.headers.get("X-User-Id") === OWNER_UID;
+}
+
+function getClientIp(request) {
+  return (
+    request.headers.get("CF-Connecting-IP") ||
+    request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
+}
+
+async function readJson(kv, key, fallback = null) {
   try {
-    return await req.json();
+    const raw = await kv.get(key);
+    return raw ? JSON.parse(raw) : fallback;
   } catch {
-    return {};
+    return fallback;
   }
 }
 
-async function getJson(env, key, fallback = null) {
-  const val = await env.SYLKIN_KV.get(key, "json");
-  return val ?? fallback;
+async function writeJson(kv, key, value) {
+  await kv.put(key, JSON.stringify(value));
 }
 
-async function setJson(env, key, value) {
-  await env.SYLKIN_KV.put(key, JSON.stringify(value));
+async function logAudit(kv, action, target = "", details = {}) {
+  const logs = (await readJson(kv, "owner:audit", [])) || [];
+  logs.unshift({
+    action,
+    target,
+    details,
+    at: Date.now()
+  });
+  await writeJson(kv, "owner:audit", logs.slice(0, 100));
 }
 
-async function logAudit(env, action, target = "", details = {}) {
-  const logs = (await getJson(env, "sys:audit", [])) || [];
-  logs.unshift({ action, target, details, at: Date.now() });
-  await setJson(env, "sys:audit", logs.slice(0, 150));
-}
+// ============================================================
+// SMART MULTI-MODEL ROUTER FOR LOFI
+// ============================================================
+function classifyIntent(message, history = []) {
+  const text = (message || "").toLowerCase();
+  const recent = history
+    .slice(-4)
+    .map((m) => (m.content || "").toLowerCase())
+    .join(" ");
 
-function getClientIp(req) {
-  return req.headers.get("CF-Connecting-IP") || req.headers.get("X-Forwarded-For") || "unknown";
-}
-
-function getCountry(req) {
-  return req.headers.get("CF-IPCountry") || "unknown";
-}
-
-async function listByPrefix(env, prefix) {
-  const out = [];
-  const list = await env.SYLKIN_KV.list({ prefix });
-  for (const key of list.keys) {
-    const val = await getJson(env, key.name, null);
-    if (val !== null) out.push({ key: key.name, value: val });
+  const codingKeywords = [
+    "code", "html", "css", "javascript", "js", "python", "worker", "api",
+    "bug", "error", "fix", "script", "function", "json", "regex", "sql",
+    "react", "tailwind", "wrangler", "kv", "endpoint", "debug", "syntax",
+    "deploy", "cloudflare", "firebase", "firestore", "```"
+  ];
+  if (codingKeywords.some((k) => text.includes(k))) {
+    return "coding";
   }
-  return out;
+
+  const roleplayKeywords = [
+    "roleplay", "rp", "pretend", "act as", "in character", "story", "scene",
+    "scenario", "dialogue", "lore", "worldbuild", "character", "chapter",
+    "write a scene", "let's play", "once upon"
+  ];
+  if (roleplayKeywords.some((k) => text.includes(k) || recent.includes("roleplay"))) {
+    return "roleplay";
+  }
+
+  return "chat";
+}
+
+function getSystemPrompt(mode, userMemory = "") {
+  const base =
+    "You are LoFi, Sylkin's smart, chill, genuinely helpful AI assistant. " +
+    "Talk like a real, thoughtful person—natural, warm, concise, and never robotic or overly formal. " +
+    "Remember what the user just said in the conversation so follow-ups make sense. " +
+    "Never ask cold clinical therapy questions like 'What do you think is the main reason...'. " +
+    "Never randomly re-introduce yourself mid-conversation. Match the user's vibe and energy.";
+
+  const memoryBlock = userMemory
+    ? `\n\nThings the user asked you to remember about them:\n${userMemory}`
+    : "";
+
+  if (mode === "coding") {
+    return (
+      base +
+      "\n\nMode: CODING. Give clean, working, copy-paste-ready code with brief, clear explanations. " +
+      "Spot bugs directly and suggest the exact fix." +
+      memoryBlock
+    );
+  }
+
+  if (mode === "roleplay") {
+    return (
+      base +
+      "\n\nMode: ROLEPLAY / CREATIVE. Be expressive, stay in character when asked, build vivid scenes, " +
+      "and keep the story flowing naturally with the user." +
+      memoryBlock
+    );
+  }
+
+  return (
+    base +
+    "\n\nMode: NORMAL CHAT. Be empathetic, practical, witty when it fits, and directly helpful." +
+    memoryBlock
+  );
+}
+
+async function runLofiModel(env, mode, messages) {
+  const modelQueues = {
+    coding: [
+      "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "@cf/meta/llama-3.1-8b-instruct"
+    ],
+    roleplay: [
+      "@cf/meta/llama-3.1-70b-instruct",
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "@cf/meta/llama-3.1-8b-instruct"
+    ],
+    chat: [
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "@cf/meta/llama-3.1-8b-instruct"
+    ]
+  };
+
+  const candidates = modelQueues[mode] || modelQueues.chat;
+  let lastError = null;
+
+  for (const model of candidates) {
+    try {
+      const result = await env.AI.run(model, {
+        messages,
+        max_tokens: mode === "coding" ? 1400 : 700,
+        temperature: mode === "roleplay" ? 0.85 : mode === "coding" ? 0.25 : 0.7
+      });
+
+      const reply =
+        result?.response ||
+        result?.choices?.[0]?.message?.content ||
+        "";
+
+      if (reply && reply.trim()) {
+        return { reply: reply.trim(), model };
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError || new Error("All LoFi models failed.");
 }
 
 export default {
-  async fetch(req, env) {
-    if (req.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders });
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const method = request.method.toUpperCase();
+    const kv = env.SYLKIN_KV;
+
+    if (method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    const url = new URL(req.url);
-    const path = url.pathname;
-    const uid = req.headers.get("X-User-Id") || url.searchParams.get("uid") || "";
-    const isOwner = uid === OWNER_UID;
-    const ip = getClientIp(req);
-    const country = getCountry(req);
-
-    // ==================== LOFI AI ENDPOINTS ====================
-    if (path === "/api/ai/history" && req.method === "GET") {
+    // ============================================================
+    // LOFI AI ENDPOINTS
+    // ============================================================
+    if (path === "/api/ai/history" && method === "GET") {
+      const uid = getUid(request);
       if (!uid) return json({ history: [] });
-      const history = await getJson(env, `ai:history:${uid}`, []);
+      const history = (await readJson(kv, `chat:${uid}`, [])) || [];
       return json({ history });
     }
 
-    if (path === "/api/ai/memory" && req.method === "GET") {
+    if (path === "/api/ai/memory" && method === "GET") {
+      const uid = getUid(request);
       if (!uid) return json({ memory: "" });
-      const memory = await getJson(env, `ai:memory:${uid}`, "");
+      const memory = (await kv.get(`memory:${uid}`)) || "";
       return json({ memory });
     }
 
-    if (path === "/api/ai/memory" && req.method === "POST") {
-      const body = await readJson(req);
-      const targetUid = uid || body.uid;
-      if (!targetUid) return json({ error: "Missing user ID" }, 400);
-      await setJson(env, `ai:memory:${targetUid}`, String(body.memory || "").slice(0, 4000));
+    if (path === "/api/ai/memory" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const uid = getUid(request, body);
+      if (!uid) return json({ error: "Missing user ID" }, 400);
+      await kv.put(`memory:${uid}`, String(body.memory || "").slice(0, 4000));
       return json({ ok: true });
     }
 
-    if (path === "/api/ai" && req.method === "POST") {
-      const body = await readJson(req);
-      const userUid = uid || body.uid || "guest";
+    if (path === "/api/ai" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const uid = getUid(request, body) || "guest";
       const message = String(body.message || "").trim();
-      if (!message) return json({ error: "Message cannot be empty." }, 400);
+      if (!message) {
+        return json({ reply: "Hey! Say whatever's on your mind—I'm listening." });
+      }
 
-      // Load saved history + long-term memory
-      const savedHistory = (await getJson(env, `ai:history:${userUid}`, [])) || [];
-      const incomingHistory = Array.isArray(body.history) ? body.history : savedHistory;
-      const memory = String((await getJson(env, `ai:memory:${userUid}`, "")) || "").trim();
+      const clientHistory = Array.isArray(body.history) ? body.history : [];
+      const savedHistory = (await readJson(kv, `chat:${uid}`, [])) || [];
+      const baseHistory = clientHistory.length > 0 ? clientHistory : savedHistory;
 
-      const systemPrompt = [
-        "You are LoFi, a genuinely smart, witty, chill, and emotionally aware AI assistant on Sylkin.",
-        "HOW TO TALK:",
-        "- Talk like a real, sharp friend—natural, warm, concise, and self-aware. Never sound like a sterile corporate FAQ bot.",
-        "- Read the room! If someone jokes, vents, uses casual slang ('moneyy', 'bruh', '...what?'), or says something random ('Xxxx'), respond naturally and playfully instead of saying 'I didn't receive any input' or giving stiff numbered lists.",
-        "- Keep strong continuity across the conversation. Remember what the user just said one or two turns ago and connect the dots.",
-        "- Never repeat robotic disclaimers like 'I'm LoFi, an AI assistant for Sylkin. How can I assist you today?' mid-conversation.",
-        "- Only use bullet lists when the user genuinely asks for steps or a list.",
-        memory ? `\nWHAT YOU REMEMBER ABOUT THIS USER:\n${memory}` : ""
-      ].filter(Boolean).join("\n");
+      const userMemory = (await kv.get(`memory:${uid}`)) || "";
+      const mode = classifyIntent(message, baseHistory);
+      const systemPrompt = getSystemPrompt(mode, userMemory);
 
-      const recentMessages = incomingHistory
-        .slice(-16)
-        .filter((m) => m && (m.role === "user" || m.role === "assistant") && m.content)
-        .map((m) => ({ role: m.role, content: String(m.content).slice(0, 1500) }));
-
-      const aiMessages = [
+      const modelMessages = [
         { role: "system", content: systemPrompt },
-        ...recentMessages,
+        ...baseHistory.slice(-16).map((m) => ({
+          role: m.role === "assistant" ? "assistant" : "user",
+          content: String(m.content || "")
+        })),
         { role: "user", content: message }
       ];
 
-      let reply = "My brain glitched for a second—mind saying that again?";
       try {
-        const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-          messages: aiMessages,
-          temperature: 0.72,
-          max_tokens: 450
-        });
-        reply = (result?.response || result?.text || reply).trim();
+        const { reply, model } = await runLofiModel(env, mode, modelMessages);
+
+        const nextHistory = [
+          ...savedHistory,
+          { role: "user", content: message, at: Date.now() },
+          { role: "assistant", content: reply, mode, model, at: Date.now() }
+        ].slice(-40);
+
+        await writeJson(kv, `chat:${uid}`, nextHistory);
+        return json({ reply, mode, model });
       } catch (err) {
-        return json({ error: "LoFi AI error: " + (err?.message || "Unavailable") }, 502);
+        return json({ error: `LoFi couldn't respond right now: ${err.message}` }, 500);
       }
-
-      // Persist updated conversation history
-      const updatedHistory = [
-        ...savedHistory.slice(-38),
-        { role: "user", content: message, at: Date.now() },
-        { role: "assistant", content: reply, at: Date.now() }
-      ];
-      await setJson(env, `ai:history:${userUid}`, updatedHistory);
-
-      return json({ reply });
     }
 
-    // ==================== PRESENCE & TRACKING ====================
-    if (path === "/api/presence" && req.method === "POST") {
-      if (!uid) return json({ error: "Missing X-User-Id" }, 400);
-      const body = await readJson(req);
-      const displayName = body.displayName || req.headers.get("X-User-Name") || "Member";
-      const avatarUrl = body.avatarUrl || req.headers.get("X-User-Avatar") || "";
+    // ============================================================
+    // PRESENCE, TRACKING & LOCATION ENDPOINTS
+    // ============================================================
+    if (path === "/api/presence" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const uid = getUid(request, body);
+      if (!uid) return json({ error: "Missing uid" }, 400);
 
-      // Log presence & IP
+      const ip = getClientIp(request);
+      const country = request.cf?.country || "unknown";
+      const now = Date.now();
+
       const presence = {
         uid,
-        displayName,
-        avatarUrl,
+        displayName: body.displayName || request.headers.get("X-User-Name") || "Member",
+        avatarUrl: body.avatarUrl || request.headers.get("X-User-Avatar") || "",
         ip,
         country,
-        lastSeen: Date.now(),
-        userAgent: req.headers.get("User-Agent") || ""
+        lastSeen: now
       };
-      await setJson(env, `presence:${uid}`, presence);
+      await writeJson(kv, `presence:${uid}`, presence);
 
-      const ipRecord = (await getJson(env, `ip:${uid}`, { currentIp: ip, logs: [] })) || { currentIp: ip, logs: [] };
-      ipRecord.currentIp = ip;
-      if (!ipRecord.logs.length || ipRecord.logs[0].ip !== ip) {
-        ipRecord.logs.unshift({ ip, country, at: Date.now() });
-        ipRecord.logs = ipRecord.logs.slice(0, 20);
-      }
-      await setJson(env, `ip:${uid}`, ipRecord);
+      // Keep user index up to date
+      const userIndex = new Set((await readJson(kv, "owner:user_index", [])) || []);
+      userIndex.add(uid);
+      await writeJson(kv, "owner:user_index", Array.from(userIndex));
 
-      // Check kick
-      const kick = await getJson(env, `kick:${uid}`, null);
+      // Log IP history
+      const ipData = (await readJson(kv, `ip:${uid}`, { currentIp: ip, logs: [] })) || { currentIp: ip, logs: [] };
+      ipData.currentIp = ip;
+      ipData.logs = [{ ip, country, at: now }, ...(ipData.logs || []).slice(0, 19)];
+      await writeJson(kv, `ip:${uid}`, ipData);
+
+      // Check kick flag (one-time)
+      const kick = await readJson(kv, `kick:${uid}`, null);
       if (kick) {
-        await env.SYLKIN_KV.delete(`kick:${uid}`);
+        await kv.delete(`kick:${uid}`);
       }
 
-      // Check ban (UID or IP)
-      const uidBan = await getJson(env, `ban:uid:${uid}`, null);
-      const ipBan = await getJson(env, `ban:ip:${ip}`, null);
+      // Check UID / IP bans
+      const uidBan = await readJson(kv, `ban:${uid}`, null);
+      const ipBan = await readJson(kv, `ipban:${ip}`, null);
       const banned = Boolean(uidBan || ipBan);
       const banReason = uidBan?.reason || ipBan?.reason || "";
 
       // Check mute (auto-expire)
-      let mute = await getJson(env, `mute:${uid}`, null);
-      if (mute && mute.expiresAt && Date.now() > mute.expiresAt) {
-        await env.SYLKIN_KV.delete(`mute:${uid}`);
+      let mute = await readJson(kv, `mute:${uid}`, null);
+      if (mute && mute.expiresAt && now > mute.expiresAt) {
+        await kv.delete(`mute:${uid}`);
         mute = null;
       }
 
-      // Check track request (FIXED: persists until user answers or owner clears!)
-      const trackRequest = await getJson(env, `trackreq:${uid}`, null);
+      // Check optional location tracking request
+      const trackRequest = await readJson(kv, `trackreq:${uid}`, null);
 
-      // Check one-time owner alert / popup message to this user
-      const alertMsg = await getJson(env, `alert:${uid}`, null);
-      if (alertMsg) {
-        await env.SYLKIN_KV.delete(`alert:${uid}`);
-      }
-
-      // Check freeze
-      const frozen = Boolean(await getJson(env, `freeze:${uid}`, false));
-
-      // System states
-      const announcement = await getJson(env, "sys:announcement", null);
-      const maintenance = await getJson(env, "sys:maintenance", { enabled: false, message: "" });
-      const slowmode = await getJson(env, "sys:slowmode", { seconds: 0 });
-      const lockdown = await getJson(env, "sys:lockdown", { enabled: false });
+      const announcement = await readJson(kv, "system:announcement", null);
+      const maintenance = await readJson(kv, "system:maintenance", null);
 
       return json({
         ok: true,
@@ -216,323 +318,282 @@ export default {
         muted: Boolean(mute),
         muteReason: mute?.reason || "",
         muteExpiresAt: mute?.expiresAt || null,
-        frozen,
         trackRequest,
-        alert: alertMsg,
         announcement,
-        maintenance,
-        slowmode,
-        lockdown
+        maintenance
       });
     }
 
-    if (path === "/api/location" && req.method === "POST") {
-      if (!uid) return json({ error: "Missing X-User-Id" }, 400);
-      const body = await readJson(req);
+    if (path === "/api/track-dismiss" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const uid = getUid(request, body);
+      if (!uid) return json({ error: "Missing uid" }, 400);
+      await kv.delete(`trackreq:${uid}`);
+      return json({ ok: true });
+    }
 
-      // Always clear the pending track request once the user responds
-      await env.SYLKIN_KV.delete(`trackreq:${uid}`);
+    if (path === "/api/location" && method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const uid = getUid(request, body);
+      if (!uid) return json({ error: "Missing uid" }, 400);
 
-      if (body.declined) {
-        await logAudit(env, "location_declined", uid, {});
-        return json({ ok: true, declined: true });
-      }
       if (body.clear) {
-        await env.SYLKIN_KV.delete(`loc:${uid}`);
-        await logAudit(env, "location_cleared_by_user", uid, {});
+        await kv.delete(`location:${uid}`);
+        await kv.delete(`trackreq:${uid}`);
         return json({ ok: true, cleared: true });
       }
-      if (body.lat == null || body.lng == null) {
-        return json({ error: "Invalid coordinates" }, 400);
-      }
+
       const loc = {
         lat: Number(body.lat),
         lng: Number(body.lng),
         accuracy: body.accuracy != null ? Number(body.accuracy) : null,
         updatedAt: Date.now()
       };
-      await setJson(env, `loc:${uid}`, loc);
-      await logAudit(env, "location_shared", uid, { accuracy: loc.accuracy });
+      await writeJson(kv, `location:${uid}`, loc);
+      await kv.delete(`trackreq:${uid}`);
       return json({ ok: true, location: loc });
     }
 
-    // ==================== OWNER-ONLY API ====================
+    // ============================================================
+    // OWNER-ONLY ADMIN ENDPOINTS
+    // ============================================================
     if (path.startsWith("/api/owner/")) {
-      if (!isOwner) return json({ error: "Forbidden — Owner only" }, 403);
+      if (!isOwnerRequest(request)) {
+        return json({ error: "Owner access required" }, 403);
+      }
 
-      // Overview
-      if (path === "/api/owner/overview" && req.method === "GET") {
-        const users = await listByPrefix(env, "presence:");
-        const uidBans = await listByPrefix(env, "ban:uid:");
-        const ipBans = await listByPrefix(env, "ban:ip:");
-        const mutes = await listByPrefix(env, "mute:");
-        const onlineCount = users.filter((u) => Date.now() - (u.value?.lastSeen || 0) < 2 * 60 * 1000).length;
-        const announcement = await getJson(env, "sys:announcement", null);
-        const maintenance = await getJson(env, "sys:maintenance", { enabled: false, message: "" });
-        const slowmode = await getJson(env, "sys:slowmode", { seconds: 0 });
-        const lockdown = await getJson(env, "sys:lockdown", { enabled: false });
+      const body = method === "POST" ? await request.json().catch(() => ({})) : {};
+      const targetUid = body.targetUid || url.searchParams.get("targetUid") || "";
+
+      if (path === "/api/owner/overview" && method === "GET") {
+        const userIds = (await readJson(kv, "owner:user_index", [])) || [];
+        const uidBans = (await readJson(kv, "owner:bans_list", [])) || [];
+        const ipBans = (await readJson(kv, "owner:ipbans_list", [])) || [];
+        const mutes = (await readJson(kv, "owner:mutes_list", [])) || [];
+
+        let onlineCount = 0;
+        const now = Date.now();
+        for (const id of userIds) {
+          const p = await readJson(kv, `presence:${id}`, null);
+          if (p && now - (p.lastSeen || 0) < 2 * 60 * 1000) onlineCount++;
+        }
+
+        const announcement = await readJson(kv, "system:announcement", null);
+        const maintenance = await readJson(kv, "system:maintenance", null);
+
         return json({
-          totalUsers: users.length,
+          totalUsers: userIds.length,
           onlineCount,
           banCount: uidBans.length,
           ipBanCount: ipBans.length,
           muteCount: mutes.length,
           announcement,
-          maintenance,
-          slowmode,
-          lockdown
+          maintenance
         });
       }
 
-      // Users list
-      if (path === "/api/owner/users" && req.method === "GET") {
-        const rows = await listByPrefix(env, "presence:");
+      if (path === "/api/owner/users" && method === "GET") {
+        const userIds = (await readJson(kv, "owner:user_index", [])) || [];
         const users = [];
-        for (const r of rows) {
-          const u = r.value;
-          const loc = await getJson(env, `loc:${u.uid}`, null);
-          const role = await getJson(env, `role:${u.uid}`, { role: "member" });
-          const frozen = Boolean(await getJson(env, `freeze:${u.uid}`, false));
-          users.push({ ...u, hasLocation: Boolean(loc), role: role.role, frozen });
+        for (const id of userIds) {
+          const p = await readJson(kv, `presence:${id}`, null);
+          if (p) users.push(p);
         }
         users.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
         return json({ users });
       }
 
-      // Full Dossier
-      if (path === "/api/owner/user" && req.method === "GET") {
-        const targetUid = url.searchParams.get("targetUid");
-        if (!targetUid) return json({ error: "Missing targetUid" }, 400);
-        const [presence, ipData, location, role, note, chat, mute, frozen] = await Promise.all([
-          getJson(env, `presence:${targetUid}`, null),
-          getJson(env, `ip:${targetUid}`, null),
-          getJson(env, `loc:${targetUid}`, null),
-          getJson(env, `role:${targetUid}`, { role: "member" }),
-          getJson(env, `note:${targetUid}`, { text: "" }),
-          getJson(env, `ai:history:${targetUid}`, null),
-          getJson(env, `mute:${targetUid}`, null),
-          getJson(env, `freeze:${targetUid}`, false)
+      if (path === "/api/owner/user" && method === "GET") {
+        const [presence, ip, location, role, note, chat] = await Promise.all([
+          readJson(kv, `presence:${targetUid}`, null),
+          readJson(kv, `ip:${targetUid}`, null),
+          readJson(kv, `location:${targetUid}`, null),
+          readJson(kv, `role:${targetUid}`, null),
+          readJson(kv, `note:${targetUid}`, null),
+          readJson(kv, `chat:${targetUid}`, null)
         ]);
-        return json({ presence, ip: ipData, location, role, note, chat, mute, frozen: Boolean(frozen) });
+        return json({ presence, ip, location, role, note, chat });
       }
 
-      // IP lookup
-      if (path === "/api/owner/ip" && req.method === "GET") {
-        const targetUid = url.searchParams.get("targetUid");
-        const data = await getJson(env, `ip:${targetUid}`, { currentIp: null, logs: [] });
-        return json(data);
+      if (path === "/api/owner/ip" && method === "GET") {
+        const ip = await readJson(kv, `ip:${targetUid}`, null);
+        return json(ip || { currentIp: null, logs: [] });
       }
 
-      // Track request (FIXED)
-      if (path === "/api/owner/request-track" && req.method === "POST") {
-        const body = await readJson(req);
-        if (!body.targetUid) return json({ error: "Missing targetUid" }, 400);
-        await setJson(env, `trackreq:${body.targetUid}`, {
-          message: body.message || "The owner asked if you'd like to share your location (optional).",
+      if (path === "/api/owner/request-track" && method === "POST") {
+        if (!targetUid) return json({ error: "Missing targetUid" }, 400);
+        const reqObj = {
+          message:
+            body.message ||
+            "The owner asked if you'd like to share your location (optional, so they can send a card).",
           requestedAt: Date.now()
-        });
-        await logAudit(env, "request_track", body.targetUid, {});
+        };
+        await writeJson(kv, `trackreq:${targetUid}`, reqObj);
+        await logAudit(kv, "request_track", targetUid);
+        return json({ ok: true, trackRequest: reqObj });
+      }
+
+      if (path === "/api/owner/clear-location" && method === "POST") {
+        await kv.delete(`location:${targetUid}`);
+        await kv.delete(`trackreq:${targetUid}`);
+        await logAudit(kv, "clear_location", targetUid);
         return json({ ok: true });
       }
 
-      if (path === "/api/owner/clear-location" && req.method === "POST") {
-        const body = await readJson(req);
-        if (!body.targetUid) return json({ error: "Missing targetUid" }, 400);
-        await env.SYLKIN_KV.delete(`loc:${body.targetUid}`);
-        await env.SYLKIN_KV.delete(`trackreq:${body.targetUid}`);
-        await logAudit(env, "clear_location", body.targetUid, {});
+      if (path === "/api/owner/ban" && method === "POST") {
+        const reason = body.reason || "Banned by owner";
+        await writeJson(kv, `ban:${targetUid}`, { uid: targetUid, reason, createdAt: Date.now() });
+        const list = ((await readJson(kv, "owner:bans_list", [])) || []).filter((b) => b.uid !== targetUid);
+        list.unshift({ uid: targetUid, reason, createdAt: Date.now() });
+        await writeJson(kv, "owner:bans_list", list);
+        await logAudit(kv, "ban_uid", targetUid, { reason });
         return json({ ok: true });
       }
 
-      // Send direct popup alert to a user
-      if (path === "/api/owner/send-alert" && req.method === "POST") {
-        const body = await readJson(req);
-        if (!body.targetUid || !body.message) return json({ error: "Missing targetUid or message" }, 400);
-        await setJson(env, `alert:${body.targetUid}`, {
-          message: String(body.message).slice(0, 500),
+      if (path === "/api/owner/unban" && method === "POST") {
+        await kv.delete(`ban:${targetUid}`);
+        const list = ((await readJson(kv, "owner:bans_list", [])) || []).filter((b) => b.uid !== targetUid);
+        await writeJson(kv, "owner:bans_list", list);
+        await logAudit(kv, "unban_uid", targetUid);
+        return json({ ok: true });
+      }
+
+      if (path === "/api/owner/bans" && method === "GET") {
+        const bans = (await readJson(kv, "owner:bans_list", [])) || [];
+        return json({ bans });
+      }
+
+      if (path === "/api/owner/ban-ip" && method === "POST") {
+        const ip = String(body.ip || "").trim();
+        const reason = body.reason || "IP banned by owner";
+        await writeJson(kv, `ipban:${ip}`, { ip, reason, createdAt: Date.now() });
+        const list = ((await readJson(kv, "owner:ipbans_list", [])) || []).filter((b) => b.ip !== ip);
+        list.unshift({ ip, reason, createdAt: Date.now() });
+        await writeJson(kv, "owner:ipbans_list", list);
+        await logAudit(kv, "ban_ip", ip, { reason });
+        return json({ ok: true });
+      }
+
+      if (path === "/api/owner/unban-ip" && method === "POST") {
+        const ip = String(body.ip || "").trim();
+        await kv.delete(`ipban:${ip}`);
+        const list = ((await readJson(kv, "owner:ipbans_list", [])) || []).filter((b) => b.ip !== ip);
+        await writeJson(kv, "owner:ipbans_list", list);
+        await logAudit(kv, "unban_ip", ip);
+        return json({ ok: true });
+      }
+
+      if (path === "/api/owner/ip-bans" && method === "GET") {
+        const ipBans = (await readJson(kv, "owner:ipbans_list", [])) || [];
+        return json({ ipBans });
+      }
+
+      if (path === "/api/owner/kick" && method === "POST") {
+        await writeJson(kv, `kick:${targetUid}`, { reason: body.reason || "Kicked by owner", at: Date.now() });
+        await logAudit(kv, "kick", targetUid);
+        return json({ ok: true });
+      }
+
+      if (path === "/api/owner/mute" && method === "POST") {
+        const mins = Number(body.durationMinutes || 0);
+        const mute = {
+          uid: targetUid,
+          reason: body.reason || "Muted by owner",
+          expiresAt: mins > 0 ? Date.now() + mins * 60 * 1000 : null,
           at: Date.now()
-        });
-        await logAudit(env, "send_alert", body.targetUid, { message: body.message });
+        };
+        await writeJson(kv, `mute:${targetUid}`, mute);
+        const list = ((await readJson(kv, "owner:mutes_list", [])) || []).filter((m) => m.uid !== targetUid);
+        list.unshift(mute);
+        await writeJson(kv, "owner:mutes_list", list);
+        await logAudit(kv, "mute", targetUid, { mins });
+        return json({ ok: true, mute });
+      }
+
+      if (path === "/api/owner/unmute" && method === "POST") {
+        await kv.delete(`mute:${targetUid}`);
+        const list = ((await readJson(kv, "owner:mutes_list", [])) || []).filter((m) => m.uid !== targetUid);
+        await writeJson(kv, "owner:mutes_list", list);
+        await logAudit(kv, "unmute", targetUid);
         return json({ ok: true });
       }
 
-      // Freeze / Unfreeze a user's screen
-      if (path === "/api/owner/freeze" && req.method === "POST") {
-        const body = await readJson(req);
-        if (!body.targetUid) return json({ error: "Missing targetUid" }, 400);
-        const frozen = Boolean(body.frozen);
-        if (frozen) await setJson(env, `freeze:${body.targetUid}`, true);
-        else await env.SYLKIN_KV.delete(`freeze:${body.targetUid}`);
-        await logAudit(env, frozen ? "freeze_user" : "unfreeze_user", body.targetUid, {});
-        return json({ ok: true, frozen });
+      if (path === "/api/owner/set-role" && method === "POST") {
+        const role = String(body.role || "member");
+        await writeJson(kv, `role:${targetUid}`, { role, updatedAt: Date.now() });
+        await logAudit(kv, "set_role", targetUid, { role });
+        return json({ ok: true, role });
       }
 
-      // Bans (UID & IP)
-      if (path === "/api/owner/bans" && req.method === "GET") {
-        const rows = await listByPrefix(env, "ban:uid:");
-        return json({ bans: rows.map((r) => r.value) });
-      }
-      if (path === "/api/owner/ip-bans" && req.method === "GET") {
-        const rows = await listByPrefix(env, "ban:ip:");
-        return json({ ipBans: rows.map((r) => r.value) });
-      }
-      if (path === "/api/owner/ban" && req.method === "POST") {
-        const body = await readJson(req);
-        await setJson(env, `ban:uid:${body.targetUid}`, {
-          uid: body.targetUid,
-          reason: body.reason || "Banned by owner",
-          createdAt: Date.now()
-        });
-        await logAudit(env, "ban_uid", body.targetUid, { reason: body.reason });
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/unban" && req.method === "POST") {
-        const body = await readJson(req);
-        await env.SYLKIN_KV.delete(`ban:uid:${body.targetUid}`);
-        await logAudit(env, "unban_uid", body.targetUid, {});
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/ban-ip" && req.method === "POST") {
-        const body = await readJson(req);
-        await setJson(env, `ban:ip:${body.ip}`, {
-          ip: body.ip,
-          reason: body.reason || "Banned by owner",
-          createdAt: Date.now()
-        });
-        await logAudit(env, "ban_ip", body.ip, { reason: body.reason });
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/unban-ip" && req.method === "POST") {
-        const body = await readJson(req);
-        await env.SYLKIN_KV.delete(`ban:ip:${body.ip}`);
-        await logAudit(env, "unban_ip", body.ip, {});
+      if (path === "/api/owner/note" && method === "POST") {
+        await writeJson(kv, `note:${targetUid}`, { text: String(body.text || ""), updatedAt: Date.now() });
+        await logAudit(kv, "save_note", targetUid);
         return json({ ok: true });
       }
 
-      // Kick / Mute / Role / Note
-      if (path === "/api/owner/kick" && req.method === "POST") {
-        const body = await readJson(req);
-        await setJson(env, `kick:${body.targetUid}`, { reason: body.reason || "Kicked by owner", at: Date.now() });
-        await logAudit(env, "kick", body.targetUid, { reason: body.reason });
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/kick-all" && req.method === "POST") {
-        const users = await listByPrefix(env, "presence:");
-        let count = 0;
-        for (const u of users) {
-          if (u.value?.uid && u.value.uid !== OWNER_UID) {
-            await setJson(env, `kick:${u.value.uid}`, { reason: "Server-wide disconnect by owner", at: Date.now() });
-            count++;
-          }
-        }
-        await logAudit(env, "kick_all", "global", { count });
-        return json({ ok: true, count });
-      }
-      if (path === "/api/owner/mute" && req.method === "POST") {
-        const body = await readJson(req);
-        const expiresAt = body.durationMinutes ? Date.now() + body.durationMinutes * 60 * 1000 : null;
-        await setJson(env, `mute:${body.targetUid}`, { reason: body.reason || "Muted by owner", expiresAt });
-        await logAudit(env, "mute", body.targetUid, { reason: body.reason, durationMinutes: body.durationMinutes });
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/unmute" && req.method === "POST") {
-        const body = await readJson(req);
-        await env.SYLKIN_KV.delete(`mute:${body.targetUid}`);
-        await logAudit(env, "unmute", body.targetUid, {});
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/set-role" && req.method === "POST") {
-        const body = await readJson(req);
-        await setJson(env, `role:${body.targetUid}`, { role: body.role || "member" });
-        await logAudit(env, "set_role", body.targetUid, { role: body.role });
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/note" && req.method === "POST") {
-        const body = await readJson(req);
-        await setJson(env, `note:${body.targetUid}`, { text: body.text || "", updatedAt: Date.now() });
-        await logAudit(env, "save_note", body.targetUid, {});
-        return json({ ok: true });
-      }
-
-      // AI Chat inspect / clear / wipe user
-      if (path === "/api/owner/chat" && req.method === "GET") {
-        const targetUid = url.searchParams.get("targetUid");
-        const chat = await getJson(env, `ai:history:${targetUid}`, null);
+      if (path === "/api/owner/chat" && method === "GET") {
+        const chat = await readJson(kv, `chat:${targetUid}`, null);
         return json({ chat });
       }
-      if (path === "/api/owner/clear-chat" && req.method === "POST") {
-        const body = await readJson(req);
-        await env.SYLKIN_KV.delete(`ai:history:${body.targetUid}`);
-        await logAudit(env, "clear_ai_chat", body.targetUid, {});
-        return json({ ok: true });
-      }
-      if (path === "/api/owner/wipe-user" && req.method === "POST") {
-        const body = await readJson(req);
-        const t = body.targetUid;
-        await Promise.all([
-          env.SYLKIN_KV.delete(`presence:${t}`),
-          env.SYLKIN_KV.delete(`ip:${t}`),
-          env.SYLKIN_KV.delete(`loc:${t}`),
-          env.SYLKIN_KV.delete(`trackreq:${t}`),
-          env.SYLKIN_KV.delete(`mute:${t}`),
-          env.SYLKIN_KV.delete(`freeze:${t}`),
-          env.SYLKIN_KV.delete(`note:${t}`),
-          env.SYLKIN_KV.delete(`role:${t}`),
-          env.SYLKIN_KV.delete(`ai:history:${t}`),
-          env.SYLKIN_KV.delete(`ai:memory:${t}`)
-        ]);
-        await logAudit(env, "wipe_user", t, {});
+
+      if (path === "/api/owner/clear-chat" && method === "POST") {
+        await kv.delete(`chat:${targetUid}`);
+        await logAudit(kv, "clear_chat", targetUid);
         return json({ ok: true });
       }
 
-      // System controls: Announcement, Maintenance, Lockdown, Slowmode
-      if (path === "/api/owner/announcement" && req.method === "POST") {
-        const body = await readJson(req);
-        if (!body.message) {
-          await env.SYLKIN_KV.delete("sys:announcement");
-          await logAudit(env, "clear_announcement", "global", {});
+      if (path === "/api/owner/wipe-user" && method === "POST") {
+        await Promise.all([
+          kv.delete(`presence:${targetUid}`),
+          kv.delete(`ip:${targetUid}`),
+          kv.delete(`mute:${targetUid}`),
+          kv.delete(`note:${targetUid}`),
+          kv.delete(`role:${targetUid}`),
+          kv.delete(`chat:${targetUid}`),
+          kv.delete(`location:${targetUid}`),
+          kv.delete(`trackreq:${targetUid}`)
+        ]);
+        await logAudit(kv, "wipe_user", targetUid);
+        return json({ ok: true });
+      }
+
+      if (path === "/api/owner/announcement" && method === "POST") {
+        const message = String(body.message || "").trim();
+        if (!message) {
+          await kv.delete("system:announcement");
+          await logAudit(kv, "clear_announcement");
           return json({ ok: true, announcement: null });
         }
-        const announcement = { message: body.message, type: body.type || "info", at: Date.now() };
-        await setJson(env, "sys:announcement", announcement);
-        await logAudit(env, "set_announcement", "global", announcement);
+        const announcement = {
+          message,
+          type: body.type || "info",
+          updatedAt: Date.now()
+        };
+        await writeJson(kv, "system:announcement", announcement);
+        await logAudit(kv, "set_announcement", "", { type: announcement.type });
         return json({ ok: true, announcement });
       }
-      if (path === "/api/owner/maintenance" && req.method === "POST") {
-        const body = await readJson(req);
+
+      if (path === "/api/owner/maintenance" && method === "POST") {
         const maintenance = {
           enabled: Boolean(body.enabled),
-          message: body.message || "Site is currently under maintenance."
+          message: String(body.message || "Site is currently under maintenance.").trim(),
+          updatedAt: Date.now()
         };
-        await setJson(env, "sys:maintenance", maintenance);
-        await logAudit(env, "set_maintenance", "global", maintenance);
+        await writeJson(kv, "system:maintenance", maintenance);
+        await logAudit(kv, "set_maintenance", "", { enabled: maintenance.enabled });
         return json({ ok: true, maintenance });
       }
-      if (path === "/api/owner/lockdown" && req.method === "POST") {
-        const body = await readJson(req);
-        const lockdown = { enabled: Boolean(body.enabled) };
-        await setJson(env, "sys:lockdown", lockdown);
-        await logAudit(env, "set_lockdown", "global", lockdown);
-        return json({ ok: true, lockdown });
-      }
-      if (path === "/api/owner/slowmode" && req.method === "POST") {
-        const body = await readJson(req);
-        const slowmode = { seconds: Math.max(0, Math.min(300, Number(body.seconds) || 0)) };
-        await setJson(env, "sys:slowmode", slowmode);
-        await logAudit(env, "set_slowmode", "global", slowmode);
-        return json({ ok: true, slowmode });
-      }
 
-      // Audit log
-      if (path === "/api/owner/audit" && req.method === "GET") {
-        const logs = (await getJson(env, "sys:audit", [])) || [];
+      if (path === "/api/owner/audit" && method === "GET") {
+        const logs = (await readJson(kv, "owner:audit", [])) || [];
         return json({ logs });
       }
 
-      return json({ error: "Unknown owner route" }, 404);
+      return json({ error: "Unknown owner endpoint" }, 404);
     }
 
-    // Serve static assets
-    return env.ASSETS.fetch(req);
+    // Fallback to static assets (index.html, /LoFi/, etc.)
+    return env.ASSETS.fetch(request);
   }
 };
