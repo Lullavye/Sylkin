@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LoFi</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050707'/%3E%3Cpath fill='%235eead4' d='M32 6c1.6 12.2 14.4 25 26 26-11.6 1.6-24.4 14.4-26 26-1.6-11.6-14.4-24.4-26-26 11.6-1.6 24.4-13.8 26-26Z'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020406'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2368F3CB' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='10' fill='none' stroke='%2336A8F5' stroke-width='3.5' transform='rotate(36 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='10' fill='none' stroke='%2334C8BF' stroke-width='3.5' transform='rotate(-36 32 32)'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #040606;
@@ -52,6 +52,23 @@
     body {
       display: flex; flex-direction: column; position: relative;
       background-image: radial-gradient(ellipse 95% 38% at 50% 102%, var(--bg-glow), transparent 72%);
+    }
+
+    /* ---------- RIBBON LOGO ---------- */
+    .ribbon-logo {
+      display: block;
+      flex-shrink: 0;
+      animation: logoGlowPulse 5.5s ease-in-out infinite;
+    }
+    @keyframes logoGlowPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 6px rgba(72, 232, 198, 0.28))
+                drop-shadow(0 0 14px rgba(45, 175, 245, 0.18));
+      }
+      50% {
+        filter: drop-shadow(0 0 12px rgba(84, 245, 208, 0.48))
+                drop-shadow(0 0 24px rgba(56, 189, 248, 0.34));
+      }
     }
 
     /* ---------- HIGH-INTENSITY THINKING AURA ---------- */
@@ -151,7 +168,7 @@
       flex: 1; display: flex; flex-direction: column; align-items: center;
       justify-content: center; text-align: center; gap: 16px; padding: 20px 0;
     }
-    .spark-hero { width: 46px; height: 46px; fill: var(--accent); filter: drop-shadow(0 0 18px var(--bg-glow)); }
+    .spark-hero { width: 64px; height: 64px; }
     .hero h1 { margin: 0; font-size: 31px; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
     .hero p { margin: 0; font-size: 14px; color: var(--muted); max-width: 300px; line-height: 1.45; }
 
@@ -162,7 +179,6 @@
       font-size: 16px; text-align: left; cursor: pointer;
     }
     .suggestion-btn:active { background: var(--card); }
-    .suggestion-btn svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.8; flex-shrink: 0; }
 
     #messages {
       display: none; flex-direction: column; gap: 16px;
@@ -178,7 +194,7 @@
       width: 50px; height: 50px; border-radius: 14px;
       background: linear-gradient(135deg, var(--accent-soft), var(--card-2));
       border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center;
-      color: var(--accent); font-weight: 700; flex-shrink: 0;
+      flex-shrink: 0;
     }
 
     .bubble { padding: 12px 16px; border-radius: 20px; font-size: 15.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
@@ -251,7 +267,7 @@
       padding: 12px 14px 8px; display: flex; align-items: center; justify-content: space-between;
       flex-shrink: 0;
     }
-    .agent-spark { width: 38px; height: 38px; fill: var(--accent); filter: drop-shadow(0 0 18px var(--accent)); }
+    .agent-spark { width: 46px; height: 46px; }
     .agent-scroll {
       flex: 1; overflow-y: auto; padding: 8px 16px 104px;
       display: flex; flex-direction: column; gap: 10px; max-width: 680px; width: 100%; margin: 0 auto;
@@ -430,11 +446,11 @@
     </div>
   </header>
 
-  <!-- AGENT VIEW (4667.jpg) -->
+  <!-- AGENT VIEW -->
   <section id="view-agent">
     <div class="agent-hdr">
       <button id="agent-menu-btn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></svg></button>
-      <svg class="agent-spark" viewBox="0 0 24 24"><path d="M12 2c.6 4.6 5.4 9.4 10 10-4.6.6-9.4 5.4-10 10-.6-4.6-5.4-9.4-10-10 4.6-.6 9.4-5.4 10-10Z"/></svg>
+      <canvas class="ribbon-logo agent-spark" data-size="46"></canvas>
       <button id="agent-more-btn" class="icon-btn" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/><circle cx="5" cy="12" r="1.4"/></svg></button>
     </div>
     <div class="agent-scroll" id="agent-feed"></div>
@@ -491,7 +507,7 @@
   <main id="chat-scroll">
     <div id="home-state">
       <div class="hero">
-        <svg class="spark-hero" viewBox="0 0 24 24"><path d="M12 2c.6 4.6 5.4 9.4 10 10-4.6.6-9.4 5.4-10 10-.6-4.6-5.4-9.4-10-10 4.6-.6 9.4-5.4 10-10Z"/></svg>
+        <canvas class="ribbon-logo spark-hero" data-size="64"></canvas>
         <h1 id="hero-title">The mic is yours</h1>
         <p id="hero-sub" style="display:none"></p>
       </div>
@@ -500,7 +516,7 @@
 
     <div id="messages">
       <div class="share-banner" id="share-banner" style="display:none">
-        <div class="share-thumb">✦</div>
+        <div class="share-thumb"><canvas class="ribbon-logo" data-size="34"></canvas></div>
         <div style="flex:1">
           <div style="font-size:15.5px;font-weight:600">Share in one tap</div>
           <div style="font-size:13px;color:var(--muted)">Copy this conversation to share with others.</div>
@@ -584,7 +600,7 @@
     </div>
 
     <div class="drawer-scroll">
-      <button class="drawer-item" id="d-agent"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 4.2 7.5 8 8-3.8.5-7.5 4.2-8 8-.5-3.8-4.2-7.5-8-8 3.8-.5 7.5-4.2 8-8Z"/></svg><span>Agent <span class="badge-new">NEW</span></span></div></button>
+      <button class="drawer-item" id="d-agent"><div class="drawer-item-left"><canvas class="ribbon-logo" data-size="22"></canvas><span>Agent <span class="badge-new">NEW</span></span></div></button>
       <button class="drawer-item" id="d-pi"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Library &amp; Memory</span></div></button>
       <button class="drawer-item" id="d-customize"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/><circle cx="12" cy="12" r="3"/></svg><span>Customize</span></div></button>
       <button class="drawer-item" onclick="location.href='/'"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><path d="M4 12h16M4 12l5-5M4 12l5 5"/></svg><span>Back to Sylkin</span></div></button>
@@ -673,6 +689,145 @@
   </section>
 
   <script>
+    /* ---------- SHARED INTERWOVEN RIBBON LOGO RENDERER ---------- */
+    const RING_COUNT = 5;
+    const SEGMENTS = 90;
+
+    function lerpRibbonColor(t, brightness = 1, alpha = 1) {
+      let r, g, b;
+      if (t < 0.5) {
+        const u = t * 2;
+        r = 104 + (52 - 104) * u;
+        g = 243 + (200 - 243) * u;
+        b = 203 + (191 - 203) * u;
+      } else {
+        const u = (t - 0.5) * 2;
+        r = 52 + (54 - 52) * u;
+        g = 200 + (168 - 200) * u;
+        b = 191 + (245 - 191) * u;
+      }
+      r = Math.max(0, Math.min(255, Math.round(r * brightness)));
+      g = Math.max(0, Math.min(255, Math.round(g * brightness)));
+      b = Math.max(0, Math.min(255, Math.round(b * brightness)));
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getRibbonPoint(ringIndex, angle, time, radius) {
+      const baseAngle = (ringIndex / RING_COUNT) * Math.PI * 2;
+      const pulse = Math.sin(time * 1.15) * 0.018;
+      const wavePhase = angle * 2 + time * 1.2 + ringIndex * 1.3;
+      const ribbonWave = Math.sin(wavePhase) * (radius * 0.022);
+      const rOuter = radius * (0.76 + pulse);
+      const rWobble = radius * 0.16;
+      const r = rOuter + rWobble * Math.cos(angle * 2) + ribbonWave * 0.45;
+      let x = Math.cos(angle) * r;
+      let y = Math.sin(angle) * r * 0.86;
+      let z = Math.sin(angle * 2) * (radius * 0.34) + Math.cos(angle * 3) * (radius * 0.04);
+      const tiltX = 0.56 + Math.sin(time * 0.8 + ringIndex * 0.9) * 0.025;
+      const cosT = Math.cos(tiltX), sinT = Math.sin(tiltX);
+      const y1 = y * cosT - z * sinT;
+      const z1 = y * sinT + z * cosT;
+      y = y1; z = z1;
+      const cosB = Math.cos(baseAngle), sinB = Math.sin(baseAngle);
+      return { x: x * cosB - y * sinB, y: x * sinB + y * cosB, z };
+    }
+
+    function renderRibbonLogo(canvas, time) {
+      const size = Number(canvas.dataset.size) || 32;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const target = Math.round(size * dpr);
+      if (canvas.width !== target || canvas.height !== target) {
+        canvas.width = target;
+        canvas.height = target;
+        canvas.style.width = size + 'px';
+        canvas.style.height = size + 'px';
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size / 2, cy = size / 2;
+      const scale = size * 0.44;
+      const glowPulse = 0.96 + 0.12 * (0.5 + 0.5 * Math.sin(time * 1.15));
+      const quads = [];
+      const halfWidth = scale * 0.072;
+
+      for (let i = 0; i < RING_COUNT; i++) {
+        const pts = [];
+        for (let s = 0; s <= SEGMENTS; s++) {
+          pts.push(getRibbonPoint(i, (s / SEGMENTS) * Math.PI * 2, time, scale));
+        }
+        for (let s = 0; s < SEGMENTS; s++) {
+          const p0 = pts[s], p1 = pts[s + 1];
+          const pPrev = pts[(s - 1 + SEGMENTS) % SEGMENTS];
+          const pNext = pts[(s + 2) % SEGMENTS];
+          const t0x = p1.x - pPrev.x, t0y = p1.y - pPrev.y, len0 = Math.hypot(t0x, t0y) || 1;
+          const n0x = -t0y / len0, n0y = t0x / len0;
+          const t1x = pNext.x - p0.x, t1y = pNext.y - p0.y, len1 = Math.hypot(t1x, t1y) || 1;
+          const n1x = -t1y / len1, n1y = t1x / len1;
+          const avgZ = (p0.z + p1.z) * 0.5;
+          const avgX = (p0.x + p1.x) * 0.5;
+          const avgY = (p0.y + p1.y) * 0.5;
+          const diag = Math.max(0, Math.min(1, ((avgX + avgY) / (scale * 1.9)) + 0.5));
+          const depthFactor = Math.max(0.45, Math.min(1.18, 0.78 + (avgZ / scale) * 0.85));
+          const sheen = Math.max(0, Math.sin((s / SEGMENTS) * Math.PI * 4 - time * 1.8 + i * 1.25)) * 0.14;
+          quads.push({
+            z: avgZ,
+            x0a: cx + p0.x + n0x * halfWidth, y0a: cy + p0.y + n0y * halfWidth,
+            x0b: cx + p0.x - n0x * halfWidth, y0b: cy + p0.y - n0y * halfWidth,
+            x1a: cx + p1.x + n1x * halfWidth, y1a: cy + p1.y + n1y * halfWidth,
+            x1b: cx + p1.x - n1x * halfWidth, y1b: cy + p1.y - n1y * halfWidth,
+            diag,
+            brightness: (depthFactor + sheen) * glowPulse,
+            edgeLight: Math.max(0.65, (depthFactor + 0.18 + sheen) * glowPulse),
+            edgeShadow: Math.max(0.28, (depthFactor * 0.58) * glowPulse)
+          });
+        }
+      }
+
+      quads.sort((a, b) => a.z - b.z);
+      const sw = Math.max(0.6, size * 0.015);
+      for (let q = 0; q < quads.length; q++) {
+        const seg = quads[q];
+        ctx.beginPath();
+        ctx.moveTo(seg.x0a, seg.y0a);
+        ctx.lineTo(seg.x1a, seg.y1a);
+        ctx.lineTo(seg.x1b, seg.y1b);
+        ctx.lineTo(seg.x0b, seg.y0b);
+        ctx.closePath();
+        const fillCol = lerpRibbonColor(seg.diag, seg.brightness, 0.99);
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.strokeStyle = fillCol;
+        ctx.lineWidth = sw * 0.7;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(seg.x0a, seg.y0a);
+        ctx.lineTo(seg.x1a, seg.y1a);
+        ctx.strokeStyle = lerpRibbonColor(seg.diag, seg.edgeLight, 0.72);
+        ctx.lineWidth = sw;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(seg.x0b, seg.y0b);
+        ctx.lineTo(seg.x1b, seg.y1b);
+        ctx.strokeStyle = lerpRibbonColor(seg.diag, seg.edgeShadow, 0.75);
+        ctx.lineWidth = sw;
+        ctx.stroke();
+      }
+    }
+
+    function animateAllRibbonLogos(now) {
+      const time = now * 0.001;
+      document.querySelectorAll('canvas.ribbon-logo').forEach(c => {
+        if (c.offsetParent !== null) renderRibbonLogo(c, time);
+      });
+      requestAnimationFrame(animateAllRibbonLogos);
+    }
+    requestAnimationFrame(animateAllRibbonLogos);
+
+    /* ---------- APP STATE & LOGIC ---------- */
     const USER_ID = (() => {
       let uid = localStorage.getItem('sylkin_uid');
       if (!uid) { uid = 'guest_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('sylkin_uid', uid); }
@@ -850,7 +1005,7 @@
       const name = (localStorage.getItem('lofi_display_name') || '').split(' ')[0];
       title.textContent = currentMode === 'task' ? 'What can I get going for you?' : (name ? `The mic is yours, ${name}` : 'The mic is yours');
       input.placeholder = currentMode === 'task' ? 'Describe a task' : 'Ask LoFi';
-      box.innerHTML = (currentMode === 'task' ? taskSuggestions : chatSuggestions).map(t => `<button type="button" class="suggestion-btn" data-prompt="${t}"><svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 4.2 7.5 8 8-3.8.5-7.5 4.2-8 8-.5-3.8-4.2-7.5-8-8 3.8-.5 7.5-4.2 8-8Z"/></svg><span>${t}</span></button>`).join('');
+      box.innerHTML = (currentMode === 'task' ? taskSuggestions : chatSuggestions).map(t => `<button type="button" class="suggestion-btn" data-prompt="${t}"><canvas class="ribbon-logo" data-size="22"></canvas><span>${t}</span></button>`).join('');
       box.querySelectorAll('.suggestion-btn').forEach(b => b.onclick = () => { input.value = b.dataset.prompt; composer.requestSubmit(); });
     }
     renderHome();
