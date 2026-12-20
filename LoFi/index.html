@@ -54,12 +54,7 @@
       background-image: radial-gradient(ellipse 95% 38% at 50% 102%, var(--bg-glow), transparent 72%);
     }
 
-    /* ---------- RIBBON LOGO CANVAS ---------- */
-    .ribbon-logo {
-      display: block;
-      flex-shrink: 0;
-      pointer-events: none;
-    }
+    .ribbon-logo { display: block; flex-shrink: 0; pointer-events: none; }
 
     /* ---------- HIGH-INTENSITY THINKING AURA ---------- */
     #thinking-aura {
@@ -119,6 +114,27 @@
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
 
+    /* ---------- FULLSCREEN LIVE / TALK OVERLAY ---------- */
+    #live-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at 50% 42%, rgba(45, 212, 191, 0.14) 0%, rgba(14, 165, 233, 0.06) 40%, #030505 78%);
+      display: none; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: calc(28px + env(safe-area-inset-top)) 24px calc(36px + env(safe-area-inset-bottom));
+    }
+    #live-overlay.open { display: flex; }
+    .live-center { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; max-width: 420px; }
+    .live-status { font-size: 18px; font-weight: 500; color: var(--text); letter-spacing: -0.01em; }
+    .live-transcript { font-size: 14.5px; color: var(--muted); min-height: 44px; line-height: 1.45; }
+    .live-controls { display: flex; align-items: center; gap: 18px; }
+    .live-round-btn {
+      width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .live-round-btn.end { background: #dc2626; border-color: #ef4444; color: #fff; }
+    .live-round-btn.listening { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .live-round-btn svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
     /* ---------- FLOATING MENUS ---------- */
     .float-menu {
       position: fixed; background: var(--card); border: 1px solid var(--border);
@@ -149,15 +165,13 @@
     #agent-ctx-overlay {
       position: fixed; inset: 0; z-index: 90;
       background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       display: none; flex-direction: column; justify-content: center;
       padding: 20px 18px;
     }
     #agent-ctx-overlay.open { display: flex; }
     .ctx-reaction-pill {
-      align-self: flex-end;
-      display: inline-flex; align-items: center; gap: 6px;
+      align-self: flex-end; display: inline-flex; align-items: center; gap: 6px;
       background: #1c2222; border: 1px solid var(--border);
       border-radius: 999px; padding: 6px 10px; margin-bottom: 8px;
       box-shadow: 0 12px 28px rgba(0,0,0,0.65);
@@ -166,14 +180,11 @@
       background: #1c2222; border: 1px solid var(--border);
       border-radius: 20px; padding: 14px 16px; margin-bottom: 10px;
       font-size: 15.5px; line-height: 1.45; color: var(--text);
-      max-height: 150px; overflow-y: auto;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.7);
+      max-height: 150px; overflow-y: auto; box-shadow: 0 16px 36px rgba(0,0,0,0.7);
     }
     .ctx-menu-card {
-      width: min(74vw, 250px);
-      background: #1a2020; border: 1px solid var(--border);
-      border-radius: 22px; padding: 6px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+      width: min(74vw, 250px); background: #1a2020; border: 1px solid var(--border);
+      border-radius: 22px; padding: 6px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
     }
 
     /* ---------- MAIN SCROLL ---------- */
@@ -252,25 +263,34 @@
     .mode-btn.active { background: var(--card-2); color: var(--text); }
 
     #composer {
-      width: 100%; max-width: 720px; display: flex; align-items: center; gap: 8px;
+      width: 100%; max-width: 720px; display: flex; align-items: center; gap: 4px;
       background: var(--pill); border: 1px solid var(--border);
-      border-radius: 999px; padding: 7px 8px 7px 12px;
+      border-radius: 999px; padding: 7px 8px 7px 10px;
     }
     #composer:focus-within { border-color: var(--accent); }
     #prompt-input {
       flex: 1; min-width: 0; background: transparent; border: none; outline: none;
       color: var(--text); font-size: 16px; font-family: inherit;
-      resize: none; max-height: 110px; line-height: 1.35; padding: 6px 0;
+      resize: none; max-height: 110px; line-height: 1.35; padding: 6px 4px;
     }
     #prompt-input::placeholder { color: var(--muted); }
+
+    .composer-mic-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: transparent; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .composer-mic-btn.recording { color: var(--accent); background: var(--accent-soft); }
+    .composer-mic-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
     .send-circle {
       width: 40px; height: 40px; border-radius: 50%; border: none;
       background: var(--accent); color: var(--on-accent);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
+    .send-circle.live-mode { background: #1e2a4a; color: #dbeafe; border: 1px solid rgba(147, 197, 253, 0.35); }
     .send-circle.stop-mode { background: var(--card-2); color: var(--text); border: 1.5px solid var(--border); }
-    .send-circle svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .send-circle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     .thinking-dots { display: inline-flex; gap: 5px; padding: 8px 4px; }
     .thinking-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: td 1.1s infinite ease-in-out; }
@@ -284,29 +304,21 @@
       display: none; flex-direction: column;
     }
     #view-agent.open { display: flex; }
-    .agent-hdr {
-      padding: 10px 14px 6px; display: flex; align-items: center; justify-content: space-between;
-      flex-shrink: 0;
-    }
+    .agent-hdr { padding: 10px 14px 6px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .agent-spark { width: 58px; height: 58px; }
     .agent-scroll {
       flex: 1; overflow-y: auto; padding: 8px 16px 104px;
       display: flex; flex-direction: column; gap: 10px; max-width: 680px; width: 100%; margin: 0 auto;
     }
-    .agent-ts {
-      text-align: center; font-size: 12.5px; color: var(--muted);
-      margin: 6px 0 8px; letter-spacing: 0.01em;
-    }
+    .agent-ts { text-align: center; font-size: 12.5px; color: var(--muted); margin: 6px 0 8px; letter-spacing: 0.01em; }
     .agent-bubble {
-      align-self: flex-start; max-width: 84%;
-      background: #171d1d; color: var(--text);
+      align-self: flex-start; max-width: 84%; background: #171d1d; color: var(--text);
       padding: 13px 16px; border-radius: 20px; border-top-left-radius: 8px;
       font-size: 15.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
       cursor: pointer; user-select: none; -webkit-user-select: none;
     }
     .agent-bubble.user {
-      align-self: flex-end; max-width: 80%;
-      background: var(--accent); color: var(--on-accent); font-weight: 500;
+      align-self: flex-end; max-width: 80%; background: var(--accent); color: var(--on-accent); font-weight: 500;
       border-top-left-radius: 20px; border-bottom-right-radius: 8px;
     }
     .agent-composer-wrap {
@@ -320,13 +332,9 @@
       flex: 1; max-width: 300px; display: flex; align-items: center;
       background: rgba(24, 32, 32, 0.92); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 999px;
-      padding: 8px 10px 8px 18px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      padding: 8px 10px 8px 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
     }
-    #agent-input {
-      flex: 1; min-width: 0; background: transparent; border: none; outline: none;
-      color: var(--text); font-size: 15.5px; font-family: inherit;
-    }
+    #agent-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--text); font-size: 15.5px; font-family: inherit; }
     #agent-input::placeholder { color: var(--muted); }
     .agent-down-btn {
       width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
@@ -456,6 +464,24 @@
 <body data-accent="seafoam">
   <div id="thinking-aura" aria-hidden="true"></div>
 
+  <!-- FULLSCREEN LIVE / TALK OVERLAY -->
+  <div id="live-overlay">
+    <div style="font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase">LoFi Live</div>
+    <div class="live-center">
+      <canvas class="ribbon-logo" data-size="180"></canvas>
+      <div class="live-status" id="live-status">Tap mic or start speaking…</div>
+      <div class="live-transcript" id="live-transcript"></div>
+    </div>
+    <div class="live-controls">
+      <button class="live-round-btn" id="live-mic-btn" title="Mute / Listen">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+      </button>
+      <button class="live-round-btn end" id="live-end-btn" title="End Live">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+
   <!-- TOP HEADER -->
   <header>
     <div class="hdr-left">
@@ -576,7 +602,12 @@
     <form id="composer">
       <button type="button" id="btn-plus" class="icon-btn" style="background:transparent" title="Tools"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <textarea id="prompt-input" rows="1" placeholder="Ask LoFi"></textarea>
-      <button type="submit" id="btn-send" class="send-circle" title="Send"><svg id="send-icon" viewBox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg></button>
+      <button type="button" id="btn-mic" class="composer-mic-btn" title="Voice input">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+      </button>
+      <button type="submit" id="btn-send" class="send-circle live-mode" title="Talk to LoFi">
+        <svg id="send-icon" viewBox="0 0 24 24"><path d="M9 18v-2a3 3 0 0 1-1-2.2V11a3 3 0 0 1 6 0v2.8A3 3 0 0 1 13 16v2"/><path d="M17.5 9.5a5 5 0 0 1 0 5M20 7.5a8 8 0 0 1 0 9"/></svg>
+      </button>
     </form>
   </footer>
 
@@ -730,13 +761,23 @@
   </section>
 
   <script>
-    // ---------- ELEVENLABS VOICE TTS (ROTATE BEFORE PUBLIC LAUNCH) ----------
+    // ---------- ELEVENLABS EXPRESSIVE TTS (ROTATE KEY BEFORE PUBLIC LAUNCH) ----------
     const ELEVENLABS_API_KEY = 'sk_eddaf4ae81511dade6bf169f631fbeccd95134dbeb77afa9';
-    const ELEVENLABS_VOICE_ID = 'EXAVITQu4vr4xnSDxMaL'; // Sarah (natural voice)
+    // Gemini-like voices: 'TX3LPaxmHKxFdv7VOQHJ' (Liam), 'cgSgspJ2msm6clMCkdW9' (Jessica), 'JBFqnCBsd6RMkjVDRZzb' (George)
+    const ELEVENLABS_VOICE_ID = 'TX3LPaxmHKxFdv7VOQHJ';
+    const ELEVENLABS_MODEL_ID = 'eleven_v3'; // Audio-tag expressive model (use 'eleven_v4' once enabled on your account)
     let activeAudio = null;
 
-    async function speakText(text) {
-      if (!text) return;
+    // Silent instruction sent to the AI so it naturally embeds [voice tags] that get hidden from UI text
+    const VOICE_TAG_SYSTEM_HINT = 'When appropriate, include short ElevenLabs audio tags in square brackets inside your reply (e.g. [excited], [warmly], [thoughtful], [laughs], [clears throat], [sighs], [normal]) to express natural tone for text-to-speech. Keep replies natural and concise.';
+
+    function stripVoiceTags(text) {
+      if (!text) return '';
+      return text.replace(/\[[^\]]+\]\s*/g, '').replace(/\s{2,}/g, ' ').trim();
+    }
+
+    async function speakText(rawText, onEnd = null) {
+      if (!rawText) { if (onEnd) onEnd(); return; }
       if (activeAudio) { activeAudio.pause(); activeAudio = null; }
       if ('speechSynthesis' in window) speechSynthesis.cancel();
       try {
@@ -748,21 +789,24 @@
             'Accept': 'audio/mpeg'
           },
           body: JSON.stringify({
-            text: text.slice(0, 1200),
-            model_id: 'eleven_turbo_v2_5',
-            voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+            text: rawText.slice(0, 1200),
+            model_id: ELEVENLABS_MODEL_ID,
+            voice_settings: { stability: 0.45, similarity_boost: 0.78 }
           })
         });
         if (!res.ok) throw new Error('TTS failed');
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         activeAudio = new Audio(url);
-        activeAudio.onended = () => URL.revokeObjectURL(url);
+        activeAudio.onended = () => { URL.revokeObjectURL(url); if (onEnd) onEnd(); };
         await activeAudio.play();
       } catch {
+        const clean = stripVoiceTags(rawText);
         if ('speechSynthesis' in window) {
-          speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-        }
+          const u = new SpeechSynthesisUtterance(clean);
+          u.onend = () => { if (onEnd) onEnd(); };
+          speechSynthesis.speak(u);
+        } else if (onEnd) onEnd();
       }
     }
 
@@ -828,7 +872,7 @@
       const cx = size * 0.5, cy = size * 0.5;
       const baseRadius = size * 0.29;
       const P = 3, Q = 8;
-      const SEGMENTS = size >= 50 ? 180 : 110;
+      const SEGMENTS = size >= 120 ? 280 : (size >= 50 ? 180 : 110);
       const pulse = 0.5 + 0.5 * Math.sin(t * 1.8);
       const pulseBoost = pulse * 0.85;
       const rotX = Math.sin(t * 0.35) * 0.45, rotY = t * 0.28, rotZ = -t * 0.14;
@@ -947,32 +991,31 @@
     const agentMoreMenu = document.getElementById('agent-more-menu');
     const agentCtxOverlay = document.getElementById('agent-ctx-overlay');
     const ctxPreview = document.getElementById('ctx-preview');
-    let ctxText = '';
+    let ctxRawText = '';
 
-    function openAgentCtx(text) {
-      ctxText = text;
-      ctxPreview.textContent = text;
+    function openAgentCtx(rawText) {
+      ctxRawText = rawText;
+      ctxPreview.textContent = stripVoiceTags(rawText);
       agentCtxOverlay.classList.add('open');
     }
-    agentCtxOverlay.addEventListener('click', (e) => {
-      if (e.target === agentCtxOverlay) agentCtxOverlay.classList.remove('open');
-    });
+    agentCtxOverlay.addEventListener('click', (e) => { if (e.target === agentCtxOverlay) agentCtxOverlay.classList.remove('open'); });
     document.getElementById('ctx-like').onclick = (e) => e.currentTarget.classList.toggle('on');
     document.getElementById('ctx-dislike').onclick = (e) => e.currentTarget.classList.toggle('on');
     document.getElementById('ctx-reply').onclick = () => {
       agentCtxOverlay.classList.remove('open');
       const inp = document.getElementById('agent-input');
-      inp.value = `Re: "${ctxText.slice(0, 40)}..." `;
+      inp.value = `Re: "${stripVoiceTags(ctxRawText).slice(0, 40)}..." `;
       inp.focus();
     };
-    document.getElementById('ctx-copy').onclick = () => { navigator.clipboard?.writeText(ctxText); agentCtxOverlay.classList.remove('open'); };
+    document.getElementById('ctx-copy').onclick = () => { navigator.clipboard?.writeText(stripVoiceTags(ctxRawText)); agentCtxOverlay.classList.remove('open'); };
     document.getElementById('ctx-share').onclick = () => {
-      if (navigator.share) navigator.share({ text: ctxText }).catch(() => {});
-      else navigator.clipboard?.writeText(ctxText);
+      const clean = stripVoiceTags(ctxRawText);
+      if (navigator.share) navigator.share({ text: clean }).catch(() => {});
+      else navigator.clipboard?.writeText(clean);
       agentCtxOverlay.classList.remove('open');
     };
-    document.getElementById('ctx-select').onclick = () => { navigator.clipboard?.writeText(ctxText); agentCtxOverlay.classList.remove('open'); };
-    document.getElementById('ctx-listen').onclick = () => { agentCtxOverlay.classList.remove('open'); speakText(ctxText); };
+    document.getElementById('ctx-select').onclick = () => { navigator.clipboard?.writeText(stripVoiceTags(ctxRawText)); agentCtxOverlay.classList.remove('open'); };
+    document.getElementById('ctx-listen').onclick = () => { agentCtxOverlay.classList.remove('open'); speakText(ctxRawText); };
     document.getElementById('ctx-report').onclick = () => { agentCtxOverlay.classList.remove('open'); };
 
     function renderAgentFeed() {
@@ -980,18 +1023,17 @@
       const ts = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', ' •');
       let html = `
         <div class="agent-ts">${ts}</div>
-        <div class="agent-bubble">Hi ${name} 👋</div>
-        <div class="agent-bubble">I’m here to help you stay a step ahead. I can keep track of your ideas, plans, and chats to spot what needs your attention and check in before anything happens.</div>
-        <div class="agent-bubble">Message me anytime and I’ll remember where we left off. Ready when you are.</div>`;
+        <div class="agent-bubble" data-raw="[warmly] Hi ${name}!">Hi ${name} 👋</div>
+        <div class="agent-bubble" data-raw="[normal] I’m here to help you stay a step ahead. I can keep track of your ideas, plans, and chats.">I’m here to help you stay a step ahead. I can keep track of your ideas, plans, and chats to spot what needs your attention and check in before anything happens.</div>
+        <div class="agent-bubble" data-raw="[friendly] Message me anytime and I’ll remember where we left off. Ready when you are.">Message me anytime and I’ll remember where we left off. Ready when you are.</div>`;
       agentHistory.forEach(m => {
         const div = document.createElement('div');
-        div.textContent = m.content;
-        html += `<div class="agent-bubble ${m.role === 'user' ? 'user' : ''}">${div.innerHTML}</div>`;
+        div.textContent = stripVoiceTags(m.content);
+        const rawAttr = m.content.replace(/"/g, '&quot;');
+        html += `<div class="agent-bubble ${m.role === 'user' ? 'user' : ''}" data-raw="${rawAttr}">${div.innerHTML}</div>`;
       });
       agentFeed.innerHTML = html;
-      agentFeed.querySelectorAll('.agent-bubble').forEach(b => {
-        b.addEventListener('click', () => openAgentCtx(b.textContent));
-      });
+      agentFeed.querySelectorAll('.agent-bubble').forEach(b => b.addEventListener('click', () => openAgentCtx(b.dataset.raw || b.textContent)));
       agentFeed.scrollTop = agentFeed.scrollHeight;
     }
 
@@ -1005,30 +1047,27 @@
     document.getElementById('agent-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const inp = document.getElementById('agent-input');
-      const prompt = inp.value.trim();
-      if (!prompt) return;
+      const prompt = inp.value.trim(); if (!prompt) return;
       inp.value = '';
       agentHistory.push({ role: 'user', content: prompt });
       localStorage.setItem(AGENT_KEY, JSON.stringify(agentHistory.slice(-40)));
       renderAgentFeed();
 
-      const loader = document.createElement('div');
-      loader.className = 'agent-bubble';
+      const loader = document.createElement('div'); loader.className = 'agent-bubble';
       loader.innerHTML = '<div class="thinking-dots"><span></span><span></span><span></span></div>';
-      agentFeed.appendChild(loader);
-      agentFeed.scrollTop = agentFeed.scrollHeight;
+      agentFeed.appendChild(loader); agentFeed.scrollTop = agentFeed.scrollHeight;
 
       try {
         const res = await fetch('/api/ai', {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID },
-          body: JSON.stringify({ message: prompt, uid: USER_ID, history: agentHistory.slice(-16) })
+          body: JSON.stringify({ message: prompt, uid: USER_ID, system: VOICE_TAG_SYSTEM_HINT, history: agentHistory.slice(-16) })
         });
         const data = await res.json().catch(() => ({}));
         loader.remove();
-        agentHistory.push({ role: 'assistant', content: data.reply || "Got it — what's next?" });
+        agentHistory.push({ role: 'assistant', content: data.reply || "[normal] Got it — what's next?" });
       } catch {
         loader.remove();
-        agentHistory.push({ role: 'assistant', content: "Couldn't reach LoFi Agent right now." });
+        agentHistory.push({ role: 'assistant', content: "[apologetic] Couldn't reach LoFi Agent right now." });
       }
       localStorage.setItem(AGENT_KEY, JSON.stringify(agentHistory.slice(-40)));
       renderAgentFeed();
@@ -1043,6 +1082,7 @@
     const input = document.getElementById('prompt-input');
     const sendBtn = document.getElementById('btn-send');
     const sendIcon = document.getElementById('send-icon');
+    const micBtn = document.getElementById('btn-mic');
     const modelMenu = document.getElementById('model-menu');
     const moreMenu = document.getElementById('more-menu');
     const filterMenu = document.getElementById('filter-menu');
@@ -1054,6 +1094,118 @@
     const chatSheet = document.getElementById('chat-sheet');
     const chatSheetBackdrop = document.getElementById('chat-sheet-backdrop');
     const modalBackdrop = document.getElementById('modal-backdrop');
+
+    // ---------- COMPOSER BUTTON MODE: TALK (empty) vs SEND (has text) ----------
+    const ICON_TALK = '<path d="M9 18v-2a3 3 0 0 1-1-2.2V11a3 3 0 0 1 6 0v2.8A3 3 0 0 1 13 16v2"/><path d="M17.5 9.5a5 5 0 0 1 0 5M20 7.5a8 8 0 0 1 0 9"/>';
+    const ICON_SEND = '<path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>';
+    const ICON_STOP = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+
+    function updateSendButtonState() {
+      if (activeAbort) {
+        sendBtn.classList.remove('live-mode'); sendBtn.classList.add('stop-mode');
+        sendBtn.title = 'Stop'; sendIcon.innerHTML = ICON_STOP;
+      } else if (input.value.trim().length > 0) {
+        sendBtn.classList.remove('live-mode', 'stop-mode');
+        sendBtn.title = 'Send'; sendIcon.innerHTML = ICON_SEND;
+      } else {
+        sendBtn.classList.remove('stop-mode'); sendBtn.classList.add('live-mode');
+        sendBtn.title = 'Talk to LoFi'; sendIcon.innerHTML = ICON_TALK;
+      }
+    }
+
+    // ---------- VOICE INPUT (MIC) & FULLSCREEN LIVE / TALK MODE ----------
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let dictationRec = null;
+    micBtn.onclick = () => {
+      if (!SpeechRec) { alert('Voice dictation is not supported in this browser.'); return; }
+      if (dictationRec) { dictationRec.stop(); return; }
+      dictationRec = new SpeechRec();
+      dictationRec.lang = 'en-US';
+      dictationRec.interimResults = false;
+      micBtn.classList.add('recording');
+      dictationRec.onresult = (ev) => {
+        const text = ev.results[0][0].transcript;
+        input.value = (input.value ? input.value + ' ' : '') + text;
+        input.dispatchEvent(new Event('input'));
+      };
+      dictationRec.onend = () => { micBtn.classList.remove('recording'); dictationRec = null; };
+      dictationRec.onerror = () => { micBtn.classList.remove('recording'); dictationRec = null; };
+      dictationRec.start();
+    };
+
+    const liveOverlay = document.getElementById('live-overlay');
+    const liveStatus = document.getElementById('live-status');
+    const liveTranscript = document.getElementById('live-transcript');
+    const liveMicBtn = document.getElementById('live-mic-btn');
+    let liveActive = false;
+    let liveRec = null;
+
+    function startLiveListening() {
+      if (!liveActive || !SpeechRec) {
+        if (!SpeechRec) liveStatus.textContent = 'Speech recognition unavailable on this browser.';
+        return;
+      }
+      liveRec = new SpeechRec();
+      liveRec.lang = 'en-US';
+      liveRec.interimResults = true;
+      liveMicBtn.classList.add('listening');
+      liveStatus.textContent = 'Listening…';
+      let finalText = '';
+      liveRec.onresult = (ev) => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+          else interim += ev.results[i][0].transcript;
+        }
+        liveTranscript.textContent = finalText || interim;
+      };
+      liveRec.onend = async () => {
+        liveMicBtn.classList.remove('listening');
+        if (!liveActive) return;
+        const spoken = finalText.trim();
+        if (!spoken) { startLiveListening(); return; }
+        liveStatus.textContent = 'Thinking…';
+        try {
+          const prev = chatHistory.slice(-16).map(m => ({ role: m.role, content: m.content }));
+          const res = await fetch('/api/ai', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID },
+            body: JSON.stringify({ message: spoken, uid: USER_ID, system: VOICE_TAG_SYSTEM_HINT, history: prev })
+          });
+          const data = await res.json().catch(() => ({}));
+          const rawReply = data.reply || '[normal] Sorry, I missed that.';
+          liveStatus.textContent = 'Speaking…';
+          liveTranscript.textContent = stripVoiceTags(rawReply);
+          appendBubble('user', spoken);
+          appendBubble('assistant', rawReply, data.mode || 'live', data.thoughts || '');
+          if (!isTempChat) {
+            chatHistory.push({ role: 'user', content: spoken, at: Date.now() });
+            chatHistory.push({ role: 'assistant', content: rawReply, mode: data.mode, thoughts: data.thoughts || '', at: Date.now() });
+            saveLocal();
+          }
+          speakText(rawReply, () => { if (liveActive) startLiveListening(); });
+        } catch {
+          liveStatus.textContent = 'Connection error — tap mic to retry.';
+        }
+      };
+      liveRec.onerror = () => { liveMicBtn.classList.remove('listening'); if (liveActive) liveStatus.textContent = 'Tap mic to speak'; };
+      liveRec.start();
+    }
+
+    function openLiveMode() {
+      liveActive = true;
+      liveTranscript.textContent = '';
+      liveOverlay.classList.add('open');
+      startLiveListening();
+    }
+    function closeLiveMode() {
+      liveActive = false;
+      if (liveRec) { try { liveRec.stop(); } catch {} liveRec = null; }
+      if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      liveOverlay.classList.remove('open');
+    }
+    liveMicBtn.onclick = () => { if (liveRec) { try { liveRec.stop(); } catch {} } else startLiveListening(); };
+    document.getElementById('live-end-btn').onclick = closeLiveMode;
 
     // Theme & Style
     const themeModes = ['system', 'dark', 'light'];
@@ -1094,7 +1246,7 @@
       input.placeholder = currentMode === 'task' ? 'Describe a task' : 'Ask LoFi';
       box.innerHTML = (currentMode === 'task' ? taskSuggestions : chatSuggestions).map(t => `<button type="button" class="suggestion-btn" data-prompt="${t}"><canvas class="ribbon-logo" data-size="24"></canvas><span>${t}</span></button>`).join('');
       registerRibbonLogos(box);
-      box.querySelectorAll('.suggestion-btn').forEach(b => b.onclick = () => { input.value = b.dataset.prompt; composer.requestSubmit(); });
+      box.querySelectorAll('.suggestion-btn').forEach(b => b.onclick = () => { input.value = b.dataset.prompt; updateSendButtonState(); composer.requestSubmit(); });
     }
     renderHome();
 
@@ -1106,8 +1258,8 @@
     document.getElementById('btn-plus').onclick = () => setSheet(true);
     sheetBackdrop.onclick = () => setSheet(false);
     chatSheetBackdrop.onclick = () => setChatSheet(false);
-    document.querySelectorAll('#attach-sheet [data-prompt]').forEach(b => b.onclick = () => { setSheet(false); input.value = b.dataset.prompt; input.focus(); });
-    document.querySelectorAll('#attach-sheet .sheet-tile').forEach(b => b.onclick = () => { setSheet(false); if (b.dataset.tool === 'Avatar') document.getElementById('view-avatar').classList.add('open'); else { input.value = `[${b.dataset.tool}] `; input.focus(); } });
+    document.querySelectorAll('#attach-sheet [data-prompt]').forEach(b => b.onclick = () => { setSheet(false); input.value = b.dataset.prompt; updateSendButtonState(); input.focus(); });
+    document.querySelectorAll('#attach-sheet .sheet-tile').forEach(b => b.onclick = () => { setSheet(false); if (b.dataset.tool === 'Avatar') document.getElementById('view-avatar').classList.add('open'); else { input.value = `[${b.dataset.tool}] `; updateSendButtonState(); input.focus(); } });
     document.getElementById('toggle-pi-sheet').onclick = (e) => e.currentTarget.classList.toggle('on');
 
     document.getElementById('btn-model').onclick = (e) => { e.stopPropagation(); modelMenu.classList.toggle('open'); };
@@ -1132,29 +1284,24 @@
     document.getElementById('btn-think-level').onclick = () => { thinkIdx = (thinkIdx + 1) % thinkLevels.length; document.getElementById('think-label').textContent = thinkLevels[thinkIdx] + ' ▾'; };
 
     document.getElementById('um-copy').onclick = () => { navigator.clipboard?.writeText(activeMenuText); userMsgMenu.classList.remove('open'); };
-    document.getElementById('um-edit').onclick = () => { input.value = activeMenuText; input.focus(); userMsgMenu.classList.remove('open'); };
+    document.getElementById('um-edit').onclick = () => { input.value = activeMenuText; updateSendButtonState(); input.focus(); userMsgMenu.classList.remove('open'); };
     document.getElementById('mm-branch').onclick = () => { moreMenu.classList.remove('open'); startNewChat(); };
-    document.getElementById('mm-copy-doc').onclick = () => { navigator.clipboard?.writeText(activeMenuText); moreMenu.classList.remove('open'); };
-    document.getElementById('mm-mail').onclick = () => { location.href = `mailto:?body=${encodeURIComponent(activeMenuText)}`; moreMenu.classList.remove('open'); };
-    document.getElementById('btn-share-chat').onclick = () => navigator.clipboard?.writeText(chatHistory.map(m => `${m.role === 'user' ? 'You' : 'LoFi'}: ${m.content}`).join('\n\n'));
+    document.getElementById('mm-copy-doc').onclick = () => { navigator.clipboard?.writeText(stripVoiceTags(activeMenuText)); moreMenu.classList.remove('open'); };
+    document.getElementById('mm-mail').onclick = () => { location.href = `mailto:?body=${encodeURIComponent(stripVoiceTags(activeMenuText))}`; moreMenu.classList.remove('open'); };
+    document.getElementById('btn-share-chat').onclick = () => navigator.clipboard?.writeText(chatHistory.map(m => `${m.role === 'user' ? 'You' : 'LoFi'}: ${stripVoiceTags(m.content)}`).join('\n\n'));
 
-    // ---------- PERSISTENT DELETE / CLEAR (WON'T RETURN ON REFRESH) ----------
-    function markHistoryDeleted() {
-      localStorage.setItem(CLEARED_KEY, '1');
-    }
+    function markHistoryDeleted() { localStorage.setItem(CLEARED_KEY, '1'); }
 
     function setDrawer(open) { drawer.classList.toggle('open', open); backdrop.classList.toggle('open', open); if (open) renderDrawerHistory(); else exitSelectMode(); }
     function exitSelectMode() { selectMode = false; selectedSet.clear(); document.getElementById('select-bar').classList.remove('open'); renderDrawerHistory(); }
     document.getElementById('btn-sel-cancel').onclick = exitSelectMode;
     document.getElementById('btn-sel-del').onclick = () => {
       chatHistory = chatHistory.filter((_, i) => !selectedSet.has(i));
-      markHistoryDeleted();
-      saveLocal();
-      clearMessagesUI();
+      markHistoryDeleted(); saveLocal(); clearMessagesUI();
       chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
       exitSelectMode();
     };
-    document.getElementById('cs-share').onclick = () => { if (activeChatIdx != null && chatHistory[activeChatIdx]) navigator.clipboard?.writeText(chatHistory[activeChatIdx].content); setChatSheet(false); };
+    document.getElementById('cs-share').onclick = () => { if (activeChatIdx != null && chatHistory[activeChatIdx]) navigator.clipboard?.writeText(stripVoiceTags(chatHistory[activeChatIdx].content)); setChatSheet(false); };
     document.getElementById('cs-pin').onclick = () => { if (activeChatIdx != null) { chatMeta[activeChatIdx] = { ...(chatMeta[activeChatIdx] || {}), pinned: !(chatMeta[activeChatIdx]?.pinned) }; localStorage.setItem(META_KEY, JSON.stringify(chatMeta)); renderDrawerHistory(); } setChatSheet(false); };
     document.getElementById('cs-rename').onclick = () => { setChatSheet(false); if (activeChatIdx == null) return; document.getElementById('rename-input').value = chatMeta[activeChatIdx]?.title || chatHistory[activeChatIdx]?.content?.slice(0, 32) || ''; modalBackdrop.classList.add('open'); };
     document.getElementById('btn-rename-cancel').onclick = () => modalBackdrop.classList.remove('open');
@@ -1162,10 +1309,7 @@
     document.getElementById('cs-select').onclick = () => { setChatSheet(false); selectMode = true; if (activeChatIdx != null) selectedSet.add(activeChatIdx); document.getElementById('select-bar').classList.add('open'); document.getElementById('sel-count').textContent = `${selectedSet.size} selected`; renderDrawerHistory(); };
     document.getElementById('cs-delete').onclick = () => {
       if (activeChatIdx != null) {
-        chatHistory.splice(activeChatIdx, 1);
-        markHistoryDeleted();
-        saveLocal();
-        clearMessagesUI();
+        chatHistory.splice(activeChatIdx, 1); markHistoryDeleted(); saveLocal(); clearMessagesUI();
         chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || ''));
         renderDrawerHistory();
       }
@@ -1207,16 +1351,7 @@
 
     function saveLocal() { if (!isTempChat) try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-40))); } catch {} }
     function clearMessagesUI() { Array.from(messagesEl.children).forEach(ch => { if (ch.id !== 'share-banner') ch.remove(); }); shareBanner.style.display = 'none'; messagesEl.classList.remove('visible'); homeState.style.display = 'flex'; }
-    function startNewChat() {
-      chatHistory = [];
-      isTempChat = false;
-      markHistoryDeleted();
-      saveLocal();
-      clearMessagesUI();
-      renderHome();
-      setDrawer(false);
-      viewAgent.classList.remove('open');
-    }
+    function startNewChat() { chatHistory = []; isTempChat = false; markHistoryDeleted(); saveLocal(); clearMessagesUI(); renderHome(); setDrawer(false); viewAgent.classList.remove('open'); }
     document.getElementById('btn-drawer-newchat').onclick = startNewChat;
     document.getElementById('row-clear-history').onclick = () => { startNewChat(); document.getElementById('view-settings').classList.remove('open'); };
 
@@ -1240,25 +1375,26 @@
     }
 
     function setThinking(on) {
-      sendBtn.classList.toggle('stop-mode', on);
-      sendIcon.innerHTML = on ? '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>' : '<path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>';
+      updateSendButtonState();
       if (on) startThinkingAura(); else climaxAndStopAura();
     }
 
-    function appendBubble(role, text, mode = null, thoughts = '') {
+    function appendBubble(role, rawText, mode = null, thoughts = '') {
       homeState.style.display = 'none'; messagesEl.classList.add('visible'); shareBanner.style.display = 'flex';
       const el = document.createElement('div'); el.className = 'bubble ' + role;
+      const visibleText = role === 'assistant' ? stripVoiceTags(rawText) : rawText;
+
       if (role === 'user') {
-        el.textContent = text;
-        el.onclick = (e) => { e.stopPropagation(); activeMenuText = text; const r = el.getBoundingClientRect(); userMsgMenu.style.top = `${Math.min(window.innerHeight - 130, r.bottom + 6)}px`; userMsgMenu.style.right = '18px'; userMsgMenu.classList.toggle('open'); };
+        el.textContent = visibleText;
+        el.onclick = (e) => { e.stopPropagation(); activeMenuText = visibleText; const r = el.getBoundingClientRect(); userMsgMenu.style.top = `${Math.min(window.innerHeight - 130, r.bottom + 6)}px`; userMsgMenu.style.right = '18px'; userMsgMenu.classList.toggle('open'); };
       } else {
         if (thoughts) { const det = document.createElement('details'); det.className = 'thought-box'; det.innerHTML = `<summary><span>Show thinking${mode ? ' • ' + mode : ''}</span><span>▾</span></summary>`; const tb = document.createElement('div'); tb.className = 'thought-body'; tb.textContent = thoughts; det.appendChild(tb); el.appendChild(det); }
-        const body = document.createElement('div'); body.textContent = text; el.appendChild(body);
+        const body = document.createElement('div'); body.textContent = visibleText; el.appendChild(body);
         const actions = document.createElement('div'); actions.className = 'msg-actions';
         actions.innerHTML = `<button class="act-btn" title="Good"><svg viewBox="0 0 24 24"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button><button class="act-btn" title="Bad"><svg viewBox="0 0 24 24"><path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button><button class="act-btn btn-copy" title="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button class="act-btn btn-more-msg" title="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button><button class="act-btn btn-speak" title="Listen"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>`;
-        actions.querySelector('.btn-copy').onclick = () => navigator.clipboard?.writeText(text);
-        actions.querySelector('.btn-more-msg').onclick = (e) => { e.stopPropagation(); activeMenuText = text; moreMenu.classList.toggle('open'); };
-        actions.querySelector('.btn-speak').onclick = () => speakText(text);
+        actions.querySelector('.btn-copy').onclick = () => navigator.clipboard?.writeText(visibleText);
+        actions.querySelector('.btn-more-msg').onclick = (e) => { e.stopPropagation(); activeMenuText = rawText; moreMenu.classList.toggle('open'); };
+        actions.querySelector('.btn-speak').onclick = () => speakText(rawText);
         actions.querySelectorAll('.act-btn')[0].onclick = (e) => e.currentTarget.classList.toggle('on');
         actions.querySelectorAll('.act-btn')[1].onclick = (e) => e.currentTarget.classList.toggle('on');
         el.appendChild(actions);
@@ -1267,15 +1403,20 @@
       messagesEl.appendChild(el); chatScroll.scrollTop = chatScroll.scrollHeight;
     }
 
-    input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 110) + 'px'; });
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 110) + 'px';
+      updateSendButtonState();
+    });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); composer.requestSubmit(); } });
 
     composer.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (activeAbort) { activeAbort.abort(); activeAbort = null; setThinking(false); return; }
-      const prompt = input.value.trim(); if (!prompt) return;
+      const prompt = input.value.trim();
+      if (!prompt) { openLiveMode(); return; }
       const prev = chatHistory.slice(-20).map(m => ({ role: m.role, content: m.content }));
-      input.value = ''; input.style.height = 'auto';
+      input.value = ''; input.style.height = 'auto'; updateSendButtonState();
       appendBubble('user', prompt);
       if (!isTempChat) { chatHistory.push({ role: 'user', content: prompt, at: Date.now() }); saveLocal(); }
 
@@ -1285,20 +1426,24 @@
 
       activeAbort = new AbortController(); setThinking(true);
       try {
-        const res = await fetch('/api/ai', { method: 'POST', signal: activeAbort.signal, headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID }, body: JSON.stringify({ message: prompt, uid: USER_ID, history: prev }) });
+        const res = await fetch('/api/ai', {
+          method: 'POST', signal: activeAbort.signal,
+          headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID },
+          body: JSON.stringify({ message: prompt, uid: USER_ID, system: VOICE_TAG_SYSTEM_HINT, history: prev })
+        });
         const data = await res.json().catch(() => ({}));
         loader.remove();
         if (!res.ok) appendBubble('assistant', data.error || `LoFi error (${res.status}).`);
         else {
-          appendBubble('assistant', data.reply || 'Try asking again!', data.mode || 'chat', data.thoughts || '');
-          if (!isTempChat) { chatHistory.push({ role: 'assistant', content: data.reply || '', mode: data.mode, thoughts: data.thoughts || '', at: Date.now() }); saveLocal(); }
+          const rawReply = data.reply || '[normal] Try asking again!';
+          appendBubble('assistant', rawReply, data.mode || 'chat', data.thoughts || '');
+          if (!isTempChat) { chatHistory.push({ role: 'assistant', content: rawReply, mode: data.mode, thoughts: data.thoughts || '', at: Date.now() }); saveLocal(); }
         }
-      } catch (err) { loader.remove(); if (err.name !== 'AbortError') appendBubble('assistant', "Couldn't reach LoFi right now."); }
+      } catch (err) { loader.remove(); if (err.name !== 'AbortError') appendBubble('assistant', "[apologetic] Couldn't reach LoFi right now."); }
       finally { activeAbort = null; setThinking(false); }
     });
 
     (async () => {
-      // If user has deleted/cleared chats locally, trust localStorage instead of re-fetching old server rows
       const clearedLocally = localStorage.getItem(CLEARED_KEY) === '1';
       if (!clearedLocally) {
         try {
