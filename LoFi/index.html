@@ -595,7 +595,7 @@
       <div class="s-group">
         <button class="s-row" data-open="view-pi"><span>Personal Intelligence</span><span class="s-value">›</span></button>
         <button class="s-row" data-open="view-avatar"><span>Avatar</span><span class="s-value">›</span></button>
-        <div class="s-row" id="row-voice"><span>Voice</span><span class="s-value" id="voice-label">Plutum ▾</span></div>
+        <div class="s-row" id="row-voice"><span>Voice</span><span class="s-value" id="voice-label">Alium ▾</span></div>
         <div class="s-row" id="row-theme"><span>Theme</span><span class="s-value" id="theme-label">System ▾</span></div>
         <div class="s-row"><span>Style</span><div class="swatches"><button type="button" class="swatch" data-accent="seafoam" style="background:#5eead4"></button><button type="button" class="swatch" data-accent="mint" style="background:#34d399"></button><button type="button" class="swatch" data-accent="aqua" style="background:#38bdf8"></button><button type="button" class="swatch" data-accent="lagoon" style="background:#818cf8"></button></div></div>
       </div>
@@ -844,7 +844,15 @@
 
     // ---------- ELEVENLABS LOW-LATENCY CHUNKED TTS ----------
     const ELEVENLABS_API_KEY = 'sk_eddaf4ae81511dade6bf169f631fbeccd95134dbeb77afa9';
-    const ELEVENLABS_VOICES = { plutum: { name: 'Plutum', id: 'WzmlX931X1K9JlyMCDRq' }, alium: { name: 'Alium', id: 'L3NacDtfFuYL0m0wJjjq' } };
+    const ELEVENLABS_VOICES = {
+      alium:  { name: 'Alium',  id: 'L3NacDtfFuYL0m0wJjjq' },
+      plutum: { name: 'Plutum', id: 'WzmlX931X1K9JlyMCDRq' },
+      etsj:   { name: 'Etsj',   id: 'EtsjFhqOd0YWASYxlmIg' },
+      hireu:  { name: 'Hireu',  id: 'hIreuBly94QFepU63yel' },
+      x4j5:   { name: 'X4J5',   id: 'x4J5QjzOBdS1vK6WVO66' },
+      voice6: { name: 'Voice 6', id: '7EzWGsX10sAS4c9m9cPf' }
+    };
+    const VOICE_KEYS = Object.keys(ELEVENLABS_VOICES);
     const VOICE_STORAGE_KEY = 'lofi_eleven_voice_key';
     const ELEVENLABS_MODEL_ID = 'eleven_turbo_v2_5';
     const STALL_TIMEOUT_MS = 1800;
@@ -852,7 +860,7 @@
 
     let activeAudio = null, speechSessionId = 0, cachedStallBlobUrl = null, stallWarmupPromise = null;
 
-    function getActiveVoiceKey() { const saved = localStorage.getItem(VOICE_STORAGE_KEY); return (saved && ELEVENLABS_VOICES[saved]) ? saved : 'plutum'; }
+    function getActiveVoiceKey() { const saved = localStorage.getItem(VOICE_STORAGE_KEY); return (saved && ELEVENLABS_VOICES[saved]) ? saved : VOICE_KEYS[0]; }
     function getActiveVoiceId() { return ELEVENLABS_VOICES[getActiveVoiceKey()].id; }
     function getStallStorageKey() { return `lofi_eleven_stall_${getActiveVoiceId()}`; }
     function updateVoiceLabel() { const el = document.getElementById('voice-label'); if (el) el.textContent = `${ELEVENLABS_VOICES[getActiveVoiceKey()].name} ▾`; }
@@ -861,6 +869,10 @@
       stopSpeaking(); localStorage.setItem(VOICE_STORAGE_KEY, key);
       if (cachedStallBlobUrl) { try { URL.revokeObjectURL(cachedStallBlobUrl); } catch {} cachedStallBlobUrl = null; }
       stallWarmupPromise = null; updateVoiceLabel(); ensureStallClipCached();
+    }
+    function cycleVoice() {
+      const idx = VOICE_KEYS.indexOf(getActiveVoiceKey());
+      setActiveVoice(VOICE_KEYS[(idx + 1) % VOICE_KEYS.length]);
     }
 
     const VOICE_TAG_SYSTEM_HINT = 'When appropriate, include short ElevenLabs audio tags in square brackets inside your reply (e.g. [excited], [warmly], [thoughtful], [laughs], [clears throat], [sighs], [normal]) to express natural tone for text-to-speech. Keep replies natural and concise.';
@@ -1096,7 +1108,7 @@
     document.getElementById('live-end-btn').onclick = closeLiveMode;
 
     // Theme & voice
-    document.getElementById('row-voice').onclick = () => setActiveVoice(getActiveVoiceKey() === 'plutum' ? 'alium' : 'plutum');
+    document.getElementById('row-voice').onclick = cycleVoice;
     const themeModes = ['system', 'dark', 'light'];
     function applyTheme(mode) { const m = mode || localStorage.getItem('lofi_theme') || 'system'; localStorage.setItem('lofi_theme', m); document.getElementById('theme-label').textContent = m.charAt(0).toUpperCase() + m.slice(1) + ' ▾'; if (m === 'system') document.body.setAttribute('data-theme', (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'); else document.body.setAttribute('data-theme', m); }
     function applyAccent(acc) { const a = acc || localStorage.getItem('lofi_accent') || 'seafoam'; localStorage.setItem('lofi_accent', a); document.body.setAttribute('data-accent', a); document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.accent === a)); }
