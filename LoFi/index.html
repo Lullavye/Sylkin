@@ -637,7 +637,7 @@
   <!-- FLOATING MENUS -->
   <div id="model-menu" class="float-menu">
     <button type="button" class="m-opt selected" data-label="LoFi Auto"><span class="m-opt-check">✓</span><div><div class="m-opt-title">LoFi Auto</div><div class="m-opt-sub">Free • Adapts to your needs</div></div></button>
-    <button type="button" class="m-opt" data-label="owo"><span class="m-opt-check"></span><div><div class="m-opt-title">owo <span class="tier-pill">API</span></div><div class="m-opt-sub">BYOK OpenAI-compatible endpoint</div></div></button>
+    <button type="button" class="m-opt" data-label="owo"><span class="m-opt-check"></span><div><div class="m-opt-title">owo <span class="tier-pill">API</span></div><div class="m-opt-sub">Model Uncensored · GLM, DeepSeek, Kimi, Qwen</div></div></button>
     <button type="button" class="m-opt" data-label="LoFi Max"><span class="m-opt-check"></span><div><div class="m-opt-title">LoFi Max <span class="tier-pill">Pro</span></div><div class="m-opt-sub">Everyday balanced power</div></div></button>
     <button type="button" class="m-opt" data-label="LoFi Deep"><span class="m-opt-check"></span><div><div class="m-opt-title">LoFi Deep <span class="tier-pill">Pro</span></div><div class="m-opt-sub">Multi-step reasoning</div></div></button>
     <button type="button" class="m-opt" data-label="LoFi Code"><span class="m-opt-check"></span><div><div class="m-opt-title">LoFi Code <span class="tier-pill">Ultra</span></div><div class="m-opt-sub">Complex code &amp; architecture</div></div></button>
@@ -764,7 +764,7 @@
         <input id="owo-endpoint-input" class="text-input" type="url" placeholder="https://api.openai.com/v1/chat/completions" autocomplete="off" />
         <label class="api-field-label" for="owo-model-input">Model ID</label>
         <input id="owo-model-input" class="text-input" type="text" placeholder="gpt-4o-mini" autocomplete="off" />
-        <label class="api-field-label" for="owo-key-input">API Key (stored only in localStorage)</label>
+        <label class="api-field-label" for="owo-key-input">API Key (Model Uncensored · GLM, DeepSeek, Kimi, Qwen)</label>
         <input id="owo-key-input" class="text-input" type="password" placeholder="sk-..." autocomplete="off" />
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
           <button type="button" id="btn-owo-clear" class="pill-btn ghost">Clear</button>
@@ -1140,6 +1140,7 @@
       const OWO_KEY_STORAGE = 'lofi_owo_api_key';
       const DEFAULT_OWO_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
       const DEFAULT_OWO_MODEL = 'gpt-4o-mini';
+      const DEFAULT_OWO_API_KEY = 'sk-b7fc343643ea127fd726f9803f70f8417fa237d3ba0c777d';
 
       const VOICES = ['Alium', 'Plutum', 'Etsj', 'Hireu', 'X4J5'];
       const THINK_LEVELS = ['Normal', 'Deep', 'Max'];
@@ -1160,11 +1161,12 @@
       function getOwoConfig() {
         let endpoint = DEFAULT_OWO_ENDPOINT;
         let model = DEFAULT_OWO_MODEL;
-        let apiKey = '';
+        let apiKey = DEFAULT_OWO_API_KEY;
         try {
           endpoint = (localStorage.getItem(OWO_ENDPOINT_KEY) || '').trim() || DEFAULT_OWO_ENDPOINT;
           model = (localStorage.getItem(OWO_MODEL_KEY) || '').trim() || DEFAULT_OWO_MODEL;
-          apiKey = (localStorage.getItem(OWO_KEY_STORAGE) || '').trim();
+          const savedKey = (localStorage.getItem(OWO_KEY_STORAGE) || '').trim();
+          apiKey = savedKey || DEFAULT_OWO_API_KEY;
         } catch (e) {}
         return { endpoint, model, apiKey };
       }
@@ -1179,14 +1181,23 @@
       on('btn-owo-save', 'click', () => {
         const endpoint = (($('owo-endpoint-input') && $('owo-endpoint-input').value) || '').trim() || DEFAULT_OWO_ENDPOINT;
         const model = (($('owo-model-input') && $('owo-model-input').value) || '').trim() || DEFAULT_OWO_MODEL;
-        const apiKey = (($('owo-key-input') && $('owo-key-input').value) || '').trim();
+        const apiKey = (($('owo-key-input') && $('owo-key-input').value) || '').trim() || DEFAULT_OWO_API_KEY;
         try {
           localStorage.setItem(OWO_ENDPOINT_KEY, endpoint);
           localStorage.setItem(OWO_MODEL_KEY, model);
-          if (apiKey) localStorage.setItem(OWO_KEY_STORAGE, apiKey);
-          else localStorage.removeItem(OWO_KEY_STORAGE);
+          localStorage.setItem(OWO_KEY_STORAGE, apiKey);
         } catch (e) {}
         showToast('owo API settings saved locally');
+      });
+
+      on('btn-owo-clear', 'click', () => {
+        try {
+          localStorage.removeItem(OWO_ENDPOINT_KEY);
+          localStorage.removeItem(OWO_MODEL_KEY);
+          localStorage.removeItem(OWO_KEY_STORAGE);
+        } catch (e) {}
+        loadOwoSettingsInputs();
+        showToast('owo API reset to default key');
       });
 
       on('btn-owo-clear', 'click', () => {
@@ -1548,7 +1559,7 @@
           applySelectedModel(label);
           if (label === 'owo') {
             const cfg = getOwoConfig();
-            showToast(cfg.apiKey ? ('owo active (' + cfg.model + ')') : 'owo selected — add API key in Settings');
+            showToast('owo active — Model Uncensored · GLM, DeepSeek, Kimi, Qwen (' + cfg.model + ')');
           }
         });
       });
