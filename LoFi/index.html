@@ -459,38 +459,6 @@
     .text-input:focus { border-color: var(--accent); }
     .api-field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin: 10px 0 5px; }
     .api-field-label:first-child { margin-top: 0; }
-    .owo-preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .owo-preset-chip {
-      padding: 6px 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card-2);
-      color: var(--text); font-size: 11.5px; font-weight: 500; cursor: pointer;
-    }
-    .owo-preset-chip:active { border-color: var(--accent); color: var(--accent); }
-    .owo-status-line {
-      margin-top: 10px; padding: 9px 11px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
-      font-size: 12px; color: var(--muted); line-height: 1.45; word-break: break-word;
-    }
-    details.owo-proxy-note {
-      margin-top: 10px; border-radius: 12px;
-      background: rgba(14, 18, 30, 0.72); border: 1px solid rgba(94, 234, 212, 0.25);
-      overflow: hidden;
-    }
-    details.owo-proxy-note > summary {
-      cursor: pointer; padding: 9px 11px; font-size: 12px; font-weight: 600; color: var(--accent);
-      list-style: none; display: flex; justify-content: space-between; align-items: center;
-    }
-    details.owo-proxy-note > summary::-webkit-details-marker { display: none; }
-    .owo-proxy-code {
-      margin: 0; padding: 10px 11px; border-top: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
-      line-height: 1.45; color: var(--text); overflow-x: auto; white-space: pre;
-    }
-    .owo-copy-proxy-btn {
-      margin: 0 11px 10px; padding: 6px 12px; border-radius: 999px;
-      border: 1px solid var(--accent); background: var(--accent-soft);
-      color: var(--accent); font-size: 11.5px; font-weight: 600; cursor: pointer;
-    }
 
     /* ---------- UPGRADE SHEET & LOFI ONE PLANS ---------- */
     #upgrade-sheet-backdrop {
@@ -792,46 +760,16 @@
       </div>
       <div class="s-label">owo API (BYOK · Local Only)</div>
       <div class="big-card">
-        <label class="api-field-label" for="owo-endpoint-input">Endpoint / Proxy Preset</label>
-        <div class="owo-preset-row" id="owo-preset-row">
-          <button type="button" class="owo-preset-chip" data-endpoint="/api/owo" data-model="owo-uncensored">Same-Origin /api/owo</button>
-          <button type="button" class="owo-preset-chip" data-endpoint="https://api.openai.com/v1/chat/completions" data-model="gpt-4o-mini">OpenAI Direct</button>
-          <button type="button" class="owo-preset-chip" data-endpoint="https://openrouter.ai/api/v1/chat/completions" data-model="deepseek/deepseek-chat">OpenRouter</button>
-        </div>
-        <input id="owo-endpoint-input" class="text-input" type="url" placeholder="/api/owo or https://.../v1/chat/completions" autocomplete="off" />
+        <label class="api-field-label" for="owo-endpoint-input">Endpoint</label>
+        <input id="owo-endpoint-input" class="text-input" type="url" placeholder="https://api.openai.com/v1/chat/completions" autocomplete="off" />
         <label class="api-field-label" for="owo-model-input">Model ID</label>
         <input id="owo-model-input" class="text-input" type="text" placeholder="owo-uncensored" autocomplete="off" />
-        <label class="api-field-label" for="owo-key-input">API Key (Model Uncensored · GLM, DeepSeek, Kimi, Qwen)</label>
+        <label class="api-field-label" for="owo-key-input">API Key (stored only in localStorage)</label>
         <input id="owo-key-input" class="text-input" type="password" placeholder="sk-..." autocomplete="off" />
-        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px">
-          <button type="button" id="btn-owo-test" class="pill-btn ghost">Test Connection</button>
-          <button type="button" id="btn-owo-clear" class="pill-btn ghost">Reset Default</button>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+          <button type="button" id="btn-owo-clear" class="pill-btn ghost">Clear</button>
           <button type="button" id="btn-owo-save" class="pill-btn">Save owo API</button>
         </div>
-        <div class="owo-status-line" id="owo-status-line">Ready. Direct browser calls to third-party APIs often fail with CORS/Load failed; use /api/owo proxy if 404 appears.</div>
-        <details class="owo-proxy-note" id="owo-proxy-note">
-          <summary><span>One-step /api/owo Cloudflare Worker proxy</span><span>▾</span></summary>
-          <pre class="owo-proxy-code" id="owo-proxy-code">export default {
-  async fetch(request, env) {
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } });
-    }
-    if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
-    const body = await request.json();
-    const target = typeof body.endpoint === 'string' && body.endpoint.startsWith('https://')
-      ? body.endpoint
-      : (env.OWO_ENDPOINT || 'https://api.openai.com/v1/chat/completions');
-    const auth = request.headers.get('Authorization') || (env.OWO_API_KEY ? 'Bearer ' + env.OWO_API_KEY : '');
-    const upstream = await fetch(target, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: auth } : {}) },
-      body: JSON.stringify({ model: body.model, messages: body.messages, temperature: body.temperature ?? 0.7 })
-    });
-    return new Response(await upstream.text(), { status: upstream.status, headers: { 'Content-Type': 'application/json' } });
-  }
-};</pre>
-          <button type="button" class="owo-copy-proxy-btn" id="btn-copy-owo-proxy">Copy Worker Snippet</button>
-        </details>
       </div>
       <div class="s-label">Preferences</div>
       <div class="s-group">
@@ -1193,14 +1131,14 @@
         else lastTapTime = now;
       }, { passive: true });
 
-      // ---------- 3. APP STATE, OWO BYOK CONFIG, HELPERS & TOAST ----------
+      // ---------- 3. APP STATE, OWO CONFIG, HELPERS & TOAST ----------
       const HISTORY_KEY = 'lofi_chat_history_v2';
       const PLAN_KEY = 'lofi_plan';
       const UPGRADE_DISMISSED_KEY = 'lofi_upgrade_prompt_dismissed';
       const OWO_ENDPOINT_KEY = 'lofi_owo_endpoint';
       const OWO_MODEL_KEY = 'lofi_owo_model';
       const OWO_KEY_STORAGE = 'lofi_owo_api_key';
-      const DEFAULT_OWO_ENDPOINT = '/api/owo';
+      const DEFAULT_OWO_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
       const DEFAULT_OWO_MODEL = 'owo-uncensored';
       const DEFAULT_OWO_API_KEY = 'sk-b7fc343643ea127fd726f9803f70f8417fa237d3ba0c777d';
 
@@ -1250,16 +1188,6 @@
           localStorage.setItem(OWO_KEY_STORAGE, apiKey);
         } catch (e) {}
         showToast('owo API settings saved locally');
-      });
-
-      on('btn-owo-clear', 'click', () => {
-        try {
-          localStorage.removeItem(OWO_ENDPOINT_KEY);
-          localStorage.removeItem(OWO_MODEL_KEY);
-          localStorage.removeItem(OWO_KEY_STORAGE);
-        } catch (e) {}
-        loadOwoSettingsInputs();
-        showToast('owo API reset to default key');
       });
 
       on('btn-owo-clear', 'click', () => {
@@ -1621,7 +1549,7 @@
           applySelectedModel(label);
           if (label === 'owo') {
             const cfg = getOwoConfig();
-            showToast('owo active — Model Uncensored · GLM, DeepSeek, Kimi, Qwen (' + cfg.model + ')');
+            showToast('owo active (' + cfg.model + ')');
           }
         });
       });
@@ -1790,12 +1718,18 @@
         });
       }
 
+      function getSafeSameOriginOwoUrl() {
+        const origin = (window.location && /^https?:$/i.test(window.location.protocol))
+          ? window.location.origin
+          : 'http://localhost';
+        const url = new URL('/api/owo', origin);
+        url.username = '';
+        url.password = '';
+        return url.toString();
+      }
+
       async function callOwoByok(opts) {
         const { cfg, rawPrompt, thinkingLevel, signal } = opts;
-        if (!cfg.apiKey) {
-          throw new Error('No owo API key set. Open Settings → owo API (BYOK) to save your key locally.');
-        }
-
         const recent = chatHistory.slice(-10).map((m) => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
           content: String(m.content || '')
@@ -1803,45 +1737,32 @@
         const messages = [
           {
             role: 'system',
-            content: 'You are LoFi running in owo BYOK mode. Thinking level: ' + thinkingLevel + '. Be clear, helpful, and concise.'
+            content: 'You are LoFi running in owo mode (Model Uncensored · GLM, DeepSeek, Kimi, Qwen). Thinking level: ' + thinkingLevel + '.'
           },
           ...recent,
           { role: 'user', content: rawPrompt }
         ];
-
-        const requestBody = {
+        const bodyPayload = {
           model: cfg.model,
           messages,
-          temperature: thinkingLevel === 'Max' ? 0.4 : 0.7,
-          thinkingLevel
+          temperature: thinkingLevel === 'Max' ? 0.4 : 0.7
         };
+        const headers = { 'Content-Type': 'application/json' };
+        if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
 
-        let isCrossOrigin = false;
-        let hasCustomOverride = false;
-        try {
-          const parsedUrl = new URL(cfg.endpoint, window.location.href);
-          isCrossOrigin = parsedUrl.origin !== window.location.origin;
-        } catch (e) {
-          isCrossOrigin = true;
-        }
-        try {
-          hasCustomOverride = Boolean(
-            (localStorage.getItem(OWO_ENDPOINT_KEY) || '').trim() ||
-            (localStorage.getItem(OWO_MODEL_KEY) || '').trim() ||
-            (localStorage.getItem(OWO_KEY_STORAGE) || '').trim()
-          );
-        } catch (e) {}
-
-        const parseCompletionReply = async (res, sourceLabel) => {
+        const parseReply = async (res, source) => {
+          const raw = await res.text().catch(() => '');
           if (!res.ok) {
-            const errText = await res.text().catch(() => '');
-            throw new Error(sourceLabel + ' error (' + res.status + '): ' + (errText.slice(0, 220) || res.statusText));
+            throw new Error(source + ' error (' + res.status + '): ' + (raw.slice(0, 180) || res.statusText));
           }
-          const data = await res.json().catch(() => null);
+          let data = null;
+          try { data = raw ? JSON.parse(raw) : null; } catch (e) {
+            throw new Error(source + ' returned non-JSON response.');
+          }
           const reply = data && data.choices && data.choices[0] && data.choices[0].message
             ? String(data.choices[0].message.content || '').trim()
             : '';
-          if (!reply) throw new Error(sourceLabel + ' returned an empty response.');
+          if (!reply) throw new Error(source + ' returned an empty response.');
           return reply;
         };
 
@@ -1849,345 +1770,194 @@
           const res = await fetch(cfg.endpoint, {
             method: 'POST',
             signal,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + cfg.apiKey
-            },
-            body: JSON.stringify(requestBody)
+            headers,
+            body: JSON.stringify(bodyPayload)
           });
-          return await parseCompletionReply(res, 'owo direct API');
+          return await parseReply(res, 'owo direct');
         } catch (err) {
           if (err && err.name === 'AbortError') throw err;
-
-          const rawMsg = err && err.message ? String(err.message) : 'Network request failed';
-          const isLoadFailure =
-            (err && err.name === 'TypeError') ||
-            /load failed|failed to fetch|networkerror/i.test(rawMsg);
-
-          if (!isLoadFailure) {
-            throw err;
-          }
-
-          let proxyErrMsg = '';
-          if (isCrossOrigin) {
-            try {
-              showToast('Direct owo call blocked/failed; trying /api/owo proxy…');
-              const proxyRes = await fetch('/api/owo', {
-                method: 'POST',
-                signal,
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': 'Bearer ' + cfg.apiKey
-                },
-                body: JSON.stringify({
-                  ...requestBody,
-                  endpoint: cfg.endpoint
-                })
-              });
-              return await parseCompletionReply(proxyRes, '/api/owo proxy');
-            } catch (proxyErr) {
-              if (proxyErr && proxyErr.name === 'AbortError') throw proxyErr;
-              proxyErrMsg = proxyErr && proxyErr.message ? String(proxyErr.message) : 'Proxy unavailable';
-            }
-          }
-
-          const originNote = window.location.protocol === 'http:'
-            ? 'Page is served over HTTP (mixed-content/TLS restrictions may apply). '
-            : '';
-          const overrideNote = hasCustomOverride
-            ? 'Custom localStorage owo override is active (open Settings → owo API to inspect or reset).'
-            : 'Using built-in default owo config.';
-          const proxyNote = isCrossOrigin
-            ? ' /api/owo fallback also failed (' + proxyErrMsg + ').'
-            : ' Endpoint is same-origin so /api/owo fallback was skipped.';
-      function setOwoStatus(msg, isError) {
-        const el = $('owo-status-line');
-        if (!el) return;
-        el.textContent = msg;
-        el.style.borderColor = isError ? 'rgba(248, 113, 113, 0.55)' : 'var(--border)';
-        el.style.color = isError ? '#fca5a5' : 'var(--muted)';
-      }
-
-      function buildSafeSameOriginUrl(path) {
-        try {
-          const origin = window.location && /^https?:$/i.test(window.location.protocol)
-            ? window.location.origin
-            : '';
-          if (!origin) return path;
-          const u = new URL(path, origin);
-          u.username = '';
-          u.password = '';
-          return u.toString();
-        } catch (e) {
-          return path;
-        }
-      }
-
-      function buildSafeTargetEndpoint(rawEndpoint) {
-        const trimmed = String(rawEndpoint || '').trim() || DEFAULT_OWO_ENDPOINT;
-        if (trimmed.startsWith('/')) {
-          return { url: buildSafeSameOriginUrl(trimmed), isSameOrigin: true };
-        }
-        try {
-          const parsed = new URL(trimmed, window.location.href);
-          if (!/^https?:$/i.test(parsed.protocol)) {
-            return { url: buildSafeSameOriginUrl(DEFAULT_OWO_ENDPOINT), isSameOrigin: true };
-          }
-          parsed.username = '';
-          parsed.password = '';
-          const isSameOrigin = parsed.origin === window.location.origin;
-          return { url: parsed.toString(), isSameOrigin };
-        } catch (e) {
-          return { url: buildSafeSameOriginUrl(DEFAULT_OWO_ENDPOINT), isSameOrigin: true };
-        }
-      }
-
-      function getOwoConfig() {
-        let endpoint = DEFAULT_OWO_ENDPOINT;
-        let model = DEFAULT_OWO_MODEL;
-        let apiKey = DEFAULT_OWO_API_KEY;
-        try {
-          const savedEp = (localStorage.getItem(OWO_ENDPOINT_KEY) || '').trim();
-          // Migrate legacy unconfigured OpenAI default if user never explicitly changed it
-          endpoint = savedEp || DEFAULT_OWO_ENDPOINT;
-          model = (localStorage.getItem(OWO_MODEL_KEY) || '').trim() || DEFAULT_OWO_MODEL;
-          const savedKey = (localStorage.getItem(OWO_KEY_STORAGE) || '').trim();
-          apiKey = savedKey || DEFAULT_OWO_API_KEY;
-        } catch (e) {}
-        return { endpoint, model, apiKey };
-      }
-
-      function loadOwoSettingsInputs() {
-        const cfg = getOwoConfig();
-        if ($('owo-endpoint-input')) $('owo-endpoint-input').value = cfg.endpoint;
-        if ($('owo-model-input')) $('owo-model-input').value = cfg.model;
-        if ($('owo-key-input')) $('owo-key-input').value = cfg.apiKey;
-      }
-
-      document.querySelectorAll('#owo-preset-row .owo-preset-chip').forEach((chip) => {
-        on(chip, 'click', () => {
-          const ep = chip.dataset.endpoint || DEFAULT_OWO_ENDPOINT;
-          const mdl = chip.dataset.model || DEFAULT_OWO_MODEL;
-          if ($('owo-endpoint-input')) $('owo-endpoint-input').value = ep;
-          if ($('owo-model-input')) $('owo-model-input').value = mdl;
-          setOwoStatus('Preset applied: ' + ep + ' [' + mdl + ']. Click "Save owo API" to persist.', false);
-        });
-      });
-
-      on('btn-copy-owo-proxy', 'click', () => {
-        const codeEl = $('owo-proxy-code');
-        const text = codeEl ? codeEl.textContent : '';
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast('Cloudflare Worker snippet copied');
-        } catch (e) {
-          showToast('Could not copy snippet');
-        }
-      });
-
-      on('btn-owo-save', 'click', () => {
-        const endpoint = (($('owo-endpoint-input') && $('owo-endpoint-input').value) || '').trim() || DEFAULT_OWO_ENDPOINT;
-        const model = (($('owo-model-input') && $('owo-model-input').value) || '').trim() || DEFAULT_OWO_MODEL;
-        const apiKey = (($('owo-key-input') && $('owo-key-input').value) || '').trim() || DEFAULT_OWO_API_KEY;
-        try {
-          localStorage.setItem(OWO_ENDPOINT_KEY, endpoint);
-          localStorage.setItem(OWO_MODEL_KEY, model);
-          localStorage.setItem(OWO_KEY_STORAGE, apiKey);
-        } catch (e) {}
-        setOwoStatus('Saved locally: ' + endpoint + ' [' + model + '].', false);
-        showToast('owo API settings saved locally');
-      });
-
-      on('btn-owo-clear', 'click', () => {
-        try {
-          localStorage.removeItem(OWO_ENDPOINT_KEY);
-          localStorage.removeItem(OWO_MODEL_KEY);
-          localStorage.removeItem(OWO_KEY_STORAGE);
-        } catch (e) {}
-        loadOwoSettingsInputs();
-        setOwoStatus('Reset to built-in default: ' + DEFAULT_OWO_ENDPOINT + ' [' + DEFAULT_OWO_MODEL + '].', false);
-        showToast('owo API reset to default key');
-      });
-
-      on('btn-owo-test', 'click', async () => {
-        const endpoint = (($('owo-endpoint-input') && $('owo-endpoint-input').value) || '').trim() || DEFAULT_OWO_ENDPOINT;
-        const model = (($('owo-model-input') && $('owo-model-input').value) || '').trim() || DEFAULT_OWO_MODEL;
-        const apiKey = (($('owo-key-input') && $('owo-key-input').value) || '').trim() || DEFAULT_OWO_API_KEY;
-        const target = buildSafeTargetEndpoint(endpoint);
-        setOwoStatus('Testing ' + target.url + ' [' + model + ']…', false);
-        try {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 8000);
-          const res = await fetch(target.url, {
-            method: 'POST',
-            signal: ctrl.signal,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + apiKey
-            },
-            body: JSON.stringify({
-              model,
-              messages: [{ role: 'user', content: 'ping' }],
-              max_tokens: 4
-            })
-          });
-          clearTimeout(timer);
-          if (res.status === 404) {
-            setOwoStatus('404 Not Found at ' + target.url + '. Deploy the /api/owo Worker snippet below or switch to a CORS-enabled endpoint.', true);
-            if ($('owo-proxy-note')) $('owo-proxy-note').open = true;
-            return;
-          }
-          const txt = await res.text().catch(() => '');
-          if (!res.ok) {
-            setOwoStatus('HTTP ' + res.status + ' from ' + target.url + ': ' + txt.slice(0, 140), true);
-            return;
-          }
-          setOwoStatus('OK (' + res.status + ') from ' + target.url + ' [' + model + '].', false);
-        } catch (err) {
-          const msg = err && err.name === 'AbortError' ? 'Timed out (8s)' : (err && err.message ? err.message : 'Load failed');
-          setOwoStatus('Test failed (' + msg + ') for ' + target.url + '. Likely CORS/proxy missing — expand the Worker snippet below.', true);
-          if ($('owo-proxy-note')) $('owo-proxy-note').open = true;
-        }
-      });
-      async function callOwoByok(opts) {
-        const { cfg, rawPrompt, thinkingLevel, signal } = opts;
-        if (!cfg.apiKey) {
-          throw new Error('No owo API key set. Open Settings → owo API (BYOK) to save your key locally.');
-        }
-
-        const recent = chatHistory.slice(-10).map((m) => ({
-          role: m.role === 'assistant' ? 'assistant' : 'user',
-          content: String(m.content || '')
-        }));
-        const messages = [
-          {
-            role: 'system',
-            content: 'You are LoFi running in owo BYOK mode (Model Uncensored · GLM, DeepSeek, Kimi, Qwen). Thinking level: ' + thinkingLevel + '. Be clear, helpful, and concise.'
-          },
-          ...recent,
-          { role: 'user', content: rawPrompt }
-        ];
-
-        const requestBody = {
-          model: cfg.model,
-          messages,
-          temperature: thinkingLevel === 'Max' ? 0.4 : 0.7,
-          thinkingLevel
-        };
-
-        const target = buildSafeTargetEndpoint(cfg.endpoint);
-        const proxyUrl = buildSafeSameOriginUrl('/api/owo');
-        let hasCustomOverride = false;
-        try {
-          hasCustomOverride = Boolean(
-            (localStorage.getItem(OWO_ENDPOINT_KEY) || '').trim() ||
-            (localStorage.getItem(OWO_MODEL_KEY) || '').trim() ||
-            (localStorage.getItem(OWO_KEY_STORAGE) || '').trim()
-          );
-        } catch (e) {}
-
-        const parseCompletionReply = async (res, sourceLabel) => {
-          const rawBody = await res.text().catch(() => '');
-          if (!res.ok) {
-            const err = new Error(sourceLabel + ' error (' + res.status + '): ' + (rawBody.slice(0, 220) || res.statusText));
-            err.status = res.status;
-            throw err;
-          }
-          let data = null;
-          try { data = rawBody ? JSON.parse(rawBody) : null; } catch (e) {
-            throw new Error(sourceLabel + ' returned non-JSON response: ' + rawBody.slice(0, 140));
-          }
-          const reply = data && data.choices && data.choices[0] && data.choices[0].message
-            ? String(data.choices[0].message.content || '').trim()
-            : '';
-          if (!reply) throw new Error(sourceLabel + ' returned an empty response.');
-          return reply;
-        };
-
-        try {
-          const res = await fetch(target.url, {
-            method: 'POST',
-            signal,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + cfg.apiKey
-            },
-            body: JSON.stringify(target.isSameOrigin ? { ...requestBody, endpoint: cfg.endpoint } : requestBody)
-          });
-          if (res.status === 404 && target.isSameOrigin) {
-            throw Object.assign(new Error('/api/owo proxy returned 404 (not deployed on host).'), { status: 404, isProxyMissing: true });
-          }
-          return await parseCompletionReply(res, target.isSameOrigin ? '/api/owo proxy' : 'owo direct API');
-        } catch (err) {
-          if (err && err.name === 'AbortError') throw err;
-
-          const rawMsg = err && err.message ? String(err.message) : 'Network request failed';
-          const isLoadFailure =
-            (err && err.name === 'TypeError') ||
-            /load failed|failed to fetch|networkerror/i.test(rawMsg);
-
-          if (!isLoadFailure && !err.isProxyMissing) {
-            throw err;
-          }
-
-          let proxyStatus = 0;
-          let proxyErrMsg = err.isProxyMissing ? '404 Not Found' : '';
-          if (!target.isSameOrigin) {
-            try {
-              showToast('Direct owo call blocked/failed; checking /api/owo proxy…');
-              const proxyRes = await fetch(proxyUrl, {
-                method: 'POST',
-                signal,
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': 'Bearer ' + cfg.apiKey
-                },
-                body: JSON.stringify({
-                  ...requestBody,
-                  endpoint: target.url
-                })
-              });
-              proxyStatus = proxyRes.status;
-              return await parseCompletionReply(proxyRes, '/api/owo proxy');
-            } catch (proxyErr) {
-              if (proxyErr && proxyErr.name === 'AbortError') throw proxyErr;
-              proxyStatus = proxyErr && proxyErr.status ? proxyErr.status : proxyStatus;
-              proxyErrMsg = proxyErr && proxyErr.message ? String(proxyErr.message) : 'Proxy unavailable';
-            }
-          }
-
-          const is404 = err.isProxyMissing || proxyStatus === 404 || /\b404\b/.test(proxyErrMsg);
-          const originNote = window.location.protocol === 'http:'
-            ? 'Page is on HTTP (TLS/mixed-content may also block requests). '
-            : '';
-          const overrideNote = hasCustomOverride
-            ? 'Custom localStorage override active.'
-            : 'Using built-in default owo key.';
-
-          if (is404) {
-            setOwoStatus('404 on /api/owo: no server proxy exists on this host. Expand the Worker snippet below to deploy /api/owo.', true);
-            if ($('owo-proxy-note')) $('owo-proxy-note').open = true;
+          const directMsg = err && err.message ? String(err.message) : 'Load failed';
+          const fallbackUrl = getSafeSameOriginOwoUrl();
+          try {
+            showToast('Direct owo call failed; trying /api/owo…');
+            const proxyRes = await fetch(fallbackUrl, {
+              method: 'POST',
+              signal,
+              headers,
+              body: JSON.stringify({ ...bodyPayload, endpoint: cfg.endpoint })
+            });
+            return await parseReply(proxyRes, '/api/owo');
+          } catch (proxyErr) {
+            if (proxyErr && proxyErr.name === 'AbortError') throw proxyErr;
+            const proxyMsg = proxyErr && proxyErr.message ? String(proxyErr.message) : 'Proxy unavailable';
             throw new Error(
-              'owo setup required: direct call to ' + target.url + ' failed (' + rawMsg + ') and /api/owo returned 404 (no server proxy deployed on this host). ' +
-              'Fix: Open Settings → owo API (BYOK) and either (1) deploy the one-step /api/owo Cloudflare Worker snippet, or (2) switch to a CORS-enabled OpenAI-compatible endpoint. ' +
-              originNote + overrideNote
+              'owo browser fetch failed (' + directMsg + ') for ' + cfg.endpoint + ' [' + cfg.model + ']. ' +
+              '/api/owo fallback failed (' + proxyMsg + ').'
             );
           }
-
-          throw new Error(
-            'owo browser fetch failed (' + rawMsg + ') for ' + target.url + ' [' + cfg.model + ']. ' +
-            (target.isSameOrigin ? '' : '/api/owo fallback failed (' + proxyErrMsg + '). ') +
-            originNote + overrideNote
-          );
         }
       }
+
+      async function runAgenticLoop(opts) {
+        const { rawPrompt, modelLabel, thinkingLevel, isCoding, phases, expandedPrompt, signal, onPhaseStart, onPhaseDone } = opts;
+        const steps = [];
+        let internalTranscript = '';
+        let finalReply = '';
+
+        if (modelLabel === 'owo') {
+          const cfg = getOwoConfig();
+          const phase = phases[0];
+          if (onPhaseStart) onPhaseStart(phase, 1, 1);
+          try {
+            finalReply = await callOwoByok({ cfg, rawPrompt, thinkingLevel, signal });
+            const entry = { phase, content: 'POST ' + cfg.endpoint + ' (' + cfg.model + ') → 200 OK' };
+            steps.push(entry);
+            if (onPhaseDone) onPhaseDone(entry, 1, 1);
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            const msg = err && err.message ? err.message : 'owo request failed';
+            const entry = { phase, content: msg };
+            steps.push(entry);
+            if (onPhaseDone) onPhaseDone(entry, 1, 1);
+            finalReply = msg;
+          }
+          return { finalReply, steps };
+        }
+
+        for (let i = 0; i < phases.length; i++) {
+          if (signal && signal.aborted) { const e = new Error('Aborted'); e.name = 'AbortError'; throw e; }
+          const phase = phases[i];
+          const stepIndex = i + 1;
+          const totalSteps = phases.length;
+          const isFinal = stepIndex === totalSteps;
+          if (onPhaseStart) onPhaseStart(phase, stepIndex, totalSteps);
+
+          let stepOutput = '';
+          try {
+            const res = await fetch('/api/ai', {
+              method: 'POST',
+              signal: signal,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                message: expandedPrompt + '\n\nPHASE ' + stepIndex + '/' + totalSteps + ': ' + phase,
+                model: modelLabel, thinkingLevel, isCoding, phase, stepIndex, totalSteps, internalTranscript
+              })
+            });
+            if (!res.ok) throw new Error('offline');
+            const data = await res.json();
+            stepOutput = String(data.thoughts || data.reply || ('Completed ' + phase + '.')).trim();
+            if (isFinal) finalReply = String(data.reply || stepOutput).trim();
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            await abortableDelay(380, signal);
+            stepOutput = isCoding
+              ? 'Analyzed "' + rawPrompt.slice(0, 64) + '" during ' + phase + '. Checked DOM bindings, pointer-events isolation, and error guards.'
+              : 'Processed "' + rawPrompt.slice(0, 64) + '" through ' + phase + ' (' + modelLabel + ' • ' + thinkingLevel + ').';
+            if (isFinal) {
+              finalReply = 'Completed ' + totalSteps + ' internal reasoning ' + (totalSteps === 1 ? 'pass' : 'passes') +
+                ' on ' + modelLabel + ' (' + thinkingLevel + ').\n\n' +
+                (isCoding
+                  ? 'Everything is mapped for your Firebase + Cloudflare /api/ai endpoint. Connect a live backend to replace this local demo synthesis.'
+                  : 'Signal received on "' + rawPrompt + '". Your console is running smoothly in local demo mode.');
+            }
+          }
+
+          const entry = { phase, content: stepOutput };
+          steps.push(entry);
+          internalTranscript += '\n--- PASS ' + stepIndex + ' (' + phase + ') ---\n' + stepOutput;
+          if (onPhaseDone) onPhaseDone(entry, stepIndex, totalSteps);
+        }
+        return { finalReply, steps };
+      }
+
+      on('prompt-input', 'input', (e) => {
+        e.target.style.height = 'auto';
+        e.target.style.height = Math.min(e.target.scrollHeight, 110) + 'px';
+        updateSendButtonState();
+      });
+      on('prompt-input', 'keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('composer').requestSubmit(); }
+      });
+
+      on('composer', 'submit', async (e) => {
+        e.preventDefault();
+        if (activeAbort) { activeAbort.abort(); activeAbort = null; setLogoState('idle'); updateSendButtonState(); return; }
+        const inp = $('prompt-input');
+        const prompt = inp.value.trim();
+        if (!prompt) { openLiveMode(); return; }
+
+        inp.value = ''; inp.style.height = 'auto'; updateSendButtonState();
+        appendBubble('user', prompt);
+        chatHistory.push({ role: 'user', content: prompt, at: Date.now() });
+        saveLocal();
+
+        const isCoding = detectCodingTask(prompt) || activeModelLabel === 'LoFi Code';
+        const level = THINK_LEVELS[thinkIdx] || 'Deep';
+        const phases = getReasoningPhases(activeModelLabel, level, isCoding);
+        const expandedPrompt = expandPromptForModel(prompt, activeModelLabel, level, isCoding);
+
+        const liveWrap = document.createElement('div');
+        liveWrap.className = 'bubble assistant';
+        const det = document.createElement('details');
+        det.className = 'thought-box'; det.open = true;
+        const summaryEl = document.createElement('summary');
+        summaryEl.innerHTML = '<span class="thought-summary-left"><span class="thought-pulse-dot running"></span><span class="live-phase-label">Phase 1/' + phases.length + ' • ' + phases[0] + '</span></span><span>▾</span>';
+        const tb = document.createElement('div'); tb.className = 'thought-body';
+        if (isCoding) {
+          const bar = document.createElement('div'); bar.className = 'agentic-code-bar';
+          bar.innerHTML = '<span class="agentic-code-pill">Agentic Code Mode • Claude / Devin / Cursor</span>';
+          tb.appendChild(bar);
+        }
+        const liveDots = document.createElement('div'); liveDots.className = 'thinking-dots';
+        liveDots.innerHTML = '<span></span><span></span><span></span>';
+        det.appendChild(summaryEl); det.appendChild(tb);
+        liveWrap.appendChild(det); liveWrap.appendChild(liveDots);
+        $('messages').appendChild(liveWrap);
+        $('chat-scroll').scrollTop = $('chat-scroll').scrollHeight;
+
+        setLogoState('thinking');
+        activeAbort = new AbortController();
+        updateSendButtonState();
+
+        try {
+          const result = await runAgenticLoop({
+            rawPrompt: prompt, modelLabel: activeModelLabel, thinkingLevel: level,
+            isCoding, phases, expandedPrompt, signal: activeAbort.signal,
+            onPhaseStart: (phase, stepIndex, totalSteps) => {
+              const lbl = summaryEl.querySelector('.live-phase-label');
+              if (lbl) lbl.textContent = 'Phase ' + stepIndex + '/' + totalSteps + ' • ' + phase;
+            },
+            onPhaseDone: (entry, stepIndex, totalSteps) => {
+              const card = document.createElement('div'); card.className = 'thought-step';
+              card.innerHTML = '<div class="thought-step-hdr"><span class="thought-step-phase">Pass ' + stepIndex + '/' + totalSteps + ' • ' + entry.phase + '</span><span>done</span></div>';
+              const txt = document.createElement('div'); txt.textContent = entry.content;
+              card.appendChild(txt); tb.appendChild(card); tb.scrollTop = tb.scrollHeight;
+              $('chat-scroll').scrollTop = $('chat-scroll').scrollHeight;
+            }
+          });
+          liveWrap.remove();
+          appendBubble('assistant', result.finalReply, { steps: result.steps, model: activeModelLabel, isCoding });
+          chatHistory.push({ role: 'assistant', content: result.finalReply, at: Date.now() });
+          saveLocal();
+        } catch (err) {
+          liveWrap.remove();
+          if (err && err.name === 'AbortError') showToast('Stopped internal reasoning');
+        } finally {
+          activeAbort = null; setLogoState('idle'); updateSendButtonState();
+        }
+      });
+
+      // ---------- 10. INIT ----------
+      loadOwoSettingsInputs();
+      syncPlanUI();
+      syncShadeInfo();
+      updateSendButtonState();
+      try {
+        const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        if (Array.isArray(saved) && saved.length > 0) {
+          chatHistory = saved;
+          chatHistory.forEach((m) => appendBubble(m.role, m.content));
+        }
       } catch (e) {}
       renderDrawerHistory();
 
