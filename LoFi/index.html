@@ -1733,6 +1733,7 @@
         if (!cfg.apiKey) {
           throw new Error('No owo API key set. Open Settings → owo API (BYOK) to save your key locally.');
         }
+
         const recent = chatHistory.slice(-10).map((m) => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
           content: String(m.content || '')
@@ -1745,29 +1746,104 @@
           ...recent,
           { role: 'user', content: rawPrompt }
         ];
-        const res = await fetch(cfg.endpoint, {
-          method: 'POST',
-          signal,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + cfg.apiKey
-          },
-          body: JSON.stringify({
-            model: cfg.model,
-            messages,
-            temperature: thinkingLevel === 'Max' ? 0.4 : 0.7
-          })
-        });
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          throw new Error('owo API error (' + res.status + '): ' + (errText.slice(0, 180) || res.statusText));
+
+        const requestBody = {
+          model: cfg.model,
+          messages,
+          temperature: thinkingLevel === 'Max' ? 0.4 : 0.7,
+          thinkingLevel
+        };
+
+        let isCrossOrigin = false;
+        let hasCustomOverride = false;
+        try {
+          const parsedUrl = new URL(cfg.endpoint, window.location.href);
+          isCrossOrigin = parsedUrl.origin !== window.location.origin;
+        } catch (e) {
+          isCrossOrigin = true;
         }
-        const data = await res.json();
-        const reply = data && data.choices && data.choices[0] && data.choices[0].message
-          ? String(data.choices[0].message.content || '').trim()
-          : '';
-        if (!reply) throw new Error('owo API returned an empty response.');
-        return reply;
+        try {
+          hasCustomOverride = Boolean(
+            (localStorage.getItem(OWO_ENDPOINT_KEY) || '').trim() ||
+            (localStorage.getItem(OWO_MODEL_KEY) || '').trim() ||
+            (localStorage.getItem(OWO_KEY_STORAGE) || '').trim()
+          );
+        } catch (e) {}
+
+        const parseCompletionReply = async (res, sourceLabel) => {
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            throw new Error(sourceLabel + ' error (' + res.status + '): ' + (errText.slice(0, 220) || res.statusText));
+          }
+          const data = await res.json().catch(() => null);
+          const reply = data && data.choices && data.choices[0] && data.choices[0].message
+            ? String(data.choices[0].message.content || '').trim()
+            : '';
+          if (!reply) throw new Error(sourceLabel + ' returned an empty response.');
+          return reply;
+        };
+
+        try {
+          const res = await fetch(cfg.endpoint, {
+            method: 'POST',
+            signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + cfg.apiKey
+            },
+            body: JSON.stringify(requestBody)
+          });
+          return await parseCompletionReply(res, 'owo direct API');
+        } catch (err) {
+          if (err && err.name === 'AbortError') throw err;
+
+          const rawMsg = err && err.message ? String(err.message) : 'Network request failed';
+          const isLoadFailure =
+            (err && err.name === 'TypeError') ||
+            /load failed|failed to fetch|networkerror/i.test(rawMsg);
+
+          if (!isLoadFailure) {
+            throw err;
+          }
+
+          let proxyErrMsg = '';
+          if (isCrossOrigin) {
+            try {
+              showToast('Direct owo call blocked/failed; trying /api/owo proxy…');
+              const proxyRes = await fetch('/api/owo', {
+                method: 'POST',
+                signal,
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ' + cfg.apiKey
+                },
+                body: JSON.stringify({
+                  ...requestBody,
+                  endpoint: cfg.endpoint
+                })
+              });
+              return await parseCompletionReply(proxyRes, '/api/owo proxy');
+            } catch (proxyErr) {
+              if (proxyErr && proxyErr.name === 'AbortError') throw proxyErr;
+              proxyErrMsg = proxyErr && proxyErr.message ? String(proxyErr.message) : 'Proxy unavailable';
+            }
+          }
+
+          const originNote = window.location.protocol === 'http:'
+            ? 'Page is served over HTTP (mixed-content/TLS restrictions may apply). '
+            : '';
+          const overrideNote = hasCustomOverride
+            ? 'Custom localStorage owo override is active (open Settings → owo API to inspect or reset).'
+            : 'Using built-in default owo config.';
+          const proxyNote = isCrossOrigin
+            ? ' /api/owo fallback also failed (' + proxyErrMsg + ').'
+            : ' Endpoint is same-origin so /api/owo fallback was skipped.';
+
+          throw new Error(
+            'owo browser fetch failed (' + rawMsg + ') for ' + cfg.endpoint + ' [' + cfg.model + ']. ' +
+            'Likely CORS, TLS, or network block.' + proxyNote + ' ' + originNote + overrideNote
+          );
+        }
       }
 
       async function runAgenticLoop(opts) {
@@ -1787,10 +1863,11 @@
             if (onPhaseDone) onPhaseDone(entry, 1, 1);
           } catch (err) {
             if (err && err.name === 'AbortError') throw err;
-            const entry = { phase, content: err && err.message ? err.message : 'owo request failed' };
+            const detail = err && err.message ? err.message : 'owo request failed';
+            const entry = { phase, content: 'FAILED • ' + detail };
             steps.push(entry);
             if (onPhaseDone) onPhaseDone(entry, 1, 1);
-            finalReply = (err && err.message ? err.message : 'owo request failed');
+            finalReply = detail;
           }
           return { finalReply, steps };
         }
