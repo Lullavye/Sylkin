@@ -327,8 +327,10 @@
     .composer-mic-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .composer-mic-btn.recording { color: var(--accent); background: var(--accent-soft); }
     .composer-mic-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .send-circle { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .send-circle { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease; }
+    .send-circle:active { transform: scale(0.93); }
     .send-circle.live-mode { background: #1e2a4a; color: #dbeafe; border: 1px solid rgba(147, 197, 253, 0.45); }
+    .send-circle.send-mode { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); box-shadow: 0 6px 20px rgba(94, 234, 212, 0.34); }
     .send-circle.stop-mode { background: var(--card-2); color: var(--text); border: 1.5px solid var(--border); }
     .send-circle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .thinking-dots { display: inline-flex; gap: 5px; padding: 8px 4px; }
@@ -454,6 +456,9 @@
     .pill-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; border: none; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600; cursor: pointer; }
     .pill-btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .text-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 14px; font-family: inherit; outline: none; }
+    .text-input:focus { border-color: var(--accent); }
+    .api-field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin: 10px 0 5px; }
+    .api-field-label:first-child { margin-top: 0; }
 
     /* ---------- UPGRADE SHEET & LOFI ONE PLANS ---------- */
     #upgrade-sheet-backdrop {
@@ -632,6 +637,7 @@
   <!-- FLOATING MENUS -->
   <div id="model-menu" class="float-menu">
     <button type="button" class="m-opt selected" data-label="LoFi Auto"><span class="m-opt-check">✓</span><div><div class="m-opt-title">LoFi Auto</div><div class="m-opt-sub">Free • Adapts to your needs</div></div></button>
+    <button type="button" class="m-opt" data-label="owo"><span class="m-opt-check"></span><div><div class="m-opt-title">owo <span class="tier-pill">API</span></div><div class="m-opt-sub">BYOK OpenAI-compatible endpoint</div></div></button>
     <button type="button" class="m-opt" data-label="LoFi Max"><span class="m-opt-check"></span><div><div class="m-opt-title">LoFi Max <span class="tier-pill">Pro</span></div><div class="m-opt-sub">Everyday balanced power</div></div></button>
     <button type="button" class="m-opt" data-label="LoFi Deep"><span class="m-opt-check"></span><div><div class="m-opt-title">LoFi Deep <span class="tier-pill">Pro</span></div><div class="m-opt-sub">Multi-step reasoning</div></div></button>
     <button type="button" class="m-opt" data-label="LoFi Code"><span class="m-opt-check"></span><div><div class="m-opt-title">LoFi Code <span class="tier-pill">Ultra</span></div><div class="m-opt-sub">Complex code &amp; architecture</div></div></button>
@@ -686,7 +692,7 @@
       <button type="button" id="btn-plus" class="icon-btn" style="background:transparent;border:none;box-shadow:none" title="Tools"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <textarea id="prompt-input" rows="1" placeholder="Ask LoFi"></textarea>
       <button type="button" id="btn-mic" class="composer-mic-btn" title="Voice input"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg></button>
-      <button type="submit" id="btn-send" class="send-circle live-mode" title="Live / Send"><svg id="send-icon" viewBox="0 0 24 24"><path d="M9 18v-2a3 3 0 0 1-1-2.2V11a3 3 0 0 1 6 0v2.8A3 3 0 0 1 13 16v2"/><path d="M17.5 9.5a5 5 0 0 1 0 5M20 7.5a8 8 0 0 1 0 9"/></svg></button>
+      <button type="submit" id="btn-send" class="send-circle live-mode" title="Live / Send" aria-label="Live / Send"><svg id="send-icon" viewBox="0 0 24 24"><path d="M9 18v-2a3 3 0 0 1-1-2.2V11a3 3 0 0 1 6 0v2.8A3 3 0 0 1 13 16v2"/><path d="M17.5 9.5a5 5 0 0 1 0 5M20 7.5a8 8 0 0 1 0 9"/></svg></button>
     </form>
   </footer>
 
@@ -718,7 +724,7 @@
       <div id="drawer-history"></div>
     </div>
     <div class="drawer-footer">
-      <button type="button" id="btn-open-settings" class="fab-gear" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+      <button type="button" id="btn-open-settings" class="fab-gear" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l-.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
       <button type="button" id="btn-drawer-newchat" class="fab-chat">+ Chat</button>
     </div>
   </aside>
@@ -751,6 +757,19 @@
       <div class="s-group">
         <button type="button" class="s-row" data-open="view-upgrade"><span>LoFi One Plans</span><span class="s-value" id="settings-plan-badge" style="color:var(--accent);font-weight:600">Free ›</span></button>
         <button type="button" class="s-row" data-open="view-usage"><span>Signal Bandwidth</span><span class="s-value">›</span></button>
+      </div>
+      <div class="s-label">owo API (BYOK · Local Only)</div>
+      <div class="big-card">
+        <label class="api-field-label" for="owo-endpoint-input">Endpoint</label>
+        <input id="owo-endpoint-input" class="text-input" type="url" placeholder="https://api.openai.com/v1/chat/completions" autocomplete="off" />
+        <label class="api-field-label" for="owo-model-input">Model ID</label>
+        <input id="owo-model-input" class="text-input" type="text" placeholder="gpt-4o-mini" autocomplete="off" />
+        <label class="api-field-label" for="owo-key-input">API Key (stored only in localStorage)</label>
+        <input id="owo-key-input" class="text-input" type="password" placeholder="sk-..." autocomplete="off" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+          <button type="button" id="btn-owo-clear" class="pill-btn ghost">Clear</button>
+          <button type="button" id="btn-owo-save" class="pill-btn">Save owo API</button>
+        </div>
       </div>
       <div class="s-label">Preferences</div>
       <div class="s-group">
@@ -1112,10 +1131,16 @@
         else lastTapTime = now;
       }, { passive: true });
 
-      // ---------- 3. APP STATE, HELPERS & TOAST ----------
+      // ---------- 3. APP STATE, OWO BYOK CONFIG, HELPERS & TOAST ----------
       const HISTORY_KEY = 'lofi_chat_history_v2';
       const PLAN_KEY = 'lofi_plan';
       const UPGRADE_DISMISSED_KEY = 'lofi_upgrade_prompt_dismissed';
+      const OWO_ENDPOINT_KEY = 'lofi_owo_endpoint';
+      const OWO_MODEL_KEY = 'lofi_owo_model';
+      const OWO_KEY_STORAGE = 'lofi_owo_api_key';
+      const DEFAULT_OWO_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
+      const DEFAULT_OWO_MODEL = 'gpt-4o-mini';
+
       const VOICES = ['Alium', 'Plutum', 'Etsj', 'Hireu', 'X4J5'];
       const THINK_LEVELS = ['Normal', 'Deep', 'Max'];
 
@@ -1131,6 +1156,48 @@
       let activeAbort = null;
       let activeMenuText = '';
       let isRecording = false;
+
+      function getOwoConfig() {
+        let endpoint = DEFAULT_OWO_ENDPOINT;
+        let model = DEFAULT_OWO_MODEL;
+        let apiKey = '';
+        try {
+          endpoint = (localStorage.getItem(OWO_ENDPOINT_KEY) || '').trim() || DEFAULT_OWO_ENDPOINT;
+          model = (localStorage.getItem(OWO_MODEL_KEY) || '').trim() || DEFAULT_OWO_MODEL;
+          apiKey = (localStorage.getItem(OWO_KEY_STORAGE) || '').trim();
+        } catch (e) {}
+        return { endpoint, model, apiKey };
+      }
+
+      function loadOwoSettingsInputs() {
+        const cfg = getOwoConfig();
+        if ($('owo-endpoint-input')) $('owo-endpoint-input').value = cfg.endpoint;
+        if ($('owo-model-input')) $('owo-model-input').value = cfg.model;
+        if ($('owo-key-input')) $('owo-key-input').value = cfg.apiKey;
+      }
+
+      on('btn-owo-save', 'click', () => {
+        const endpoint = (($('owo-endpoint-input') && $('owo-endpoint-input').value) || '').trim() || DEFAULT_OWO_ENDPOINT;
+        const model = (($('owo-model-input') && $('owo-model-input').value) || '').trim() || DEFAULT_OWO_MODEL;
+        const apiKey = (($('owo-key-input') && $('owo-key-input').value) || '').trim();
+        try {
+          localStorage.setItem(OWO_ENDPOINT_KEY, endpoint);
+          localStorage.setItem(OWO_MODEL_KEY, model);
+          if (apiKey) localStorage.setItem(OWO_KEY_STORAGE, apiKey);
+          else localStorage.removeItem(OWO_KEY_STORAGE);
+        } catch (e) {}
+        showToast('owo API settings saved locally');
+      });
+
+      on('btn-owo-clear', 'click', () => {
+        try {
+          localStorage.removeItem(OWO_ENDPOINT_KEY);
+          localStorage.removeItem(OWO_MODEL_KEY);
+          localStorage.removeItem(OWO_KEY_STORAGE);
+        } catch (e) {}
+        loadOwoSettingsInputs();
+        showToast('owo API settings cleared');
+      });
 
       function showToast(msg) {
         const t = $('lofi-toast');
@@ -1161,7 +1228,7 @@
           btn.title = 'Stop';
           icon.innerHTML = '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>';
         } else if (inp.value.trim().length > 0) {
-          btn.className = 'send-circle';
+          btn.className = 'send-circle send-mode';
           btn.title = 'Send';
           icon.innerHTML = '<path d="M12 19V5M5 12l7-7 7 7"/>';
         } else {
@@ -1223,7 +1290,7 @@
       on('btn-new-chat', 'click', startNewChat);
       on('btn-drawer-newchat', 'click', startNewChat);
       on('btn-profile', 'click', () => { if ($('view-profile')) $('view-profile').classList.add('open'); });
-      on('btn-open-settings', 'click', () => { closeDrawer(); if ($('view-settings')) $('view-settings').classList.add('open'); });
+      on('btn-open-settings', 'click', () => { closeDrawer(); loadOwoSettingsInputs(); if ($('view-settings')) $('view-settings').classList.add('open'); });
       on('btn-plus', 'click', openAttachSheet);
       on('sheet-backdrop', 'click', closeAttachSheet);
       on('shade-btn-live', 'click', openLiveMode);
@@ -1239,6 +1306,7 @@
         on(el, 'click', () => {
           const targetId = el.dataset.open;
           closeDrawer(); closeAttachSheet();
+          if (targetId === 'view-settings') loadOwoSettingsInputs();
           if ($(targetId)) { $(targetId).classList.add('open'); renderLofiLogos($(targetId)); }
         });
       });
@@ -1336,7 +1404,7 @@
 
       // ---------- 6. LOFI ONE UPGRADE FLOW ----------
       function canUseModel(label) {
-        if (label === 'LoFi Auto') return true;
+        if (label === 'LoFi Auto' || label === 'owo') return true;
         if (label === 'LoFi Max' || label === 'LoFi Deep') return userPlan === 'pro' || userPlan === 'ultra' || userPlan === 'ultra_max';
         if (label === 'LoFi Code') return userPlan === 'ultra' || userPlan === 'ultra_max';
         return true;
@@ -1478,6 +1546,10 @@
           closeAllMenus();
           if (!canUseModel(label)) { openUpgradeSheet(label); return; }
           applySelectedModel(label);
+          if (label === 'owo') {
+            const cfg = getOwoConfig();
+            showToast(cfg.apiKey ? ('owo active (' + cfg.model + ')') : 'owo selected — add API key in Settings');
+          }
         });
       });
       on('btn-think-level', 'click', () => {
@@ -1597,6 +1669,9 @@
       }
 
       function getReasoningPhases(modelLabel, thinkingLevel, isCoding) {
+        if (modelLabel === 'owo') {
+          return ['BYOK Endpoint Dispatch (' + thinkingLevel + ')'];
+        }
         if (modelLabel === 'LoFi Code' || isCoding) {
           const codePhases = [
             'Requirement Parse & Mental Map',
@@ -1642,11 +1717,72 @@
         });
       }
 
+      async function callOwoByok(opts) {
+        const { cfg, rawPrompt, thinkingLevel, signal } = opts;
+        if (!cfg.apiKey) {
+          throw new Error('No owo API key set. Open Settings → owo API (BYOK) to save your key locally.');
+        }
+        const recent = chatHistory.slice(-10).map((m) => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: String(m.content || '')
+        }));
+        const messages = [
+          {
+            role: 'system',
+            content: 'You are LoFi running in owo BYOK mode. Thinking level: ' + thinkingLevel + '. Be clear, helpful, and concise.'
+          },
+          ...recent,
+          { role: 'user', content: rawPrompt }
+        ];
+        const res = await fetch(cfg.endpoint, {
+          method: 'POST',
+          signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + cfg.apiKey
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages,
+            temperature: thinkingLevel === 'Max' ? 0.4 : 0.7
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error('owo API error (' + res.status + '): ' + (errText.slice(0, 180) || res.statusText));
+        }
+        const data = await res.json();
+        const reply = data && data.choices && data.choices[0] && data.choices[0].message
+          ? String(data.choices[0].message.content || '').trim()
+          : '';
+        if (!reply) throw new Error('owo API returned an empty response.');
+        return reply;
+      }
+
       async function runAgenticLoop(opts) {
         const { rawPrompt, modelLabel, thinkingLevel, isCoding, phases, expandedPrompt, signal, onPhaseStart, onPhaseDone } = opts;
         const steps = [];
         let internalTranscript = '';
         let finalReply = '';
+
+        if (modelLabel === 'owo') {
+          const cfg = getOwoConfig();
+          const phase = phases[0];
+          if (onPhaseStart) onPhaseStart(phase, 1, 1);
+          try {
+            finalReply = await callOwoByok({ cfg, rawPrompt, thinkingLevel, signal });
+            const entry = { phase, content: 'POST ' + cfg.endpoint + ' (' + cfg.model + ') → 200 OK' };
+            steps.push(entry);
+            if (onPhaseDone) onPhaseDone(entry, 1, 1);
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            const entry = { phase, content: err && err.message ? err.message : 'owo request failed' };
+            steps.push(entry);
+            if (onPhaseDone) onPhaseDone(entry, 1, 1);
+            finalReply = (err && err.message ? err.message : 'owo request failed');
+          }
+          return { finalReply, steps };
+        }
 
         for (let i = 0; i < phases.length; i++) {
           if (signal && signal.aborted) { const e = new Error('Aborted'); e.name = 'AbortError'; throw e; }
@@ -1772,6 +1908,7 @@
       });
 
       // ---------- 10. INIT ----------
+      loadOwoSettingsInputs();
       syncPlanUI();
       syncShadeInfo();
       updateSendButtonState();
