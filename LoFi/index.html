@@ -1862,5 +1862,123 @@
   document.querySelector('.hdr-right').prepend(trigger);
 })();
 </script>
+<!-- LoFi galaxy layer -->
+<style id="gx-style">
+  body[data-accent] {
+    --bg:#05030f; --surface:#0e0a22; --card:#141030; --card-2:#221a48; --pill:#120e2b;
+    --border:#3b2f6e; --text:#f4f1ff; --muted:#aaa1d0;
+  }
+  body[data-accent], #live-overlay, #view-agent, .subview, #drawer, #view-paw-card {
+    background:
+      radial-gradient(ellipse 70% 45% at 12% 18%, #7c3aed55, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 92% 38%, #db277744, transparent 70%),
+      radial-gradient(ellipse 90% 42% at 50% 104%, #0ea5e966, transparent 72%),
+      #05030f;
+  }
+  #gx-sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  #lf-field { opacity:.35; }
+
+  .hero h1, .live-hero-title {
+    background:linear-gradient(100deg,#fff,#c4b5fd,#f9a8d4,#67e8f9,#fff) 0 0/300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:gx-shine 9s linear infinite;
+  }
+  @keyframes gx-shine { to { background-position:-300% 0; } }
+
+  .suggestion-btn, .bubble.user, .big-card, .s-group, .float-menu, .bottom-sheet, .share-banner {
+    background:linear-gradient(135deg,#ffffff14,#8b5cf61f); backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px); border:1px solid #c4b5fd33;
+  }
+  .float-menu, .bottom-sheet { background-color:#120e2be6; }
+  .suggestion-btn { margin-bottom:4px; transition:transform .2s, box-shadow .2s; }
+  .suggestion-btn:hover { transform:translateX(5px); box-shadow:0 0 26px #8b5cf666; }
+  .send-circle, .send-circle.live-mode, .fab-chat, .pill-btn:not(.ghost) {
+    background:linear-gradient(135deg,#8b5cf6,#ec4899 55%,#06b6d4); color:#fff; box-shadow:0 0 22px #a855f788;
+  }
+
+  /* Two moons orbiting the home logo */
+  .hero .lofi-logo-wrap::before, .hero .lofi-logo-wrap::after {
+    content:""; position:absolute; top:50%; left:50%; width:11px; height:11px; margin:-5px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff,#f472b6 45%,#6d28d9); box-shadow:0 0 14px #f472b6;
+    animation:gx-orbit 7s linear infinite;
+  }
+  .hero .lofi-logo-wrap::after { background:#67e8f9; box-shadow:0 0 14px #67e8f9; animation:gx-orbit 11s linear infinite reverse; }
+  @keyframes gx-orbit { from { transform:rotate(0) translateX(76px); } to { transform:rotate(360deg) translateX(76px); } }
+
+  .gx-dust { position:fixed; z-index:200; width:6px; height:6px; border-radius:50%; pointer-events:none; }
+  @media (prefers-reduced-motion:reduce) { .hero h1,.live-hero-title,.hero .lofi-logo-wrap::before,.hero .lofi-logo-wrap::after { animation:none; } }
+</style>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.createElement('canvas'); cv.id = 'gx-sky'; document.body.prepend(cv);
+  const c = cv.getContext('2d'), rnd = Math.random;
+  const hues = ['#ffffff', '#c4b5fd', '#f9a8d4', '#67e8f9', '#fde68a'];
+  let W, H, stars, arms, comet = null, t = 0;
+
+  function size() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    stars = Array.from({ length: 220 }, () => ({ x: rnd()*W, y: rnd()*H, z: .2 + rnd()*.8, h: hues[rnd()*5|0], p: rnd()*7 }));
+    arms = Array.from({ length: 650 }, (_, i) => {
+      const r = Math.pow(rnd(), .7);
+      return { r, a: (i % 3) * 2.094 + r * 5 + (rnd() - .5) * .7, h: hues[r < .25 ? 4 : 1 + (rnd()*3|0)] };
+    });
+    frame();
+  }
+
+  function frame() {
+    const state = document.body.dataset.state, warp = state === 'thinking';
+    t += warp ? .012 : .0015;
+    c.clearRect(0, 0, W, H);
+
+    // Spiral galaxy, tilted, behind the hero
+    const R = Math.min(W, H) * .48;
+    c.save(); c.translate(W / 2, H * .34); c.rotate(-.35); c.scale(1, .48);
+    const core = c.createRadialGradient(0, 0, 0, 0, 0, R * .5);
+    core.addColorStop(0, '#fde68a55'); core.addColorStop(.3, '#c084fc33'); core.addColorStop(1, '#0000');
+    c.fillStyle = core; c.fillRect(-R, -R, R*2, R*2);
+    for (const s of arms) {
+      const a = s.a + t * (1.6 - s.r);
+      c.globalAlpha = .75 * (1 - s.r * .7); c.fillStyle = s.h;
+      c.fillRect(Math.cos(a) * s.r * R, Math.sin(a) * s.r * R, 1.6, 1.6);
+    }
+    c.restore();
+
+    // Parallax stars; they streak while LoFi thinks
+    for (const s of stars) {
+      s.y = (s.y + s.z * (warp ? 9 : .08)) % H; s.p += .03;
+      c.globalAlpha = s.z * (.65 + Math.sin(s.p) * .35); c.fillStyle = s.h;
+      c.fillRect(s.x, s.y, s.z * 2, warp ? s.z * 26 : s.z * 2);
+    }
+
+    // Shooting star
+    if (!comet && !calm && rnd() < .006) comet = { x: rnd()*W, y: rnd()*H*.4, life: 1 };
+    if (comet) {
+      comet.x += 11; comet.y += 4.5; comet.life -= .018;
+      const g = c.createLinearGradient(comet.x, comet.y, comet.x - 110, comet.y - 45);
+      g.addColorStop(0, '#fff'); g.addColorStop(1, '#0000');
+      c.globalAlpha = Math.max(0, comet.life); c.strokeStyle = g; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(comet.x, comet.y); c.lineTo(comet.x - 110, comet.y - 45); c.stroke();
+      if (comet.life <= 0) comet = null;
+    }
+    c.globalAlpha = 1;
+  }
+  function loop() { if (!document.hidden) frame(); requestAnimationFrame(loop); }
+
+  // Stardust burst on every tap
+  if (!calm) addEventListener('pointerdown', e => {
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement('i'), a = rnd() * 6.28, r = 20 + rnd() * 45, h = hues[rnd()*5|0];
+      d.className = 'gx-dust';
+      d.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;background:${h};box-shadow:0 0 9px ${h}`;
+      document.body.appendChild(d);
+      d.animate([{ transform: 'scale(1)' }, { transform: `translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(0)` }],
+        { duration: 650, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  });
+
+  addEventListener('resize', size); size(); if (!calm) loop();
+})();
+</script>
 </body>
 </html>
