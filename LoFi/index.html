@@ -1913,19 +1913,21 @@
     const r = document.createElement('i'); r.className = 'fx-ring'; r.style.left = x+'px'; r.style.top = y+'px'; B.appendChild(r);
     r.animate([{ transform:'scale(.2)', opacity:1 }, { transform:'scale(9)', opacity:0 }], 700).onfinish = () => r.remove();
   }
-  const bar = document.createElement('div'); bar.id = 'looks';
-  const mark = () => [...bar.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.look === B.dataset.look));
+  const dd = document.createElement('div'); dd.id = 'mode-dd';
+  const tog = document.createElement('button'); tog.type = 'button'; tog.textContent = 'Mode ▾';
+  const menu = document.createElement('div'); menu.id = 'mode-menu'; menu.hidden = true;
+  const mark = () => [...menu.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.look === B.dataset.look));
   for (const [key, label] of Object.entries(names)) {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.look = key; b.textContent = label;
     b.onclick = () => {
-      B.dataset.look = key; localStorage.setItem('lofi_look', key); mark(); dispatchEvent(new Event('resize'));
-      if (calm) return;
-      const w = document.createElement('i'); w.className = 'fx-wipe'; B.appendChild(w);
-      w.animate([{ clipPath:'inset(0 100% 0 0)' }, { clipPath:'inset(0)' }, { clipPath:'inset(0 0 0 100%)' }], 600).onfinish = () => w.remove();
+      B.dataset.look = key; localStorage.setItem('lofi_look', key); mark(); menu.hidden = true;
+      dispatchEvent(new Event('resize')); window.lofiIntro?.();
     };
-    bar.appendChild(b);
+    menu.appendChild(b);
   }
-  document.querySelector('footer').prepend(bar); mark();
+  tog.onclick = () => menu.hidden = !menu.hidden;
+  document.addEventListener('click', e => { if (!dd.contains(e.target)) menu.hidden = true; });
+  dd.append(tog, menu); document.querySelector('.hdr-right').prepend(dd); mark();
   if (calm) return;
   document.getElementById('composer').addEventListener('submit', e => {
     if (B.dataset.look === 'og') return;
@@ -2210,53 +2212,139 @@
   let last = performance.now();
   (function loop(now) {
     const dt = Math.min(.05, Math.max(0, (now - last)/1000 || 0)); last = now || last;
-    if (overlay.classList.contains('open')) { if (look() !== 'og') { readLevel(); drawLive(dt); drawWord(dt); } }
+    if (overlay.classList.contains('open')) { if (look() !== 'og') { readLevel(); window.lofiLevel = level; if (look() === 'matrix') { drawLive(dt); drawWord(dt); } } }
     else if (look() === 'matrix') drawBg(dt);
     if (!calm) requestAnimationFrame(loop);
   })(last);
 
-  // ---------- Opening animation: rain morphs into your logo ----------
-  if (calm || look() === 'og') return;
-  const intro = canvas('mx-intro'); document.body.appendChild(intro);
-  let done = false;
-  const end = () => { if (done) return; done = true; intro.style.opacity = 0; setTimeout(() => intro.remove(), 650); };
-  intro.onclick = end; setTimeout(end, 7000);
+  })();
+</script>
+<style id="modes-style">
+  #mode-dd{position:relative}
+  #mode-dd>button{font:600 12.5px inherit;font-family:inherit;padding:6px 11px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+  #mode-menu{position:absolute;right:0;top:36px;display:flex;flex-direction:column;gap:2px;padding:5px;min-width:132px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px #000c;z-index:80}
+  #mode-menu[hidden]{display:none}
+  #mode-menu button{font-family:inherit;font-size:13.5px;text-align:left;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--text);cursor:pointer}
+  #mode-menu button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  body[data-look] #mx-intro{background:#000}
+  body[data-look="galaxy"] #mx-intro{background:#05030f} body[data-look="hal0"] #mx-intro{background:#070001}
+  body:not([data-look="matrix"]) #mx-rain-live{display:none}
+</style>
+<script>
+(() => {
+  const B = document.body, rnd = Math.random, TAU = 6.283;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = v => Math.max(0, Math.min(1, v)), ease = v => v*v*(3-2*v);
 
+  // Your logo, unedited, plus points sampled from its shape
   const tmp = document.createElement('div'); tmp.innerHTML = buildLofiLogoMarkup();
   const svg = tmp.querySelector('svg');
   svg.querySelectorAll('.outer-pulse,.infinity-pulse').forEach(n => n.remove());
-  svg.setAttribute('width',400); svg.setAttribute('height',400);
-  const img = new Image();
-  img.onerror = end;
-  img.onload = () => {
-    const [,W,H] = fit(intro);
-    const r = document.querySelector('.hero .lofi-logo-wrap').getBoundingClientRect();
-    const S = Math.min(W*.8, 300), cx = W/2, cy = r.width ? r.top + r.height/2 : H/2;
-    const m = document.createElement('canvas'); m.width = m.height = 200;
-    const mc = m.getContext('2d', { willReadFrequently:true }); mc.drawImage(img,0,0,200,200);
-    const d = mc.getImageData(0,0,200,200).data, drops = [];
-    for (let y = 0; y < 200; y += 4) for (let x = 0; x < 200; x += 4)
-      if (d[(y*200+x)*4+3] > 90) drops.push({
-        tx: cx + (x/200-.5)*S, ty: cy + (y/200-.5)*S, x: Math.random()*W,
-        y: -Math.random()*H, v: H*(.35 + Math.random()*.5), d: bit()
-      });
-    const t0 = performance.now();
-    (function step(now) {
-      if (!intro.isConnected) return;
-      const t = Math.max(0, (now - t0)/1000), [x] = fit(intro);
-      const k = Math.min(1, Math.max(0, (t-1.4)/1.8)), e = k*k*(3-2*k), show = Math.min(1, Math.max(0, (t-3.2)/.8));
-      x.font = '10px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      for (const p of drops) {
-        const fy = (p.y + p.v*Math.min(t,3.2) + H) % H;
-        if (Math.random() < .04) p.d = bit();
-        x.globalAlpha = 1 - show; x.fillStyle = e > .9 ? '#5eead4' : P()[2];
-        x.fillText(p.d, p.x + (p.tx-p.x)*e, fy + (p.ty-fy)*e);
-      }
-      x.globalAlpha = show; x.drawImage(img, cx-S/2, cy-S/2, S, S); x.globalAlpha = 1;
-      if (t > 4.6) end(); else requestAnimationFrame(step);
-    })(t0);
-  };
+  svg.setAttribute('width', 400); svg.setAttribute('height', 400);
+  const img = new Image(), pts = [];
+  const ready = new Promise((ok, no) => { img.onload = ok; img.onerror = no; });
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  ready.then(() => {
+    const m = document.createElement('canvas'); m.width = m.height = 200;
+    const g = m.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 200, 200);
+    const d = g.getImageData(0, 0, 200, 200).data;
+    for (let y = 0; y < 200; y += 4) for (let x = 0; x < 200; x += 4)
+      if (d[(y*200+x)*4+3] > 90) pts.push({ x: x/200-.5, y: y/200-.5, a: rnd(), b: rnd(), c: rnd() });
+  });
+  const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+
+  // ---------- A different opening for every mode ----------
+  window.lofiIntro = () => {
+    if (calm) return;
+    document.getElementById('mx-intro')?.remove();
+    const look = B.dataset.look, cv = document.createElement('canvas'); cv.id = 'mx-intro'; B.appendChild(cv);
+    const end = () => { cv.style.opacity = 0; setTimeout(() => cv.remove(), 600); };
+    cv.onclick = end;
+    ready.then(() => {
+      const W = innerWidth, H = innerHeight, S = Math.min(W*.8, 300), cx = W/2, cy = H/2, t0 = performance.now();
+      const d = Math.min(devicePixelRatio || 1, 2); cv.width = W*d; cv.height = H*d;
+      const g = cv.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+      (function step(now) {
+        if (!cv.isConnected) return;
+        const t = Math.max(0, (now-t0)/1000), k = ease(clamp((t-.5)/2.3)), show = clamp((t-3)/.8);
+        g.clearRect(0,0,W,H); g.globalAlpha = 1 - show; g.textAlign = 'center';
+        pts.forEach((p, i) => {
+          const tx = cx + p.x*S, ty = cy + p.y*S;
+          if (look === 'og') {            // a swarm of the word LoFi
+            if (i % 2) return;
+            const x = (p.a*1.6-.3)*W, y = (p.b*1.6-.3)*H;
+            g.fillStyle = p.c < .5 ? '#5eead4' : '#38bdf8'; g.font = `700 ${8 + (1-k)*p.c*26}px system-ui`;
+            g.fillText('LoFi', x + (tx-x)*k, y + (ty-y)*k);
+          } else if (look === 'galaxy') { // shooting stars collide
+            const ang = p.a*TAU, far = Math.max(W,H)*(.6 + p.b), q = ease(clamp((t - p.c*.9)/1.8));
+            const x = tx + Math.cos(ang)*far*(1-q), y = ty + Math.sin(ang)*far*(1-q), tail = 70*(1-q) + 2;
+            g.strokeStyle = ['#fff','#c4b5fd','#f9a8d4','#67e8f9'][i%4]; g.lineWidth = 2;
+            g.beginPath(); g.moveTo(x,y); g.lineTo(x + Math.cos(ang)*tail, y + Math.sin(ang)*tail); g.stroke();
+          } else if (look === 'hal0') {   // blood vortex
+            const dx = p.x*S, dy = p.y*S, r = Math.hypot(dx,dy) + (1-k)*(60 + p.a*W*.6), a = Math.atan2(dy,dx) + (1-k)*(7 + p.b*2);
+            dot(g, cx + Math.cos(a)*r, cy + Math.sin(a)*r, 2 + (1-k)*p.c*6, p.c < .2 ? '#ff2b45' : '#a80015');
+          } else {                        // falling 1s and 0s
+            const x = p.a*W, y = (p.b*H + t*H*(.3 + p.c*.5)) % H;
+            g.fillStyle = k > .9 ? '#5eead4' : '#39ff74'; g.font = '10px monospace';
+            g.fillText(rnd() < .5 ? '1' : '0', x + (tx-x)*k, y + (ty-y)*k);
+          }
+        });
+        if (look === 'galaxy' && t > 2.5 && t < 3.4) { g.globalAlpha = (3.4-t)*.5; dot(g, cx, cy, (t-2.5)*S, '#e9d5ff'); }
+        g.globalAlpha = show; g.drawImage(img, cx-S/2, cy-S/2, S, S); g.globalAlpha = 1;
+        if (t > 4.3) end(); else requestAnimationFrame(step);
+      })(t0);
+    }).catch(end);
+  };
+
+  // ---------- Call screens for Galaxy and Hal0 ----------
+  const overlay = document.getElementById('live-overlay'), cv = document.getElementById('mx-word');
+  if (!cv) return;
+  function galaxy(g, W, H, t, lv) {
+    const S = Math.min(W, H)*.92, cx = W/2, cy = H/2, p01 = (t % 8)/8;
+    const k = ease(clamp(p01 < .6 ? (p01-.25)/.25 : (.95-p01)/.2));   // galaxy → logo → galaxy
+    pts.forEach((p, i) => {
+      const r = Math.pow(p.a,.7)*S*.55, a = (i%3)*2.094 + r/S*9 + t*(1.3 - p.a) + p.b*.5;
+      const x = Math.cos(a)*r, y = Math.sin(a)*r*.55;
+      g.globalAlpha = 1 - k*.3;
+      dot(g, cx + x + (p.x*S - x)*k, cy + y + (p.y*S - y)*k, 1.1 + p.c*1.4 + lv*3*p.b, ['#fff','#c4b5fd','#f9a8d4','#67e8f9'][i%4]);
+    });
+    g.globalAlpha = clamp((k-.85)/.15); g.drawImage(img, cx-S/2, cy-S/2, S, S);
+  }
+  function hal0(g, W, H, t, lv) {   // a glitching blood cat with a halo that grins when you talk
+    const s = Math.min(W/240, H/210), jit = () => (rnd()-.5)*(2 + lv*16);
+    g.save(); g.translate(W/2 + (lv > .2 ? jit() : 0), H/2 + 8*s + Math.sin(t*2)*4); g.scale(s, s);
+    g.lineCap = g.lineJoin = 'round'; g.shadowColor = '#ff0022'; g.shadowBlur = 16 + lv*30;
+    g.strokeStyle = '#ff2b45'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -88, 46, 9, Math.sin(t)*.12, 0, TAU); g.stroke();
+    g.strokeStyle = '#c4001a'; g.lineWidth = 6; g.beginPath();
+    [[-70,-12],[-66,-76],[-30,-48],[30,-48],[66,-76],[70,-12],[52,48],[0,70],[-52,48]].forEach(([x,y], i) => g[i ? 'lineTo' : 'moveTo'](x + jit()*.3, y + jit()*.3));
+    g.closePath(); g.stroke();
+    const blink = t % 4 > 3.85 ? .12 : 1;
+    for (const x of [-30, 30]) {
+      g.fillStyle = '#ff2b45'; g.beginPath(); g.ellipse(x, -12, 17, 11*blink, x < 0 ? .25 : -.25, 0, TAU); g.fill();
+      g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, -12, 2.5 + lv*3, 9*blink, 0, 0, TAU); g.fill();
+    }
+    const open = 5 + lv*30;
+    g.fillStyle = '#3a0007'; g.beginPath(); g.moveTo(-42, 18); g.quadraticCurveTo(0, 34, 42, 18); g.quadraticCurveTo(0, 36 + open*2, -42, 18); g.fill(); g.stroke();
+    g.fillStyle = '#ffe1e1';
+    for (let x = -28; x <= 28; x += 14) { g.beginPath(); g.moveTo(x-5, 24); g.lineTo(x+5, 24); g.lineTo(x, 36); g.fill(); }
+    for (let i = 0; i < 6; i++) { const x = -45 + i*18, y = 60 + ((t*(22 + i*7) + i*31) % 55); dot(g, x, y, 3, '#a80015'); }
+    g.restore();
+    if (lv > .15) for (let i = 0; i < 6; i++) { g.fillStyle = i % 3 ? '#ff002688' : '#7df9ff66'; g.fillRect(rnd()*W*.5, rnd()*H, rnd()*W*.6, 2 + rnd()*5); }
+  }
+  const t0 = performance.now();
+  (function loop(now) {
+    if (calm) return;
+    requestAnimationFrame(loop);
+    const look = B.dataset.look;
+    if (!overlay.classList.contains('open') || (look !== 'galaxy' && look !== 'hal0')) return;
+    const d = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W*d) || cv.height !== Math.round(H*d)) { cv.width = W*d; cv.height = H*d; }
+    const g = cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H);
+    (look === 'galaxy' ? galaxy : hal0)(g, W, H, Math.max(0, (now-t0)/1000), window.lofiLevel || 0);
+    g.globalAlpha = 1;
+  })(t0);
+
+  lofiIntro();
 })();
 </script>
 </body>
