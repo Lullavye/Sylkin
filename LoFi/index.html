@@ -1862,122 +1862,164 @@
   document.querySelector('.hdr-right').prepend(trigger);
 })();
 </script>
-<!-- LoFi galaxy layer -->
-<style id="gx-style">
+<!-- LoFi matrix layer -->
+<style id="mx-style">
   body[data-accent] {
-    --bg:#05030f; --surface:#0e0a22; --card:#141030; --card-2:#221a48; --pill:#120e2b;
-    --border:#3b2f6e; --text:#f4f1ff; --muted:#aaa1d0;
+    --bg:#000400; --surface:#031006; --card:#06140a; --card-2:#0c2413; --pill:#051108; --border:#174526;
+    --text:#d8ffe2; --muted:#6fae80; --accent:#39ff74; --accent-2:#12c94f; --accent-soft:#39ff7426;
+    --on-accent:#001a06; --bg-glow:#39ff7422; font-family:ui-monospace,Menlo,Consolas,monospace;
   }
-  body[data-accent], #live-overlay, #view-agent, .subview, #drawer, #view-paw-card {
-    background:
-      radial-gradient(ellipse 70% 45% at 12% 18%, #7c3aed55, transparent 70%),
-      radial-gradient(ellipse 60% 40% at 92% 38%, #db277744, transparent 70%),
-      radial-gradient(ellipse 90% 42% at 50% 104%, #0ea5e966, transparent 72%),
-      #05030f;
-  }
-  #gx-sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
-  #lf-field { opacity:.35; }
-
-  .hero h1, .live-hero-title {
-    background:linear-gradient(100deg,#fff,#c4b5fd,#f9a8d4,#67e8f9,#fff) 0 0/300% 100%;
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    animation:gx-shine 9s linear infinite;
-  }
-  @keyframes gx-shine { to { background-position:-300% 0; } }
-
-  .suggestion-btn, .bubble.user, .big-card, .s-group, .float-menu, .bottom-sheet, .share-banner {
-    background:linear-gradient(135deg,#ffffff14,#8b5cf61f); backdrop-filter:blur(18px);
-    -webkit-backdrop-filter:blur(18px); border:1px solid #c4b5fd33;
-  }
-  .float-menu, .bottom-sheet { background-color:#120e2be6; }
-  .suggestion-btn { margin-bottom:4px; transition:transform .2s, box-shadow .2s; }
-  .suggestion-btn:hover { transform:translateX(5px); box-shadow:0 0 26px #8b5cf666; }
-  .send-circle, .send-circle.live-mode, .fab-chat, .pill-btn:not(.ghost) {
-    background:linear-gradient(135deg,#8b5cf6,#ec4899 55%,#06b6d4); color:#fff; box-shadow:0 0 22px #a855f788;
-  }
-
-  /* Two moons orbiting the home logo */
-  .hero .lofi-logo-wrap::before, .hero .lofi-logo-wrap::after {
-    content:""; position:absolute; top:50%; left:50%; width:11px; height:11px; margin:-5px; border-radius:50%;
-    background:radial-gradient(circle at 30% 30%,#fff,#f472b6 45%,#6d28d9); box-shadow:0 0 14px #f472b6;
-    animation:gx-orbit 7s linear infinite;
-  }
-  .hero .lofi-logo-wrap::after { background:#67e8f9; box-shadow:0 0 14px #67e8f9; animation:gx-orbit 11s linear infinite reverse; }
-  @keyframes gx-orbit { from { transform:rotate(0) translateX(76px); } to { transform:rotate(360deg) translateX(76px); } }
-
-  .gx-dust { position:fixed; z-index:200; width:6px; height:6px; border-radius:50%; pointer-events:none; }
-  @media (prefers-reduced-motion:reduce) { .hero h1,.live-hero-title,.hero .lofi-logo-wrap::before,.hero .lofi-logo-wrap::after { animation:none; } }
+  body[data-accent] .lofi-logo-wrap { --accent:#5eead4; --accent-2:#2dd4bf; }  /* logo keeps its own colors */
+  #live-overlay { background:#000400; }
+  #lf-field, #thinking-aura, .live-center .lofi-logo-wrap { display:none; }
+  #mx-rain { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.38; }
+  #live-overlay > * { position:relative; z-index:1; }
+  #live-overlay > #mx-rain-live { position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:.25; }
+  #mx-word { width:100%; max-width:560px; height:min(36vh,280px); }
+  #mx-intro { position:fixed; inset:0; width:100%; height:100%; z-index:300; background:#000400; transition:opacity .6s; }
 </style>
 <script>
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cv = document.createElement('canvas'); cv.id = 'gx-sky'; document.body.prepend(cv);
-  const c = cv.getContext('2d'), rnd = Math.random;
-  const hues = ['#ffffff', '#c4b5fd', '#f9a8d4', '#67e8f9', '#fde68a'];
-  let W, H, stars, arms, comet = null, t = 0;
-
-  function size() {
-    W = cv.width = innerWidth; H = cv.height = innerHeight;
-    stars = Array.from({ length: 220 }, () => ({ x: rnd()*W, y: rnd()*H, z: .2 + rnd()*.8, h: hues[rnd()*5|0], p: rnd()*7 }));
-    arms = Array.from({ length: 650 }, (_, i) => {
-      const r = Math.pow(rnd(), .7);
-      return { r, a: (i % 3) * 2.094 + r * 5 + (rnd() - .5) * .7, h: hues[r < .25 ? 4 : 1 + (rnd()*3|0)] };
-    });
-    frame();
+  const overlay = document.getElementById('live-overlay');
+  const bit = () => Math.random() < .5 ? '0' : '1';
+  const canvas = id => { const c = document.createElement('canvas'); c.id = id; return c; };
+  function fit(cv) {
+    const d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w*d) || cv.height !== Math.round(h*d)) { cv.width = w*d; cv.height = h*d; }
+    const x = cv.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); return [x,w,h];
   }
 
-  function frame() {
-    const state = document.body.dataset.state, warp = state === 'thinking';
-    t += warp ? .012 : .0015;
-    c.clearRect(0, 0, W, H);
-
-    // Spiral galaxy, tilted, behind the hero
-    const R = Math.min(W, H) * .48;
-    c.save(); c.translate(W / 2, H * .34); c.rotate(-.35); c.scale(1, .48);
-    const core = c.createRadialGradient(0, 0, 0, 0, 0, R * .5);
-    core.addColorStop(0, '#fde68a55'); core.addColorStop(.3, '#c084fc33'); core.addColorStop(1, '#0000');
-    c.fillStyle = core; c.fillRect(-R, -R, R*2, R*2);
-    for (const s of arms) {
-      const a = s.a + t * (1.6 - s.r);
-      c.globalAlpha = .75 * (1 - s.r * .7); c.fillStyle = s.h;
-      c.fillRect(Math.cos(a) * s.r * R, Math.sin(a) * s.r * R, 1.6, 1.6);
-    }
-    c.restore();
-
-    // Parallax stars; they streak while LoFi thinks
-    for (const s of stars) {
-      s.y = (s.y + s.z * (warp ? 9 : .08)) % H; s.p += .03;
-      c.globalAlpha = s.z * (.65 + Math.sin(s.p) * .35); c.fillStyle = s.h;
-      c.fillRect(s.x, s.y, s.z * 2, warp ? s.z * 26 : s.z * 2);
-    }
-
-    // Shooting star
-    if (!comet && !calm && rnd() < .006) comet = { x: rnd()*W, y: rnd()*H*.4, life: 1 };
-    if (comet) {
-      comet.x += 11; comet.y += 4.5; comet.life -= .018;
-      const g = c.createLinearGradient(comet.x, comet.y, comet.x - 110, comet.y - 45);
-      g.addColorStop(0, '#fff'); g.addColorStop(1, '#0000');
-      c.globalAlpha = Math.max(0, comet.life); c.strokeStyle = g; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(comet.x, comet.y); c.lineTo(comet.x - 110, comet.y - 45); c.stroke();
-      if (comet.life <= 0) comet = null;
-    }
-    c.globalAlpha = 1;
+  // ---------- Slow falling rain ----------
+  function rain(cv) {
+    let cols = [];
+    return dt => {
+      const [x,w,h] = fit(cv), n = Math.ceil(w/18);
+      while (cols.length < n) cols.push({ y: Math.random()*h, v: 25 + Math.random()*45, d: Array.from({length:14}, bit) });
+      x.font = '14px monospace';
+      cols.slice(0,n).forEach((c,i) => {
+        c.y += c.v*dt; if (c.y - 14*17 > h) c.y = -Math.random()*200;
+        if (Math.random() < .03) c.d[Math.random()*14|0] = bit();
+        c.d.forEach((ch,k) => { x.globalAlpha = 1 - k/14; x.fillStyle = k ? '#19d455' : '#d8ffe2'; x.fillText(ch, i*18, c.y - k*17); });
+      });
+    };
   }
-  function loop() { if (!document.hidden) frame(); requestAnimationFrame(loop); }
+  const bg = canvas('mx-rain'); document.body.prepend(bg);
+  const lbg = canvas('mx-rain-live'); overlay.prepend(lbg);
+  const drawBg = rain(bg), drawLive = rain(lbg);
 
-  // Stardust burst on every tap
-  if (!calm) addEventListener('pointerdown', e => {
-    for (let i = 0; i < 10; i++) {
-      const d = document.createElement('i'), a = rnd() * 6.28, r = 20 + rnd() * 45, h = hues[rnd()*5|0];
-      d.className = 'gx-dust';
-      d.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;background:${h};box-shadow:0 0 9px ${h}`;
-      document.body.appendChild(d);
-      d.animate([{ transform: 'scale(1)' }, { transform: `translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(0)` }],
-        { duration: 650, easing: 'ease-out' }).onfinish = () => d.remove();
+  // ---------- 3D "LoFi" made of digits ----------
+  const word = canvas('mx-word'); document.querySelector('.live-center').prepend(word);
+  const off = document.createElement('canvas'); off.width = 300; off.height = 130;
+  const o = off.getContext('2d', { willReadFrequently:true });
+  o.font = '900 120px Arial, sans-serif'; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('LoFi',150,70);
+  const px = o.getImageData(0,0,300,130).data, pts = [];
+  for (let y = 3; y < 130; y += 7) for (let x = 3; x < 300; x += 6)
+    if (px[(y*300+x)*4+3] > 128) pts.push({ x: x-150, y: y-65, col: x, row: y });
+
+  let level = 0, phase = 0, time = 0, seed = 0;
+  function drawWord(dt) {
+    const [x,w,h] = fit(word), glitch = level > .12;
+    time += dt; phase += dt*1.4;
+    if (glitch) seed += 1 + (level*5|0);
+    const s = Math.min(w/320, h/150), a = Math.sin(time*.7)*.5, ca = Math.cos(a), sa = Math.sin(a);
+    const shift = phase % 1, step = Math.floor(phase);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${8*s}px monospace`;
+    for (const z of [18,9,0]) for (const p of pts) {          // back layers first
+      const X = p.x*ca + z*sa, Z = -p.x*sa + z*ca, k = 420/(420+Z);
+      const jitter = glitch && Math.random() < level*.25 ? (Math.random()-.5)*14*level : 0;
+      const hash = (p.col*31 + (Math.floor(p.row/7) - step)*17 + z + (glitch ? seed*(p.col+p.row) : 0)) & 7;
+      x.fillStyle = z ? (z > 9 ? '#064d1f' : '#0b8a36') : (hash === 3 ? '#eaffef' : '#39ff74');
+      x.fillText(hash % 2 ? '1' : '0', w/2 + (X*k + jitter)*s, h/2 + (p.y + (shift-.5)*4)*k*s);
     }
-  });
+  }
 
-  addEventListener('resize', size); size(); if (!calm) loop();
+  // ---------- Microphone level ----------
+  let stream, ac, analyser, buf, pulse = 0, hooked = null, opening = false;
+  const android = /Android/i.test(navigator.userAgent);   // a second mic stream can break speech recognition there
+  const stopMic = () => { stream?.getTracks().forEach(t => t.stop()); ac?.close(); stream = ac = analyser = null; };
+  async function startMic() {
+    if (android || stream || opening || !navigator.mediaDevices) return;
+    opening = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } });
+      ac = new AudioContext(); ac.resume();
+      analyser = ac.createAnalyser(); analyser.fftSize = 512; buf = new Uint8Array(512);
+      ac.createMediaStreamSource(stream).connect(analyser);
+      if (!overlay.classList.contains('open')) stopMic();
+    } catch { stopMic(); }
+    opening = false;
+  }
+  new MutationObserver(() => overlay.classList.contains('open') ? startMic() : stopMic())
+    .observe(overlay, { attributes:true, attributeFilter:['class'] });
+
+  function readLevel() {
+    if (liveRec && liveRec !== hooked) {           // fallback: speech events
+      hooked = liveRec;
+      liveRec.addEventListener('speechstart', () => pulse = 1);
+      liveRec.addEventListener('result', () => pulse = 1);
+    }
+    pulse *= .92;
+    let v = pulse;
+    if (analyser) {
+      analyser.getByteTimeDomainData(buf);
+      const rms = Math.sqrt(buf.reduce((n,b) => n + ((b-128)/128)**2, 0) / buf.length);
+      v = Math.max(0, Math.min(1, (rms - .02)*9));
+    }
+    if (document.getElementById('live-status').textContent !== 'Listening') v = 0;
+    level = Math.max(v, level*.8);
+  }
+
+  let last = performance.now();
+  (function loop(now) {
+    const dt = Math.min(.05, Math.max(0, (now - last)/1000 || 0)); last = now || last;
+    if (overlay.classList.contains('open')) { readLevel(); drawLive(dt); drawWord(dt); }
+    else drawBg(dt);
+    if (!calm) requestAnimationFrame(loop);
+  })(last);
+
+  // ---------- Opening animation: rain morphs into your logo ----------
+  if (calm) return;
+  const intro = canvas('mx-intro'); document.body.appendChild(intro);
+  let done = false;
+  const end = () => { if (done) return; done = true; intro.style.opacity = 0; setTimeout(() => intro.remove(), 650); };
+  intro.onclick = end; setTimeout(end, 7000);
+
+  const tmp = document.createElement('div'); tmp.innerHTML = buildLofiLogoMarkup();
+  const svg = tmp.querySelector('svg');
+  svg.querySelectorAll('.outer-pulse,.infinity-pulse').forEach(n => n.remove());
+  svg.setAttribute('width',400); svg.setAttribute('height',400);
+  const img = new Image();
+  img.onerror = end;
+  img.onload = () => {
+    const [,W,H] = fit(intro);
+    const r = document.querySelector('.hero .lofi-logo-wrap').getBoundingClientRect();
+    const S = Math.min(W*.8, 300), cx = W/2, cy = r.width ? r.top + r.height/2 : H/2;
+    const m = document.createElement('canvas'); m.width = m.height = 200;
+    const mc = m.getContext('2d', { willReadFrequently:true }); mc.drawImage(img,0,0,200,200);
+    const d = mc.getImageData(0,0,200,200).data, drops = [];
+    for (let y = 0; y < 200; y += 4) for (let x = 0; x < 200; x += 4)
+      if (d[(y*200+x)*4+3] > 90) drops.push({
+        tx: cx + (x/200-.5)*S, ty: cy + (y/200-.5)*S, x: Math.random()*W,
+        y: -Math.random()*H, v: H*(.35 + Math.random()*.5), d: bit()
+      });
+    const t0 = performance.now();
+    (function step(now) {
+      if (!intro.isConnected) return;
+      const t = Math.max(0, (now - t0)/1000), [x] = fit(intro);
+      const k = Math.min(1, Math.max(0, (t-1.4)/1.8)), e = k*k*(3-2*k), show = Math.min(1, Math.max(0, (t-3.2)/.8));
+      x.font = '10px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (const p of drops) {
+        const fy = (p.y + p.v*Math.min(t,3.2) + H) % H;
+        if (Math.random() < .04) p.d = bit();
+        x.globalAlpha = 1 - show; x.fillStyle = e > .9 ? '#5eead4' : '#39ff74';
+        x.fillText(p.d, p.x + (p.tx-p.x)*e, fy + (p.ty-fy)*e);
+      }
+      x.globalAlpha = show; x.drawImage(img, cx-S/2, cy-S/2, S, S); x.globalAlpha = 1;
+      if (t > 4.6) end(); else requestAnimationFrame(step);
+    })(t0);
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
 })();
 </script>
 </body>
