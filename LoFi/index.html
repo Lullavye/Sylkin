@@ -909,20 +909,6 @@
         front: '1798521933579.jpg',
         back: '1798521955002.jpg'
       },
-      { id: 'PW-0114-LS', name: 'Aurelia Vale', initials: 'AV', species: 'Lynxis-Sylkin', home: 'Cedarcrest Sanctuary', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0209-LS', name: 'Bramble Finch', initials: 'BF', species: 'Lynxis-Sylkin', home: 'North Meadow District', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0318-LS', name: 'Caspian Mercer', initials: 'CM', species: 'Lynxis-Sylkin', home: 'Harborview Estates', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0412-LS', name: 'Clover Sterling', initials: 'CS', species: 'Lynxis-Sylkin', home: 'Willow Run', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0530-LS', name: 'Dorian Ashford', initials: 'DA', species: 'Lynxis-Sylkin', home: 'Pinehurst Terrace', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0622-LS', name: 'Elowen Moss', initials: 'EM', species: 'Lynxis-Sylkin', home: 'Fernhollow Quarter', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0741-LS', name: 'Fennick Briar', initials: 'FB', species: 'Lynxis-Sylkin', home: 'Eastbrook Reserve', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0855-LS', name: 'Juniper Hale', initials: 'JH', species: 'Lynxis-Sylkin', home: 'Larkspur Commons', status: 'Pending Card', hasCard: false },
-      { id: 'PW-0903-LS', name: 'Kieran Locke', initials: 'KL', species: 'Lynxis-Sylkin', home: 'Silverpine Manor', status: 'Pending Card', hasCard: false },
-      { id: 'PW-1027-LS', name: 'Marigold Reed', initials: 'MR', species: 'Lynxis-Sylkin', home: 'Sunlit Gardens', status: 'Pending Card', hasCard: false },
-      { id: 'PW-1184-LS', name: 'Oren Bellamy', initials: 'OB', species: 'Lynxis-Sylkin', home: 'Glasshouse Estates', status: 'Pending Card', hasCard: false },
-      { id: 'PW-1290-LS', name: 'Rowan Thorne', initials: 'RT', species: 'Lynxis-Sylkin', home: 'Alder Ridge', status: 'Pending Card', hasCard: false },
-      { id: 'PW-1402-LS', name: 'Saffron Vance', initials: 'SV', species: 'Lynxis-Sylkin', home: 'Birchwood Court', status: 'Pending Card', hasCard: false },
-      { id: 'PW-1519-LS', name: 'Sylas Merrick', initials: 'SM', species: 'Lynxis-Sylkin', home: 'Mistral Sanctuary', status: 'Pending Card', hasCard: false }
     ];
 
     const pawMembersList = document.getElementById('paw-members-list');
@@ -1729,5 +1715,152 @@
       try { const local = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); if (local.length > 0) { chatHistory = local; chatHistory.forEach(m => appendBubble(m.role, m.content, m.mode || null, m.thoughts || '', m.imageUrl || '')); } } catch {}
     })();
   </script>
+<!-- LoFi upgrade layer: paste this whole file just above </body>, AFTER your main <script>. -->
+<style>
+  @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+  #lf-field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+  /* Light travels around the composer; it speeds up while LoFi thinks */
+  #composer {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--pill), var(--pill)) padding-box,
+      conic-gradient(from var(--spin), var(--border) 0 55%, var(--accent), #818cf8, var(--border) 88%) border-box;
+    animation: lf-spin 7s linear infinite;
+    transition: box-shadow .3s;
+  }
+  #composer:focus-within { border-color: transparent; box-shadow: 0 0 34px var(--accent-soft); }
+  body[data-state="thinking"] #composer { animation-duration: 1.4s; }
+  @keyframes lf-spin { to { --spin: 360deg; } }
+
+  #messages > .bubble { animation: lf-arrive .45s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes lf-arrive { from { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(6px); } }
+
+  /* Holographic foil on the PAW card, driven by your existing tilt variables */
+  .paw-foil {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .22;
+    background: repeating-linear-gradient(var(--angle), transparent 0 7%, #5eead4 11%, #818cf8 15%, #f0abfc 19%, transparent 24% 31%);
+    background-size: 220% 220%; background-position: var(--gx) var(--gy);
+    -webkit-mask-image: radial-gradient(circle at var(--gx) var(--gy), #000, transparent 68%);
+    mask-image: radial-gradient(circle at var(--gx) var(--gy), #000, transparent 68%);
+  }
+
+  #lf-cmd {
+    width: min(92vw, 440px); margin-top: 12vh; padding: 10px; color: var(--text);
+    background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(22px);
+    border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 30px 80px #000a;
+  }
+  #lf-cmd::backdrop { background: #0009; }
+  #lf-list { max-height: 46vh; overflow-y: auto; margin-top: 8px; }
+  #lf-list .m-opt.selected { box-shadow: inset 2px 0 0 var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    #composer, #messages > .bubble { animation: none; }
+  }
+</style>
+
+<dialog id="lf-cmd" aria-label="Command palette">
+  <input id="lf-q" class="text-input" placeholder="Type a command" autocomplete="off" />
+  <div id="lf-list"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Constellation field: reacts to LoFi's state and your pointer ----------
+  const cv = document.createElement('canvas'); cv.id = 'lf-field';
+  document.body.prepend(cv);
+  const cx = cv.getContext('2d');
+  let W, H, pts = [], px = -999, py = -999;
+
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    pts = Array.from({ length: Math.min(70, Math.round(W * H / 14000)) }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22
+    }));
+    if (calm) draw();
+  }
+
+  function draw() {
+    const state = document.body.dataset.state;
+    const speed = state === 'thinking' ? 4 : state === 'listening' ? 2 : 1;
+    const color = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = cx.strokeStyle = color;
+    pts.forEach((p, i) => {
+      p.x = (p.x + p.vx * speed + W) % W;
+      p.y = (p.y + p.vy * speed + H) % H;
+      cx.globalAlpha = .4; cx.beginPath(); cx.arc(p.x, p.y, 1.2, 0, 7); cx.fill();
+      for (const q of [...pts.slice(i + 1), { x: px, y: py }]) {
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist > 105) continue;
+        cx.globalAlpha = (1 - dist / 105) * .2;
+        cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke();
+      }
+    });
+  }
+  function loop() { if (!document.hidden) draw(); requestAnimationFrame(loop); }
+
+  addEventListener('resize', size);
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
+  addEventListener('pointerup', () => { px = py = -999; });
+  size(); if (!calm) loop();
+
+  // ---------- Card foil ----------
+  document.querySelectorAll('.paw-card-face').forEach(face => {
+    const foil = document.createElement('div'); foil.className = 'paw-foil'; face.appendChild(foil);
+  });
+
+  // ---------- Command palette (Ctrl/Cmd+K, or the header button) ----------
+  const commands = [
+    ['Talk to LoFi', () => openLiveMode()],
+    ['Open Agent', () => $('d-agent').click()],
+    ['Show PAW ID directory', () => $('d-paw-members').click()],
+    ['Toggle temporary chat', () => $('btn-temp').click()],
+    ['Change theme', () => $('row-theme').click()],
+    ['Change voice', () => $('row-voice').click()],
+    ['Change image model', () => $('btn-img-model').click()],
+    ['Upload an image to inspect', () => $('image-upload-input').click()],
+    ['New chat (clears this one)', () => startNewChat()]
+  ];
+  const dlg = $('lf-cmd'), q = $('lf-q'), list = $('lf-list');
+  let hits = [], sel = 0;
+
+  function render() {
+    hits = commands.filter(c => c[0].toLowerCase().includes(q.value.toLowerCase()));
+    sel = Math.max(0, Math.min(sel, hits.length - 1));
+    list.replaceChildren(...hits.map(([label], i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'm-opt' + (i === sel ? ' selected' : '');
+      b.textContent = label; b.onclick = e => { e.stopPropagation(); run(i); };
+      return b;
+    }));
+  }
+  function run(i) { const c = hits[i]; dlg.close(); if (c) c[1](); }
+  function open() { q.value = ''; sel = 0; render(); if (!dlg.open) dlg.showModal(); }
+
+  q.oninput = () => { sel = 0; render(); };
+  q.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); sel += e.key === 'ArrowDown' ? 1 : -1; render();
+    } else if (e.key === 'Enter') { e.preventDefault(); run(sel); }
+  };
+  dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+  addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+  });
+
+  const trigger = document.createElement('button');
+  trigger.className = 'icon-btn'; trigger.title = 'Commands'; trigger.textContent = '⌘';
+  trigger.onclick = open;
+  document.querySelector('.hdr-right').prepend(trigger);
+})();
+</script>
 </body>
 </html>
