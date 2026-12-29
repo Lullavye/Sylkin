@@ -2402,7 +2402,7 @@
   // New replies decode themselves into place
   const glyphs = { galaxy: '✦✧⋆·', matrix: '01', hal0: 'HAL0#%▓' };
   new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => {
-    const set = glyphs[look()];
+    const set = look() === 'x' ? B.dataset.g : glyphs[look()];
     if (!set || performance.now() < 6000 || !n.classList?.contains('assistant')) return;
     const el = n.querySelector(':scope > div:not([class])');
     if (!el) return;
@@ -2437,6 +2437,188 @@
     rings = rings.map(r => r + .02).filter(r => r < 1);
     for (const r of rings) { g.globalAlpha = 1 - r; g.beginPath(); g.arc(W/2, cy, R*(1 + r), 0, 6.283); g.stroke(); }
   })();
+})();
+</script>
+<style id="v4-style">
+  #mode-menu{max-height:70vh;overflow-y:auto;min-width:200px}
+  #mode-menu button{flex-shrink:0;display:flex;align-items:center;gap:8px}
+  #mode-menu button i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  #mode-menu input{font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);position:sticky;top:0}
+  #v4-sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.55}
+  body:not([data-look="x"]) #v4-sky{display:none}
+  #live-overlay.open~#v4-sky{z-index:101;opacity:.3}
+  body[data-look="x"],body[data-look="x"] :is(#live-overlay,#view-agent,.subview,#drawer,#mx-intro){background:radial-gradient(ellipse 100% 55% at 50% 105%,color-mix(in srgb,var(--l3) 45%,transparent),transparent 72%),var(--bg)}
+  body[data-look="x"] :is(.bubble.user,.suggestion-btn,#composer){border:1px solid color-mix(in srgb,var(--l2) 55%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--l2) 25%,transparent)}
+</style>
+<script>
+(() => {
+  const B = document.body, rnd = Math.random, TAU = 6.283;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // name | background | three logo colors | particle glyphs | x speed | y speed | size | opening | call visual
+  const SKINS = `Midnight Cassette|#0b0818|#ffd6a5|#ff7aa2|#7b5cff|♪♫|.2|-.5|16|spiral|bars
+Rainy Window|#07101a|#d7ecff|#69b7ff|#2c5f9e|╎|-.6|7|13|fall|wave
+Cocoa Steam|#140b07|#ffe8cc|#d99a5b|#7a4a2a|○|0|-.6|18|rise|pulse
+Sakura Tape|#170a12|#ffe3ef|#ff8fbf|#c2457e|✿|.8|.9|15|sides|orbit
+Vapor Sunset|#14062a|#ffe27a|#ff5fa2|#4fd8ff|▲△|0|-.4|12|burst|bars
+Snowed Inn|#08101c|#ffffff|#bfe3ff|#6c93c4|❄•|.3|.9|14|fall|orbit
+Ember Hearth|#120602|#ffe08a|#ff7a1a|#a3220a|•✦|.2|-1.4|9|rise|wave
+Firefly Porch|#050d08|#fbffb0|#c8f04a|#3f7d2a|•|.4|.1|11|spiral|pulse
+Autumn Mixtape|#130b04|#ffd27a|#e8742c|#8a3310|❦✦|.9|1.1|16|sides|orbit
+Deep Sea Dub|#01121a|#b8fff2|#1fd1c2|#0a5f8a|○◦|.1|-.8|14|rise|wave
+Neon Alley|#0a0210|#7dfffb|#ff2bd6|#6a1bff|▮▯|-3|0|11|sides|bars
+Moonlit Vinyl|#0a0b12|#f5f3e8|#b9b7d9|#5a5a8c|◐○|.15|.2|12|spiral|orbit
+Arcade After Dark|#07061a|#fff35c|#35ff9f|#ff3df0|■□|0|1.6|9|fall|bars
+Aurora Nap|#031015|#c9ffe5|#4dffb0|#8b6bff|✦|.6|0|10|sides|wave
+Lavender Haze|#100b1a|#f0e2ff|#c59bff|#6f4bb3|●|.3|-.3|7|rise|pulse
+Desert Radio|#150d06|#ffefc2|#f2b35a|#b0552c|·•|4|.2|12|sides|wave
+Thunder Study|#05070f|#e8f0ff|#8ea2ff|#3b3fa8|ϟ|0|5|18|burst|bars
+Honey Loop|#120e02|#fff6b0|#ffc421|#b86e00|⬡|.2|.5|16|spiral|orbit
+Mint Condition|#03120e|#e2fff4|#6dffc4|#149e78|✚•|.3|-.7|11|burst|pulse
+Cherry Cola|#14040a|#ffd1d9|#ff3b64|#7d0f2b|○●|0|-1.6|9|rise|bars
+Paper Lanterns|#140807|#ffe9b0|#ff8b3d|#c4302b|◍|.15|-.45|22|rise|orbit
+Chrome Dreams|#0b0d10|#ffffff|#c3d2e3|#647a94|◇◆|.5|.6|12|burst|wave
+Jungle Boom Bap|#04100a|#e3ffb8|#52d66a|#0f6b45|❧|.5|1.2|17|fall|pulse
+Cotton Candy Skies|#120d1f|#c9f3ff|#ffb3e6|#9f8cff|●○|.7|-.2|19|sides|pulse
+Black Hole Beats|#020104|#ffd9a0|#ff5e2b|#4b1d8f|·✦|2|1|10|spiral|orbit
+Heartbeat Demo|#150410|#ffe0f0|#ff4d97|#a3125c|♥|.1|-1|14|burst|pulse
+Retro Terminal|#100900|#ffe2a8|#ffab1a|#8a4f00|>_$#|0|2.2|13|fall|bars
+Ghost Frequency|#070b0c|#eafffb|#9fd8d0|#48706c|◌°|-.4|-.35|20|spiral|wave`
+    .split('\n').map(s => { const [name,bg,a,b,c,g,vx,vy,sz,intro,call] = s.split('|'); return { name,bg,a,b,c,g,vx:+vx,vy:+vy,sz:+sz,intro,call }; });
+
+  let K = null, logo = null, P = [];
+  const pick = () => K.g[rnd()*K.g.length|0], col = i => [K.a,K.b,K.c][i%3];
+  function makeLogo() {
+    const d = document.createElement('div'); d.innerHTML = buildLofiLogoMarkup();
+    const s = d.querySelector('svg'); s.querySelectorAll('.outer-pulse,.infinity-pulse').forEach(n => n.remove());
+    s.querySelectorAll('linearGradient').forEach(g => g.querySelectorAll('stop').forEach((st,i) => st.setAttribute('stop-color', col(i))));
+    s.setAttribute('width',400); s.setAttribute('height',400);
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s));
+    return im;
+  }
+  function fit(cv, W, H) {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(W*d) || cv.height !== Math.round(H*d)) { cv.width = W*d; cv.height = H*d; }
+    const g = cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H); g.textAlign = 'center'; g.textBaseline = 'middle'; return g;
+  }
+
+  // ---------- openings ----------
+  async function intro() {
+    if (calm) return;
+    document.getElementById('mx-intro')?.remove();
+    const cv = document.createElement('canvas'); cv.id = 'mx-intro'; B.appendChild(cv);
+    const skin = K, im = logo, end = () => { cv.style.opacity = 0; setTimeout(() => cv.remove(), 600); };
+    cv.onclick = end;
+    try { await im.decode(); } catch { return end(); }
+    const m = document.createElement('canvas'); m.width = m.height = 200;
+    const mg = m.getContext('2d', { willReadFrequently:true }); mg.drawImage(im,0,0,200,200);
+    const px = mg.getImageData(0,0,200,200).data, pts = [];
+    for (let y = 0; y < 200; y += 5) for (let x = 0; x < 200; x += 5) if (px[(y*200+x)*4+3] > 90) pts.push([x/200-.5, y/200-.5, rnd(), rnd()]);
+    const t0 = performance.now();
+    (function step(now) {
+      if (!cv.isConnected || K !== skin) return;
+      const W = innerWidth, H = innerHeight, S = Math.min(W*.8,300), t = Math.max(0,(now-t0)/1000);
+      const g = fit(cv,W,H), q = Math.min(1,Math.max(0,(t-.3)/2)), k = q*q*(3-2*q), show = Math.min(1,Math.max(0,(t-2.5)/.6));
+      g.globalAlpha = 1-show; g.font = '11px system-ui';
+      pts.forEach(([x,y,a,b], i) => {
+        const tx = W/2+x*S, ty = H/2+y*S; let sx = a*W, sy = -b*H;
+        if (skin.intro === 'rise') sy = H + b*H;
+        if (skin.intro === 'sides') { sx = i%2 ? W+a*W : -a*W; sy = ty; }
+        if (skin.intro === 'burst') { sx = W/2; sy = H/2; }
+        let X = sx+(tx-sx)*k, Y = sy+(ty-sy)*k;
+        if (skin.intro === 'burst') { const f = Math.sin(k*Math.PI)*(60+a*W*.5); X += Math.cos(b*TAU)*f; Y += Math.sin(b*TAU)*f; }
+        if (skin.intro === 'spiral') { const r = Math.hypot(x*S,y*S)+(1-k)*(80+a*W*.6), an = Math.atan2(y,x)+(1-k)*7; X = W/2+Math.cos(an)*r; Y = H/2+Math.sin(an)*r; }
+        g.fillStyle = col(i); g.fillText(skin.g[i%skin.g.length], X, Y);
+      });
+      g.globalAlpha = show; g.drawImage(im, W/2-S/2, H/2-S/2, S, S);
+      if (t > 3.6) end(); else requestAnimationFrame(step);
+    })(t0);
+  }
+
+  // ---------- sound ----------
+  let ac;
+  function chime(i) {
+    ac ||= new AudioContext(); ac.resume();
+    [0,4,7,11].forEach((n,j) => {
+      const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + j*.08;
+      o.type = ['sine','triangle','sine','square'][i%4]; o.frequency.value = 196 * 2**((n + i%12)/12);
+      g.gain.setValueAtTime(.05,at); g.gain.exponentialRampToValueAtTime(.001,at+.45);
+      o.connect(g).connect(ac.destination); o.start(at); o.stop(at+.47);
+    });
+  }
+
+  // ---------- menu ----------
+  const menu = document.getElementById('mode-menu'), tog = menu.previousElementSibling;
+  const base = { og:'Velvet Original', galaxy:'Stardust Drift', matrix:'Binary Rainfall', hal0:'Hal0 Bleedout' };
+  menu.querySelectorAll('button').forEach(b => b.textContent = base[b.dataset.look]);
+  const VARS = ['--bg','--surface','--card','--card-2','--pill','--border','--text','--muted','--accent','--accent-soft','--on-accent','--l1','--l2','--l3'];
+  function clearSkin() { K = null; localStorage.removeItem('lofi_skin'); VARS.forEach(v => B.style.removeProperty(v)); }
+  function apply(i, play) {
+    K = SKINS[i]; localStorage.setItem('lofi_skin', K.name); B.dataset.look = 'x'; B.dataset.g = K.g;
+    const mix = (c,p) => `color-mix(in srgb, ${c} ${p}%, ${K.bg})`;
+    [K.bg, mix(K.c,8), mix(K.c,14), mix(K.c,26), mix(K.c,12), mix(K.b,35), '#f7f5ff', mix('#ffffff',62), K.b, mix(K.b,20), K.bg, K.a, K.b, K.c]
+      .forEach((v,n) => B.style.setProperty(VARS[n], v));
+    menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === String(i)));
+    P = Array.from({ length: 55 }, () => ({ x: rnd()*innerWidth, y: rnd()*innerHeight, z: .4+rnd()*.6, p: rnd()*TAU, g: pick(), i: rnd()*3|0 }));
+    logo = makeLogo(); if (play) { chime(i); intro(); }
+  }
+  let dj = 0;
+  const add = (label, fn, color) => {
+    const b = document.createElement('button'); b.type = 'button';
+    if (color) { const dot = document.createElement('i'); dot.style.background = color; b.append(dot); }
+    b.append(label); b.onclick = fn; menu.appendChild(b); return b;
+  };
+  const shuffle = () => apply(rnd()*SKINS.length|0, true);
+  const find = document.createElement('input'); find.placeholder = 'Search modes'; menu.prepend(find);
+  find.oninput = () => menu.querySelectorAll('button').forEach(b => b.style.display = b.textContent.toLowerCase().includes(find.value.toLowerCase()) ? '' : 'none');
+  add('🎲 Surprise me', () => { menu.hidden = true; shuffle(); });
+  const djb = add('📻 Auto DJ: off', () => {
+    if (dj) { clearInterval(dj); dj = 0; } else { dj = setInterval(() => { if (!document.hidden) shuffle(); }, 60000); shuffle(); }
+    djb.textContent = '📻 Auto DJ: ' + (dj ? 'on' : 'off');
+  });
+  SKINS.forEach((s,i) => add(s.name, () => { menu.hidden = true; apply(i, true); }, s.b).dataset.skin = i);
+  menu.addEventListener('click', e => { if (e.target.closest('[data-look]')) clearSkin(); }, true);
+
+  // ---------- background particles and call visuals ----------
+  const sky = document.createElement('canvas'); sky.id = 'v4-sky'; B.appendChild(sky);
+  const overlay = document.getElementById('live-overlay'), word = document.getElementById('mx-word');
+  let t = 0;
+  (function loop() {
+    if (!calm) requestAnimationFrame(loop);
+    if (!K || document.hidden) return;
+    const lv = window.lofiLevel || 0; t += .016;
+    const W = innerWidth, H = innerHeight, g = fit(sky,W,H);
+    for (const p of P) {
+      p.x = (p.x + K.vx*p.z*(1+lv*3) + Math.sin(t+p.p)*.3 + W) % W;
+      p.y = (p.y + K.vy*p.z*(1+lv*3) + H) % H;
+      g.globalAlpha = p.z*(.6+.4*Math.sin(t*2+p.p)); g.fillStyle = col(p.i);
+      g.font = K.sz*p.z + 'px system-ui'; g.fillText(p.g, p.x, p.y);
+    }
+    if (!word || !overlay.classList.contains('open')) return;
+    const w = word.clientWidth, h = word.clientHeight, c = fit(word,w,h), cx = w/2, cy = h/2, R = Math.min(w,h)*.3;
+    c.strokeStyle = K.b; c.lineWidth = 3; c.lineCap = 'round';
+    if (K.call === 'bars') for (let i = 0; i < 40; i++) {
+      const x = i*w/40+4, len = 6 + Math.abs(Math.sin(i*.6+t*5))*(10+lv*h*.6); c.strokeStyle = col(i); c.globalAlpha = .7;
+      c.beginPath(); c.moveTo(x,h-4); c.lineTo(x,h-4-len); c.stroke();
+    }
+    if (K.call === 'wave') for (let j = 0; j < 3; j++) {
+      c.strokeStyle = col(j); c.beginPath();
+      for (let x = 0; x <= w; x += 6) c.lineTo(x, cy + Math.sin(x*.025+t*(2+j)+j*2)*(8+lv*h*.35)*Math.sin(x/w*Math.PI));
+      c.stroke();
+    }
+    if (K.call === 'pulse') for (let j = 0; j < 5; j++) {
+      const q = (t*.35+j/5)%1; c.globalAlpha = 1-q; c.strokeStyle = col(j); c.beginPath(); c.arc(cx,cy,R*.7+q*R*(1.4+lv),0,TAU); c.stroke();
+    }
+    if (K.call === 'orbit') for (let i = 0; i < 36; i++) {
+      const a = t*(.4+(i%3)*.3)+i, r = R*(1.15+(i%3)*.25+lv*.6*Math.sin(i+t*8));
+      c.fillStyle = col(i); c.font = 13+lv*14+'px system-ui'; c.fillText(K.g[i%K.g.length], cx+Math.cos(a)*r*1.3, cy+Math.sin(a)*r*.75);
+    }
+    c.globalAlpha = 1;
+    const S = R*2*(1+lv*.25+Math.sin(t*2)*.03);
+    if (logo.complete) c.drawImage(logo, cx-S/2, cy-S/2, S, S);
+  })();
+
+  const saved = SKINS.findIndex(s => s.name === localStorage.getItem('lofi_skin'));
+  if (saved > -1) { apply(saved, false); intro(); }
 })();
 </script>
 </body>
