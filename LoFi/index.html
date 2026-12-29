@@ -2934,8 +2934,8 @@ Echo|1|...you can see me?|whispery, friendly ghost humor`.split('\n').map(row);
     try {
       if (hit) { const out = await hit[1](t.match(hit[0]), t); window.lofiUsed = hit[2] || ['Weather', 'Dictionary', 'Wikipedia', 'Currency', 'Calculator', 'QR code', 'Code runner', 'Password', 'Image generator'][TOOLS.indexOf(hit)]; reply(out); }
       else for (const f of todo) {
-        const tool = f.type.startsWith('image/') ? imageTool : f.type.startsWith('audio/') ? audioTool : docTool;
-        window.lofiUsed = { imageTool: 'Image tool', audioTool: 'Audio tool', docTool: 'Document reader' }[tool.name] + ' on ' + f.name; try { reply(await tool(f, t)); } catch (err) { reply({ text: f.name + ': ' + (err.message || 'could not be processed.') }); }
+        const tool = f.type.startsWith('image/') ? imageTool : f.type.startsWith('audio/') ? audioTool : /\.(pdf|txt|md|csv|json|js|py|html|css|c|cpp|java)$/i.test(f.name) ? docTool : window.lofiAny;
+        window.lofiUsed = { imageTool: 'Image tool', audioTool: 'Audio tool', docTool: 'Document reader', anyTool: 'File analyzer' }[tool.name] + ' on ' + f.name; try { reply(await tool(f, t).catch(() => window.lofiAny(f, t))); } catch (err) { reply({ text: f.name + ': ' + (err.message || 'could not be processed.') }); }
       }
     } catch (err) { reply({ text: err.message || 'That tool could not finish. Try again.' }); }
     busy = false; setThinking(false);
@@ -3033,7 +3033,7 @@ Stored in your browser: a random user ID, chat history, settings, instructions a
 
 Sent to the LoFi server: your messages, recent history, user ID and saved memory.
 
-Sent to outside services when a feature needs it: Puter (AI and images), AI Horde volunteer computers (image prompts), ElevenLabs (text read aloud), Wandbox (code you run), Open-Meteo, Wikipedia, dictionaryapi.dev, Frankfurter, GitHub, Open Library and Hacker News search (your lookups). Your browser's speech recognition may send audio to its maker. Code libraries and models download from jsDelivr, Hugging Face and similar hosts.
+Sent to outside services when a feature needs it: Puter (AI and images), Pollinations and AI Horde volunteer computers (image prompts), ElevenLabs (text read aloud), Wandbox (code you run), Open-Meteo, Wikipedia, dictionaryapi.dev, Frankfurter, GitHub, Open Library and Hacker News search (your lookups). Your browser's speech recognition may send audio to its maker. Code libraries and models download from jsDelivr, Hugging Face and similar hosts.
 
 Don't send passwords or private information. To ask for your server data to be deleted, contact: [your name and email]`;
   const dlg = el('dialog', { id: 'lf-legal' }), body = el('div');
@@ -3044,5 +3044,128 @@ Don't send passwords or private information. To ask for your server data to be d
   document.head.append(style); document.body.append(dlg); document.querySelector('footer').append(links);
 })();</script>
 <!--/PATCH:v3-->
+<!--PATCH:v4-->
+<script>(function v4() {
+  const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+  const CDN = 'https://cdn.jsdelivr.net/npm/';
+  const lib = (path, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) =>
+    document.head.append(el('script', { src: CDN + path, onload: () => ok(window[name]), onerror: () => no(new Error('Could not load ' + name)) })));
+  const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+  async function ask(message) {
+    try {
+      const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID }, body: JSON.stringify({ message, uid: USER_ID, history: [] }) });
+      const d = await r.json(); if (r.ok && d.reply) return d.reply;
+    } catch {}
+    const x = await puter.ai.chat(message); return String(x?.message?.content ?? x);
+  }
+
+  // ---------- faster images, with the old queue as last resort ----------
+  const slow = window.generateWatermarkedImage;
+  window.generateWatermarkedImage = async prompt => {
+    const viaPuter = () => limit(puter.ai.txt2img(prompt), 45000);
+    const viaPollinations = async () => {
+      const r = await limit(fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&safe=true&seed=${Date.now() % 1e6}`), 30000);
+      if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Error('unavailable');
+      return URL.createObjectURL(await r.blob());
+    };
+    const order = puter.auth?.isSignedIn?.() ? [viaPuter, viaPollinations] : [viaPollinations, viaPuter];
+    for (const make of order) try { return { model: 'fast', dataUrl: await embedMintIdWatermark(await make(), { model: 'fast', prompt }) }; } catch {}
+    return slow(prompt);
+  };
+
+  // ---------- analyze any file ----------
+  window.lofiAny = async function anyTool(f, t) {
+    const info = [`${f.name}`, `Type: ${f.type || 'unknown'}`, `Size: ${(f.size / 1024).toFixed(1)} KB`];
+    if (f.size > 100e6) return { text: info.join('\n') + '\nToo large to open in the browser (over 100 MB).' };
+    if (f.type.startsWith('video/')) {
+      const v = el('video', { muted: true, preload: 'auto', src: URL.createObjectURL(f) });
+      await limit(new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); }), 8000).catch(() => {});
+      if (!v.videoWidth) return { text: info.join('\n') + '\nThis browser can’t play that video format.' };
+      const c = el('canvas', { width: v.videoWidth, height: v.videoHeight }); c.getContext('2d').drawImage(v, 0, 0);
+      return { text: info.concat(`Length: ${v.duration.toFixed(1)} s`, `Picture: ${c.width}×${c.height}`, 'First frame shown.').join('\n'), image: c.toDataURL('image/jpeg'), save: 'frame.jpg' };
+    }
+    const buf = await f.arrayBuffer(), head = new Uint8Array(buf.slice(0, 4096));
+    const hex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+    info.push('First bytes: ' + hex(head.slice(0, 8)), 'SHA-256: ' + hex(new Uint8Array(await crypto.subtle.digest('SHA-256', buf))));
+    let content = '';
+    if (/\.(xlsx|xls|ods)$/i.test(f.name)) {
+      const X = await lib('xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX'), wb = X.read(buf);
+      content = wb.SheetNames.map(n => n + '\n' + X.utils.sheet_to_csv(wb.Sheets[n])).join('\n');
+    } else if (/\.docx$/i.test(f.name)) {
+      content = (await (await lib('mammoth@1.8.0/mammoth.browser.min.js', 'mammoth')).extractRawText({ arrayBuffer: buf })).value;
+    } else if (head[0] === 0x50 && head[1] === 0x4b) {
+      const zip = await (await lib('jszip@3.10.1/dist/jszip.min.js', 'JSZip')).loadAsync(buf), names = Object.keys(zip.files);
+      for (const n of names.filter(n => /slides\/slide\d+\.xml$/.test(n))) content += (await zip.files[n].async('string')).replace(/<[^>]+>/g, ' ') + '\n';
+      if (!content) content = `Archive with ${names.length} entries:\n` + names.slice(0, 200).join('\n');
+    } else if (!head.includes(0)) content = new TextDecoder().decode(buf.slice(0, 60000));
+    else content = (new TextDecoder('latin1').decode(buf.slice(0, 200000)).match(/[ -~]{6,}/g) || []).slice(0, 80).join('\n');
+    const answer = await ask(`${t || 'Explain what this file is and what is in it'}\n\n${info.join('\n')}\n\nContents:\n${content.slice(0, 12000)}`).catch(() => content.slice(0, 1500));
+    return { text: info.join('\n') + '\n\n' + answer };
+  };
+  document.querySelector('input[type=file][multiple]')?.removeAttribute('accept');
+
+  // ---------- story writing ----------
+  const KEY = 'lofi_story', tool = (name, re, run) => window.lofiTools.unshift([re, run, name]);
+  const keep = s => { localStorage.setItem(KEY, s.slice(-30000)); };
+  tool('Story writer', /^(?:(?:write|tell)(?: me)? (?:an? )?(?:\w+ )?story|story)\b:?\s*([\s\S]*)/i, async (m, t) => {
+    const s = await ask('Write an original story with a title, vivid characters and a clear scene. Request: ' + t); keep(s);
+    return { text: s + '\n\nSay “continue the story” (add any twist) or “download story”.' };
+  });
+  tool('Story writer', /^continue (?:the |my )?story\b\s*([\s\S]*)/i, async m => {
+    const old = localStorage.getItem(KEY); if (!old) return { text: 'Start one first, like: write a story about a lynx who runs a radio station.' };
+    const more = await ask(`Continue this story, keeping names and tone consistent. ${m[1]}\n\n${old.slice(-9000)}`); keep(old + '\n\n' + more);
+    return { text: more };
+  });
+  tool('Story download', /^download (?:the |my )?story$/i, async () => {
+    const s = localStorage.getItem(KEY); if (!s) return { text: 'There’s no story to download yet.' };
+    downloadImageDataUrl('data:text/plain;charset=utf-8,' + encodeURIComponent(s), 'story.txt'); return { text: 'Story downloaded.' };
+  });
+
+  // ---------- closable share pop-up ----------
+  const banner = document.getElementById('share-banner');
+  banner.append(el('button', { type: 'button', className: 'icon-btn', title: 'Close', textContent: '✕', onclick: () => banner.classList.add('lf-gone') }));
+
+  // ---------- share links: a read-only copy stored inside the link ----------
+  const pipe = async (data, stream) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
+  const dlg = el('dialog', { id: 'lf-share' });
+  document.body.append(dlg);
+  async function share() {
+    const msgs = chatHistory.map(m => [m.role === 'user' ? 1 : 0, m.content.replace(/\[(normal|excited|warmly|thoughtful|laughs|sighs|clears throat|apologetic)\]\s*/gi, '')]);
+    let link = '';
+    if (msgs.length) {
+      const z = await pipe(JSON.stringify(msgs), new CompressionStream('deflate-raw'));
+      let bin = ''; z.forEach(b => bin += String.fromCharCode(b));
+      link = location.href.split('#')[0] + '#s=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    const box = el('input', { value: link, readOnly: true, className: 'text-input' });
+    const note = !link ? 'There’s nothing to share yet.' : location.protocol === 'file:' ? 'Put LoFi online first. A link to a file on your device won’t open for others.' : 'Anyone with this link can read a copy of this chat, and it can’t be taken back.';
+    const copy = el('button', { type: 'button', className: 'pill-btn', textContent: 'Copy link', onclick: () => { navigator.clipboard?.writeText(link); copy.textContent = 'Copied'; } });
+    dlg.replaceChildren(el('p', { textContent: note }), ...(link ? [box, copy] : []), el('button', { type: 'button', className: 'pill-btn ghost', textContent: 'Close', onclick: () => dlg.close() }));
+    dlg.showModal();
+  }
+  document.getElementById('btn-share-chat').onclick = share;
+  document.getElementById('cs-share').onclick = () => { setChatSheet(false); share(); };
+  async function spectate() {
+    if (!location.hash.startsWith('#s=')) return;
+    const view = el('div', { id: 'lf-view' }, el('h2', { textContent: 'Shared LoFi chat (view only)' }));
+    try {
+      const bytes = Uint8Array.from(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      const msgs = JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw'))));
+      msgs.forEach(([me, text]) => view.append(el('div', { className: 'bubble ' + (me ? 'user' : 'assistant'), textContent: String(text) })));
+    } catch { view.append(el('p', { textContent: 'This share link is broken or was cut off.' })); }
+    view.append(el('button', { type: 'button', className: 'pill-btn', textContent: 'Start your own chat', onclick: () => { history.replaceState(null, '', location.pathname + location.search); view.remove(); } }));
+    document.body.append(view);
+  }
+  addEventListener('hashchange', spectate); spectate();
+
+  // ---------- talk button: anthro lynx silhouette, mouth open ----------
+  const LYNX = '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 23 6 17.5C4 15.5 3.2 12.500 4.5 9.500L3.500 1 5.500 3.500 10 6C12.500 5.800 14.500 6.800 15.800 8.500L21 10.500C22 11.200 21.600 12.600 20.500 12.700L13.500 13.500 19.500 17.500C18.500 19.300 16.500 20 14 19.500L13 23ZM12.500 9a1.100 1.100 0 1 0 .01 0Z"/>';
+  const before = window.updateSendButtonState;
+  window.updateSendButtonState = () => { before(); if (sendBtn.classList.contains('live-mode')) sendIcon.innerHTML = LYNX; };
+  window.updateSendButtonState();
+
+  document.head.append(el('style', { textContent: '#share-banner.lf-gone{display:none!important}#lf-share{width:min(90vw,440px);border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text)}#lf-share button{margin:10px 8px 0 0}#lf-view{position:fixed;inset:0;z-index:500;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}#lf-view>*{flex-shrink:0}.send-circle.live-mode svg{width:26px;height:26px}' }));
+})();</script>
+<!--/PATCH:v4-->
 </body>
 </html>
