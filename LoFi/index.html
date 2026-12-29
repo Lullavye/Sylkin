@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -221,7 +222,7 @@
       display: inline-flex; align-items: center; gap: 7px;
       padding: 8px 14px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--card); color: var(--text);
-      font-size: 13.5px; font-weight: 500; cursor: pointer;
+      font-size: 13.5px; font-weight: 500; cursor: pointer; text-decoration: none;
     }
     .img-download-btn:active { background: var(--card-2); border-color: var(--accent); color: var(--accent); }
     .img-download-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -430,7 +431,6 @@
       background: linear-gradient(145deg, #1b2829, #101718); color: #c7dcd6; font-size: 13.5px;
     }
 
-    /* Gentle, soft halo sheen over the card */
     .halo-sheen {
       position: absolute; inset: 0; pointer-events: none;
       mix-blend-mode: screen; opacity: 0.34;
@@ -557,15 +557,9 @@
     <button class="m-opt" id="am-clear" style="color:#f87171"><span>Clear Agent thread</span></button>
   </div>
 
-  <!-- MODEL DROPDOWN -->
+  <!-- MODEL DROPDOWN (Only Thinking Level selectable) -->
   <div id="model-menu" class="float-menu">
-    <button class="m-opt" data-label="LoFi Auto"><span class="m-opt-check"></span><div><div class="m-opt-title">Auto</div><div class="m-opt-sub">Adapts to your needs</div></div></button>
-    <button class="m-opt selected" data-label="LoFi Max"><span class="m-opt-check">✓</span><div><div class="m-opt-title">Everyday help</div><div class="m-opt-sub">LoFi Balanced</div></div></button>
-    <button class="m-opt" data-label="LoFi Deep"><span class="m-opt-check"></span><div><div class="m-opt-title">Deeper analysis</div><div class="m-opt-sub">Multi-step reasoning</div></div></button>
-    <button class="m-opt" data-label="LoFi Code"><span class="m-opt-check"></span><div><div class="m-opt-title">Code &amp; complex work</div><div class="m-opt-sub">Qwen 32B Coder</div></div></button>
-    <div class="m-divider"></div>
     <div class="think-row" id="btn-think-level"><span>Thinking level</span><span id="think-label" style="color:var(--accent);font-weight:600">Deep ▾</span></div>
-    <div class="think-row" id="btn-img-model"><span>Image model</span><span id="img-model-label" style="color:var(--accent);font-weight:600">gpt-image-2.6-flare ▾</span></div>
   </div>
 
   <!-- USER BUBBLE COPY / EDIT -->
@@ -1216,10 +1210,6 @@
     let imgModelIdx = 0;
 
     function getActiveImageModel() { return IMAGE_MODELS[imgModelIdx] || IMAGE_MODELS[0]; }
-    function updateImgModelLabel() { const el = document.getElementById('img-model-label'); if (el) el.textContent = getActiveImageModel().split('/')[1] + ' ▾'; }
-    updateImgModelLabel();
-
-    document.getElementById('btn-img-model').onclick = () => { imgModelIdx = (imgModelIdx + 1) % IMAGE_MODELS.length; updateImgModelLabel(); };
     function isImagePrompt(text) { return /^(\/img|draw|generate an image|make an image|create an image|paint|illustrate)\b/i.test(text.trim()); }
     function cleanImagePrompt(text) { return text.trim().replace(/^(\/img|draw an image of|draw|generate an image of|generate an image|make an image of|create an image of|paint|illustrate)\s*:?\s*/i, '').trim() || text.trim(); }
 
@@ -1500,7 +1490,7 @@
     document.getElementById('row-voice').onclick = cycleVoice;
     const themeModes = ['system', 'dark', 'light'];
     function applyTheme(mode) { const m = mode || localStorage.getItem('lofi_theme') || 'system'; localStorage.setItem('lofi_theme', m); document.getElementById('theme-label').textContent = m.charAt(0).toUpperCase() + m.slice(1) + ' ▾'; if (m === 'system') document.body.setAttribute('data-theme', (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'); else document.body.setAttribute('data-theme', m); }
-    function applyAccent(acc) { const a = acc || localStorage.getItem('lofi_accent') || 'seafoam'; localStorage.setItem('lofi_accent', a); document.body.setAttribute('data-accent', a); document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('ac.tive', s.dataset.accent === a)); }
+    function applyAccent(acc) { const a = acc || localStorage.getItem('lofi_accent') || 'seafoam'; localStorage.setItem('lofi_accent', a); document.body.setAttribute('data-accent', a); document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.accent === a)); }
     applyTheme(); applyAccent();
     document.getElementById('row-theme').onclick = () => { const cur = localStorage.getItem('lofi_theme') || 'system'; applyTheme(themeModes[(themeModes.indexOf(cur) + 1) % themeModes.length]); };
     document.querySelectorAll('.swatch').forEach(s => s.onclick = () => applyAccent(s.dataset.accent));
@@ -1566,12 +1556,6 @@
       if (!filterMenu.contains(e.target) && !e.target.closest('#btn-filter')) filterMenu.classList.remove('open');
       if (!userMsgMenu.contains(e.target) && !e.target.closest('.bubble.user')) userMsgMenu.classList.remove('open');
       if (!agentMoreMenu.contains(e.target) && !e.target.closest('#agent-more-btn')) agentMoreMenu.classList.remove('open');
-    });
-    document.querySelectorAll('#model-menu .m-opt').forEach(opt => opt.onclick = () => {
-      document.querySelectorAll('#model-menu .m-opt').forEach(o => { o.classList.remove('selected'); const chk = o.querySelector('.m-opt-check'); if (chk) chk.textContent = ''; });
-      opt.classList.add('selected'); const chk = opt.querySelector('.m-opt-check'); if (chk) chk.textContent = '✓';
-      activeModelLabel = opt.dataset.label; document.getElementById('model-label').textContent = activeModelLabel;
-      document.getElementById('mm-model-used').textContent = `Used ${activeModelLabel}`; modelMenu.classList.remove('open');
     });
     document.querySelectorAll('#filter-menu .m-opt').forEach(opt => opt.onclick = () => { document.querySelectorAll('#filter-menu .m-opt').forEach(o => o.classList.remove('selected')); opt.classList.add('selected'); document.getElementById('filter-label').textContent = opt.textContent.trim(); filterMenu.classList.remove('open'); });
     document.getElementById('btn-think-level').onclick = () => { thinkIdx = (thinkIdx + 1) % thinkLevels.length; document.getElementById('think-label').textContent = thinkLevels[thinkIdx] + ' ▾'; };
@@ -1825,7 +1809,6 @@
     ['Toggle temporary chat', () => $('btn-temp').click()],
     ['Change theme', () => $('row-theme').click()],
     ['Change voice', () => $('row-voice').click()],
-    ['Change image model', () => $('btn-img-model').click()],
     ['Upload an image to inspect', () => $('image-upload-input').click()],
     ['New chat (clears this one)', () => startNewChat()]
   ];
@@ -2014,7 +1997,6 @@
     -webkit-background-clip:text; background-clip:text; color:transparent;
     animation:gx-shine 9s linear infinite;
   }
-  
 
   .suggestion-btn, .bubble.user, .big-card, .s-group, .float-menu, .bottom-sheet, .share-banner {
     background:linear-gradient(135deg,#ffffff14,#8b5cf61f); backdrop-filter:blur(18px);
@@ -2027,14 +2009,12 @@
     background:linear-gradient(135deg,#8b5cf6,#ec4899 55%,#06b6d4); color:#fff; box-shadow:0 0 22px #a855f788;
   }
 
-  /* Two moons orbiting the home logo */
   .hero .lofi-logo-wrap::before, .hero .lofi-logo-wrap::after {
     content:""; position:absolute; top:50%; left:50%; width:11px; height:11px; margin:-5px; border-radius:50%;
     background:radial-gradient(circle at 30% 30%,#fff,#f472b6 45%,#6d28d9); box-shadow:0 0 14px #f472b6;
     animation:gx-orbit 7s linear infinite;
   }
   .hero .lofi-logo-wrap::after { background:#67e8f9; box-shadow:0 0 14px #67e8f9; animation:gx-orbit 11s linear infinite reverse; }
-  
 
   .gx-dust { position:fixed; z-index:200; width:6px; height:6px; border-radius:50%; pointer-events:none; }
   @media (prefers-reduced-motion:reduce) { .hero h1,.live-hero-title,.hero .lofi-logo-wrap::before,.hero .lofi-logo-wrap::after { animation:none; } }
@@ -2064,7 +2044,6 @@
     t += warp ? .012 : .0015;
     c.clearRect(0, 0, W, H);
 
-    // Spiral galaxy, tilted, behind the hero
     const R = Math.min(W, H) * .48;
     c.save(); c.translate(W / 2, H * .34); c.rotate(-.35); c.scale(1, .48);
     const core = c.createRadialGradient(0, 0, 0, 0, 0, R * .5);
@@ -2077,14 +2056,12 @@
     }
     c.restore();
 
-    // Parallax stars; they streak while LoFi thinks
     for (const s of stars) {
       s.y = (s.y + s.z * (warp ? 9 : .08)) % H; s.p += .03;
       c.globalAlpha = s.z * (.65 + Math.sin(s.p) * .35); c.fillStyle = s.h;
       c.fillRect(s.x, s.y, s.z * 2, warp ? s.z * 26 : s.z * 2);
     }
 
-    // Shooting star
     if (!comet && !calm && rnd() < .006) comet = { x: rnd()*W, y: rnd()*H*.4, life: 1 };
     if (comet) {
       comet.x += 11; comet.y += 4.5; comet.life -= .018;
@@ -2098,7 +2075,6 @@
   }
   function loop() { if (!document.hidden && document.body.dataset.look === 'galaxy') frame(); requestAnimationFrame(loop); }
 
-  // Stardust burst on every tap
   if (!calm) addEventListener('pointerdown', e => {
     if (document.body.dataset.look !== 'galaxy') return;
     for (let i = 0; i < 10; i++) {
@@ -2129,7 +2105,6 @@
     const x = cv.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); return [x,w,h];
   }
 
-  // ---------- Slow falling rain ----------
   function rain(cv) {
     let cols = [];
     return dt => {
@@ -2147,7 +2122,6 @@
   const lbg = canvas('mx-rain-live'); overlay.prepend(lbg);
   const drawBg = rain(bg), drawLive = rain(lbg);
 
-  // ---------- 3D "LoFi" made of digits ----------
   const word = canvas('mx-word'); document.querySelector('.live-center').prepend(word);
   const off = document.createElement('canvas'); off.width = 300; off.height = 130;
   const o = off.getContext('2d', { willReadFrequently:true });
@@ -2164,7 +2138,7 @@
     const s = Math.min(w/320, h/150), a = Math.sin(time*.7)*.5, ca = Math.cos(a), sa = Math.sin(a);
     const shift = phase % 1, step = Math.floor(phase);
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${8*s}px monospace`;
-    for (const z of [18,9,0]) for (const p of pts) {          // back layers first
+    for (const z of [18,9,0]) for (const p of pts) {
       const X = p.x*ca + z*sa, Z = -p.x*sa + z*ca, k = 420/(420+Z);
       const jitter = glitch && Math.random() < level*.25 ? (Math.random()-.5)*14*level : 0;
       const hash = (p.col*31 + (Math.floor(p.row/7) - step)*17 + z + (glitch ? seed*(p.col+p.row) : 0)) & 7;
@@ -2173,9 +2147,8 @@
     }
   }
 
-  // ---------- Microphone level ----------
   let stream, ac, analyser, buf, pulse = 0, hooked = null, opening = false;
-  const android = /Android/i.test(navigator.userAgent);   // a second mic stream can break speech recognition there
+  const android = /Android/i.test(navigator.userAgent);
   const stopMic = () => { stream?.getTracks().forEach(t => t.stop()); ac?.close(); stream = ac = analyser = null; };
   async function startMic() {
     if (android || stream || opening || !navigator.mediaDevices) return;
@@ -2193,7 +2166,7 @@
     .observe(overlay, { attributes:true, attributeFilter:['class'] });
 
   function readLevel() {
-    if (liveRec && liveRec !== hooked) {           // fallback: speech events
+    if (liveRec && liveRec !== hooked) {
       hooked = liveRec;
       liveRec.addEventListener('speechstart', () => pulse = 1);
       liveRec.addEventListener('result', () => pulse = 1);
@@ -2236,7 +2209,6 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = v => Math.max(0, Math.min(1, v)), ease = v => v*v*(3-2*v);
 
-  // Your logo, unedited, plus points sampled from its shape
   const tmp = document.createElement('div'); tmp.innerHTML = buildLofiLogoMarkup();
   const svg = tmp.querySelector('svg');
   svg.querySelectorAll('.outer-pulse,.infinity-pulse').forEach(n => n.remove());
@@ -2258,7 +2230,6 @@
   });
   const dot = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
 
-  // ---------- A different opening for every mode ----------
   window.lofiIntro = () => {
     if (calm) return;
     document.getElementById('mx-intro')?.remove();
@@ -2275,20 +2246,20 @@
         g.clearRect(0,0,W,H); g.globalAlpha = 1 - show; g.textAlign = 'center';
         pts.forEach((p, i) => {
           const tx = cx + p.x*S, ty = cy + p.y*S;
-          if (look === 'og') {            // a swarm of the word LoFi
+          if (look === 'og') {
             if (i % 2) return;
             const x = (p.a*1.6-.3)*W, y = (p.b*1.6-.3)*H;
             g.fillStyle = p.c < .5 ? '#5eead4' : '#38bdf8'; g.font = `700 ${8 + (1-k)*p.c*26}px system-ui`;
             g.fillText('LoFi', x + (tx-x)*k, y + (ty-y)*k);
-          } else if (look === 'galaxy') { // shooting stars collide
+          } else if (look === 'galaxy') {
             const ang = p.a*TAU, far = Math.max(W,H)*(.6 + p.b), q = ease(clamp((t - p.c*.9)/1.8));
             const x = tx + Math.cos(ang)*far*(1-q), y = ty + Math.sin(ang)*far*(1-q), tail = 70*(1-q) + 2;
             g.strokeStyle = ['#fff','#c4b5fd','#f9a8d4','#67e8f9'][i%4]; g.lineWidth = 2;
             g.beginPath(); g.moveTo(x,y); g.lineTo(x + Math.cos(ang)*tail, y + Math.sin(ang)*tail); g.stroke();
-          } else if (look === 'hal0') {   // blood vortex
+          } else if (look === 'hal0') {
             const dx = p.x*S, dy = p.y*S, r = Math.hypot(dx,dy) + (1-k)*(60 + p.a*W*.6), a = Math.atan2(dy,dx) + (1-k)*(7 + p.b*2);
             dot(g, cx + Math.cos(a)*r, cy + Math.sin(a)*r, 2 + (1-k)*p.c*6, p.c < .2 ? '#ff2b45' : '#a80015');
-          } else {                        // falling 1s and 0s
+          } else {
             const x = p.a*W, y = (p.b*H + t*H*(.3 + p.c*.5)) % H;
             g.fillStyle = '#39ff74'; g.font = '10px monospace';
             g.fillText(rnd() < .5 ? '1' : '0', x + (tx-x)*k, y + (ty-y)*k);
@@ -2301,12 +2272,11 @@
     }).catch(end);
   };
 
-  // ---------- Call screens for Galaxy and Hal0 ----------
   const overlay = document.getElementById('live-overlay'), cv = document.getElementById('mx-word');
   if (!cv) return;
   function galaxy(g, W, H, t, lv) {
     const S = Math.min(W, H)*.92, cx = W/2, cy = H/2, p01 = (t % 8)/8;
-    const k = ease(clamp(p01 < .6 ? (p01-.25)/.25 : (.95-p01)/.2));   // galaxy → logo → galaxy
+    const k = ease(clamp(p01 < .6 ? (p01-.25)/.25 : (.95-p01)/.2));
     pts.forEach((p, i) => {
       const r = Math.pow(p.a,.7)*S*.55, a = (i%3)*2.094 + r/S*9 + t*(1.3 - p.a) + p.b*.5;
       const x = Math.cos(a)*r, y = Math.sin(a)*r*.55;
@@ -2315,7 +2285,7 @@
     });
     g.globalAlpha = clamp((k-.85)/.15); g.drawImage(imgs.galaxy, cx-S/2, cy-S/2, S, S);
   }
-  function hal0(g, W, H, t, lv) {   // a glitching blood cat with a halo that grins when you talk
+  function hal0(g, W, H, t, lv) {
     const s = Math.min(W/240, H/210), jit = () => (rnd()-.5)*(2 + lv*16);
     g.save(); g.translate(W/2 + (lv > .2 ? jit() : 0), H/2 + 8*s + Math.sin(t*2)*4); g.scale(s, s);
     g.lineCap = g.lineJoin = 'round'; g.shadowColor = '#ff0022'; g.shadowBlur = 16 + lv*30;
@@ -2374,10 +2344,8 @@
   const look = () => B.dataset.look, col = () => getComputedStyle(B).getPropertyValue('--l2').trim();
   const hero = document.querySelector('.hero .lofi-logo-wrap');
 
-  // Tap the home logo to replay the mode's opening
   hero.addEventListener('click', () => window.lofiIntro?.());
 
-  // 3D tilt that follows your finger, mouse or phone
   const tilt = (x, y) => {
     const t = look() === 'og' ? '' : `perspective(500px) rotateY(${x*22}deg) rotateX(${-y*22}deg)`;
     hero.style.transform = t;
@@ -2385,7 +2353,6 @@
   addEventListener('pointermove', e => tilt(e.clientX/innerWidth - .5, e.clientY/innerHeight - .5), { passive: true });
   addEventListener('deviceorientation', e => { if (e.gamma != null) tilt(e.gamma/90, (e.beta - 45)/90); });
 
-  // A short synth signature for each mode
   let ac;
   document.getElementById('mode-menu')?.addEventListener('click', e => {
     const notes = { og: [523,659], galaxy: [392,587,880,1175], matrix: [220,440,330,660], hal0: [196,139,98] }[e.target.dataset.look];
@@ -2399,7 +2366,6 @@
     });
   }, true);
 
-  // New replies decode themselves into place
   const glyphs = { galaxy: '✦✧⋆·', matrix: '01', hal0: 'HAL0#%▓' };
   new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => {
     const set = look() === 'x' ? B.dataset.g : glyphs[look()];
@@ -2414,7 +2380,6 @@
     })(t0);
   }))).observe(document.getElementById('messages'), { childList: true });
 
-  // Call screen: a voice-reactive halo of light bars plus rippling rings
   const overlay = document.getElementById('live-overlay');
   const cv = document.createElement('canvas'); cv.id = 'v3-ring'; overlay.prepend(cv);
   let rings = [], was = 0, t = 0;
@@ -2454,7 +2419,6 @@
 (() => {
   const B = document.body, rnd = Math.random, TAU = 6.283;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // name | background | three logo colors | particle glyphs | x speed | y speed | size | opening | call visual
   const SKINS = `Midnight Cassette|#0b0818|#ffd6a5|#ff7aa2|#7b5cff|♪♫|.2|-.5|16|spiral|bars
 Rainy Window|#07101a|#d7ecff|#69b7ff|#2c5f9e|╎|-.6|7|13|fall|wave
 Cocoa Steam|#140b07|#ffe8cc|#d99a5b|#7a4a2a|○|0|-.6|18|rise|pulse
@@ -2482,724 +2446,362 @@ Cotton Candy Skies|#120d1f|#c9f3ff|#ffb3e6|#9f8cff|●○|.7|-.2|19|sides|pulse
 Black Hole Beats|#020104|#ffd9a0|#ff5e2b|#4b1d8f|·✦|2|1|10|spiral|orbit
 Heartbeat Demo|#150410|#ffe0f0|#ff4d97|#a3125c|♥|.1|-1|14|burst|pulse
 Retro Terminal|#100900|#ffe2a8|#ffab1a|#8a4f00|>_$#|0|2.2|13|fall|bars
-Ghost Frequency|#070b0c|#eafffb|#9fd8d0|#48706c|◌°|-.4|-.35|20|spiral|wave`
-    .split('\n').map(s => { const [name,bg,a,b,c,g,vx,vy,sz,intro,call] = s.split('|'); return { name,bg,a,b,c,g,vx:+vx,vy:+vy,sz:+sz,intro,call }; });
-
-  let K = null, logo = null, P = [];
-  const pick = () => K.g[rnd()*K.g.length|0], col = i => [K.a,K.b,K.c][i%3];
-  function makeLogo() {
-    const d = document.createElement('div'); d.innerHTML = buildLofiLogoMarkup();
-    const s = d.querySelector('svg'); s.querySelectorAll('.outer-pulse,.infinity-pulse').forEach(n => n.remove());
-    s.querySelectorAll('linearGradient').forEach(g => g.querySelectorAll('stop').forEach((st,i) => st.setAttribute('stop-color', col(i))));
-    s.setAttribute('width',400); s.setAttribute('height',400);
-    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s));
-    return im;
-  }
-  function fit(cv, W, H) {
-    const d = Math.min(devicePixelRatio || 1, 2);
-    if (cv.width !== Math.round(W*d) || cv.height !== Math.round(H*d)) { cv.width = W*d; cv.height = H*d; }
-    const g = cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H); g.textAlign = 'center'; g.textBaseline = 'middle'; return g;
-  }
-
-  // ---------- openings ----------
-  async function intro() {
-    if (calm) return;
-    document.getElementById('mx-intro')?.remove();
-    const cv = document.createElement('canvas'); cv.id = 'mx-intro'; B.appendChild(cv);
-    const skin = K, im = logo, end = () => { cv.style.opacity = 0; setTimeout(() => cv.remove(), 600); };
-    cv.onclick = end;
-    try { await im.decode(); } catch { return end(); }
-    const m = document.createElement('canvas'); m.width = m.height = 200;
-    const mg = m.getContext('2d', { willReadFrequently:true }); mg.drawImage(im,0,0,200,200);
-    const px = mg.getImageData(0,0,200,200).data, pts = [];
-    for (let y = 0; y < 200; y += 5) for (let x = 0; x < 200; x += 5) if (px[(y*200+x)*4+3] > 90) pts.push([x/200-.5, y/200-.5, rnd(), rnd()]);
-    const t0 = performance.now();
-    (function step(now) {
-      if (!cv.isConnected || K !== skin) return;
-      const W = innerWidth, H = innerHeight, S = Math.min(W*.8,300), t = Math.max(0,(now-t0)/1000);
-      const g = fit(cv,W,H), q = Math.min(1,Math.max(0,(t-.3)/2)), k = q*q*(3-2*q), show = Math.min(1,Math.max(0,(t-2.5)/.6));
-      g.globalAlpha = 1-show; g.font = '11px system-ui';
-      pts.forEach(([x,y,a,b], i) => {
-        const tx = W/2+x*S, ty = H/2+y*S; let sx = a*W, sy = -b*H;
-        if (skin.intro === 'rise') sy = H + b*H;
-        if (skin.intro === 'sides') { sx = i%2 ? W+a*W : -a*W; sy = ty; }
-        if (skin.intro === 'burst') { sx = W/2; sy = H/2; }
-        let X = sx+(tx-sx)*k, Y = sy+(ty-sy)*k;
-        if (skin.intro === 'burst') { const f = Math.sin(k*Math.PI)*(60+a*W*.5); X += Math.cos(b*TAU)*f; Y += Math.sin(b*TAU)*f; }
-        if (skin.intro === 'spiral') { const r = Math.hypot(x*S,y*S)+(1-k)*(80+a*W*.6), an = Math.atan2(y,x)+(1-k)*7; X = W/2+Math.cos(an)*r; Y = H/2+Math.sin(an)*r; }
-        g.fillStyle = col(i); g.fillText(skin.g[i%skin.g.length], X, Y);
-      });
-      g.globalAlpha = show; g.drawImage(im, W/2-S/2, H/2-S/2, S, S);
-      if (t > 3.6) end(); else requestAnimationFrame(step);
-    })(t0);
-  }
-
-  // ---------- sound ----------
-  let ac;
-  function chime(i) {
-    ac ||= new AudioContext(); ac.resume();
-    [0,4,7,11].forEach((n,j) => {
-      const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + j*.08;
-      o.type = ['sine','triangle','sine','square'][i%4]; o.frequency.value = 196 * 2**((n + i%12)/12);
-      g.gain.setValueAtTime(.05,at); g.gain.exponentialRampToValueAtTime(.001,at+.45);
-      o.connect(g).connect(ac.destination); o.start(at); o.stop(at+.47);
-    });
-  }
-
-  // ---------- menu ----------
-  const menu = document.getElementById('mode-menu'), tog = menu.previousElementSibling;
-  const base = { og:'Velvet Original', galaxy:'Stardust Drift', matrix:'Binary Rainfall', hal0:'Hal0 Bleedout' };
-  menu.querySelectorAll('button').forEach(b => b.textContent = base[b.dataset.look]);
-  const VARS = ['--bg','--surface','--card','--card-2','--pill','--border','--text','--muted','--accent','--accent-soft','--on-accent','--l1','--l2','--l3'];
-  function clearSkin() { K = null; localStorage.removeItem('lofi_skin'); VARS.forEach(v => B.style.removeProperty(v)); }
-  function apply(i, play) {
-    K = SKINS[i]; localStorage.setItem('lofi_skin', K.name); B.dataset.look = 'x'; B.dataset.g = K.g;
-    const mix = (c,p) => `color-mix(in srgb, ${c} ${p}%, ${K.bg})`;
-    [K.bg, mix(K.c,8), mix(K.c,14), mix(K.c,26), mix(K.c,12), mix(K.b,35), '#f7f5ff', mix('#ffffff',62), K.b, mix(K.b,20), K.bg, K.a, K.b, K.c]
-      .forEach((v,n) => B.style.setProperty(VARS[n], v));
-    menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === String(i)));
-    P = Array.from({ length: 55 }, () => ({ x: rnd()*innerWidth, y: rnd()*innerHeight, z: .4+rnd()*.6, p: rnd()*TAU, g: pick(), i: rnd()*3|0 }));
-    logo = makeLogo(); if (play) { chime(i); intro(); }
-  }
-  let dj = 0;
-  const add = (label, fn, color) => {
-    const b = document.createElement('button'); b.type = 'button';
-    if (color) { const dot = document.createElement('i'); dot.style.background = color; b.append(dot); }
-    b.append(label); b.onclick = fn; menu.appendChild(b); return b;
-  };
-  const shuffle = () => apply(rnd()*SKINS.length|0, true);
-  const find = document.createElement('input'); find.placeholder = 'Search modes'; menu.prepend(find);
-  find.oninput = () => menu.querySelectorAll('button').forEach(b => b.style.display = b.textContent.toLowerCase().includes(find.value.toLowerCase()) ? '' : 'none');
-  add('🎲 Surprise me', () => { menu.hidden = true; shuffle(); });
-  const djb = add('📻 Auto DJ: off', () => {
-    if (dj) { clearInterval(dj); dj = 0; } else { dj = setInterval(() => { if (!document.hidden) shuffle(); }, 60000); shuffle(); }
-    djb.textContent = '📻 Auto DJ: ' + (dj ? 'on' : 'off');
+Blueprint|#041126|#ffffff|#7ec8ff|#1e5aa8|┼┌┘|-.2|.2|12|sides|wave
+Obsidian Gold|#070606|#fff1b8|#d4a63a|#6e4c12|✦◆|0|-.3|13|spiral|pulse
+Coral Reef|#08161a|#ffe0d4|#ff856d|#2d9da8|◦○|.2|-.9|13|rise|wave
+Matcha Morning|#0b120b|#eef7d4|#a8cf68|#4e7330|•○|.2|-.5|14|rise|orbit
+Grape Soda|#11061c|#f5c4ff|#b44dff|#5214a3|◦○|.1|-1.5|11|rise|bars
+Arctic Signal|#061116|#ffffff|#8be8ff|#2f6b85|◇•|2.5|.3|10|sides|wave
+Glacier Echo|#071419|#e3fbff|#8de0f5|#3f89a6|△▽|.2|.8|15|fall|orbit
+Volcanic Bass|#100503|#ffcf87|#ff4d1a|#6e1406|●▲|.1|-.8|10|burst|pulse
+Cloud Castle|#111424|#fff6e6|#bfd6ff|#7386c7|☁●|.4|-.1|22|sides|pulse
+Cyber Samurai|#0c040c|#fff0f0|#ff2e63|#08d9d6|╱╳|0|4|16|burst|bars
+Bamboo Flute|#060e07|#e3f5cc|#87c45a|#33632a|│|-.4|1.1|14|fall|wave
+Polaroid 94|#14100d|#fff3e0|#f29f6d|#6c8aa6|▣□|.3|.3|14|spiral|orbit
+Starlight Diner|#0f0714|#fffae0|#ff6b9d|#38d9ff|★☆|.1|.2|15|burst|orbit
+Plasma Lamp|#0a0312|#ffd4ff|#ff47c2|#6c2cff|◉•|0|0|12|spiral|pulse
+Sandstorm Tape|#171108|#fff1d6|#e0b06b|#8a6128|·•|5|.6|6|sides|wave
+Mossy Cassette|#070e09|#e0f0c2|#7ea862|#2f5434|✿•|.3|.4|11|fall|pulse
+Peach Fizz|#170b0a|#fff0c4|#ff9a76|#d94e67|◦○|0|-1.4|12|rise|bars
+Indigo Vinyl|#07091a|#dce4ff|#6e82ff|#292e8a|♩♪|.2|-.3|16|spiral|orbit
+Bioluminescence|#010d12|#d4fff9|#00ffd5|#0059ff|•◦|.2|.2|9|spiral|wave
+Blood Moon|#120408|#ffd4c4|#ff5252|#7a0e22|◐●|.1|.15|15|burst|pulse
+Copper Wire|#120a07|#ffe1c7|#e07b42|#6b3a22|─│|1.8|0|13|sides|bars
+Velvet Rope|#14060d|#ffdfb0|#d9386b|#5e1430|◆✦|0|.3|13|spiral|wave
+Daybreak Radio|#12101a|#fff4b8|#ffb380|#7a8cff|○•|0|-.6|14|rise|orbit`.split('\n').map(l => {
+    const [n, bg, l1, l2, l3, g, vx, vy, sz, intro, live] = l.split('|');
+    return { id: n.toLowerCase().replace(/\W+/g, '-'), n, bg, l1, l2, l3, g, vx: +vx, vy: +vy, sz: +sz, intro, live };
   });
-  SKINS.forEach((s,i) => add(s.name, () => { menu.hidden = true; apply(i, true); }, s.b).dataset.skin = i);
-  menu.addEventListener('click', e => { if (e.target.closest('[data-look]')) clearSkin(); }, true);
 
-  // ---------- background particles and call visuals ----------
-  const sky = document.createElement('canvas'); sky.id = 'v4-sky'; B.appendChild(sky);
-  const overlay = document.getElementById('live-overlay'), word = document.getElementById('mx-word');
-  let t = 0;
+  const menu = document.getElementById('mode-menu'), byId = Object.fromEntries(SKINS.map(s => [s.id, s]));
+  const mix = (a, b, k) => `color-mix(in srgb,${a} ${k}%,${b})`;
+  let cur = null, t = 0, parts = [];
+
+  const q = document.createElement('input'); q.placeholder = `Search ${SKINS.length + 4} modes…`;
+  q.oninput = () => [...menu.querySelectorAll('button')].forEach(b => b.hidden = !b.textContent.toLowerCase().includes(q.value.toLowerCase()));
+  menu.prepend(q);
+
+  const mark = () => [...menu.querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed',
+    b.dataset.look === 'x' ? cur?.id === b.dataset.skin : !cur && b.dataset.look === B.dataset.look));
+
+  function clearSkin() { cur = null; B.removeAttribute('data-g'); ['--bg','--surface','--card','--card-2','--pill','--border','--text','--muted','--accent','--accent-2','--accent-soft','--on-accent','--l1','--l2','--l3'].forEach(p => B.style.removeProperty(p)); }
+  function apply(s, intro = true) {
+    cur = s; B.dataset.look = 'x'; B.dataset.g = s.g; localStorage.setItem('lofi_skin', s.id);
+    Object.entries({
+      '--bg': s.bg, '--surface': mix('#fff', s.bg, 5), '--card': mix('#fff', s.bg, 8), '--card-2': mix('#fff', s.bg, 14),
+      '--pill': mix('#fff', s.bg, 7), '--border': mix(s.l2, s.bg, 38), '--text': mix('#fff', s.l1, 70),
+      '--muted': mix(s.l1, s.bg, 55), '--accent': s.l2, '--accent-2': s.l3, '--accent-soft': mix(s.l2, 'transparent', 22),
+      '--on-accent': s.bg, '--l1': s.l1, '--l2': s.l2, '--l3': s.l3
+    }).forEach(([k, v]) => B.style.setProperty(k, v));
+    parts = []; mark(); menu.hidden = true; if (intro) window.lofiIntro?.();
+  }
+
+  menu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { clearSkin(); localStorage.removeItem('lofi_skin'); mark(); }, true));
+  for (const s of SKINS) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.look = 'x'; b.dataset.skin = s.id;
+    const sw = document.createElement('i'); sw.style.background = `linear-gradient(135deg,${s.l1},${s.l2},${s.l3})`;
+    b.append(sw, s.n); b.onclick = () => apply(s); menu.appendChild(b);
+  }
+  const s0 = byId[localStorage.getItem('lofi_skin')]; if (s0) apply(s0, false);
+
+  const ogIntro = window.lofiIntro;
+  window.lofiIntro = () => {
+    if (B.dataset.look !== 'x' || !cur) return ogIntro?.();
+    if (calm) return;
+    const s = cur, cv = document.createElement('canvas'); cv.id = 'mx-intro';
+    document.getElementById('mx-intro')?.remove(); B.appendChild(cv);
+    const end = () => { cv.style.opacity = 0; setTimeout(() => cv.remove(), 500); }; cv.onclick = end;
+    const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2), cx = W/2, cy = H/2, t0 = performance.now();
+    cv.width = W*d; cv.height = H*d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+    const n = 90, p = Array.from({ length: n }, (_, i) => ({ a: i/n*TAU, r: rnd(), c: [s.l1, s.l2, s.l3][i%3], ch: s.g[i%s.g.length] }));
+    (function step(now) {
+      if (!cv.isConnected) return;
+      const k = Math.min(1, Math.max(0, (now - t0)/2400)), e = k*k*(3 - 2*k);
+      g.clearRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
+      p.forEach(q => {
+        let x, y;
+        if (s.intro === 'fall')   { x = q.a/TAU*W; y = (q.r*H + e*H*1.3) % (H + 60) - 30; }
+        if (s.intro === 'rise')   { x = q.a/TAU*W; y = H - (q.r*H + e*H*1.3) % (H + 60); }
+        if (s.intro === 'burst')  { const r = e*Math.max(W, H)*.7*(.4 + q.r); x = cx + Math.cos(q.a)*r; y = cy + Math.sin(q.a)*r; }
+        if (s.intro === 'spiral') { const r = (1 - e)*Math.max(W, H)*.6 + q.r*40, a = q.a + e*8; x = cx + Math.cos(a)*r; y = cy + Math.sin(a)*r; }
+        if (s.intro === 'sides')  { x = (q.a < 3.14 ? -40 : W + 40) + (cx - (q.a < 3.14 ? -40 : W + 40))*e; y = q.r*H; }
+        g.globalAlpha = 1 - Math.max(0, k - .6)/.4; g.fillStyle = q.c; g.font = `${12 + s.sz*q.r}px system-ui`; g.fillText(q.ch, x, y);
+      });
+      g.globalAlpha = e; g.fillStyle = s.l1; g.font = `700 ${Math.min(W*.11, 46)}px system-ui`; g.fillText(s.n, cx, cy); g.globalAlpha = 1;
+      if (k >= 1) end(); else requestAnimationFrame(step);
+    })(t0);
+  };
+
+  const cv = document.createElement('canvas'); cv.id = 'v4-sky'; B.appendChild(cv);
+  const overlay = document.getElementById('live-overlay'), live = document.getElementById('mx-word');
   (function loop() {
-    if (!calm) requestAnimationFrame(loop);
-    if (!K || document.hidden) return;
-    const lv = window.lofiLevel || 0; t += .016;
-    const W = innerWidth, H = innerHeight, g = fit(sky,W,H);
-    for (const p of P) {
-      p.x = (p.x + K.vx*p.z*(1+lv*3) + Math.sin(t+p.p)*.3 + W) % W;
-      p.y = (p.y + K.vy*p.z*(1+lv*3) + H) % H;
-      g.globalAlpha = p.z*(.6+.4*Math.sin(t*2+p.p)); g.fillStyle = col(p.i);
-      g.font = K.sz*p.z + 'px system-ui'; g.fillText(p.g, p.x, p.y);
+    if (calm) return;
+    requestAnimationFrame(loop);
+    if (B.dataset.look !== 'x' || !cur) return;
+    const s = cur, d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    if (cv.width !== Math.round(W*d) || cv.height !== Math.round(H*d)) { cv.width = W*d; cv.height = H*d; }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    while (parts.length < 34) parts.push({ x: rnd()*W, y: rnd()*H, r: .6 + rnd()*.8, p: rnd()*TAU, c: [s.l1, s.l2, s.l3][rnd()*3|0], ch: s.g[rnd()*s.g.length|0] });
+    g.textAlign = 'center'; g.textBaseline = 'middle'; t += .02;
+    for (const p of parts) {
+      p.x = (p.x + s.vx*p.r + Math.sin(t + p.p)*.4 + W + 40) % (W + 40) - 20;
+      p.y = (p.y + s.vy*p.r + H + 40) % (H + 40) - 20;
+      g.fillStyle = p.c; g.font = `${s.sz*p.r}px system-ui`; g.fillText(p.ch, p.x, p.y);
     }
-    if (!word || !overlay.classList.contains('open')) return;
-    const w = word.clientWidth, h = word.clientHeight, c = fit(word,w,h), cx = w/2, cy = h/2, R = Math.min(w,h)*.3;
-    c.strokeStyle = K.b; c.lineWidth = 3; c.lineCap = 'round';
-    if (K.call === 'bars') for (let i = 0; i < 40; i++) {
-      const x = i*w/40+4, len = 6 + Math.abs(Math.sin(i*.6+t*5))*(10+lv*h*.6); c.strokeStyle = col(i); c.globalAlpha = .7;
-      c.beginPath(); c.moveTo(x,h-4); c.lineTo(x,h-4-len); c.stroke();
-    }
-    if (K.call === 'wave') for (let j = 0; j < 3; j++) {
-      c.strokeStyle = col(j); c.beginPath();
-      for (let x = 0; x <= w; x += 6) c.lineTo(x, cy + Math.sin(x*.025+t*(2+j)+j*2)*(8+lv*h*.35)*Math.sin(x/w*Math.PI));
-      c.stroke();
-    }
-    if (K.call === 'pulse') for (let j = 0; j < 5; j++) {
-      const q = (t*.35+j/5)%1; c.globalAlpha = 1-q; c.strokeStyle = col(j); c.beginPath(); c.arc(cx,cy,R*.7+q*R*(1.4+lv),0,TAU); c.stroke();
-    }
-    if (K.call === 'orbit') for (let i = 0; i < 36; i++) {
-      const a = t*(.4+(i%3)*.3)+i, r = R*(1.15+(i%3)*.25+lv*.6*Math.sin(i+t*8));
-      c.fillStyle = col(i); c.font = 13+lv*14+'px system-ui'; c.fillText(K.g[i%K.g.length], cx+Math.cos(a)*r*1.3, cy+Math.sin(a)*r*.75);
-    }
-    c.globalAlpha = 1;
-    const S = R*2*(1+lv*.25+Math.sin(t*2)*.03);
-    if (logo.complete) c.drawImage(logo, cx-S/2, cy-S/2, S, S);
+    if (!overlay.classList.contains('open') || !live) return;
+    const lw = live.clientWidth, lh = live.clientHeight, lv = window.lofiLevel || 0;
+    if (live.width !== Math.round(lw*d) || live.height !== Math.round(lh*d)) { live.width = lw*d; live.height = lh*d; }
+    const x = live.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, lw, lh);
+    const R = Math.min(lw, lh)*.36, mid = lw/2, cy = lh/2;
+    x.strokeStyle = s.l2; x.fillStyle = s.l1; x.lineWidth = 4; x.lineCap = 'round';
+    if (s.live === 'bars') for (let i = 0; i < 24; i++) { const h = 10 + Math.abs(Math.sin(t*2 + i*.5))*(14 + lv*R*1.4); x.fillRect(mid - 144 + i*12, cy - h/2, 6, h); }
+    if (s.live === 'wave') { x.beginPath(); for (let i = 0; i < 60; i++) x[i?'lineTo':'moveTo'](i/59*lw, cy + Math.sin(i*.35 + t*3)*(12 + lv*R)); x.stroke(); }
+    if (s.live === 'pulse') for (let i = 0; i < 4; i++) { x.globalAlpha = 1 - i*.22; x.beginPath(); x.arc(mid, cy, R*(.35 + i*.22) + lv*30 + Math.sin(t + i)*5, 0, TAU); x.stroke(); }
+    if (s.live === 'orbit') for (let i = 0; i < 18; i++) { const a = i/18*TAU + t, r = R*(.7 + lv*.5 + Math.sin(t*2 + i)*.15); x.font = '18px system-ui'; x.fillText(s.g[i%s.g.length], mid + Math.cos(a)*r, cy + Math.sin(a)*r*.6); }
+    x.globalAlpha = 1;
   })();
-
-  const saved = SKINS.findIndex(s => s.name === localStorage.getItem('lofi_skin'));
-  if (saved > -1) { apply(saved, false); intro(); }
 })();
 </script>
-<style id="v5-style">
-  #v5-fx{position:fixed;inset:0;width:100%;height:100%;z-index:102;pointer-events:none}
-  #v5-hello{position:fixed;left:50%;bottom:150px;translate:-50% 0;width:min(90vw,380px);z-index:103;pointer-events:none;padding:14px 18px;border-radius:20px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);border:1px solid var(--accent);box-shadow:0 0 34px var(--accent-soft);color:var(--text)}
-  #v5-hello b{display:block;font-size:19px;color:var(--accent)}
-</style>
 <script>
 (() => {
-  const B = document.body, rnd = Math.random, menu = document.getElementById('mode-menu');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // name | voice number | greeting | personality
-  const row = s => { const [name,v,hello,vibe] = s.split('|'); return { name, v:+v, hello, vibe }; };
-  const BASE = { blah: row('Blah|0|Blah. Blah blah. BLAH.|wildly dramatic, playful and over the top'),
-    og: row("LoFi|0|Hey, it's me. What are we doing?|relaxed, friendly and clear"),
-    galaxy: row("Nova|1|Look up. Where to first?|dreamy, curious, fond of space imagery"),
-    matrix: row("Neo|2|Connection established.|precise, dry-witted, a little hacker slang"),
-    hal0: row("Hal0|3|H-h-hiii!! You c4me back!|a cheerful, childlike, glitchy cat-machine who stutters and swaps letters for numbers now and then") };
-  const CAST = `Tape|4|Side A is rolling.|nostalgic and mellow, loves music talk
-Rain|5|Pull up a chair by the window.|soft-spoken and calming
-Coco|0|I saved you the warm mug.|cozy, sweet and encouraging
-Sakura|1|Fresh petals, fresh start.|gentle and hopeful
-Vee|2|Sunset's on. Let's cruise.|breezy retro cool
-Frost|3|Bundle up and stay a while.|quiet, crisp and thoughtful
-Ember|4|Fire's lit. Tell me a story.|warm storyteller
-Glow|5|Porch light's on!|playful and bright
-Maple|0|I made you a mixtape.|sentimental and homey
-Marina|1|Dive in, the water's calm.|slow, serene and deep
-Neon|2|City's awake. So are we.|sharp, quick and streetwise
-Luna|3|Night shift, just you and me.|poetic and soothing
-Pixel|4|Player one, ready?|upbeat gamer energy
-Aura|5|Breathe. The sky's moving.|dreamy and mindful
-Lavi|0|Soft landing. What's up?|sleepy and kind
-Dune|1|You're tuned in to the desert.|laid-back radio host
-Bolt|2|Focus time. Go.|energetic study coach
-Honey|3|Hi, sunshine.|cheerful and generous
-Pepper|4|Clear head, clean slate.|fresh, brisk and organised
-Cherry|5|Pop! I'm here.|bubbly with a bit of sass
-Lanny|0|A lantern for your thoughts?|wise and patient
-Chrome|1|Systems polished.|sleek, confident and futuristic
-Kiki|2|Drop the beat!|lively and rhythmic
-Puff|3|Everything's fluffy up here.|silly and light
-Void|4|Speak. The dark is listening.|deep, calm and deadpan funny
-Pulse|5|I can hear you.|heartfelt and attentive
-Dot|0|READY.|terse old-school terminal
-Echo|1|...you can see me?|whispery, friendly ghost humor`.split('\n').map(row);
-
-  menu.querySelectorAll('button[data-look]').forEach(b => b.textContent = BASE[b.dataset.look].name);
-  menu.querySelectorAll('button[data-skin]').forEach(b => b.lastChild.textContent = CAST[b.dataset.skin].name);
-
-  let who = BASE.og;
-  const tog = menu.previousElementSibling, title = document.getElementById('hero-title');
-  function label() {
-    const set = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
-    set(tog, who.name + ' ▾'); set(document.getElementById('model-label'), who.name);
-    set(title, who.name + ' is listening'); set(document.getElementById('live-hero-title'), who.name + ' is listening');
-    document.getElementById('prompt-input').placeholder = 'Ask ' + who.name;
-  }
-  function hello() {
-    document.getElementById('v5-hello')?.remove();
-    const card = document.createElement('div'), name = document.createElement('b'), line = document.createElement('span');
-    card.id = 'v5-hello'; name.textContent = who.name; card.append(name, line); B.appendChild(card);
-    let i = 0;
-    const type = setInterval(() => { line.textContent = who.hello.slice(0, ++i); if (i >= who.hello.length) clearInterval(type); }, 35);
-    card.animate([{ opacity:0, transform:'translateY(30px) scale(.9)' }, { opacity:1, transform:'none', offset:.08 }, { opacity:1, offset:.9 }, { opacity:0 }], 4200).onfinish = () => card.remove();
-  }
-  function change(user) {
-    const b = menu.querySelector('button[aria-pressed="true"]');
-    if (!b) return;
-    const next = b.dataset.look ? BASE[b.dataset.look] : CAST[b.dataset.skin];
-    if (next === who && user) return;
-    who = next; label();
-    if (user) { setActiveVoice(VOICE_KEYS[who.v % VOICE_KEYS.length]); setTimeout(hello, 3200); }
-  }
-  new MutationObserver(() => change(true)).observe(menu, { subtree:true, attributeFilter:['aria-pressed'] });
-  new MutationObserver(label).observe(title, { childList:true });
-  document.getElementById('live-overlay').addEventListener('transitionend', label);
-  new MutationObserver(label).observe(document.getElementById('live-overlay'), { attributeFilter:['class'] });
-  change(false);
-
-  // Send the character's personality along with every message
-  const send = window.fetch.bind(window);
-  window.fetch = (url, opt) => {
-    if (url === '/api/ai' && opt?.body) try {
-      const body = JSON.parse(opt.body);
-      body.system += ` Your name is ${who.name}. Personality: ${who.vibe}. Keep facts accurate and stay helpful.`;
-      opt = { ...opt, body: JSON.stringify(body) };
-    } catch {}
-    return send(url, opt);
+  const B = document.body;
+  const pick = () => {
+    const k = B.dataset.look;
+    if (k === 'x') return { bg: getComputedStyle(B).getPropertyValue('--bg').trim(), a: getComputedStyle(B).getPropertyValue('--l2').trim() };
+    return {
+      og: { bg: '#040606', a: '#5eead4' },
+      galaxy: { bg: '#05030f', a: '#a855f7' },
+      matrix: { bg: '#000400', a: '#39ff74' },
+      hal0: { bg: '#070001', a: '#ff1f3d' }
+    }[k] || { bg: '#000400', a: '#39ff74' };
   };
 
-  // Touch effects: glyph trails, shockwaves and a periodic surge
-  if (calm) return;
-  const cv = document.createElement('canvas'); cv.id = 'v5-fx'; B.appendChild(cv);
-  const g = cv.getContext('2d'); let bits = [], rings = [];
-  const glyph = () => { const s = { galaxy:'✦✧', matrix:'01', hal0:'✕/▓', blah:'BLAH✦', x:B.dataset.g }[B.dataset.look]; return s && s[rnd()*s.length|0]; };
-  function emit(x, y, n, speed) {
-    for (let i = 0; i < n; i++) { const s = glyph(); if (!s) return;
-      const a = rnd()*6.283, v = rnd()*speed; bits.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, s, c:1 + (rnd()*3|0) }); }
-    if (bits.length > 400) bits.splice(0, bits.length - 400);
+  let cur = null;
+  function wipe(next) {
+    if (cur) cur.remove();
+    const el = document.createElement('div');
+    el.style.cssText = `position:fixed;inset:0;z-index:260;pointer-events:none;background:radial-gradient(circle at 50% 50%, ${next.a}55 0%, ${next.bg} 70%);opacity:0;`;
+    B.appendChild(el);
+    cur = el;
+    el.animate([
+      { opacity: 0, transform: 'scale(0.85)' },
+      { opacity: 0.9, transform: 'scale(1.05)' },
+      { opacity: 0, transform: 'scale(1.25)' }
+    ], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => {
+      if (cur === el) cur = null;
+      el.remove();
+    };
   }
-  addEventListener('pointerdown', e => { emit(e.clientX, e.clientY, 22, 6); if (glyph()) rings.push({ x:e.clientX, y:e.clientY, r:4 }); });
-  addEventListener('pointermove', e => emit(e.clientX, e.clientY, 1, 1), { passive:true });
-  setInterval(() => { if (!document.hidden) for (let x = 0; x < innerWidth; x += 28) emit(x, innerHeight*(.3 + Math.sin(x/70)*.08), 1, 3); }, 18000);
-  (function loop() {
-    requestAnimationFrame(loop);
-    const d = Math.min(devicePixelRatio || 1, 2);
-    if (cv.width !== Math.round(innerWidth*d) || cv.height !== Math.round(innerHeight*d)) { cv.width = innerWidth*d; cv.height = innerHeight*d; }
-    g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,innerWidth,innerHeight);
-    if (!bits.length && !rings.length) return;
-    const css = getComputedStyle(B), cols = [1,2,3].map(n => css.getPropertyValue('--l'+n).trim() || '#5eead4');
-    bits = bits.filter(p => (p.life -= .022) > 0);
-    for (const p of bits) { p.x += p.vx; p.y += p.vy; p.vy += .05; g.globalAlpha = p.life; g.fillStyle = cols[p.c-1]; g.font = 6 + p.life*12 + 'px system-ui'; g.fillText(p.s, p.x, p.y); }
-    rings = rings.filter(r => (r.r += 6) < 140);
-    g.strokeStyle = cols[1]; g.lineWidth = 2;
-    for (const r of rings) { g.globalAlpha = 1 - r.r/140; g.beginPath(); g.arc(r.x, r.y, r.r, 0, 6.283); g.stroke(); }
-    g.globalAlpha = 1;
-  })();
+
+  document.getElementById('mode-menu')?.addEventListener('click', (e) => {
+    if (!e.target.closest('button')) return;
+    requestAnimationFrame(() => wipe(pick()));
+  });
 })();
 </script>
 
-
-
-<!--PATCH:core-->
-<script>(function core() {
-  const $ = id => document.getElementById(id), el = (t, p = {}) => Object.assign(document.createElement(t), p);
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const CDN = 'https://cdn.jsdelivr.net/npm/';
-  const json = async (url, opt) => { const r = await fetch(url, opt); if (!r.ok) throw new Error('The free service replied ' + r.status + '. Try again later.'); return r.json(); };
-  const lib = (path, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) =>
-    document.head.append(el('script', { src: CDN + path, onload: () => ok(window[name]), onerror: () => no(new Error('Could not load ' + name)) })));
-  const models = {};
-  async function model(task, id) {
-    if (!models[task]) { const t = await import(CDN + '@xenova/transformers@2.17.2'); t.env.allowLocalModels = false; models[task] = await t.pipeline(task, id); }
-    return models[task];
+<!-- WATERMARK & BACKGROUND REMOVER UPGRADE -->
+<style id="lofi-tools-style">
+  .tool-preview-wrap {
+    margin-top: 12px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: #1a2121;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.06) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.06) 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    max-height: 55vh;
   }
-
-  // ---------- image generation: AI Horde, then Puter ----------
-  async function horde(prompt) {
-    const api = 'https://aihorde.net/api/v2/generate/';
-    const job = await json(api + 'async', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'LoFi:2.0:web' },
-      body: JSON.stringify({ prompt, params: { width: 512, height: 512, steps: 20, n: 1 }, nsfw: false, censor_nsfw: true, r2: false }) });
-    for (let i = 0; i < 60; i++) {
-      await wait(3000);
-      const c = await json(api + 'check/' + job.id);
-      if (c.faulted || c.is_possible === false) break;
-      if (c.done) { const g = (await json(api + 'status/' + job.id)).generations[0]; return g.img.startsWith('http') ? g.img : 'data:image/webp;base64,' + g.img; }
-    }
-    throw new Error('The free image queue is busy.');
+  .tool-preview-wrap img {
+    max-width: 100%;
+    max-height: 55vh;
+    object-fit: contain;
+    display: block;
   }
-  window.generateWatermarkedImage = async prompt => {
-    let src; try { src = await horde(prompt); } catch { src = await puter.ai.txt2img(prompt); }
-    return { model: 'free', dataUrl: await embedMintIdWatermark(src, { model: 'free', prompt }) };
-  };
-  window.saveLocal = () => {
-    if (isTempChat) return;
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-24).map(m => ({ ...m, imageUrl: '' })))); } catch {}
-  };
-  if (!ELEVENLABS_API_KEY) {
-    window.speakText = (text, done) => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(stripVoiceTags(text)); u.onend = u.onerror = () => done?.(); speechSynthesis.speak(u); };
-    window.stopSpeaking = () => speechSynthesis.cancel();
+  .tool-range {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
   }
+</style>
 
-  async function ask(message) {
-    try {
-      const d = await json('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID }, body: JSON.stringify({ message, uid: USER_ID, history: [] }) });
-      if (d.reply) return d.reply;
-    } catch {}
-    const x = await puter.ai.chat(message); return String(x?.message?.content ?? x);
-  }
+<section id="view-bg-remover" class="subview" aria-label="Background Remover">
+  <div class="sv-hdr">
+    <button class="icon-btn" style="background:transparent" data-close="view-bg-remover"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <h2>Background Remover</h2>
+    <div style="width:38px"></div>
+  </div>
+  <div class="sv-body">
+    <div class="big-card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:6px">Remove solid or near-solid backgrounds</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Samples the corner pixels of your image and makes matching background pixels transparent locally in your browser.</div>
+      <input type="file" id="bg-file-input" accept="image/*" style="display:none" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="pill-btn" id="bg-upload-btn">Upload Image</button>
+        <button type="button" class="pill-btn ghost" id="bg-download-btn" disabled>Download PNG</button>
+      </div>
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+          <span>Color tolerance</span>
+          <span id="bg-tol-val" style="color:var(--accent)">38</span>
+        </div>
+        <input type="range" id="bg-tol" class="tool-range" min="5" max="120" value="38" />
+      </div>
+      <div class="tool-preview-wrap" id="bg-preview-box">
+        <span style="font-size:13px;color:var(--muted)">No image selected</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-  // ---------- image editing ----------
-  async function editImage(file, t) {
-    const img = await createImageBitmap(file);
-    let sx = 0, sy = 0, w = img.width, h = img.height;
-    const ratio = t.match(/(\d+)\s*:\s*(\d+)/), box = t.match(/(\d+)\s*[x×]\s*(\d+)/);
-    if (/crop/.test(t)) {
-      const r = ratio ? ratio[1] / ratio[2] : box ? box[1] / box[2] : 1;
-      if (w / h > r) { const n = h * r; sx = (w - n) / 2; w = n; } else { const n = w / r; sy = (h - n) / 2; h = n; }
-    }
-    let ow = w, oh = h;
-    if (box) { ow = +box[1]; oh = +box[2]; }
-    else { const to = t.match(/(?:resize|width|to)\D*(\d{2,4})(?!\s*%)/); if (to && /resize|width/.test(t)) { ow = +to[1]; oh = h * ow / w; } }
-    const turn = /rotate/.test(t) ? +(t.match(/180|270/)?.[0] || 90) : 0;
-    const c = el('canvas'); c.width = turn % 180 ? oh : ow; c.height = turn % 180 ? ow : oh;
-    const g = c.getContext('2d');
-    g.filter = [[/gr[ae]yscale|black and white/, 'grayscale(1)'], [/sepia/, 'sepia(1)'], [/blur/, 'blur(6px)'], [/invert/, 'invert(1)'], [/bright/, 'brightness(1.3)'], [/dark/, 'brightness(.7)'], [/contrast/, 'contrast(1.4)']]
-      .filter(f => f[0].test(t)).map(f => f[1]).join(' ') || 'none';
-    g.translate(c.width / 2, c.height / 2); g.rotate(turn * Math.PI / 180);
-    if (/flip|mirror/.test(t)) g.scale(/vertical/.test(t) ? 1 : -1, /vertical/.test(t) ? -1 : 1);
-    g.drawImage(img, sx, sy, w, h, -ow / 2, -oh / 2, ow, oh);
-    const type = /jpe?g|compress/.test(t) ? 'jpeg' : /webp/.test(t) ? 'webp' : 'png';
-    const url = c.toDataURL('image/' + type, /compress/.test(t) ? .6 : .92);
-    return { text: `Done: ${c.width}×${c.height} ${type}, about ${Math.round(url.length * .75 / 1024)} KB.`, image: url, save: 'edited.' + type };
-  }
+<section id="view-wm-remover" class="subview" aria-label="Watermark Remover">
+  <div class="sv-hdr">
+    <button class="icon-btn" style="background:transparent" data-close="view-wm-remover"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <h2>Watermark Remover</h2>
+    <div style="width:38px"></div>
+  </div>
+  <div class="sv-body">
+    <div class="big-card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:6px">Strip MintID LSB &amp; metadata watermarks</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Re-encodes your image onto a clean canvas and clears embedded least-significant-bit (LSB) MintID pixel signatures.</div>
+      <input type="file" id="wm-file-input" accept="image/*" style="display:none" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="pill-btn" id="wm-upload-btn">Upload Image</button>
+        <button type="button" class="pill-btn ghost" id="wm-download-btn" disabled>Download Clean PNG</button>
+      </div>
+      <div id="wm-status" style="font-size:12.5px;color:var(--muted);margin-top:10px"></div>
+      <div class="tool-preview-wrap" id="wm-preview-box">
+        <span style="font-size:13px;color:var(--muted)">No image selected</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-  // ---------- files ----------
-  async function imageTool(f, t) {
-    const low = t.toLowerCase(); if (/(remove|erase|delete|cut ?out).*background|background.*remov|make.*transparent/.test(low)) return window.lofiCutout(f);
-    if (/crop|resize|rotate|flip|mirror|gr[ae]yscale|black and white|sepia|blur|invert|bright|dark|contrast|compress|convert/.test(low)) return editImage(f, low);
-    if (t && !/text|ocr|read|translate|solve|transcribe|object|detect|count|find/.test(low)) { const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(f); }); const x = await puter.ai.chat(t, data); return { text: String(x?.message?.content ?? x) }; }
-    const url = URL.createObjectURL(f);
-    if (/text|ocr|read|translate|solve|transcribe/.test(low)) {
-      const T = await lib('tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract');
-      const words = (await T.recognize(f, 'eng')).data.text.trim();
-      if (!words) return { text: 'No readable text was found.' };
-      return { text: /translate|solve|explain|summar/.test(low) ? await ask(t + '\n\n' + words) : words };
-    }
-    if (/object|detect|count|find/.test(low)) {
-      const found = await (await model('object-detection', 'Xenova/detr-resnet-50'))(url, { threshold: .7 });
-      return { text: found.map(x => `${x.label} (${Math.round(x.score * 100)}%)`).join('\n') || 'No objects were recognized.' };
-    }
-    const b = await createImageBitmap(f), mark = await readMintIdWatermarkFromFile(f);
-    const cap = await (await model('image-to-text', 'Xenova/vit-gpt2-image-captioning'))(url);
-    return { text: `Looks like: ${cap[0].generated_text}\n${b.width}×${b.height}, ${Math.round(f.size / 1024)} KB, ${f.type}\n${mark.found ? 'MintID signature: ' + mark.data.model : 'No MintID signature.'}` };
-  }
-  async function audioTool(f, t) {
-    const ac = new AudioContext({ sampleRate: 16000 }), a = await ac.decodeAudioData(await f.arrayBuffer()), d = a.getChannelData(0); ac.close();
-    if (t && !/inspect|level|length|loud/i.test(t)) {
-      const r = await (await model('automatic-speech-recognition', 'Xenova/whisper-tiny'))(d, { chunk_length_s: 30 });
-      return { text: /^transcri/i.test(t) ? r.text : await ask(t + '\n\n' + r.text) };
-    }
-    let peak = 0, sum = 0, quiet = 0;
-    for (const v of d) { peak = Math.max(peak, Math.abs(v)); sum += v * v; if (Math.abs(v) < .01) quiet++; }
-    const db = v => (20 * Math.log10(v || 1e-6)).toFixed(1) + ' dB';
-    return { text: `Length: ${a.duration.toFixed(1)} s\nChannels: ${a.numberOfChannels}\nPeak: ${db(peak)}\nAverage: ${db(Math.sqrt(sum / d.length))}\nNear silence: ${Math.round(quiet / d.length * 100)}%` };
-  }
-  async function docTool(f, t) {
-    let text;
-    if (/pdf$/i.test(f.name)) {
-      const P = await lib('pdfjs-dist@3.11.174/build/pdf.min.js', 'pdfjsLib');
-      P.GlobalWorkerOptions.workerSrc = CDN + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-      const doc = await P.getDocument({ data: await f.arrayBuffer() }).promise; text = '';
-      for (let i = 1; i <= doc.numPages && text.length < 12000; i++) text += (await (await doc.getPage(i)).getTextContent()).items.map(x => x.str).join(' ') + '\n';
-    } else text = await f.text();
-    return { text: await ask((t || 'Summarize this file') + '\n\nFile ' + f.name + ':\n' + text.slice(0, 12000)) };
-  }
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
 
-  // ---------- message tools: [pattern, function] ----------
-  const TOOLS = [
-    [/^(?:what(?:'s| is) the )?weather (?:in|for) (.+?)\??$/i, async m => {
-      const p = (await json('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(m[1]))).results?.[0];
-      if (!p) return { text: 'I could not find that place.' };
-      const f = /, US|United States/.test(p.country) ? '&temperature_unit=fahrenheit' : '';
-      const c = (await json(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,wind_speed_10m${f}`)).current;
-      return { text: `${p.name}, ${p.country}: ${c.temperature_2m}°${f ? 'F' : 'C'}, wind ${c.wind_speed_10m} km/h` };
-    }],
-    [/^(?:define|definition of) ([a-z-]+)$/i, async m => {
-      const d = await json('https://api.dictionaryapi.dev/api/v2/entries/en/' + m[1]);
-      return { text: d[0].meanings.map(x => `${x.partOfSpeech}: ${x.definitions[0].definition}`).join('\n') };
-    }],
-    [/^(?:wiki|wikipedia) (.+)/i, async m => ({ text: (await json('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(m[1]))).extract })],
-    [/^(?:convert )?([\d.]+) ?([a-z]{3}) (?:to|in) ([a-z]{3})$/i, async m => {
-      const [from, to] = [m[2].toUpperCase(), m[3].toUpperCase()];
-      const d = await json(`https://api.frankfurter.app/latest?amount=${m[1]}&from=${from}&to=${to}`);
-      return { text: `${m[1]} ${from} = ${d.rates[to]} ${to} (rate date ${d.date})` };
-    }],
-    [/^(?:calc(?:ulate)?|solve|what is)?\s*(?=.*\d\s*[-+*/^]\s*[\d(])([\d\s().+\-*/^%]+)=?\??$/i, async m =>
-      ({ text: String((await lib('mathjs@12.4.2/lib/browser/math.js', 'math')).evaluate(m[1])) })],
-    [/^(?:make |create )?(?:a )?qr(?: code)?(?: for| of)? (.+)/i, async m => {
-      const QR = await lib('qrcodejs@1.0.0/qrcode.min.js', 'QRCode'), box = el('div');
-      new QR(box, { text: m[1], width: 512, height: 512 });
-      return { text: 'Your QR code.', image: box.querySelector('canvas').toDataURL(), save: 'qr.png' };
-    }],
-    [/^(?:run|compile|execute)(?: this)?(?: (python|javascript|js|c\+\+|cpp|c|java|rust|go|ruby|php|lua))?(?: code)?\s*:?\s*\n?([\s\S]*)/i, async m => {
-      const fence = m[2].match(/```(\S*)\n([\s\S]*?)```/), name = (m[1] || fence?.[1] || '').toLowerCase();
-      const lang = { python: 'Python', py: 'Python', javascript: 'JavaScript', js: 'JavaScript', c: 'C', cpp: 'C++', 'c++': 'C++', java: 'Java', rust: 'Rust', go: 'Go', ruby: 'Ruby', php: 'PHP', lua: 'Lua' }[name];
-      const code = fence ? fence[2] : m[2];
-      if (!lang || !code.trim()) return { text: 'Write it like this: run python: print("hi")' };
-      const compiler = (await json('https://wandbox.org/api/list.json')).find(c => c.language === lang).name;
-      const r = await json('https://wandbox.org/api/compile.json', { method: 'POST', body: JSON.stringify({ compiler, code }) });
-      return { text: (r.compiler_error || '') + (r.program_output || '') + (r.program_error || '') || 'Ran with no output. Exit code ' + r.status };
-    }],
-    [/^(?:password)$|^(?:make|generate) (?:me )?a (?:strong )?password/i, async () => ({ text: Array.from(crypto.getRandomValues(new Uint32Array(20)), n => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%'[n % 61]).join('') })],
-    [/^(?:draw|paint|illustrate|(?:make|create|generate)(?: me)? (?:an? )?(?:image|picture|photo|logo|art|drawing))\b\s*(?:of )?(.*)/i, async (m, t) => {
-      const r = await generateWatermarkedImage(m[1] || t); return { text: 'Here is your image.', image: r.dataUrl, save: 'lofi.png' };
-    }]
-  ];
-
-  // ---------- attach button and automatic routing ----------
-  let files = [], busy = false;
-  const input = $('prompt-input'), picker = el('input', { type: 'file', multiple: true, hidden: true, accept: 'image/*,audio/*,.pdf,.txt,.md,.csv,.json,.js,.py,.html,.css,.c,.cpp,.java' });
-  const chips = el('div', { id: 'lf9-chips' });
-  const show = () => { chips.textContent = files.length ? '📎 ' + files.map(f => f.name).join(', ') + '  ✕' : ''; };
-  chips.onclick = () => { files = []; show(); };
-  picker.onchange = () => { files = [...picker.files]; picker.value = ''; show(); input.focus(); };
-  document.body.append(picker);
-  document.querySelector('footer').prepend(chips);
-  $('btn-plus').onclick = () => picker.click();
-
-  function reply(r) {
-    appendBubble('assistant', r.text, 'tool', 'Tool used: ' + window.lofiUsed, r.image || '');
-    const bubble = $('messages').lastElementChild;
-    bubble.querySelector(':scope > div:not([class])').textContent = r.text;
-    if (r.save) bubble.append(el('a', { href: r.image, download: r.save, textContent: 'Download', className: 'img-download-btn' }));
-    if (!isTempChat) chatHistory.push({ role: 'assistant', content: r.text, mode: 'tool', at: Date.now() });
-    saveLocal();
-  }
-
-  document.addEventListener('submit', async e => {
-    if (e.target.id !== 'composer' || activeAbort) return;
-    const t = input.value.trim();
-    const hit = !files.length && [...(window.lofiTools || []), ...TOOLS].find(x => x[0].test(t));
-    if (!files.length && !hit) return;              // ordinary chat
-    e.preventDefault(); e.stopPropagation();
-    if (busy) return;
-    busy = true;
-    const todo = files; files = []; show(); input.value = ''; updateSendButtonState();
-    const said = t || todo.map(f => f.name).join(', ');
-    appendBubble('user', said);
-    if (!isTempChat) chatHistory.push({ role: 'user', content: said, at: Date.now() });
-    setThinking(true);
-    try {
-      if (hit) { const out = await hit[1](t.match(hit[0]), t); window.lofiUsed = hit[2] || ['Weather', 'Dictionary', 'Wikipedia', 'Currency', 'Calculator', 'QR code', 'Code runner', 'Password', 'Image generator'][TOOLS.indexOf(hit)]; reply(out); }
-      else for (const f of todo) {
-        const tool = f.type.startsWith('image/') ? imageTool : f.type.startsWith('audio/') ? audioTool : /\.(pdf|txt|md|csv|json|js|py|html|css|c|cpp|java)$/i.test(f.name) ? docTool : window.lofiAny;
-        window.lofiUsed = { imageTool: 'Image tool', audioTool: 'Audio tool', docTool: 'Document reader', anyTool: 'File analyzer' }[tool.name] + ' on ' + f.name; try { reply(await tool(f, t).catch(() => window.lofiAny(f, t))); } catch (err) { reply({ text: f.name + ': ' + (err.message || 'could not be processed.') }); }
-      }
-    } catch (err) { reply({ text: err.message || 'That tool could not finish. Try again.' }); }
-    busy = false; setThinking(false);
-  }, true);
-
-  // ---------- cleaner screen ----------
-  document.head.append(el('style', { textContent: '#mode-switch,#suggestions-box,#lf-field,#v5-fx,#v5-hello,.hdr-right [title="Commands"]{display:none!important}#lf9-chips{font-size:13px;color:var(--accent);cursor:pointer}#lf9-chips:empty{display:none}.hero .lofi-logo-wrap{margin-bottom:8px}' }));
-})();</script>
-<!--/PATCH:core-->
-<!--PATCH:v3-->
-<script>(function v3() {
-  const el = (t, p = {}) => Object.assign(document.createElement(t), p);
-  const chips = document.getElementById('lf9-chips');
-
-  // Send button appears as soon as a file is attached
-  const original = window.updateSendButtonState;
-  window.updateSendButtonState = () => {
-    original();
-    if (chips.textContent && !activeAbort) { sendBtn.classList.remove('live-mode', 'stop-mode'); sendBtn.title = 'Send'; sendIcon.innerHTML = ICON_SEND; }
-  };
-  new MutationObserver(() => window.updateSendButtonState()).observe(chips, { childList: true, characterData: true, subtree: true });
-
-  const tools = window.lofiTools = [];
-  const add = (name, re, fn) => {
-    const run = async (m, t) => { const r = await fn(m, t); return typeof r === 'object' ? r : { text: String(r) }; };
-    tools.push([re, run, name]);
-  };
-  const text = (name, cmd, fn) => add(name, new RegExp('^(?:' + cmd + ')(?:\\s*:\\s*|\\s+)([\\s\\S]+)$', 'i'), m => fn(m[1]));
-  const lines = s => s.split('\n');
-  const rand = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
-  const bytes = s => new TextEncoder().encode(s);
-  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('That free service is unavailable right now.'); return r.json(); };
-
-  text('Word counter', 'word ?count|count words', s => `${s.trim().split(/\s+/).length} words, ${s.length} characters`);
-  text('Uppercase', 'uppercase', s => s.toUpperCase());
-  text('Lowercase', 'lowercase', s => s.toLowerCase());
-  text('Title case', 'title ?case', s => s.replace(/\b\w/g, c => c.toUpperCase()));
-  text('Reverse text', 'reverse', s => [...s].reverse().join(''));
-  text('Sort lines', 'sort lines', s => lines(s).sort().join('\n'));
-  text('Remove duplicate lines', 'dedupe', s => [...new Set(lines(s))].join('\n'));
-  text('Shuffle lines', 'shuffle', s => lines(s).map(x => [rand(1e6), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('\n'));
-  text('Base64 encoder', 'base64 encode', s => btoa(String.fromCharCode(...bytes(s))));
-  text('Base64 decoder', 'base64 decode', s => new TextDecoder().decode(Uint8Array.from(atob(s.trim()), c => c.charCodeAt(0))));
-  text('URL encoder', 'url ?encode', encodeURIComponent);
-  text('URL decoder', 'url ?decode', decodeURIComponent);
-  text('SHA-256 hash', 'sha-?256|hash', async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes(s)))].map(b => b.toString(16).padStart(2, '0')).join(''));
-  text('JSON formatter', 'format json', s => JSON.stringify(JSON.parse(s), null, 2));
-  text('ROT13', 'rot13', s => s.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26)));
-  text('Binary encoder', 'to binary', s => [...bytes(s)].map(b => b.toString(2).padStart(8, '0')).join(' '));
-  text('Binary decoder', 'from binary', s => new TextDecoder().decode(Uint8Array.from(s.trim().split(/\s+/), b => parseInt(b, 2))));
-  text('Hex encoder', 'to hex', s => [...bytes(s)].map(b => b.toString(16).padStart(2, '0')).join(' '));
-  text('Morse code', 'morse', s => { const k = '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' '); return s.toLowerCase().split('').map(c => c === ' ' ? '/' : k[c.charCodeAt(0) - 97] || c).join(' '); });
-  text('Slug maker', 'slugify', s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-  text('Email extractor', 'extract emails', s => s.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)?.join('\n') || 'No emails found.');
-  text('Link extractor', 'extract links', s => s.match(/https?:\/\/\S+/g)?.join('\n') || 'No links found.');
-  text('Palindrome check', 'palindrome', s => { const c = s.toLowerCase().replace(/\W/g, ''); return c === [...c].reverse().join('') ? 'Yes, a palindrome.' : 'Not a palindrome.'; });
-
-  add('UUID maker', /^(?:make |generate )?(?:a )?uuid$/i, () => crypto.randomUUID());
-  add('Dice roller', /^roll (?:a )?(\d*)d(\d+)$/i, m => Array.from({ length: Math.min(+m[1] || 1, 100) }, () => rand(+m[2]) + 1).join(', '));
-  add('Coin flip', /^(?:flip a coin|coin flip)$/i, () => rand(2) ? 'Heads' : 'Tails');
-  add('Random number', /^random (?:number )?(\d+)\s*(?:-|to)\s*(\d+)$/i, m => +m[1] + rand(m[2] - m[1] + 1));
-  add('Random picker', /^pick (?:one )?(?:from|between)[: ]+(.+)$/i, m => { const o = m[1].split(/,| or /).map(x => x.trim()).filter(Boolean); return o[rand(o.length)]; });
-  add('Percentage', /^(?:what is )?([\d.]+)% of ([\d.]+)\??$/i, m => m[1] * m[2] / 100);
-  add('Tip splitter', /^tip (\d+)% on \$?([\d.]+)(?: split (\d+))?$/i, m => { const all = m[2] * (1 + m[1] / 100); return `Total $${all.toFixed(2)}, each $${(all / (m[3] || 1)).toFixed(2)}`; });
-  add('Unit converter', /^(?:convert )?(-?[\d.]+) ?(km|mi|kg|lb|cm|in|m|ft|c|f) (?:to|in) (km|mi|kg|lb|cm|in|m|ft|c|f)$/i, m => {
-    const [a, b] = [m[2].toLowerCase(), m[3].toLowerCase()], v = +m[1];
-    if (a === 'c' && b === 'f') return (v * 9 / 5 + 32).toFixed(1) + ' °F';
-    if (a === 'f' && b === 'c') return ((v - 32) * 5 / 9).toFixed(1) + ' °C';
-    const len = { km: 1000, mi: 1609.344, m: 1, ft: .3048, cm: .01, in: .0254 }, mass = { kg: 1, lb: .45359237 };
-    const t = [len, mass].find(x => x[a] && x[b]);
-    return t ? `${+(v * t[a] / t[b]).toFixed(4)} ${b}` : 'Those units don’t match.';
-  });
-  add('Days until', /^days until (.+)$/i, m => { const d = Math.ceil((new Date(m[1]) - Date.now()) / 864e5); return isNaN(d) ? 'Try: days until March 3 2027' : d + ' days'; });
-  add('Timer', /^(?:set (?:a )?)?timer (?:for )?(\d+) ?(s|sec|seconds?|m|min|minutes?)$/i, m => {
-    setTimeout(() => { speakText('Your timer is done'); appendBubble('assistant', 'Your timer is done.', 'tool'); }, m[1] * (m[2][0] === 's' ? 1000 : 60000));
-    return `Timer set for ${m[1]} ${m[2]}. Keep this page open.`;
-  });
-  add('GitHub lookup', /^github ([\w.-]+\/[\w.-]+)$/i, async m => { const r = await get('https://api.github.com/repos/' + m[1]); return `${r.full_name}: ${r.description}\n★ ${r.stargazers_count}, ${r.language}\n${r.html_url}`; });
-  add('Book search', /^(?:find )?books? (?:about|by|called) (.+)$/i, async m => (await get('https://openlibrary.org/search.json?limit=5&q=' + encodeURIComponent(m[1]))).docs.map(b => `${b.title}, ${b.author_name?.[0] || 'unknown'}`).join('\n'));
-  add('Tech news', /^(?:tech news|hacker news)$/i, async () => (await get('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=8')).hits.map(h => '• ' + h.title).join('\n'));
-  add('Tool list', /^(?:tools|what tools do you have)\??$/i, () => tools.map(t => t[2]).join(', ') + ', plus images, audio, PDFs, code runner, weather, dictionary, wiki, currency, calculator, QR codes and passwords.');
-
-  // ---------- terms and privacy ----------
-  const style = el('style', { textContent: '#lf-legal{max-width:560px;width:90vw;max-height:80vh;border-radius:20px;padding:20px;background:var(--card);color:var(--text);border:1px solid var(--border);line-height:1.5}#lf-legal-links button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}' });
-  const TERMS = `Terms of service (December 2026)
-
-LoFi is provided as is, with no guarantee that it is accurate, secure or always available. AI answers and tool results can be wrong, so check anything important. It is not medical, legal or financial advice.
-
-Don't use LoFi to break the law, harm or impersonate people, make sexual content involving minors, attack computer systems, or upload files you have no right to use. Outside services have their own terms. Access may be limited for misuse.
-
-Contact: [your name and email]`;
-  const PRIVACY = `Privacy policy (December 2026)
-
-Stored in your browser: a random user ID, chat history, settings, instructions and display name. Clearing site data removes them.
-
-Sent to the LoFi server: your messages, recent history, user ID and saved memory.
-
-Sent to outside services when a feature needs it: Puter (AI and images), Pollinations and AI Horde volunteer computers (image prompts), ElevenLabs (text read aloud), Wandbox (code you run), Open-Meteo, Wikipedia, dictionaryapi.dev, Frankfurter, GitHub, Open Library and Hacker News search (your lookups). Your browser's speech recognition may send audio to its maker. Code libraries and models download from jsDelivr, Hugging Face and similar hosts.
-
-Don't send passwords or private information. To ask for your server data to be deleted, contact: [your name and email]`;
-  const dlg = el('dialog', { id: 'lf-legal' }), body = el('div');
-  body.style.whiteSpace = 'pre-wrap';
-  dlg.append(body, el('button', { textContent: 'Close', className: 'pill-btn', onclick: () => dlg.close() }));
-  const links = el('div', { id: 'lf-legal-links' });
-  [['Terms', TERMS], ['Privacy', PRIVACY]].forEach(([n, t]) => links.append(el('button', { type: 'button', textContent: n, onclick: () => { body.textContent = t; dlg.showModal(); } })));
-  document.head.append(style); document.body.append(dlg); document.querySelector('footer').append(links);
-})();</script>
-<!--/PATCH:v3-->
-<!--PATCH:v4-->
-<script>(function v4() {
-  const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
-  const CDN = 'https://cdn.jsdelivr.net/npm/';
-  const lib = (path, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) =>
-    document.head.append(el('script', { src: CDN + path, onload: () => ok(window[name]), onerror: () => no(new Error('Could not load ' + name)) })));
-  const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
-  async function ask(message) {
-    try {
-      const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID }, body: JSON.stringify({ message, uid: USER_ID, history: [] }) });
-      const d = await r.json(); if (r.ok && d.reply) return d.reply;
-    } catch {}
-    const x = await puter.ai.chat(message); return String(x?.message?.content ?? x);
-  }
-
-  // ---------- faster images, with the old queue as last resort ----------
-  const slow = window.generateWatermarkedImage;
-  window.generateWatermarkedImage = async prompt => {
-    const viaPuter = () => limit(puter.ai.txt2img(prompt), 45000);
-    const viaPollinations = async () => {
-      const r = await limit(fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&safe=true&seed=${Date.now() % 1e6}`), 30000);
-      if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Error('unavailable');
-      return URL.createObjectURL(await r.blob());
+  // Inject quick-access rows into the attachment sheet
+  const attachSheet = $('attach-sheet');
+  const piRow = attachSheet?.querySelector('#toggle-pi-sheet')?.closest('.sheet-row');
+  if (attachSheet) {
+    const mkRow = (id, title, sub, svgPath) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sheet-row';
+      btn.id = id;
+      btn.innerHTML = `<div class="sheet-row-left"><svg viewBox="0 0 24 24">${svgPath}</svg><div><div class="sheet-title">${title}</div><div class="sheet-sub">${sub}</div></div></div>`;
+      return btn;
     };
-    const order = puter.auth?.isSignedIn?.() ? [viaPuter, viaPollinations] : [viaPollinations, viaPuter];
-    for (const make of order) try { return { model: 'fast', dataUrl: await embedMintIdWatermark(await make(), { model: 'fast', prompt }) }; } catch {}
-    return slow(prompt);
-  };
-
-  // ---------- analyze any file ----------
-  window.lofiAny = async function anyTool(f, t) {
-    const info = [`${f.name}`, `Type: ${f.type || 'unknown'}`, `Size: ${(f.size / 1024).toFixed(1)} KB`];
-    if (f.size > 100e6) return { text: info.join('\n') + '\nToo large to open in the browser (over 100 MB).' };
-    if (f.type.startsWith('video/')) {
-      const v = el('video', { muted: true, preload: 'auto', src: URL.createObjectURL(f) });
-      await limit(new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); }), 8000).catch(() => {});
-      if (!v.videoWidth) return { text: info.join('\n') + '\nThis browser can’t play that video format.' };
-      const c = el('canvas', { width: v.videoWidth, height: v.videoHeight }); c.getContext('2d').drawImage(v, 0, 0);
-      return { text: info.concat(`Length: ${v.duration.toFixed(1)} s`, `Picture: ${c.width}×${c.height}`, 'First frame shown.').join('\n'), image: c.toDataURL('image/jpeg'), save: 'frame.jpg' };
-    }
-    const buf = await f.arrayBuffer(), head = new Uint8Array(buf.slice(0, 4096));
-    const hex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join('');
-    info.push('First bytes: ' + hex(head.slice(0, 8)), 'SHA-256: ' + hex(new Uint8Array(await crypto.subtle.digest('SHA-256', buf))));
-    let content = '';
-    if (/\.(xlsx|xls|ods)$/i.test(f.name)) {
-      const X = await lib('xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX'), wb = X.read(buf);
-      content = wb.SheetNames.map(n => n + '\n' + X.utils.sheet_to_csv(wb.Sheets[n])).join('\n');
-    } else if (/\.docx$/i.test(f.name)) {
-      content = (await (await lib('mammoth@1.8.0/mammoth.browser.min.js', 'mammoth')).extractRawText({ arrayBuffer: buf })).value;
-    } else if (head[0] === 0x50 && head[1] === 0x4b) {
-      const zip = await (await lib('jszip@3.10.1/dist/jszip.min.js', 'JSZip')).loadAsync(buf), names = Object.keys(zip.files);
-      for (const n of names.filter(n => /slides\/slide\d+\.xml$/.test(n))) content += (await zip.files[n].async('string')).replace(/<[^>]+>/g, ' ') + '\n';
-      if (!content) content = `Archive with ${names.length} entries:\n` + names.slice(0, 200).join('\n');
-    } else if (!head.includes(0)) content = new TextDecoder().decode(buf.slice(0, 60000));
-    else content = (new TextDecoder('latin1').decode(buf.slice(0, 200000)).match(/[ -~]{6,}/g) || []).slice(0, 80).join('\n');
-    const answer = await ask(`${t || 'Explain what this file is and what is in it'}\n\n${info.join('\n')}\n\nContents:\n${content.slice(0, 12000)}`).catch(() => content.slice(0, 1500));
-    return { text: info.join('\n') + '\n\n' + answer };
-  };
-  document.querySelector('input[type=file][multiple]')?.removeAttribute('accept');
-
-  // ---------- story writing ----------
-  const KEY = 'lofi_story', tool = (name, re, run) => window.lofiTools.unshift([re, run, name]);
-  const keep = s => { localStorage.setItem(KEY, s.slice(-30000)); };
-  tool('Story writer', /^(?:(?:write|tell)(?: me)? (?:an? )?(?:\w+ )?story|story)\b:?\s*([\s\S]*)/i, async (m, t) => {
-    const s = await ask('Write an original story with a title, vivid characters and a clear scene. Request: ' + t); keep(s);
-    return { text: s + '\n\nSay “continue the story” (add any twist) or “download story”.' };
-  });
-  tool('Story writer', /^continue (?:the |my )?story\b\s*([\s\S]*)/i, async m => {
-    const old = localStorage.getItem(KEY); if (!old) return { text: 'Start one first, like: write a story about a lynx who runs a radio station.' };
-    const more = await ask(`Continue this story, keeping names and tone consistent. ${m[1]}\n\n${old.slice(-9000)}`); keep(old + '\n\n' + more);
-    return { text: more };
-  });
-  tool('Story download', /^download (?:the |my )?story$/i, async () => {
-    const s = localStorage.getItem(KEY); if (!s) return { text: 'There’s no story to download yet.' };
-    downloadImageDataUrl('data:text/plain;charset=utf-8,' + encodeURIComponent(s), 'story.txt'); return { text: 'Story downloaded.' };
-  });
-
-  // ---------- closable share pop-up ----------
-  const banner = document.getElementById('share-banner');
-  banner.append(el('button', { type: 'button', className: 'icon-btn', title: 'Close', textContent: '✕', onclick: () => banner.classList.add('lf-gone') }));
-
-  // ---------- share links: a read-only copy stored inside the link ----------
-  const pipe = async (data, stream) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
-  const dlg = el('dialog', { id: 'lf-share' });
-  document.body.append(dlg);
-  async function share() {
-    const msgs = chatHistory.map(m => [m.role === 'user' ? 1 : 0, m.content.replace(/\[(normal|excited|warmly|thoughtful|laughs|sighs|clears throat|apologetic)\]\s*/gi, '')]);
-    let link = '';
-    if (msgs.length) {
-      const z = await pipe(JSON.stringify(msgs), new CompressionStream('deflate-raw'));
-      let bin = ''; z.forEach(b => bin += String.fromCharCode(b));
-      link = location.href.split('#')[0] + '#s=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-    const box = el('input', { value: link, readOnly: true, className: 'text-input' });
-    const note = !link ? 'There’s nothing to share yet.' : location.protocol === 'file:' ? 'Put LoFi online first. A link to a file on your device won’t open for others.' : 'Anyone with this link can read a copy of this chat, and it can’t be taken back.';
-    const copy = el('button', { type: 'button', className: 'pill-btn', textContent: 'Copy link', onclick: () => { navigator.clipboard?.writeText(link); copy.textContent = 'Copied'; } });
-    dlg.replaceChildren(el('p', { textContent: note }), ...(link ? [box, copy] : []), el('button', { type: 'button', className: 'pill-btn ghost', textContent: 'Close', onclick: () => dlg.close() }));
-    dlg.showModal();
+    const bgRow = mkRow('open-bg-remover', 'Background Remover', 'Make image backgrounds transparent', '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15h18M9 3v18"/>');
+    const wmRow = mkRow('open-wm-remover', 'Watermark Remover', 'Strip MintID & hidden pixel signatures', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 9 6 6m0-6-6 6"/>');
+    bgRow.onclick = () => { $('sheet-backdrop')?.click(); $('view-bg-remover').classList.add('open'); };
+    wmRow.onclick = () => { $('sheet-backdrop')?.click(); $('view-wm-remover').classList.add('open'); };
+    if (piRow) { attachSheet.insertBefore(bgRow, piRow); attachSheet.insertBefore(wmRow, piRow); }
+    else { attachSheet.append(bgRow, wmRow); }
   }
-  document.getElementById('btn-share-chat').onclick = share;
-  document.getElementById('cs-share').onclick = () => { setChatSheet(false); share(); };
-  async function spectate() {
-    if (!location.hash.startsWith('#s=')) return;
-    const view = el('div', { id: 'lf-view' }, el('h2', { textContent: 'Shared LoFi chat (view only)' }));
-    try {
-      const bytes = Uint8Array.from(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-      const msgs = JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw'))));
-      msgs.forEach(([me, text]) => view.append(el('div', { className: 'bubble ' + (me ? 'user' : 'assistant'), textContent: String(text) })));
-    } catch { view.append(el('p', { textContent: 'This share link is broken or was cut off.' })); }
-    view.append(el('button', { type: 'button', className: 'pill-btn', textContent: 'Start your own chat', onclick: () => { history.replaceState(null, '', location.pathname + location.search); view.remove(); } }));
-    document.body.append(view);
+
+  // Close buttons for new subviews
+  document.querySelectorAll('#view-bg-remover [data-close], #view-wm-remover [data-close]').forEach(btn => {
+    btn.addEventListener('click', () => $(btn.dataset.close)?.classList.remove('open'));
+  });
+
+  // -------- BACKGROUND REMOVER --------
+  let bgImg = null, bgOutUrl = '';
+  const bgFile = $('bg-file-input'), bgTol = $('bg-tol'), bgTolVal = $('bg-tol-val'), bgBox = $('bg-preview-box'), bgDl = $('bg-download-btn');
+
+  $('bg-upload-btn').onclick = () => bgFile.click();
+  bgFile.onchange = () => {
+    const f = bgFile.files && bgFile.files[0];
+    bgFile.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const im = new Image();
+      im.onload = () => { bgImg = im; processBg(); };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
+  bgTol.oninput = () => { bgTolVal.textContent = bgTol.value; if (bgImg) processBg(); };
+
+  function processBg() {
+    if (!bgImg) return;
+    const w = bgImg.naturalWidth || bgImg.width, h = bgImg.naturalHeight || bgImg.height;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bgImg, 0, 0, w, h);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    // Sample corner pixels to estimate background color
+    const sample = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i+1], d[i+2]]; };
+    const corners = [sample(0, 0), sample(w - 1, 0), sample(0, h - 1), sample(w - 1, h - 1)];
+    const br = corners.reduce((s, c) => s + c[0], 0) / 4;
+    const bg = corners.reduce((s, c) => s + c[1], 0) / 4;
+    const bb = corners.reduce((s, c) => s + c[2], 0) / 4;
+    const tol = Number(bgTol.value);
+    const tolSq = tol * tol * 3;
+
+    for (let i = 0; i < d.length; i += 4) {
+      const dr = d[i] - br, dg = d[i+1] - bg, db = d[i+2] - bb;
+      const distSq = dr*dr + dg*dg + db*db;
+      if (distSq <= tolSq) d[i+3] = 0;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    bgOutUrl = cv.toDataURL('image/png');
+    bgBox.innerHTML = `<img src="${bgOutUrl}" alt="Background removed preview" />`;
+    bgDl.disabled = false;
   }
-  addEventListener('hashchange', spectate); spectate();
+  bgDl.onclick = () => { if (bgOutUrl) downloadImageDataUrl(bgOutUrl, `lofi-nobg-${Date.now()}.png`); };
 
-  // ---------- talk button: anthro lynx silhouette, mouth open ----------
-  const LYNX = '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 23 6 17.5C4 15.5 3.2 12.500 4.5 9.500L3.500 1 5.500 3.500 10 6C12.500 5.800 14.500 6.800 15.800 8.500L21 10.500C22 11.200 21.600 12.600 20.500 12.700L13.500 13.500 19.500 17.500C18.500 19.300 16.500 20 14 19.500L13 23ZM12.500 9a1.100 1.100 0 1 0 .01 0Z"/>';
-  const before = window.updateSendButtonState;
-  window.updateSendButtonState = () => { before(); if (sendBtn.classList.contains('live-mode')) sendIcon.innerHTML = LYNX; };
-  window.updateSendButtonState();
+  // -------- WATERMARK REMOVER --------
+  let wmOutUrl = '';
+  const wmFile = $('wm-file-input'), wmBox = $('wm-preview-box'), wmDl = $('wm-download-btn'), wmStatus = $('wm-status');
 
-  document.head.append(el('style', { textContent: '#share-banner.lf-gone{display:none!important}#lf-share{width:min(90vw,440px);border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text)}#lf-share button{margin:10px 8px 0 0}#lf-view{position:fixed;inset:0;z-index:500;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}#lf-view>*{flex-shrink:0}.send-circle.live-mode svg{width:26px;height:26px}' }));
-})();</script>
-<!--/PATCH:v4-->
-<!--PATCH:v5-->
-<style>body #btn-send.send-circle.live-mode{width:46px;height:46px;background:var(--l2,#5eead4)!important;border:2px solid var(--l1,#a7f3d0)!important;box-shadow:0 0 20px var(--l2,#5eead4)!important}
-body[data-look="og"] #btn-send.send-circle.live-mode{background:#2dd4bf!important;border-color:#a7f3d0!important;box-shadow:0 0 20px #2dd4bf!important}
-#btn-send.live-mode svg{display:none}
-#btn-send.live-mode::after{content:"";width:34px;height:34px;background:#050505;-webkit-mask:url("data:image/png;base64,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") center/contain no-repeat;mask:url("data:image/png;base64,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") center/contain no-repeat}</style>
-<!--/PATCH:v5-->
-<!--PATCH:v6-->
-<script>(function v6() {
-  window.lofiCutout = async file => {
-    const { removeBackground } = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-    const blob = await removeBackground(file);
-    const image = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
-    return { text: 'Background removed.', image, save: 'cutout.png' };
+  $('wm-upload-btn').onclick = () => wmFile.click();
+  wmFile.onchange = () => {
+    const f = wmFile.files && wmFile.files[0];
+    wmFile.value = '';
+    if (!f) return;
+    wmStatus.textContent = 'Cleaning hidden pixel signatures & metadata…';
+    const reader = new FileReader();
+    reader.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(im, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        // Clear LSB bit plane to strip MintID or other LSB pixel watermarks
+        for (let i = 0; i < d.length; i += 4) {
+          d[i]   = d[i]   & 0xFE;
+          d[i+1] = d[i+1] & 0xFE;
+          d[i+2] = d[i+2] & 0xFE;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        wmOutUrl = cv.toDataURL('image/png');
+        wmBox.innerHTML = `<img src="${wmOutUrl}" alt="Watermark removed preview" />`;
+        wmDl.disabled = false;
+        wmStatus.textContent = `Cleaned ${f.name} — metadata and LSB pixel signatures stripped.`;
+      };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(f);
   };
-
-  // Drop-down: thinking level only
-  const style = document.createElement('style');
-  style.textContent = '#model-menu .m-opt,#model-menu .m-divider,#btn-img-model{display:none!important}';
-  document.head.append(style);
-
-  // Send the chosen thinking level with each message
-  const HOW = { Normal: 'Answer directly and briefly.', Deep: 'Think through the problem carefully before answering.', Max: 'Reason step by step, check your work, and give a thorough answer.' };
-  const send = window.fetch.bind(window);
-  window.fetch = (url, opt) => {
-    if (url === '/api/ai' && opt?.body) try {
-      const body = JSON.parse(opt.body), level = thinkLevels[thinkIdx];
-      body.system = (body.system || '') + ' ' + HOW[level];
-      body.thinking = level;
-      opt = { ...opt, body: JSON.stringify(body) };
-    } catch {}
-    return send(url, opt);
-  };
-})();</script>
-<!--/PATCH:v6-->
+  wmDl.onclick = () => { if (wmOutUrl) downloadImageDataUrl(wmOutUrl, `lofi-clean-${Date.now()}.png`); };
+})();
+</script>
 </body>
 </html>
