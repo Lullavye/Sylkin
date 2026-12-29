@@ -31,6 +31,7 @@ addEventListener('submit',e=>{
 </script>
 <!--/PATCH:v9head-->
 <!--PATCH:v10head-->
+<style>#v10gate{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0b0f0f;color:#eef;font:16px system-ui,sans-serif;text-align:center}#v10gate[hidden]{display:none}</style>
 <script>
 /* Adds the Sylkin login token to LoFi's own API calls. */
 (function(){
@@ -42,11 +43,17 @@ window.fetch=async(url,opt={})=>{
     const user=await Promise.race([window.lofiAuthReady,new Promise(ok=>setTimeout(ok,5000))]);
     if(user){const headers=new Headers(opt.headers);headers.set('Authorization','Bearer '+await user.getIdToken());headers.set('X-User-Id',user.uid);opt={...opt,headers}}
   }
-  return send(url,opt);
+  const res=await send(url,opt);
+  if(res.headers.get('X-LoFi-Block')){
+    const {error}=await res.clone().json();window.lofiBlock?.(error);
+    throw new DOMException(error,'AbortError'); // stops the backup models from answering instead
+  }
+  return res;
 };
 })();
 </script>
 <!--/PATCH:v10head-->
+
 
 
 
@@ -3797,7 +3804,20 @@ if(link){
 </script>
 <!--/PATCH:v9-->
 <!--PATCH:v10-->
-<style>.v10{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:320px;margin:8px auto;padding:11px 14px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;color:#111;font:600 14px system-ui,sans-serif}</style>
+<style>.v10{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:320px;margin:8px auto;padding:11px 14px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;color:#111;font:600 14px system-ui,sans-serif}#v10panel{width:min(92vw,560px);max-height:82vh;border-radius:16px;border:1px solid #2c3838;background:#151b1b;color:#eef}#v10panel button{margin:4px 4px 0 0;padding:6px 10px}.v10row{border-top:1px solid #2c3838;padding:10px 0}.v10row b,.v10row small{display:block}#v10panel pre{white-space:pre-wrap;max-height:220px;overflow:auto}</style>
+<div id="v10gate"><h1>LoFi AI</h1><p>Sign in to use LoFi.</p><button type="button" class="v10">Sign up or sign in with Google</button></div>
+<script>
+(function(){
+const gate=document.getElementById('v10gate');
+// while the gate is up, nothing behind it can be clicked or typed into
+window.lofiGate=(open,message)=>{
+  gate.hidden=open;
+  if(message)gate.querySelector('p').textContent=message;
+  for(const n of document.body.children)if(n!==gate)n.inert=!open;
+};
+window.lofiGate(false);
+})();
+</script>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/11.6.1/';
 try{
@@ -3805,10 +3825,10 @@ const {initializeApp}=await import(V+'firebase-app.js');
 const {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=await import(V+'firebase-auth.js');
 // same project as sylkin.cfd, so both pages share one login
 const auth=getAuth(initializeApp({apiKey:'AIzaSyB4COaq7MTC37UCKHxy5QqMs5KtnoAI3WM',authDomain:'sylkin-4e505.firebaseapp.com',projectId:'sylkin-4e505',appId:'1:751152476951:web:6d2bb8d9d713cebbffbd52'}));
-const buttons=[document.createElement('button'),document.createElement('button')];
+const gate=document.getElementById('v10gate');
+const buttons=[document.createElement('button'),gate.querySelector('button')];
 for(const b of buttons){b.type='button';b.className='v10'}
 document.getElementById('drawer-history')?.before(buttons[0]);
-document.getElementById('home-state')?.append(buttons[1]);
 const isGoogle=u=>u&&!u.isAnonymous;
 const click=async()=>{
   try{
@@ -3817,11 +3837,40 @@ const click=async()=>{
   }catch(e){if(!/popup-closed|cancelled-popup/.test(e.code))alert('Google sign-in did not finish. Allow pop-ups and try again. ('+e.code+')')}
 };
 for(const b of buttons)b.onclick=click;
+
+const ownerBtn=Object.assign(document.createElement('button'),{type:'button',className:'v10',textContent:'👑 Owner panel',hidden:true});
+ownerBtn.style.display='none';
+buttons[0].before(ownerBtn);
+const panel=document.createElement('dialog');panel.id='v10panel';document.body.append(panel);
+const el=(tag,text,onclick)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(onclick){e.type='button';e.onclick=onclick}return e};
+const api=async(path,body)=>{
+  const res=await fetch('/api/lofi/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Request failed');return data;
+};
+const act=async fn=>{try{await fn()}catch(e){alert(e.message)}};
+async function showPanel(){
+  const {users,closed}=await api('owner/users');
+  const chat=el('pre');
+  panel.replaceChildren(el('h3','LoFi owner panel'),
+    el('button',closed?'Resume LoFi':'Pause LoFi for everyone else',()=>act(async()=>{await api('owner/pause',{on:!closed});await showPanel()})),
+    ...users.map(u=>{const row=el('div');row.className='v10row';row.append(
+      el('b',u.name||u.email||u.uid),el('small',u.email+(u.banned?' · banned':'')),
+      el('button','View chat',()=>act(async()=>{const d=await api('owner/chat?target='+encodeURIComponent(u.uid));chat.textContent=d.chat.map(m=>m.role+': '+m.content).join('\n\n')||'No chat saved.';row.append(chat)})),
+      el('button','Clear chat',()=>confirm('Delete this saved chat?')&&act(async()=>{await api('owner/clear',{uid:u.uid});chat.textContent='Cleared.'})),
+      el('button',u.banned?'Unban':'Ban',()=>act(async()=>{await api('owner/ban',{uid:u.uid,on:!u.banned});await showPanel()})));return row}),
+    el('button','Close',()=>panel.close()));
+  if(!panel.open)panel.showModal();
+}
+ownerBtn.onclick=()=>{setDrawer(false);act(showPanel)};
+window.lofiBlock=message=>{window.lofiGate(false,message);buttons[1].textContent=isGoogle(auth.currentUser)?'Sign out':'Sign up or sign in with Google'};
 onAuthStateChanged(auth,user=>{
+  if(user?.isAnonymous)user=null; // guest access doesn't count
   window.lofiAuthDone(user);window.lofiAuthReady=Promise.resolve(user);
-  buttons[0].textContent=isGoogle(user)?'Sign out ('+(user.displayName||user.email)+')':'Continue with Google';
+  buttons[0].textContent=user?'Sign out ('+(user.displayName||user.email)+')':'Continue with Google';
   buttons[1].textContent='Sign up or sign in with Google';
-  buttons[1].hidden=Boolean(isGoogle(user));buttons[1].style.display=isGoogle(user)?'none':'';
+  window.lofiGate(Boolean(user),user?'':'Sign in to use LoFi.');
+  ownerBtn.hidden=true;ownerBtn.style.display='none';
+  if(user)api('me').then(d=>{if(d.owner){ownerBtn.hidden=false;ownerBtn.style.display=''}}).catch(()=>{});
   const now=localStorage.getItem('sylkin_uid')||'';
   let next=now;
   if(user){
@@ -3835,8 +3884,8 @@ onAuthStateChanged(auth,user=>{
   if(next!==now){localStorage.setItem('sylkin_uid',next);location.reload()}
 });
 const privacy=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
-privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nIf you sign in with Google, Google Firebase handles the login and LoFi receives your name, email, profile picture and a user ID.'});
-}catch(e){window.lofiAuthDone(null);console.warn('Sign-in unavailable',e)}
+privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nIf you sign in with Google, Google Firebase handles the login and LoFi receives your name, email, profile picture and a user ID. The LoFi owners can read your saved chats, clear them, and block your account.'});
+}catch(e){window.lofiAuthDone(null);window.lofiGate(false,'Sign-in could not load. Check your connection and reload.');console.warn(e)}
 </script>
 <!--/PATCH:v10-->
 </body>
