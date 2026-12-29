@@ -21,6 +21,17 @@
       --accent-2: #2dd4bf;
       --accent-soft: rgba(94, 234, 212, 0.15);
       --on-accent: #041311;
+
+      /* 3D PAW Card Vars */
+      --paw-w: min(88vw, 520px);
+      --paw-h: calc(var(--paw-w) * 2 / 3);
+      --paw-radius: 18px;
+      --paw-thickness: 3.5px;
+      --holo-opacity: 0.55;
+      --gx: 50%;
+      --gy: 50%;
+      --angle: 115deg;
+      --shift: 0%;
     }
 
     [data-theme="light"] {
@@ -340,6 +351,138 @@
     .text-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; color: var(--text); font-size: 14px; font-family: inherit; outline: none; }
     .search-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 6px; border-bottom: 1px solid var(--border); font-size: 15px; }
     .search-row span:last-child { color: var(--muted); font-size: 13px; flex-shrink: 0; }
+
+    /* ---------- VERIFIED PAW MEMBERS DIRECTORY ---------- */
+    .paw-member-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 14px; border: none; border-bottom: 1px solid var(--border);
+      background: transparent; color: var(--text); text-align: left; cursor: pointer;
+    }
+    .paw-member-row:last-child { border-bottom: none; }
+    .paw-member-row:active { background: var(--card-2); }
+    .paw-member-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .paw-member-badge {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent-soft); border: 1px solid rgba(94,234,212,0.35);
+      color: var(--accent); font-weight: 700; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .paw-member-name { font-size: 15.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .paw-member-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .paw-pill {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: rgba(94,234,212,0.12); border: 1px solid rgba(94,234,212,0.35); color: var(--accent);
+      flex-shrink: 0;
+    }
+    .paw-pill.stub {
+      background: rgba(255,255,255,0.05); border-color: var(--border); color: var(--muted);
+    }
+
+    /* ---------- 3D PAW ID CARD VIEWER OVERLAY ---------- */
+    #view-paw-card {
+      position: fixed; inset: 0; z-index: 70; display: none; flex-direction: column;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(92, 138, 134, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(164, 212, 196, 0.12), transparent 50%),
+        linear-gradient(160deg, #101518 0%, #0b0e11 55%, #080a0c 100%);
+      color: #e6ecea;
+      touch-action: none;
+    }
+    #view-paw-card.open { display: flex; }
+
+    .paw-stage {
+      position: relative; flex: 1; width: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      perspective: 1400px; overflow: hidden; cursor: grab;
+    }
+    .paw-stage:active { cursor: grabbing; }
+
+    .paw-ambient-glow {
+      position: absolute;
+      width: calc(var(--paw-w) * 1.15);
+      height: calc(var(--paw-h) * 1.15);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(132, 198, 186, 0.18) 0%, rgba(74, 124, 122, 0.06) 45%, transparent 72%);
+      filter: blur(28px); pointer-events: none;
+    }
+
+    .paw-card-anchor {
+      position: relative; width: var(--paw-w); height: var(--paw-h);
+      transform-style: preserve-3d; will-change: transform;
+    }
+    .paw-card-shadow {
+      position: absolute; inset: 8% 5% -12% 5%; border-radius: 28px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 52%, transparent 76%);
+      filter: blur(20px); transform: translateZ(-60px) scale(0.96); pointer-events: none;
+    }
+    .paw-edge-layer {
+      position: absolute; inset: 0; border-radius: var(--paw-radius);
+      background: linear-gradient(135deg, #d7e2df 0%, #8ea39e 45%, #c9d6d2 100%);
+      pointer-events: none; border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .paw-card-face {
+      position: absolute; inset: 0; border-radius: var(--paw-radius); overflow: hidden;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: #e9f0ee;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45), inset 0 0 14px rgba(0,0,0,0.08);
+    }
+    .paw-card-face.front { transform: translateZ(calc(var(--paw-thickness) / 2)); }
+    .paw-card-face.back { transform: rotateY(180deg) translateZ(calc(var(--paw-thickness) / 2)); }
+    .paw-card-face img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+
+    .paw-img-fallback {
+      display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
+      flex-direction: column; gap: 6px; padding: 20px; text-align: center;
+      background: linear-gradient(145deg, #1b2829, #101718); color: #c7dcd6; font-size: 13.5px;
+    }
+    .holo-foil {
+      position: absolute; inset: 0; pointer-events: none; opacity: var(--holo-opacity);
+      mix-blend-mode: color-dodge;
+      background: repeating-linear-gradient(
+        var(--angle),
+        rgba(255,110,199,0) 0%, rgba(255,110,199,0.24) 7%,
+        rgba(255,224,102,0.28) 14%, rgba(94,242,187,0.30) 21%,
+        rgba(96,198,255,0.28) 28%, rgba(182,128,255,0.24) 35%, rgba(255,110,199,0) 42%
+      );
+      background-size: 260% 260%; background-position: calc(var(--gx) + var(--shift)) var(--gy);
+    }
+    .holo-accent {
+      position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--holo-opacity) * 0.95);
+      mix-blend-mode: screen;
+      background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,0.42) 0%, rgba(130,245,215,0.22) 18%, rgba(195,145,255,0.14) 34%, transparent 58%);
+    }
+    .paw-card-face.front .holo-stamp {
+      position: absolute; right: 4%; bottom: 8%; width: 17%; aspect-ratio: 1 / 1; border-radius: 50%;
+      pointer-events: none; opacity: calc(var(--holo-opacity) * 1.15); mix-blend-mode: color-dodge;
+      background: conic-gradient(from var(--angle), rgba(255,130,210,0.55), rgba(255,235,120,0.55), rgba(95,255,200,0.65), rgba(105,195,255,0.65), rgba(190,135,255,0.55), rgba(255,130,210,0.55));
+      filter: blur(10px); transform: translate3d(0, 0, 1px);
+    }
+    .holo-border {
+      position: absolute; inset: 0; border-radius: var(--paw-radius); pointer-events: none; padding: 2px;
+      background: linear-gradient(var(--angle), rgba(255,255,255,0.65), rgba(116,238,206,0.45), rgba(255,214,125,0.35), rgba(130,185,255,0.45), rgba(255,255,255,0.55));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; opacity: calc(var(--holo-opacity) * 0.85);
+    }
+    .specular-glare {
+      position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
+      background: radial-gradient(ellipse 62% 48% at var(--gx) var(--gy), rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.10) 35%, transparent 68%);
+    }
+
+    .paw-controls {
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 72; display: flex; align-items: center; gap: 8px; padding: 8px;
+      border-radius: 18px; background: rgba(16, 22, 25, 0.72);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(210, 232, 226, 0.14); box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .paw-ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06); color: #f3f7f6; font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+    }
+    .paw-ctrl-btn.active { background: rgba(120,196,178,0.26); border-color: rgba(154,224,206,0.55); }
+    .paw-ctrl-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body data-accent="seafoam" data-state="idle">
@@ -548,6 +691,7 @@
     </div>
     <div class="drawer-scroll">
       <button class="drawer-item" id="d-agent"><div class="drawer-item-left"><div class="lofi-logo-wrap" data-size="24"></div><span>Agent <span class="badge-new">NEW</span></span></div></button>
+      <button class="drawer-item" id="d-paw-members"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Verified PAW Members</span></div></button>
       <button class="drawer-item" id="d-pi"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Library &amp; Memory</span></div></button>
       <button class="drawer-item" id="d-customize"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/><circle cx="12" cy="12" r="3"/></svg><span>Customize</span></div></button>
       <button class="drawer-item" onclick="location.href='/'"><div class="drawer-item-left"><svg viewBox="0 0 24 24"><path d="M4 12h16M4 12l5-5M4 12l5 5"/></svg><span>Back to Sylkin</span></div></button>
@@ -562,6 +706,88 @@
       <button id="btn-drawer-newchat" class="fab-chat">+ Chat</button>
     </div>
   </aside>
+
+  <!-- VERIFIED PAW MEMBERS DIRECTORY -->
+  <section id="view-paw-members" class="subview">
+    <div class="sv-hdr">
+      <button class="icon-btn" style="background:transparent" data-close="view-paw-members"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <h2>Verified PAW Members</h2>
+      <div style="width:38px"></div>
+    </div>
+    <div class="sv-body">
+      <input id="paw-search-input" class="text-input" placeholder="Search registered members..." style="margin-bottom:14px" />
+      <div class="s-group" id="paw-members-list"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin:14px 6px 0;line-height:1.45;">
+        Tap a verified member to inspect their 3D holographic Paradise Anthro Welfare (PAW) ID card.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3D PAW ID CARD VIEWER -->
+  <section id="view-paw-card" aria-label="Interactive 3D PAW ID Card Viewer">
+    <div class="sv-hdr" style="z-index:72;">
+      <button class="icon-btn" id="paw-card-back" style="background:rgba(255,255,255,0.06)" title="Back to directory"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div style="text-align:center;">
+        <div id="paw-card-title" style="font-size:16px;font-weight:600;">Linden Mint LaRue</div>
+        <div id="paw-card-sub" style="font-size:11.5px;color:var(--muted);">PW-0482-LS • Drag to tilt &bull; Double-tap to flip</div>
+      </div>
+      <div style="width:38px"></div>
+    </div>
+
+    <div id="pawStage" class="paw-stage">
+      <div class="paw-ambient-glow"></div>
+      <div id="pawCardAnchor" class="paw-card-anchor">
+        <div id="pawCardShadow" class="paw-card-shadow"></div>
+        <div class="paw-edge-layer" style="transform: translateZ(-1.2px);"></div>
+        <div class="paw-edge-layer" style="transform: translateZ(-0.4px);"></div>
+        <div class="paw-edge-layer" style="transform: translateZ(0.4px);"></div>
+        <div class="paw-edge-layer" style="transform: translateZ(1.2px);"></div>
+
+        <div class="paw-card-face front">
+          <img id="pawFrontImg" src="1798521933579.jpg" alt="PAW ID Card Front" draggable="false" />
+          <div class="paw-img-fallback" id="pawFrontFallback">
+            <strong style="color:var(--accent)" id="pawFrontFallbackTitle">Front card not added yet</strong>
+            <span style="font-size:12px;color:var(--muted)" id="pawFrontFallbackHint">Expected: 1798521933579.jpg</span>
+          </div>
+          <div class="holo-foil"></div>
+          <div class="holo-stamp"></div>
+          <div class="holo-accent"></div>
+          <div class="specular-glare"></div>
+          <div class="holo-border"></div>
+        </div>
+
+        <div class="paw-card-face back">
+          <img id="pawBackImg" src="1798521955002.jpg" alt="PAW ID Card Back" draggable="false" />
+          <div class="paw-img-fallback" id="pawBackFallback">
+            <strong style="color:var(--accent)" id="pawBackFallbackTitle">Back card not added yet</strong>
+            <span style="font-size:12px;color:var(--muted)" id="pawBackFallbackHint">Expected: 1798521955002.jpg</span>
+          </div>
+          <div class="holo-foil"></div>
+          <div class="holo-accent"></div>
+          <div class="specular-glare"></div>
+          <div class="holo-border"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="paw-controls">
+      <button id="pawFlipBtn" type="button" class="paw-ctrl-btn">
+        <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span id="pawFlipLabel">Flip to Back</span>
+      </button>
+      <button id="pawHoloBtn" type="button" class="paw-ctrl-btn active">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+        <span id="pawHoloLabel">Holo: Med</span>
+      </button>
+      <label class="paw-ctrl-btn" title="Load local front/back images">
+        <span>Files</span>
+        <input id="pawFilePicker" type="file" accept="image/*" multiple style="display:none" />
+      </label>
+      <button id="pawResetBtn" type="button" class="paw-ctrl-btn" title="Reset view">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </section>
 
   <!-- SUBVIEWS -->
   <section id="view-search" class="subview">
@@ -684,6 +910,229 @@
 
     function setLogoState(state) { document.body.setAttribute('data-state', state || 'idle'); }
     renderLofiLogos();
+
+    // ---------- VERIFIED PAW MEMBERS DIRECTORY & 3D CARD ENGINE ----------
+    const PAW_MEMBERS = [
+      {
+        id: 'PW-0482-LS',
+        name: 'Linden Mint LaRue',
+        initials: 'LL',
+        species: 'Lynxis-Sylkin (Lynx Anthro)',
+        home: 'LaRue Mansion (Estates)',
+        status: 'Verified • 3D Card',
+        hasCard: true,
+        front: '1798521933579.jpg',
+        back: '1798521955002.jpg'
+      },
+      { id: 'PW-0114-LS', name: 'Aurelia Vale', initials: 'AV', species: 'Lynxis-Sylkin', home: 'Cedarcrest Sanctuary', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0209-LS', name: 'Bramble Finch', initials: 'BF', species: 'Lynxis-Sylkin', home: 'North Meadow District', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0318-LS', name: 'Caspian Mercer', initials: 'CM', species: 'Lynxis-Sylkin', home: 'Harborview Estates', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0412-LS', name: 'Clover Sterling', initials: 'CS', species: 'Lynxis-Sylkin', home: 'Willow Run', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0530-LS', name: 'Dorian Ashford', initials: 'DA', species: 'Lynxis-Sylkin', home: 'Pinehurst Terrace', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0622-LS', name: 'Elowen Moss', initials: 'EM', species: 'Lynxis-Sylkin', home: 'Fernhollow Quarter', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0741-LS', name: 'Fennick Briar', initials: 'FB', species: 'Lynxis-Sylkin', home: 'Eastbrook Reserve', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0855-LS', name: 'Juniper Hale', initials: 'JH', species: 'Lynxis-Sylkin', home: 'Larkspur Commons', status: 'Pending Card', hasCard: false },
+      { id: 'PW-0903-LS', name: 'Kieran Locke', initials: 'KL', species: 'Lynxis-Sylkin', home: 'Silverpine Manor', status: 'Pending Card', hasCard: false },
+      { id: 'PW-1027-LS', name: 'Marigold Reed', initials: 'MR', species: 'Lynxis-Sylkin', home: 'Sunlit Gardens', status: 'Pending Card', hasCard: false },
+      { id: 'PW-1184-LS', name: 'Oren Bellamy', initials: 'OB', species: 'Lynxis-Sylkin', home: 'Glasshouse Estates', status: 'Pending Card', hasCard: false },
+      { id: 'PW-1290-LS', name: 'Rowan Thorne', initials: 'RT', species: 'Lynxis-Sylkin', home: 'Alder Ridge', status: 'Pending Card', hasCard: false },
+      { id: 'PW-1402-LS', name: 'Saffron Vance', initials: 'SV', species: 'Lynxis-Sylkin', home: 'Birchwood Court', status: 'Pending Card', hasCard: false },
+      { id: 'PW-1519-LS', name: 'Sylas Merrick', initials: 'SM', species: 'Lynxis-Sylkin', home: 'Mistral Sanctuary', status: 'Pending Card', hasCard: false }
+    ];
+
+    const pawMembersList = document.getElementById('paw-members-list');
+    const pawSearchInput = document.getElementById('paw-search-input');
+    const viewPawMembers = document.getElementById('view-paw-members');
+    const viewPawCard = document.getElementById('view-paw-card');
+    const pawFrontImg = document.getElementById('pawFrontImg');
+    const pawBackImg = document.getElementById('pawBackImg');
+    const pawFrontFallback = document.getElementById('pawFrontFallback');
+    const pawBackFallback = document.getElementById('pawBackFallback');
+
+    function renderPawMembers(query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = PAW_MEMBERS.filter(m =>
+        !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || m.home.toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        pawMembersList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:14px;">No verified members match that search.</div>';
+        return;
+      }
+      pawMembersList.innerHTML = filtered.map(m => `
+        <button type="button" class="paw-member-row" data-member-id="${m.id}">
+          <div class="paw-member-left">
+            <div class="paw-member-badge">${m.initials}</div>
+            <div style="min-width:0">
+              <div class="paw-member-name"><span>${m.name}</span></div>
+              <div class="paw-member-meta">${m.id} • ${m.home}</div>
+            </div>
+          </div>
+          <span class="paw-pill ${m.hasCard ? '' : 'stub'}">${m.hasCard ? '3D ID' : 'Stub'}</span>
+        </button>
+      `).join('');
+
+      pawMembersList.querySelectorAll('.paw-member-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const member = PAW_MEMBERS.find(x => x.id === btn.dataset.memberId);
+          if (member) openPawCardViewer(member);
+        });
+      });
+    }
+
+    document.getElementById('d-paw-members').onclick = () => {
+      setDrawer(false);
+      renderPawMembers(pawSearchInput.value);
+      viewPawMembers.classList.add('open');
+    };
+    pawSearchInput.oninput = (e) => renderPawMembers(e.target.value);
+
+    // 3D Card Viewer state & physics
+    const pawRoot = document.documentElement;
+    const pawStage = document.getElementById('pawStage');
+    const pawCardAnchor = document.getElementById('pawCardAnchor');
+    const pawCardShadow = document.getElementById('pawCardShadow');
+    const pawFlipBtn = document.getElementById('pawFlipBtn');
+    const pawFlipLabel = document.getElementById('pawFlipLabel');
+    const pawHoloBtn = document.getElementById('pawHoloBtn');
+    const pawHoloLabel = document.getElementById('pawHoloLabel');
+    const pawResetBtn = document.getElementById('pawResetBtn');
+    const pawFilePicker = document.getElementById('pawFilePicker');
+
+    let pawFlipped = false, pawDragging = false, pawPointerId = null;
+    let pawLastX = 0, pawLastY = 0, pawLastTap = 0;
+    let pawRotX = 4, pawRotY = -8, pawTargetX = 4, pawTargetY = -8, pawVelX = 0, pawVelY = 0, pawTime = 0;
+    let pawAnimRunning = false;
+    const pawHoloLevels = [
+      { label: 'Holo: Med', opacity: 0.55 },
+      { label: 'Holo: High', opacity: 0.90 },
+      { label: 'Holo: Soft', opacity: 0.25 },
+      { label: 'Holo: Off', opacity: 0.0 }
+    ];
+    let pawHoloIdx = 0;
+
+    function bindPawFallback(img, fallback) {
+      img.addEventListener('error', () => { img.style.display = 'none'; fallback.style.display = 'flex'; });
+      img.addEventListener('load', () => { img.style.display = 'block'; fallback.style.display = 'none'; });
+    }
+    bindPawFallback(pawFrontImg, pawFrontFallback);
+    bindPawFallback(pawBackImg, pawBackFallback);
+
+    function openPawCardViewer(member) {
+      document.getElementById('paw-card-title').textContent = member.name;
+      document.getElementById('paw-card-sub').textContent = `${member.id} • ${member.species} • Double-tap to flip`;
+      document.getElementById('pawFrontFallbackTitle').textContent = member.hasCard ? 'Front image not found' : `${member.name} (Front)`;
+      document.getElementById('pawFrontFallbackHint').textContent = member.hasCard ? `Expected: ${member.front}` : 'Use Files button to preview a card image';
+      document.getElementById('pawBackFallbackTitle').textContent = member.hasCard ? 'Back image not found' : `${member.name} (Back)`;
+      document.getElementById('pawBackFallbackHint').textContent = member.hasCard ? `Expected: ${member.back}` : 'Use Files button to preview a card image';
+
+      if (member.hasCard) {
+        pawFrontImg.style.display = 'block'; pawFrontFallback.style.display = 'none';
+        pawBackImg.style.display = 'block'; pawBackFallback.style.display = 'none';
+        pawFrontImg.src = member.front;
+        pawBackImg.src = member.back;
+      } else {
+        pawFrontImg.removeAttribute('src'); pawFrontImg.style.display = 'none'; pawFrontFallback.style.display = 'flex';
+        pawBackImg.removeAttribute('src'); pawBackImg.style.display = 'none'; pawBackFallback.style.display = 'flex';
+      }
+
+      pawResetView();
+      viewPawCard.classList.add('open');
+      if (!pawAnimRunning) { pawAnimRunning = true; requestAnimationFrame(animatePawCard); }
+    }
+
+    document.getElementById('paw-card-back').onclick = () => {
+      viewPawCard.classList.remove('open');
+    };
+
+    pawFilePicker.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const frontFile = files.find(f => /front/i.test(f.name)) || files[0];
+      const backFile = files.find(f => /back/i.test(f.name)) || files[1];
+      if (frontFile) pawFrontImg.src = URL.createObjectURL(frontFile);
+      if (backFile) pawBackImg.src = URL.createObjectURL(backFile);
+    });
+
+    function pawUpdateFlipLabel() { pawFlipLabel.textContent = pawFlipped ? 'Flip to Front' : 'Flip to Back'; }
+    function pawToggleFlip() {
+      pawFlipped = !pawFlipped;
+      const base = pawFlipped ? 180 : 0;
+      const turns = Math.round((pawTargetY - base) / 360);
+      pawTargetY = base + turns * 360;
+      pawUpdateFlipLabel();
+    }
+    function pawResetView() {
+      pawFlipped = false; pawTargetX = 4; pawTargetY = -8; pawVelX = 0; pawVelY = 0;
+      pawUpdateFlipLabel();
+    }
+    pawFlipBtn.addEventListener('click', (e) => { e.stopPropagation(); pawToggleFlip(); });
+    pawResetBtn.addEventListener('click', (e) => { e.stopPropagation(); pawResetView(); });
+    pawHoloBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pawHoloIdx = (pawHoloIdx + 1) % pawHoloLevels.length;
+      const p = pawHoloLevels[pawHoloIdx];
+      pawRoot.style.setProperty('--holo-opacity', String(p.opacity));
+      pawHoloLabel.textContent = p.label;
+      pawHoloBtn.classList.toggle('active', p.opacity > 0);
+    });
+
+    pawStage.addEventListener('pointerdown', (e) => {
+      const now = performance.now();
+      if (now - pawLastTap < 280) { pawToggleFlip(); pawLastTap = 0; return; }
+      pawLastTap = now;
+      pawDragging = true; pawPointerId = e.pointerId;
+      pawLastX = e.clientX; pawLastY = e.clientY; pawVelX = 0; pawVelY = 0;
+      try { pawStage.setPointerCapture(e.pointerId); } catch {}
+    });
+    pawStage.addEventListener('pointermove', (e) => {
+      if (!pawDragging || e.pointerId !== pawPointerId) {
+        if (!pawDragging && e.pointerType === 'mouse' && viewPawCard.classList.contains('open')) {
+          const nx = (e.clientX / window.innerWidth) * 2 - 1;
+          const ny = (e.clientY / window.innerHeight) * 2 - 1;
+          pawTargetX = -ny * 10;
+          pawTargetY = (pawFlipped ? 180 : 0) + nx * 12;
+        }
+        return;
+      }
+      const dx = e.clientX - pawLastX, dy = e.clientY - pawLastY;
+      pawLastX = e.clientX; pawLastY = e.clientY;
+      pawVelY = dx * 0.42; pawVelX = -dy * 0.42;
+      pawTargetY += pawVelY;
+      pawTargetX = Math.max(-68, Math.min(68, pawTargetX + pawVelX));
+      const normY = ((pawTargetY % 360) + 360) % 360;
+      const nowFlip = normY > 90 && normY < 270;
+      if (nowFlip !== pawFlipped) { pawFlipped = nowFlip; pawUpdateFlipLabel(); }
+    });
+    function endPawDrag(e) {
+      if (e.pointerId !== pawPointerId) return;
+      pawDragging = false; pawPointerId = null;
+      try { pawStage.releasePointerCapture(e.pointerId); } catch {}
+    }
+    pawStage.addEventListener('pointerup', endPawDrag);
+    pawStage.addEventListener('pointercancel', endPawDrag);
+
+    function animatePawCard() {
+      if (!viewPawCard.classList.contains('open')) { pawAnimRunning = false; return; }
+      pawTime += 0.018;
+      if (!pawDragging) { pawVelX *= 0.90; pawVelY *= 0.90; }
+      const ease = pawDragging ? 0.24 : 0.10;
+      pawRotX += (pawTargetX - pawRotX) * ease;
+      pawRotY += (pawTargetY - pawRotY) * ease;
+      const floatY = Math.sin(pawTime) * 4;
+      pawCardAnchor.style.transform = `translate3d(0, ${floatY}px, 0) rotateX(${pawRotX.toFixed(2)}deg) rotateY(${pawRotY.toFixed(2)}deg)`;
+      const sx = -Math.sin((pawRotY * Math.PI) / 180) * 18;
+      const sy = 18 + Math.sin((pawRotX * Math.PI) / 180) * 14;
+      pawCardShadow.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, -60px) scale(0.95)`;
+      const gx = Math.max(0, Math.min(100, 50 + Math.sin((pawRotY * Math.PI) / 180) * 48));
+      const gy = Math.max(0, Math.min(100, 50 - Math.sin((pawRotX * Math.PI) / 180) * 48));
+      const ang = (115 + pawRotY * 0.9 + pawRotX * 0.6).toFixed(1);
+      const shift = (Math.sin((pawRotY * Math.PI) / 180) * 35).toFixed(1);
+      pawRoot.style.setProperty('--gx', `${gx.toFixed(1)}%`);
+      pawRoot.style.setProperty('--gy', `${gy.toFixed(1)}%`);
+      pawRoot.style.setProperty('--angle', `${ang}deg`);
+      pawRoot.style.setProperty('--shift', `${shift}%`);
+      requestAnimationFrame(animatePawCard);
+    }
 
     // ---------- SILENT LSB PIXEL WATERMARK (MintID) ----------
     const MINT_MAGIC = 'MINTID|';
