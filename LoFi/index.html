@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2632,6 +2631,24 @@ Daybreak Radio|#12101a|#fff4b8|#ffb380|#7a8cff|○•|0|-.6|14|rise|orbit`.split
     accent-color: var(--accent);
     cursor: pointer;
   }
+  .wm-gate-card {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .wm-gate-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .wm-gate-status {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
 </style>
 
 <section id="view-bg-remover" class="subview" aria-label="Background Remover">
@@ -2679,6 +2696,17 @@ Daybreak Radio|#12101a|#fff4b8|#ffb380|#7a8cff|○•|0|-.6|14|rise|orbit`.split
         <button type="button" class="pill-btn ghost" id="wm-download-btn" disabled>Download Clean PNG</button>
       </div>
       <div id="wm-status" style="font-size:12.5px;color:var(--muted);margin-top:10px"></div>
+      <div id="wm-gate-box" class="wm-gate-card" style="display:none">
+        <div style="font-size:14px;font-weight:600">Verify ownership before removing watermark</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:4px">
+          Do you own this artwork or have explicit permission to remove its watermark?
+        </div>
+        <div class="wm-gate-actions">
+          <button type="button" class="pill-btn" id="wm-own-yes">I own this art</button>
+          <button type="button" class="pill-btn ghost" id="wm-own-no">I don't own this art</button>
+        </div>
+        <div id="wm-gate-msg" class="wm-gate-status"></div>
+      </div>
       <div class="tool-preview-wrap" id="wm-preview-box">
         <span style="font-size:13px;color:var(--muted)">No image selected</span>
       </div>
@@ -2766,41 +2794,128 @@ Daybreak Radio|#12101a|#fff4b8|#ffb380|#7a8cff|○•|0|-.6|14|rise|orbit`.split
 
   // -------- WATERMARK REMOVER --------
   let wmOutUrl = '';
+  let wmPendingFile = null;
+  let wmPendingDataUrl = '';
   const wmFile = $('wm-file-input'), wmBox = $('wm-preview-box'), wmDl = $('wm-download-btn'), wmStatus = $('wm-status');
+  const wmGateBox = $('wm-gate-box'), wmGateMsg = $('wm-gate-msg'), wmOwnYes = $('wm-own-yes'), wmOwnNo = $('wm-own-no');
+
+  function runWatermarkRemoval(file, dataUrl) {
+    wmStatus.textContent = 'Cleaning hidden pixel signatures & metadata…';
+    const im = new Image();
+    im.onload = () => {
+      const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(im, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      // Clear LSB bit plane to strip MintID or other LSB pixel watermarks
+      for (let i = 0; i < d.length; i += 4) {
+        d[i]     = d[i]     & 0xFE;
+        d[i + 1] = d[i + 1] & 0xFE;
+        d[i + 2] = d[i + 2] & 0xFE;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      wmOutUrl = cv.toDataURL('image/png');
+      wmBox.innerHTML = `<img src="${wmOutUrl}" alt="Watermark removed preview" />`;
+      wmDl.disabled = false;
+      wmStatus.textContent = `Cleaned ${file.name} — ownership confirmed; metadata and LSB pixel signatures stripped.`;
+    };
+    im.src = dataUrl;
+  }
 
   $('wm-upload-btn').onclick = () => wmFile.click();
   wmFile.onchange = () => {
     const f = wmFile.files && wmFile.files[0];
     wmFile.value = '';
     if (!f) return;
-    wmStatus.textContent = 'Cleaning hidden pixel signatures & metadata…';
+    wmPendingFile = f;
+    wmOutUrl = '';
+    wmDl.disabled = true;
+    wmStatus.textContent = `Loaded ${f.name}. Confirm ownership below to continue.`;
+    wmGateMsg.textContent = '';
+    wmGateBox.style.display = 'block';
     const reader = new FileReader();
     reader.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
-        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-        const ctx = cv.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(im, 0, 0, w, h);
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        // Clear LSB bit plane to strip MintID or other LSB pixel watermarks
-        for (let i = 0; i < d.length; i += 4) {
-          d[i]   = d[i]   & 0xFE;
-          d[i+1] = d[i+1] & 0xFE;
-          d[i+2] = d[i+2] & 0xFE;
-        }
-        ctx.putImageData(imgData, 0, 0);
-        wmOutUrl = cv.toDataURL('image/png');
-        wmBox.innerHTML = `<img src="${wmOutUrl}" alt="Watermark removed preview" />`;
-        wmDl.disabled = false;
-        wmStatus.textContent = `Cleaned ${f.name} — metadata and LSB pixel signatures stripped.`;
-      };
-      im.src = reader.result;
+      wmPendingDataUrl = String(reader.result || '');
+      wmBox.innerHTML = `<img src="${wmPendingDataUrl}" alt="Uploaded image awaiting verification" />`;
     };
     reader.readAsDataURL(f);
   };
+
+  wmOwnYes.onclick = () => {
+    if (!wmPendingFile || !wmPendingDataUrl) return;
+    wmGateBox.style.display = 'none';
+    runWatermarkRemoval(wmPendingFile, wmPendingDataUrl);
+  };
+
+  wmOwnNo.onclick = () => {
+    wmPendingFile = null;
+    wmPendingDataUrl = '';
+    wmOutUrl = '';
+    wmDl.disabled = true;
+    wmGateMsg.textContent = "I won't remove the watermark because you confirmed you don't own this art.";
+    wmStatus.textContent = 'Blocked: watermark removal declined.';
+  };
+
   wmDl.onclick = () => { if (wmOutUrl) downloadImageDataUrl(wmOutUrl, `lofi-clean-${Date.now()}.png`); };
+
+  // Intercept chat prompts asking to remove a watermark and route through verification
+  const composer = $('composer');
+  const promptInput = $('prompt-input');
+  const messagesEl = $('messages');
+  const homeState = $('home-state');
+  const shareBanner = $('share-banner');
+  const chatScroll = $('chat-scroll');
+
+  function appendVerificationPrompt() {
+    if (!messagesEl) return;
+    if (homeState) homeState.style.display = 'none';
+    messagesEl.classList.add('visible');
+    if (shareBanner) shareBanner.style.display = 'flex';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble assistant';
+    bubble.innerHTML = `
+      <div>Before I remove a watermark, please verify ownership:</div>
+      <div class="wm-gate-actions">
+        <button type="button" class="pill-btn" data-wm-choice="yes">I own this art</button>
+        <button type="button" class="pill-btn ghost" data-wm-choice="no">I don't own this art</button>
+      </div>
+      <div class="wm-gate-status"></div>
+    `;
+    const statusEl = bubble.querySelector('.wm-gate-status');
+    bubble.querySelector('[data-wm-choice="yes"]').onclick = () => {
+      statusEl.textContent = 'Ownership confirmed. Opening Watermark Remover…';
+      $('view-wm-remover')?.classList.add('open');
+      $('wm-file-input')?.click();
+    };
+    bubble.querySelector('[data-wm-choice="no"]').onclick = () => {
+      statusEl.textContent = "I won't remove the watermark since you don't own this art. I can help you create an original image instead.";
+    };
+    messagesEl.appendChild(bubble);
+    if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+
+  composer?.addEventListener('submit', (e) => {
+    const text = (promptInput?.value || '').trim();
+    if (!/\b(remove|erase|strip|delete)\b.*\bwatermark\b/i.test(text)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (homeState) homeState.style.display = 'none';
+    messagesEl?.classList.add('visible');
+    if (shareBanner) shareBanner.style.display = 'flex';
+    const userBubble = document.createElement('div');
+    userBubble.className = 'bubble user';
+    userBubble.textContent = text;
+    messagesEl?.appendChild(userBubble);
+
+    promptInput.value = '';
+    promptInput.style.height = 'auto';
+    promptInput.dispatchEvent(new Event('input'));
+    appendVerificationPrompt();
+  }, true);
 })();
 </script>
 </body>
