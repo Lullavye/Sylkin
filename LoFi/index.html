@@ -2621,5 +2621,122 @@ Ghost Frequency|#070b0c|#eafffb|#9fd8d0|#48706c|◌°|-.4|-.35|20|spiral|wave`
   if (saved > -1) { apply(saved, false); intro(); }
 })();
 </script>
+<style id="v5-style">
+  #v5-fx{position:fixed;inset:0;width:100%;height:100%;z-index:102;pointer-events:none}
+  #v5-hello{position:fixed;left:50%;bottom:150px;translate:-50% 0;width:min(90vw,380px);z-index:103;pointer-events:none;padding:14px 18px;border-radius:20px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);border:1px solid var(--accent);box-shadow:0 0 34px var(--accent-soft);color:var(--text)}
+  #v5-hello b{display:block;font-size:19px;color:var(--accent)}
+</style>
+<script>
+(() => {
+  const B = document.body, rnd = Math.random, menu = document.getElementById('mode-menu');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // name | voice number | greeting | personality
+  const row = s => { const [name,v,hello,vibe] = s.split('|'); return { name, v:+v, hello, vibe }; };
+  const BASE = { og: row("LoFi|0|Hey, it's me. What are we doing?|relaxed, friendly and clear"),
+    galaxy: row("Nova|1|Look up. Where to first?|dreamy, curious, fond of space imagery"),
+    matrix: row("Neo|2|Connection established.|precise, dry-witted, a little hacker slang"),
+    hal0: row("Hal0|3|H-h-hiii!! You c4me back!|a cheerful, childlike, glitchy cat-machine who stutters and swaps letters for numbers now and then") };
+  const CAST = `Tape|4|Side A is rolling.|nostalgic and mellow, loves music talk
+Rain|5|Pull up a chair by the window.|soft-spoken and calming
+Coco|0|I saved you the warm mug.|cozy, sweet and encouraging
+Sakura|1|Fresh petals, fresh start.|gentle and hopeful
+Vee|2|Sunset's on. Let's cruise.|breezy retro cool
+Frost|3|Bundle up and stay a while.|quiet, crisp and thoughtful
+Ember|4|Fire's lit. Tell me a story.|warm storyteller
+Glow|5|Porch light's on!|playful and bright
+Maple|0|I made you a mixtape.|sentimental and homey
+Marina|1|Dive in, the water's calm.|slow, serene and deep
+Neon|2|City's awake. So are we.|sharp, quick and streetwise
+Luna|3|Night shift, just you and me.|poetic and soothing
+Pixel|4|Player one, ready?|upbeat gamer energy
+Aura|5|Breathe. The sky's moving.|dreamy and mindful
+Lavi|0|Soft landing. What's up?|sleepy and kind
+Dune|1|You're tuned in to the desert.|laid-back radio host
+Bolt|2|Focus time. Go.|energetic study coach
+Honey|3|Hi, sunshine.|cheerful and generous
+Pepper|4|Clear head, clean slate.|fresh, brisk and organised
+Cherry|5|Pop! I'm here.|bubbly with a bit of sass
+Lanny|0|A lantern for your thoughts?|wise and patient
+Chrome|1|Systems polished.|sleek, confident and futuristic
+Kiki|2|Drop the beat!|lively and rhythmic
+Puff|3|Everything's fluffy up here.|silly and light
+Void|4|Speak. The dark is listening.|deep, calm and deadpan funny
+Pulse|5|I can hear you.|heartfelt and attentive
+Dot|0|READY.|terse old-school terminal
+Echo|1|...you can see me?|whispery, friendly ghost humor`.split('\n').map(row);
+
+  menu.querySelectorAll('button[data-look]').forEach(b => b.textContent = BASE[b.dataset.look].name);
+  menu.querySelectorAll('button[data-skin]').forEach(b => b.lastChild.textContent = CAST[b.dataset.skin].name);
+
+  let who = BASE.og;
+  const tog = menu.previousElementSibling, title = document.getElementById('hero-title');
+  function label() {
+    const set = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+    set(tog, who.name + ' ▾'); set(document.getElementById('model-label'), who.name);
+    set(title, who.name + ' is listening'); set(document.getElementById('live-hero-title'), who.name + ' is listening');
+    document.getElementById('prompt-input').placeholder = 'Ask ' + who.name;
+  }
+  function hello() {
+    document.getElementById('v5-hello')?.remove();
+    const card = document.createElement('div'), name = document.createElement('b'), line = document.createElement('span');
+    card.id = 'v5-hello'; name.textContent = who.name; card.append(name, line); B.appendChild(card);
+    let i = 0;
+    const type = setInterval(() => { line.textContent = who.hello.slice(0, ++i); if (i >= who.hello.length) clearInterval(type); }, 35);
+    card.animate([{ opacity:0, transform:'translateY(30px) scale(.9)' }, { opacity:1, transform:'none', offset:.08 }, { opacity:1, offset:.9 }, { opacity:0 }], 4200).onfinish = () => card.remove();
+  }
+  function change(user) {
+    const b = menu.querySelector('button[aria-pressed="true"]');
+    if (!b) return;
+    const next = b.dataset.look ? BASE[b.dataset.look] : CAST[b.dataset.skin];
+    if (next === who && user) return;
+    who = next; label();
+    if (user) { setActiveVoice(VOICE_KEYS[who.v % VOICE_KEYS.length]); setTimeout(hello, 3200); }
+  }
+  new MutationObserver(() => change(true)).observe(menu, { subtree:true, attributeFilter:['aria-pressed'] });
+  new MutationObserver(label).observe(title, { childList:true });
+  document.getElementById('live-overlay').addEventListener('transitionend', label);
+  new MutationObserver(label).observe(document.getElementById('live-overlay'), { attributeFilter:['class'] });
+  change(false);
+
+  // Send the character's personality along with every message
+  const send = window.fetch.bind(window);
+  window.fetch = (url, opt) => {
+    if (url === '/api/ai' && opt?.body) try {
+      const body = JSON.parse(opt.body);
+      body.system += ` Your name is ${who.name}. Personality: ${who.vibe}. Keep facts accurate and stay helpful.`;
+      opt = { ...opt, body: JSON.stringify(body) };
+    } catch {}
+    return send(url, opt);
+  };
+
+  // Touch effects: glyph trails, shockwaves and a periodic surge
+  if (calm) return;
+  const cv = document.createElement('canvas'); cv.id = 'v5-fx'; B.appendChild(cv);
+  const g = cv.getContext('2d'); let bits = [], rings = [];
+  const glyph = () => { const s = { galaxy:'✦✧', matrix:'01', hal0:'✕/▓', x:B.dataset.g }[B.dataset.look]; return s && s[rnd()*s.length|0]; };
+  function emit(x, y, n, speed) {
+    for (let i = 0; i < n; i++) { const s = glyph(); if (!s) return;
+      const a = rnd()*6.283, v = rnd()*speed; bits.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, s, c:1 + (rnd()*3|0) }); }
+    if (bits.length > 400) bits.splice(0, bits.length - 400);
+  }
+  addEventListener('pointerdown', e => { emit(e.clientX, e.clientY, 22, 6); if (glyph()) rings.push({ x:e.clientX, y:e.clientY, r:4 }); });
+  addEventListener('pointermove', e => emit(e.clientX, e.clientY, 1, 1), { passive:true });
+  setInterval(() => { if (!document.hidden) for (let x = 0; x < innerWidth; x += 28) emit(x, innerHeight*(.3 + Math.sin(x/70)*.08), 1, 3); }, 18000);
+  (function loop() {
+    requestAnimationFrame(loop);
+    const d = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(innerWidth*d) || cv.height !== Math.round(innerHeight*d)) { cv.width = innerWidth*d; cv.height = innerHeight*d; }
+    g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,innerWidth,innerHeight);
+    if (!bits.length && !rings.length) return;
+    const css = getComputedStyle(B), cols = [1,2,3].map(n => css.getPropertyValue('--l'+n).trim() || '#5eead4');
+    bits = bits.filter(p => (p.life -= .022) > 0);
+    for (const p of bits) { p.x += p.vx; p.y += p.vy; p.vy += .05; g.globalAlpha = p.life; g.fillStyle = cols[p.c-1]; g.font = 6 + p.life*12 + 'px system-ui'; g.fillText(p.s, p.x, p.y); }
+    rings = rings.filter(r => (r.r += 6) < 140);
+    g.strokeStyle = cols[1]; g.lineWidth = 2;
+    for (const r of rings) { g.globalAlpha = 1 - r.r/140; g.beginPath(); g.arc(r.x, r.y, r.r, 0, 6.283); g.stroke(); }
+    g.globalAlpha = 1;
+  })();
+})();
+</script>
 </body>
 </html>
