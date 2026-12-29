@@ -2857,5 +2857,234 @@ Echo|1|...you can see me?|whispery, friendly ghost humor`.split('\n').map(row);
   if (localStorage.getItem('lofi_blah')) setTimeout(enter, 0);
 })();
 </script>
+<!--LF7-->
+<script id="v7-script">(function V7() {
+  const B = document.body, TAU = Math.PI * 2, rnd = Math.random;
+  const on = () => B.dataset.look === 'blah';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let power = Number(localStorage.getItem('lofi_v7_power') ?? (still ? 0 : 70));
+
+  // ---------- Tap into the Mintfey audio that v6 already routes ----------
+  let an, freq, prev;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const make = AC.prototype.createMediaElementSource;
+  AC.prototype.createMediaElementSource = function (el) {
+    const src = make.call(this, el);
+    if (/mintfey/i.test(el.src)) {
+      an = this.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = .5;
+      freq = new Uint8Array(1024); prev = new Uint8Array(1024); src.connect(an);
+    }
+    return src;
+  };
+
+  const style = document.createElement('style');
+  style.textContent = '#v7-cube{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}' +
+    '#live-overlay>#v7-cube{position:absolute;z-index:0}' +
+    '#v7-hud{position:fixed;left:14px;top:58px;z-index:3;font:600 12px ui-monospace,monospace;color:#24f0ff;pointer-events:none;text-shadow:0 0 8px #000}' +
+    'body:not([data-look="blah"]) :is(#v7-cube,#v7-hud,#v7-set){display:none}' +
+    'body[data-look="blah"] #lf-field{display:none}';
+  document.head.appendChild(style);
+
+  const cv = document.createElement('canvas'); cv.id = 'v7-cube'; B.prepend(cv);
+  const g = cv.getContext('2d');
+  const hud = document.createElement('div'); hud.id = 'v7-hud'; B.appendChild(hud);
+  const overlay = document.getElementById('live-overlay');
+  new MutationObserver(() => overlay.classList.contains('open') ? overlay.prepend(cv) : B.prepend(cv))
+    .observe(overlay, { attributes: true, attributeFilter: ['class'] });
+
+  const set = document.createElement('div'); set.id = 'v7-set';
+  set.innerHTML = '<div class="s-label">Blah cube</div><div class="big-card">Shake and flash strength<input type="range" min="0" max="100" style="width:100%" aria-label="Shake and flash strength"></div>';
+  document.querySelector('#view-settings .sv-body').appendChild(set);
+  const range = set.querySelector('input'); range.value = power;
+  range.oninput = () => { power = +range.value; localStorage.setItem('lofi_v7_power', power); };
+
+  // ---------- Geometry: six faces split into cells, each cell grows a spike ----------
+  const N = innerWidth < 700 ? 5 : 7, cells = [];
+  for (let axis = 0; axis < 3; axis++) for (const side of [-1, 1])
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const at = (u, v) => { const p = [0, 0, 0]; p[axis] = side; p[(axis + 1) % 3] = u / N * 2 - 1; p[(axis + 2) % 3] = v / N * 2 - 1; return p; };
+      const normal = [0, 0, 0]; normal[axis] = side;
+      cells.push({ quad: [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], mid: at(i + .5, j + .5), normal,
+        bin: 2 + Math.floor(Math.pow(rnd(), 1.7) * 300), h: 0 });
+    }
+  const corners = Array.from({ length: 8 }, (_, i) => [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]);
+  const edges = [];
+  for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) if (!(i & b)) edges.push([i, i | b]);
+
+  // ---------- Physics and beat detection ----------
+  let rx = .5, ry = .7, vx = .004, vy = .006, shake = 0, scale = 1, vs = 0, burst = 0, hue = 290;
+  let beat = 0, lastBeat = 0, bpm = 0, slow = 0, lastDrop = 0;
+  const flux = [], gaps = [], waves = [], bits = [];
+  const avg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += freq[i]; return s / (b - a) / 255; };
+
+  function hit(now, strength) {
+    beat = 1; shake = Math.min(1, shake + strength); vs += .09 * strength * power / 70;
+    vx += (rnd() - .5) * .07 * strength; vy += (rnd() - .5) * .09 * strength;
+    waves.push(0);
+    for (let i = 0; i < 14; i++) { const a = rnd() * TAU, v = 3 + rnd() * 9; bits.push({ x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1 }); }
+    const gap = now - lastBeat; lastBeat = now;
+    if (gap < 1500) {
+      gaps.push(gap); if (gaps.length > 12) gaps.shift();
+      let t = 60000 / [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
+      while (t < 70) t *= 2; while (t > 180) t /= 2;
+      bpm = Math.round(t);
+    }
+  }
+
+  function listen(now) {
+    if (!an) return { bass: 0, mid: 0, high: 0, live: false };
+    an.getByteFrequencyData(freq);
+    let f = 0; for (let i = 1; i < 200; i++) f += Math.max(0, freq[i] - prev[i]); prev.set(freq);
+    const mean = flux.reduce((a, b) => a + b, 0) / (flux.length || 1);
+    const bass = avg(1, 8), mid = avg(12, 90), high = avg(90, 300);
+    // At most about three beats a second, which also limits flashing
+    if (f > mean * 1.45 + 250 && bass > .3 && now - lastBeat > 340) hit(now, Math.min(1, .35 + bass * .6));
+    flux.push(f); if (flux.length > 45) flux.shift();
+    if (bass > slow + .28 && now - lastDrop > 6000) { lastDrop = now; burst = 1; hue += 110; hit(now, 1); }
+    slow += (bass - slow) * .01;
+    return { bass, mid, high, live: bass + mid > .02 };
+  }
+
+  // Drag empty space to spin, tap to kick
+  let drag = null;
+  addEventListener('pointerdown', e => {
+    if (!on() || e.target.closest('button,input,textarea,a,.bubble,.float-menu,.bottom-sheet,#drawer')) return;
+    drag = [e.clientX, e.clientY]; shake = Math.min(1, shake + .3); waves.push(0);
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    vy += (e.clientX - drag[0]) * .0007; vx -= (e.clientY - drag[1]) * .0007; drag = [e.clientX, e.clientY];
+  }, { passive: true });
+  addEventListener('pointerup', () => drag = null);
+  addEventListener('pointercancel', () => drag = null);
+
+  // The mode's logo intro has no Blah art, so Blah gets a cube burst instead
+  const oldIntro = window.lofiIntro;
+  window.lofiIntro = () => on() ? (burst = 1, waves.push(0)) : oldIntro?.();
+
+  // ---------- Smarter Blah ----------
+  const send = window.fetch.bind(window);
+  window.fetch = (url, opt) => {
+    if (on() && url === '/api/ai' && opt?.body) try {
+      const body = JSON.parse(opt.body);
+      body.system = (body.system || '') + ' Blah advanced mode: think carefully before answering and check your reasoning. Lead with the direct answer, then the most useful detail. For code, give complete working code and name the edge cases. For creative requests, make bold specific choices. Say when you are unsure. End with one useful next step when it helps.';
+      opt = { ...opt, body: JSON.stringify(body) };
+    } catch {}
+    return send(url, opt);
+  };
+
+  // ---------- Render ----------
+  function turn(p) {
+    const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+    const x = p[0] * cy + p[2] * sy, z = p[2] * cy - p[0] * sy;
+    return [x, p[1] * cx - z * sx, p[1] * sx + z * cx];
+  }
+  let W = 0, H = 0, S = 0, ox = 0, oy = 0, was = false;
+  const proj = p => { const k = 5 / Math.max(1, 5 - p[2]); return [ox + p[0] * k * S, oy + p[1] * k * S]; };
+  const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
+  function cage(size, spin, color, width, shift) {
+    rx += spin; ry -= spin * 1.7;
+    const pts = corners.map(c => proj(turn(c.map(v => v * size))));
+    rx -= spin; ry += spin * 1.7;
+    g.strokeStyle = color; g.lineWidth = width; g.beginPath();
+    for (const [a, b] of edges) { g.moveTo(pts[a][0] + shift, pts[a][1]); g.lineTo(pts[b][0] + shift, pts[b][1]); }
+    g.stroke();
+  }
+  const shell = [...document.querySelectorAll('body>header,body>main,body>footer')];
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!on() || document.hidden) {
+      if (was) { shell.forEach(el => el.style.translate = ''); was = false; }
+      return;
+    }
+    was = true;
+    const a = listen(now), t = now / 1000, amp = power / 100;
+    const d = Math.min(devicePixelRatio || 1, 1.5), w = cv.clientWidth, h = cv.clientHeight;
+    if (W !== Math.round(w * d) || H !== Math.round(h * d)) { W = cv.width = Math.round(w * d); H = cv.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+
+    vs += (1 + a.bass * .22 * amp - scale) * .16; vs *= .76; scale += vs;
+    rx += vx; ry += vy; vx += (.004 - vx) * .04; vy += (.006 + a.mid * .012 - vy) * .04;
+    beat *= .88; shake *= .86; burst *= .95; hue += .12 + a.high;
+    const q = shake * amp;
+    S = Math.min(w, h) * .17 * scale;
+    ox = w / 2 + (rnd() - .5) * 46 * q; oy = h * .42 + (rnd() - .5) * 46 * q;
+    shell.forEach(el => el.style.translate = q > .08 ? `${(rnd() - .5) * 7 * q}px ${(rnd() - .5) * 7 * q}px` : '');
+
+    // Spectrum terrain floor
+    g.lineWidth = 1;
+    for (let r = 0; r < 12; r++) {
+      const z = ((r + t * (bpm || 80) / 60) % 12) / 12, y = h * .68 + z * z * h * .34;
+      g.strokeStyle = `hsl(${hue + r * 8} 100% 60% / ${z * .55})`; g.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const v = a.live ? freq[4 + Math.abs(i - 20) * 6] / 255 : .1 + .05 * Math.sin(i + t * 2);
+        const x = w / 2 + (i / 40 - .5) * w * (.5 + z * 1.5), yy = y - v * v * 90 * z;
+        i ? g.lineTo(x, yy) : g.moveTo(x, yy);
+      }
+      g.stroke();
+    }
+
+    g.globalCompositeOperation = 'lighter';
+    if (beat > .05) {
+      const glow = g.createRadialGradient(ox, oy, 0, ox, oy, S * 4);
+      glow.addColorStop(0, `hsl(${hue} 100% 55% / ${beat * .22 * amp})`); glow.addColorStop(1, 'transparent');
+      g.fillStyle = glow; g.fillRect(0, 0, w, h);
+    }
+    // Outer cages with color split on hits
+    const split = q * 12;
+    cage(1.9 + a.high, t * .2, `hsl(${hue + 180} 100% 60% / .35)`, 1.5, -split);
+    cage(1.9 + a.high, t * .2, `hsl(${hue} 100% 60% / .35)`, 1.5, split);
+    g.globalCompositeOperation = 'source-over';
+
+    // Spiked cube, drawn back to front
+    const tris = [];
+    for (const c of cells) {
+      const v = a.live ? Math.min(1, freq[c.bin] / 255 * (1 + c.bin / 500)) : .28 + .12 * Math.sin(t * 2 + c.bin);
+      const want = Math.pow(Math.max(0, v - .22), 2) * 1.9 * (.7 + beat * .7);
+      c.h += (want - c.h) * (want > c.h ? .6 : .14);
+      const off = burst * (.3 + (c.bin % 7) / 9), move = p => turn(p.map((n, i) => n + c.normal[i] * off));
+      const base = c.quad.map(move), tip = move(c.mid.map((n, i) => n + c.normal[i] * c.h));
+      for (let e = 0; e < 4; e++) {
+        const p = base[e], n = base[(e + 1) % 4];
+        tris.push({ pts: [p, n, tip], z: (p[2] + n[2] + tip[2]) / 3, lit: 9 + e * 6 + c.h * 45, c });
+      }
+    }
+    tris.sort((m, n) => m.z - n.z);
+    for (const f of tris) {
+      path(f.pts.map(proj)); g.closePath();
+      g.fillStyle = `hsl(${hue + f.c.h * 130} 95% ${Math.min(72, f.lit + beat * 8 * amp)}% / .88)`; g.fill();
+      g.strokeStyle = `hsl(${hue + 170} 100% 70% / ${.18 + f.c.h})`; g.lineWidth = .7; g.stroke();
+    }
+
+    g.globalCompositeOperation = 'lighter';
+    cage(.5 + a.bass * .5, -t, '#fff36bcc', 2, 0);
+    // Orbiting cubelets
+    for (let i = 0; i < 10; i++) {
+      const an2 = t * .7 + i * TAU / 10, r = 2.7 + a.mid;
+      const p = turn([Math.cos(an2) * r, Math.sin(an2 * 2 + i) * .6, Math.sin(an2) * r]);
+      const [x, y] = proj(p), s = Math.max(2, (.08 + beat * .12) * S);
+      g.save(); g.translate(x, y); g.rotate(t * 3 + i); g.strokeStyle = `hsl(${hue + i * 36} 100% 65%)`; g.lineWidth = 2; g.strokeRect(-s / 2, -s / 2, s, s); g.restore();
+    }
+    // Square shockwaves and sparks
+    for (let i = waves.length - 1; i >= 0; i--) {
+      const k = waves[i] += .025; if (k >= 1) { waves.splice(i, 1); continue; }
+      const s = S * (1.5 + k * 6);
+      g.save(); g.translate(ox, oy); g.rotate(ry * .3 + k); g.strokeStyle = `hsl(${hue + 60} 100% 65% / ${(1 - k) * .6})`; g.lineWidth = 4 * (1 - k); g.strokeRect(-s / 2, -s / 2, s, s); g.restore();
+    }
+    for (let i = bits.length - 1; i >= 0; i--) {
+      const b = bits[i]; b.x += b.vx; b.y += b.vy; b.life -= .022;
+      if (b.life <= 0) { bits.splice(i, 1); continue; }
+      g.strokeStyle = `hsl(${hue + 40} 100% 70% / ${b.life})`; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(ox + b.x, oy + b.y); g.lineTo(ox + b.x - b.vx * 3, oy + b.y - b.vy * 3); g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+
+    hud.textContent = location.protocol === 'file:' ? 'Beat sync needs http, not a local file'
+      : a.live ? `♫ ${bpm || '--'} BPM` : '♫ Tap to start Mintfey';
+  }
+  requestAnimationFrame(frame);
+})();</script>
+<!--/LF7-->
 </body>
 </html>
