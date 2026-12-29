@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>LoFi</title>
+  <title>LoFi — PAW Registry</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050707'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%235eead4' stroke-width='4'/%3E%3Cpath d='M18 32 C22 24 28 24 32 32 C36 40 42 40 46 32 C42 24 36 24 32 32 C28 40 22 40 18 32 Z' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://js.puter.com/v2/"></script>
   <style>
@@ -27,7 +27,6 @@
       --paw-h: calc(var(--paw-w) * 2 / 3);
       --paw-radius: 18px;
       --paw-thickness: 3.5px;
-      --holo-opacity: 0.55;
       --gx: 50%;
       --gy: 50%;
       --angle: 115deg;
@@ -399,21 +398,16 @@
 
     .paw-ambient-glow {
       position: absolute;
-      width: calc(var(--paw-w) * 1.15);
-      height: calc(var(--paw-h) * 1.15);
+      width: calc(var(--paw-w) * 1.18);
+      height: calc(var(--paw-h) * 1.18);
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(132, 198, 186, 0.18) 0%, rgba(74, 124, 122, 0.06) 45%, transparent 72%);
-      filter: blur(28px); pointer-events: none;
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.12) 0%, rgba(56, 189, 248, 0.05) 48%, transparent 74%);
+      filter: blur(36px); pointer-events: none;
     }
 
     .paw-card-anchor {
       position: relative; width: var(--paw-w); height: var(--paw-h);
       transform-style: preserve-3d; will-change: transform;
-    }
-    .paw-card-shadow {
-      position: absolute; inset: 8% 5% -12% 5%; border-radius: 28px;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 52%, transparent 76%);
-      filter: blur(20px); transform: translateZ(-60px) scale(0.96); pointer-events: none;
     }
     .paw-edge-layer {
       position: absolute; inset: 0; border-radius: var(--paw-radius);
@@ -424,7 +418,7 @@
       position: absolute; inset: 0; border-radius: var(--paw-radius); overflow: hidden;
       backface-visibility: hidden; -webkit-backface-visibility: hidden;
       background: #e9f0ee;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45), inset 0 0 14px rgba(0,0,0,0.08);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.42);
     }
     .paw-card-face.front { transform: translateZ(calc(var(--paw-thickness) / 2)); }
     .paw-card-face.back { transform: rotateY(180deg) translateZ(calc(var(--paw-thickness) / 2)); }
@@ -435,37 +429,40 @@
       flex-direction: column; gap: 6px; padding: 20px; text-align: center;
       background: linear-gradient(145deg, #1b2829, #101718); color: #c7dcd6; font-size: 13.5px;
     }
-    .holo-foil {
-      position: absolute; inset: 0; pointer-events: none; opacity: var(--holo-opacity);
-      mix-blend-mode: color-dodge;
-      background: repeating-linear-gradient(
-        var(--angle),
-        rgba(255,110,199,0) 0%, rgba(255,110,199,0.24) 7%,
-        rgba(255,224,102,0.28) 14%, rgba(94,242,187,0.30) 21%,
-        rgba(96,198,255,0.28) 28%, rgba(182,128,255,0.24) 35%, rgba(255,110,199,0) 42%
-      );
-      background-size: 260% 260%; background-position: calc(var(--gx) + var(--shift)) var(--gy);
-    }
-    .holo-accent {
-      position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--holo-opacity) * 0.95);
-      mix-blend-mode: screen;
-      background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,0.42) 0%, rgba(130,245,215,0.22) 18%, rgba(195,145,255,0.14) 34%, transparent 58%);
-    }
-    .paw-card-face.front .holo-stamp {
-      position: absolute; right: 4%; bottom: 8%; width: 17%; aspect-ratio: 1 / 1; border-radius: 50%;
-      pointer-events: none; opacity: calc(var(--holo-opacity) * 1.15); mix-blend-mode: color-dodge;
-      background: conic-gradient(from var(--angle), rgba(255,130,210,0.55), rgba(255,235,120,0.55), rgba(95,255,200,0.65), rgba(105,195,255,0.65), rgba(190,135,255,0.55), rgba(255,130,210,0.55));
-      filter: blur(10px); transform: translate3d(0, 0, 1px);
-    }
-    .holo-border {
-      position: absolute; inset: 0; border-radius: var(--paw-radius); pointer-events: none; padding: 2px;
-      background: linear-gradient(var(--angle), rgba(255,255,255,0.65), rgba(116,238,206,0.45), rgba(255,214,125,0.35), rgba(130,185,255,0.45), rgba(255,255,255,0.55));
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor; mask-composite: exclude; opacity: calc(var(--holo-opacity) * 0.85);
+
+    /* Gentle, soft halo sheen over the card */
+    .halo-sheen {
+      position: absolute; inset: 0; pointer-events: none;
+      mix-blend-mode: screen; opacity: 0.34;
+      background:
+        radial-gradient(ellipse 75% 60% at var(--gx) var(--gy),
+          rgba(255, 255, 255, 0.36) 0%,
+          rgba(94, 234, 212, 0.16) 36%,
+          rgba(129, 140, 248, 0.08) 60%,
+          transparent 82%);
     }
     .specular-glare {
-      position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
-      background: radial-gradient(ellipse 62% 48% at var(--gx) var(--gy), rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.10) 35%, transparent 68%);
+      position: absolute; inset: 0; pointer-events: none;
+      mix-blend-mode: soft-light; opacity: 0.55;
+      background: linear-gradient(
+        var(--angle),
+        rgba(255, 255, 255, 0) 25%,
+        rgba(255, 255, 255, 0.24) calc(45% + var(--shift) * 0.25),
+        rgba(94, 234, 212, 0.14) calc(55% + var(--shift) * 0.25),
+        rgba(255, 255, 255, 0) 78%
+      );
+    }
+    .halo-border {
+      position: absolute; inset: 0; border-radius: var(--paw-radius); pointer-events: none; padding: 1.5px;
+      background: linear-gradient(
+        var(--angle),
+        rgba(255, 255, 255, 0.35),
+        rgba(94, 234, 212, 0.28),
+        rgba(56, 189, 248, 0.18),
+        rgba(255, 255, 255, 0.25)
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.55;
     }
 
     .paw-controls {
@@ -481,7 +478,6 @@
       background: rgba(255,255,255,0.06); color: #f3f7f6; font-size: 13px; font-weight: 500;
       cursor: pointer; white-space: nowrap;
     }
-    .paw-ctrl-btn.active { background: rgba(120,196,178,0.26); border-color: rgba(154,224,206,0.55); }
     .paw-ctrl-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
@@ -718,7 +714,7 @@
       <input id="paw-search-input" class="text-input" placeholder="Search registered members..." style="margin-bottom:14px" />
       <div class="s-group" id="paw-members-list"></div>
       <p style="font-size:12.5px;color:var(--muted);margin:14px 6px 0;line-height:1.45;">
-        Tap a verified member to inspect their 3D holographic Paradise Anthro Welfare (PAW) ID card.
+        Tap a verified member to inspect their 3D Paradise Anthro Welfare (PAW) ID card.
       </p>
     </div>
   </section>
@@ -737,7 +733,6 @@
     <div id="pawStage" class="paw-stage">
       <div class="paw-ambient-glow"></div>
       <div id="pawCardAnchor" class="paw-card-anchor">
-        <div id="pawCardShadow" class="paw-card-shadow"></div>
         <div class="paw-edge-layer" style="transform: translateZ(-1.2px);"></div>
         <div class="paw-edge-layer" style="transform: translateZ(-0.4px);"></div>
         <div class="paw-edge-layer" style="transform: translateZ(0.4px);"></div>
@@ -749,11 +744,9 @@
             <strong style="color:var(--accent)" id="pawFrontFallbackTitle">Front card not added yet</strong>
             <span style="font-size:12px;color:var(--muted)" id="pawFrontFallbackHint">Expected: 1798521933579.jpg</span>
           </div>
-          <div class="holo-foil"></div>
-          <div class="holo-stamp"></div>
-          <div class="holo-accent"></div>
+          <div class="halo-sheen"></div>
           <div class="specular-glare"></div>
-          <div class="holo-border"></div>
+          <div class="halo-border"></div>
         </div>
 
         <div class="paw-card-face back">
@@ -762,10 +755,9 @@
             <strong style="color:var(--accent)" id="pawBackFallbackTitle">Back card not added yet</strong>
             <span style="font-size:12px;color:var(--muted)" id="pawBackFallbackHint">Expected: 1798521955002.jpg</span>
           </div>
-          <div class="holo-foil"></div>
-          <div class="holo-accent"></div>
+          <div class="halo-sheen"></div>
           <div class="specular-glare"></div>
-          <div class="holo-border"></div>
+          <div class="halo-border"></div>
         </div>
       </div>
     </div>
@@ -775,16 +767,9 @@
         <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
         <span id="pawFlipLabel">Flip to Back</span>
       </button>
-      <button id="pawHoloBtn" type="button" class="paw-ctrl-btn active">
-        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
-        <span id="pawHoloLabel">Holo: Med</span>
-      </button>
-      <label class="paw-ctrl-btn" title="Load local front/back images">
-        <span>Files</span>
-        <input id="pawFilePicker" type="file" accept="image/*" multiple style="display:none" />
-      </label>
       <button id="pawResetBtn" type="button" class="paw-ctrl-btn" title="Reset view">
         <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Reset</span>
       </button>
     </div>
   </section>
@@ -990,25 +975,14 @@
     const pawRoot = document.documentElement;
     const pawStage = document.getElementById('pawStage');
     const pawCardAnchor = document.getElementById('pawCardAnchor');
-    const pawCardShadow = document.getElementById('pawCardShadow');
     const pawFlipBtn = document.getElementById('pawFlipBtn');
     const pawFlipLabel = document.getElementById('pawFlipLabel');
-    const pawHoloBtn = document.getElementById('pawHoloBtn');
-    const pawHoloLabel = document.getElementById('pawHoloLabel');
     const pawResetBtn = document.getElementById('pawResetBtn');
-    const pawFilePicker = document.getElementById('pawFilePicker');
 
     let pawFlipped = false, pawDragging = false, pawPointerId = null;
     let pawLastX = 0, pawLastY = 0, pawLastTap = 0;
     let pawRotX = 4, pawRotY = -8, pawTargetX = 4, pawTargetY = -8, pawVelX = 0, pawVelY = 0, pawTime = 0;
     let pawAnimRunning = false;
-    const pawHoloLevels = [
-      { label: 'Holo: Med', opacity: 0.55 },
-      { label: 'Holo: High', opacity: 0.90 },
-      { label: 'Holo: Soft', opacity: 0.25 },
-      { label: 'Holo: Off', opacity: 0.0 }
-    ];
-    let pawHoloIdx = 0;
 
     function bindPawFallback(img, fallback) {
       img.addEventListener('error', () => { img.style.display = 'none'; fallback.style.display = 'flex'; });
@@ -1021,9 +995,9 @@
       document.getElementById('paw-card-title').textContent = member.name;
       document.getElementById('paw-card-sub').textContent = `${member.id} • ${member.species} • Double-tap to flip`;
       document.getElementById('pawFrontFallbackTitle').textContent = member.hasCard ? 'Front image not found' : `${member.name} (Front)`;
-      document.getElementById('pawFrontFallbackHint').textContent = member.hasCard ? `Expected: ${member.front}` : 'Use Files button to preview a card image';
+      document.getElementById('pawFrontFallbackHint').textContent = member.hasCard ? `Expected: ${member.front}` : 'Card artwork not issued yet';
       document.getElementById('pawBackFallbackTitle').textContent = member.hasCard ? 'Back image not found' : `${member.name} (Back)`;
-      document.getElementById('pawBackFallbackHint').textContent = member.hasCard ? `Expected: ${member.back}` : 'Use Files button to preview a card image';
+      document.getElementById('pawBackFallbackHint').textContent = member.hasCard ? `Expected: ${member.back}` : 'Card artwork not issued yet';
 
       if (member.hasCard) {
         pawFrontImg.style.display = 'block'; pawFrontFallback.style.display = 'none';
@@ -1044,15 +1018,6 @@
       viewPawCard.classList.remove('open');
     };
 
-    pawFilePicker.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const frontFile = files.find(f => /front/i.test(f.name)) || files[0];
-      const backFile = files.find(f => /back/i.test(f.name)) || files[1];
-      if (frontFile) pawFrontImg.src = URL.createObjectURL(frontFile);
-      if (backFile) pawBackImg.src = URL.createObjectURL(backFile);
-    });
-
     function pawUpdateFlipLabel() { pawFlipLabel.textContent = pawFlipped ? 'Flip to Front' : 'Flip to Back'; }
     function pawToggleFlip() {
       pawFlipped = !pawFlipped;
@@ -1067,14 +1032,6 @@
     }
     pawFlipBtn.addEventListener('click', (e) => { e.stopPropagation(); pawToggleFlip(); });
     pawResetBtn.addEventListener('click', (e) => { e.stopPropagation(); pawResetView(); });
-    pawHoloBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      pawHoloIdx = (pawHoloIdx + 1) % pawHoloLevels.length;
-      const p = pawHoloLevels[pawHoloIdx];
-      pawRoot.style.setProperty('--holo-opacity', String(p.opacity));
-      pawHoloLabel.textContent = p.label;
-      pawHoloBtn.classList.toggle('active', p.opacity > 0);
-    });
 
     pawStage.addEventListener('pointerdown', (e) => {
       const now = performance.now();
@@ -1118,15 +1075,12 @@
       const ease = pawDragging ? 0.24 : 0.10;
       pawRotX += (pawTargetX - pawRotX) * ease;
       pawRotY += (pawTargetY - pawRotY) * ease;
-      const floatY = Math.sin(pawTime) * 4;
+      const floatY = Math.sin(pawTime) * 3;
       pawCardAnchor.style.transform = `translate3d(0, ${floatY}px, 0) rotateX(${pawRotX.toFixed(2)}deg) rotateY(${pawRotY.toFixed(2)}deg)`;
-      const sx = -Math.sin((pawRotY * Math.PI) / 180) * 18;
-      const sy = 18 + Math.sin((pawRotX * Math.PI) / 180) * 14;
-      pawCardShadow.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, -60px) scale(0.95)`;
-      const gx = Math.max(0, Math.min(100, 50 + Math.sin((pawRotY * Math.PI) / 180) * 48));
-      const gy = Math.max(0, Math.min(100, 50 - Math.sin((pawRotX * Math.PI) / 180) * 48));
-      const ang = (115 + pawRotY * 0.9 + pawRotX * 0.6).toFixed(1);
-      const shift = (Math.sin((pawRotY * Math.PI) / 180) * 35).toFixed(1);
+      const gx = Math.max(0, Math.min(100, 50 + Math.sin((pawRotY * Math.PI) / 180) * 42));
+      const gy = Math.max(0, Math.min(100, 50 - Math.sin((pawRotX * Math.PI) / 180) * 42));
+      const ang = (115 + pawRotY * 0.7 + pawRotX * 0.45).toFixed(1);
+      const shift = (Math.sin((pawRotY * Math.PI) / 180) * 28).toFixed(1);
       pawRoot.style.setProperty('--gx', `${gx.toFixed(1)}%`);
       pawRoot.style.setProperty('--gy', `${gy.toFixed(1)}%`);
       pawRoot.style.setProperty('--angle', `${ang}deg`);
