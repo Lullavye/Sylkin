@@ -1862,27 +1862,264 @@
   document.querySelector('.hdr-right').prepend(trigger);
 })();
 </script>
-<!-- LoFi matrix layer -->
-<style id="mx-style">
-  body[data-accent] {
-    --bg:#000400; --surface:#031006; --card:#06140a; --card-2:#0c2413; --pill:#051108; --border:#174526;
-    --text:#d8ffe2; --muted:#6fae80; --accent:#39ff74; --accent-2:#12c94f; --accent-soft:#39ff7426;
-    --on-accent:#001a06; --bg-glow:#39ff7422; font-family:ui-monospace,Menlo,Consolas,monospace;
-  }
-  body[data-accent] .lofi-logo-wrap { --accent:#5eead4; --accent-2:#2dd4bf; }  /* logo keeps its own colors */
-  #live-overlay { background:#000400; }
-  #lf-field, #thinking-aura, .live-center .lofi-logo-wrap { display:none; }
-  #mx-rain { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.38; }
-  #live-overlay > * { position:relative; z-index:1; }
-  #live-overlay > #mx-rain-live { position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:.25; }
-  #mx-word { width:100%; max-width:560px; height:min(36vh,280px); }
-  #mx-intro { position:fixed; inset:0; width:100%; height:100%; z-index:300; background:#000400; transition:opacity .6s; }
+<!-- LoFi looks layer -->
+<style id="looks-style">
+  body[data-look="matrix"]{--bg:#000400;--surface:#031006;--card:#06140a;--card-2:#0c2413;--pill:#051108;--border:#174526;--text:#d8ffe2;--muted:#6fae80;--accent:#39ff74;--accent-2:#12c94f;--accent-soft:#39ff7426;--on-accent:#001a06;--bg-glow:#39ff7422;font-family:ui-monospace,Menlo,monospace}
+  body[data-look="hal0"]{--bg:#070001;--surface:#140204;--card:#1b0306;--card-2:#33070c;--pill:#140204;--border:#6d0f18;--text:#ffe6e6;--muted:#c4808a;--accent:#ff1f3d;--accent-2:#a80018;--accent-soft:#ff1f3d30;--on-accent:#fff;--bg-glow:#b0001c66;font-family:ui-monospace,Menlo,monospace}
+  body[data-look] .lofi-logo-wrap{--accent:#5eead4;--accent-2:#2dd4bf}
+  body[data-look="matrix"] #live-overlay{background:#000400}
+  body[data-look="hal0"] #live-overlay{background:radial-gradient(ellipse 100% 50% at 50% 105%,#8b0016aa,transparent 70%),#070001}
+  body[data-look="og"] :is(#lf-field,#mx-rain,#mx-rain-live,#mx-word,#gx-sky,#h-fx,.paw-foil),
+  body:not([data-look="matrix"]) #mx-rain, body:not([data-look="galaxy"]) #gx-sky, body:not([data-look="hal0"]) #h-fx,
+  body:not([data-look="og"]) :is(#lf-field,#thinking-aura,.live-center .lofi-logo-wrap){display:none}
+  body[data-look="og"] #composer{animation:none;background:var(--pill);border-color:var(--border)}
+  #mx-rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.4}
+  #live-overlay>*{position:relative;z-index:1}
+  #live-overlay>#mx-rain-live{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.28}
+  #mx-word{width:100%;max-width:560px;height:min(36vh,280px)}
+  #mx-intro{position:fixed;inset:0;width:100%;height:100%;z-index:300;background:#000400;transition:opacity .6s}
+  body[data-look="galaxy"] #mx-intro{background:#05030f} body[data-look="hal0"] #mx-intro{background:#070001}
+  #h-fx{position:fixed;inset:0;width:100%;height:100%;z-index:101;pointer-events:none}
+
+  #looks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  #looks button{font:600 12.5px inherit;font-family:inherit;padding:6px 13px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:.25s}
+  #looks button[aria-pressed="true"]{color:var(--on-accent);background:var(--accent);box-shadow:0 0 18px var(--accent);transform:scale(1.08)}
+  .fx-ring,.fx-wipe{position:fixed;pointer-events:none;z-index:250}
+  .fx-ring{width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 20px var(--accent)}
+  .fx-wipe{inset:0;background:var(--accent)}
+
+  body:not([data-look="og"]) .hero h1{animation:fx-jolt 5s infinite}
+  body:not([data-look="og"]) #btn-send{animation:fx-beat 1.8s ease-in-out infinite}
+  body:not([data-look="og"]) .suggestion-btn{animation:fx-in .6s backwards,fx-float 4s ease-in-out .6s infinite}
+  .suggestion-btn:nth-child(2){animation-delay:.12s,.9s!important}.suggestion-btn:nth-child(3){animation-delay:.24s,1.2s!important}
+  body[data-look="hal0"] :is(.hero h1,.live-hero-title){color:#ff2b45;-webkit-text-fill-color:#ff2b45;background:none;text-shadow:2px 0 #7df9ff88,-2px 0 #ff0022,0 5px 12px #9d0018}
+  body[data-look="hal0"] :is(.bubble.user,#composer,.suggestion-btn){border:1px solid #a30b1e;border-radius:4px 18px 3px 16px;box-shadow:inset 0 3px 0 #b3001b,0 0 16px #8a001655}
+  body.h-tear :is(header,main,footer,.live-center){animation:fx-tear .28s steps(2) 1}
+  @keyframes fx-jolt{0%,91%,100%{transform:none}92%{transform:translateX(-4px) skewX(14deg)}94%{transform:translateX(5px) skewX(-10deg)}96%{transform:translateX(-2px)}}
+  @keyframes fx-beat{50%{transform:scale(1.13);box-shadow:0 0 24px var(--accent)}}
+  @keyframes fx-in{from{opacity:0;translate:-40px 0}}
+  @keyframes fx-float{50%{translate:0 -4px}}
+  @keyframes fx-tear{25%{transform:translateX(-9px);clip-path:inset(12% 0 40% 0);filter:hue-rotate(40deg)}50%{transform:translateX(8px);clip-path:inset(55% 0 5% 0)}75%{transform:translateX(-4px)}}
+  @media(prefers-reduced-motion:reduce){body *{animation:none!important}}
 </style>
+<script>
+(() => {
+  const B = document.body, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, rnd = Math.random;
+  const names = { og: 'OG LoFi', galaxy: 'Galaxy', matrix: 'Matrix', hal0: 'Hal0' };
+  const saved = localStorage.getItem('lofi_look');
+  B.dataset.look = names[saved] ? saved : 'matrix';
+
+  function burst(x, y) {
+    const r = document.createElement('i'); r.className = 'fx-ring'; r.style.left = x+'px'; r.style.top = y+'px'; B.appendChild(r);
+    r.animate([{ transform:'scale(.2)', opacity:1 }, { transform:'scale(9)', opacity:0 }], 700).onfinish = () => r.remove();
+  }
+  const bar = document.createElement('div'); bar.id = 'looks';
+  const mark = () => [...bar.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.look === B.dataset.look));
+  for (const [key, label] of Object.entries(names)) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.look = key; b.textContent = label;
+    b.onclick = () => {
+      B.dataset.look = key; localStorage.setItem('lofi_look', key); mark(); dispatchEvent(new Event('resize'));
+      if (calm) return;
+      const w = document.createElement('i'); w.className = 'fx-wipe'; B.appendChild(w);
+      w.animate([{ clipPath:'inset(0 100% 0 0)' }, { clipPath:'inset(0)' }, { clipPath:'inset(0 0 0 100%)' }], 600).onfinish = () => w.remove();
+    };
+    bar.appendChild(b);
+  }
+  document.querySelector('footer').prepend(bar); mark();
+  if (calm) return;
+  document.getElementById('composer').addEventListener('submit', e => {
+    if (B.dataset.look === 'og') return;
+    const r = e.target.getBoundingClientRect(); burst(r.right - 28, r.top + 24);
+  });
+
+  // ---------- Hal0: drips, splatter, claw slashes, cat eyes, static ----------
+  const cv = document.createElement('canvas'); cv.id = 'h-fx'; B.appendChild(cv);
+  const c = cv.getContext('2d');
+  let W, H, drips = [], splats = [], slashes = [], eyes = null;
+  const newDrip = () => ({ x: rnd()*W, len: 0, max: 30 + rnd()*H*.22, v: .2 + rnd()*.9, w: 3 + rnd()*7, a: 1 });
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; drips = Array.from({ length: Math.ceil(W/26) }, newDrip); }
+  function splat(x, y, n) {
+    splats.push({ a: .8, dots: Array.from({ length: n }, (_, i) => {
+      const d = i ? Math.pow(rnd(),2)*70 : 0, t = rnd()*6.28;
+      return [x + Math.cos(t)*d, y + Math.sin(t)*d, i ? 1 + rnd()*6*(1 - d/80) : 14];
+    }) });
+  }
+  addEventListener('resize', size); size();
+  addEventListener('pointerdown', e => {
+    if (B.dataset.look !== 'hal0') return;
+    splat(e.clientX, e.clientY, 26); slashes.push({ x: e.clientX, y: e.clientY, t: 0 });
+  });
+  (function loop() {
+    requestAnimationFrame(loop);
+    if (B.dataset.look !== 'hal0' || document.hidden) return;
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = c.strokeStyle = '#a80015'; c.lineCap = 'round';
+    c.globalAlpha = .9; c.beginPath(); c.moveTo(0,0);
+    for (let x = 0; x <= W; x += 14) c.lineTo(x, 7 + Math.sin(x*.07)*4 + Math.sin(x*.019)*5);
+    c.lineTo(W,0); c.fill();
+    drips.forEach((d, i) => {
+      if (d.len < d.max) d.len += d.v; else d.a -= .004;
+      c.globalAlpha = Math.max(0, d.a)*.8; c.lineWidth = d.w*.6;
+      c.beginPath(); c.moveTo(d.x, 5); c.lineTo(d.x, d.len); c.stroke();
+      c.beginPath(); c.arc(d.x, d.len, d.w*.6, 0, 7); c.fill();
+      if (d.a <= 0) drips[i] = newDrip();
+    });
+    if (rnd() < .006) splat(rnd() < .5 ? rnd()*W*.15 : W - rnd()*W*.15, rnd()*H, 30);
+    splats = splats.filter(s => (s.a -= .003) > 0);
+    for (const s of splats) { c.globalAlpha = s.a*.65; for (const [x,y,r] of s.dots) { c.beginPath(); c.arc(x,y,r,0,7); c.fill(); } }
+    slashes = slashes.filter(s => (s.t += .05) < 1.6);
+    c.strokeStyle = '#ff2b45';
+    for (const s of slashes) for (let i = -1; i <= 1; i++) {
+      const k = Math.min(1, s.t*2), x = s.x - 45 + i*22, y = s.y - 55;
+      c.globalAlpha = Math.max(0, 1.6 - s.t); c.lineWidth = 4;
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 60*k, y + 30*k, x + 75*k, y + 110*k); c.stroke();
+    }
+    if (!eyes && rnd() < .004) eyes = { x: 40 + rnd()*(W-110), y: H*(.12 + rnd()*.6), t: 0 };
+    if (eyes) {
+      eyes.t += .012;
+      const open = Math.sin(Math.min(1, eyes.t)*Math.PI) * (Math.abs(eyes.t - .5) < .04 ? .1 : 1);
+      for (const dx of [0, 34]) {
+        c.globalAlpha = .85; c.fillStyle = '#ff2b45'; c.beginPath(); c.ellipse(eyes.x+dx, eyes.y, 11, 7*open, 0, 0, 7); c.fill();
+        c.fillStyle = '#000'; c.beginPath(); c.ellipse(eyes.x+dx, eyes.y, 2, 6*open, 0, 0, 7); c.fill();
+      }
+      if (eyes.t >= 1) eyes = null;
+    }
+    if (rnd() < .008) { B.classList.add('h-tear'); setTimeout(() => B.classList.remove('h-tear'), 300); }
+    if (B.classList.contains('h-tear')) for (let i = 0; i < 9; i++) {
+      c.globalAlpha = .35; c.fillStyle = rnd() < .8 ? '#ff0026' : '#7df9ff'; c.fillRect(rnd()*W*.6, rnd()*H, rnd()*W*.7, 1 + rnd()*5);
+    }
+    c.globalAlpha = 1;
+  })();
+})();
+</script>
+<style id="gx-style">body[data-look="galaxy"]{
+  & {
+    --bg:#05030f; --surface:#0e0a22; --card:#141030; --card-2:#221a48; --pill:#120e2b;
+    --border:#3b2f6e; --text:#f4f1ff; --muted:#aaa1d0;
+  }
+  &, #live-overlay, #view-agent, .subview, #drawer, #view-paw-card {
+    background:
+      radial-gradient(ellipse 70% 45% at 12% 18%, #7c3aed55, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 92% 38%, #db277744, transparent 70%),
+      radial-gradient(ellipse 90% 42% at 50% 104%, #0ea5e966, transparent 72%),
+      #05030f;
+  }
+  #gx-sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  #lf-field { opacity:.35; }
+
+  .hero h1, .live-hero-title {
+    background:linear-gradient(100deg,#fff,#c4b5fd,#f9a8d4,#67e8f9,#fff) 0 0/300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:gx-shine 9s linear infinite;
+  }
+  
+
+  .suggestion-btn, .bubble.user, .big-card, .s-group, .float-menu, .bottom-sheet, .share-banner {
+    background:linear-gradient(135deg,#ffffff14,#8b5cf61f); backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px); border:1px solid #c4b5fd33;
+  }
+  .float-menu, .bottom-sheet { background-color:#120e2be6; }
+  .suggestion-btn { margin-bottom:4px; transition:transform .2s, box-shadow .2s; }
+  .suggestion-btn:hover { transform:translateX(5px); box-shadow:0 0 26px #8b5cf666; }
+  .send-circle, .send-circle.live-mode, .fab-chat, .pill-btn:not(.ghost) {
+    background:linear-gradient(135deg,#8b5cf6,#ec4899 55%,#06b6d4); color:#fff; box-shadow:0 0 22px #a855f788;
+  }
+
+  /* Two moons orbiting the home logo */
+  .hero .lofi-logo-wrap::before, .hero .lofi-logo-wrap::after {
+    content:""; position:absolute; top:50%; left:50%; width:11px; height:11px; margin:-5px; border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff,#f472b6 45%,#6d28d9); box-shadow:0 0 14px #f472b6;
+    animation:gx-orbit 7s linear infinite;
+  }
+  .hero .lofi-logo-wrap::after { background:#67e8f9; box-shadow:0 0 14px #67e8f9; animation:gx-orbit 11s linear infinite reverse; }
+  
+
+  .gx-dust { position:fixed; z-index:200; width:6px; height:6px; border-radius:50%; pointer-events:none; }
+  @media (prefers-reduced-motion:reduce) { .hero h1,.live-hero-title,.hero .lofi-logo-wrap::before,.hero .lofi-logo-wrap::after { animation:none; } }
+}
+@keyframes gx-shine { to { background-position:-300% 0; } }
+@keyframes gx-orbit { from { transform:rotate(0) translateX(76px); } to { transform:rotate(360deg) translateX(76px); } }</style>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.createElement('canvas'); cv.id = 'gx-sky'; document.body.prepend(cv);
+  const c = cv.getContext('2d'), rnd = Math.random;
+  const hues = ['#ffffff', '#c4b5fd', '#f9a8d4', '#67e8f9', '#fde68a'];
+  let W, H, stars, arms, comet = null, t = 0;
+
+  function size() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    stars = Array.from({ length: 220 }, () => ({ x: rnd()*W, y: rnd()*H, z: .2 + rnd()*.8, h: hues[rnd()*5|0], p: rnd()*7 }));
+    arms = Array.from({ length: 650 }, (_, i) => {
+      const r = Math.pow(rnd(), .7);
+      return { r, a: (i % 3) * 2.094 + r * 5 + (rnd() - .5) * .7, h: hues[r < .25 ? 4 : 1 + (rnd()*3|0)] };
+    });
+    frame();
+  }
+
+  function frame() {
+    const state = document.body.dataset.state, warp = state === 'thinking';
+    t += warp ? .012 : .0015;
+    c.clearRect(0, 0, W, H);
+
+    // Spiral galaxy, tilted, behind the hero
+    const R = Math.min(W, H) * .48;
+    c.save(); c.translate(W / 2, H * .34); c.rotate(-.35); c.scale(1, .48);
+    const core = c.createRadialGradient(0, 0, 0, 0, 0, R * .5);
+    core.addColorStop(0, '#fde68a55'); core.addColorStop(.3, '#c084fc33'); core.addColorStop(1, '#0000');
+    c.fillStyle = core; c.fillRect(-R, -R, R*2, R*2);
+    for (const s of arms) {
+      const a = s.a + t * (1.6 - s.r);
+      c.globalAlpha = .75 * (1 - s.r * .7); c.fillStyle = s.h;
+      c.fillRect(Math.cos(a) * s.r * R, Math.sin(a) * s.r * R, 1.6, 1.6);
+    }
+    c.restore();
+
+    // Parallax stars; they streak while LoFi thinks
+    for (const s of stars) {
+      s.y = (s.y + s.z * (warp ? 9 : .08)) % H; s.p += .03;
+      c.globalAlpha = s.z * (.65 + Math.sin(s.p) * .35); c.fillStyle = s.h;
+      c.fillRect(s.x, s.y, s.z * 2, warp ? s.z * 26 : s.z * 2);
+    }
+
+    // Shooting star
+    if (!comet && !calm && rnd() < .006) comet = { x: rnd()*W, y: rnd()*H*.4, life: 1 };
+    if (comet) {
+      comet.x += 11; comet.y += 4.5; comet.life -= .018;
+      const g = c.createLinearGradient(comet.x, comet.y, comet.x - 110, comet.y - 45);
+      g.addColorStop(0, '#fff'); g.addColorStop(1, '#0000');
+      c.globalAlpha = Math.max(0, comet.life); c.strokeStyle = g; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(comet.x, comet.y); c.lineTo(comet.x - 110, comet.y - 45); c.stroke();
+      if (comet.life <= 0) comet = null;
+    }
+    c.globalAlpha = 1;
+  }
+  function loop() { if (!document.hidden && document.body.dataset.look === 'galaxy') frame(); requestAnimationFrame(loop); }
+
+  // Stardust burst on every tap
+  if (!calm) addEventListener('pointerdown', e => {
+    if (document.body.dataset.look !== 'galaxy') return;
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement('i'), a = rnd() * 6.28, r = 20 + rnd() * 45, h = hues[rnd()*5|0];
+      d.className = 'gx-dust';
+      d.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;background:${h};box-shadow:0 0 9px ${h}`;
+      document.body.appendChild(d);
+      d.animate([{ transform: 'scale(1)' }, { transform: `translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(0)` }],
+        { duration: 650, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  });
+
+  addEventListener('resize', size); size(); if (!calm) loop();
+})();
+</script>
 <script>
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const overlay = document.getElementById('live-overlay');
-  const bit = () => Math.random() < .5 ? '0' : '1';
+  const PAL = { matrix:['01','#d8ffe2','#19d455','#0b8a36','#064d1f'], galaxy:['01✦✧','#fff','#a78bfa','#7c3aed','#3b1780'],
+    hal0:['HAL0','#ffe1e1','#ff1f3d','#990017','#4a000b'], og:['01','#fff','#5eead4','#2dd4bf','#134e4a'] };
+  const look = () => document.body.dataset.look, P = () => PAL[look()];
+  const bit = () => P()[0][Math.random()*P()[0].length|0];
   const canvas = id => { const c = document.createElement('canvas'); c.id = id; return c; };
   function fit(cv) {
     const d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
@@ -1900,7 +2137,7 @@
       cols.slice(0,n).forEach((c,i) => {
         c.y += c.v*dt; if (c.y - 14*17 > h) c.y = -Math.random()*200;
         if (Math.random() < .03) c.d[Math.random()*14|0] = bit();
-        c.d.forEach((ch,k) => { x.globalAlpha = 1 - k/14; x.fillStyle = k ? '#19d455' : '#d8ffe2'; x.fillText(ch, i*18, c.y - k*17); });
+        c.d.forEach((ch,k) => { x.globalAlpha = 1 - k/14; x.fillStyle = k ? P()[2] : P()[1]; x.fillText(P()[0].includes(ch) ? ch : (c.d[k] = bit()), i*18, c.y - k*17); });
       });
     };
   }
@@ -1929,8 +2166,8 @@
       const X = p.x*ca + z*sa, Z = -p.x*sa + z*ca, k = 420/(420+Z);
       const jitter = glitch && Math.random() < level*.25 ? (Math.random()-.5)*14*level : 0;
       const hash = (p.col*31 + (Math.floor(p.row/7) - step)*17 + z + (glitch ? seed*(p.col+p.row) : 0)) & 7;
-      x.fillStyle = z ? (z > 9 ? '#064d1f' : '#0b8a36') : (hash === 3 ? '#eaffef' : '#39ff74');
-      x.fillText(hash % 2 ? '1' : '0', w/2 + (X*k + jitter)*s, h/2 + (p.y + (shift-.5)*4)*k*s);
+      x.fillStyle = z ? (z > 9 ? P()[4] : P()[3]) : (hash === 3 ? P()[1] : P()[2]);
+      x.fillText(P()[0][hash % P()[0].length], w/2 + (X*k + jitter)*s, h/2 + (p.y + (shift-.5)*4)*k*s);
     }
   }
 
@@ -1950,7 +2187,7 @@
     } catch { stopMic(); }
     opening = false;
   }
-  new MutationObserver(() => overlay.classList.contains('open') ? startMic() : stopMic())
+  new MutationObserver(() => overlay.classList.contains('open') && look() !== 'og' ? startMic() : stopMic())
     .observe(overlay, { attributes:true, attributeFilter:['class'] });
 
   function readLevel() {
@@ -1973,13 +2210,13 @@
   let last = performance.now();
   (function loop(now) {
     const dt = Math.min(.05, Math.max(0, (now - last)/1000 || 0)); last = now || last;
-    if (overlay.classList.contains('open')) { readLevel(); drawLive(dt); drawWord(dt); }
-    else drawBg(dt);
+    if (overlay.classList.contains('open')) { if (look() !== 'og') { readLevel(); drawLive(dt); drawWord(dt); } }
+    else if (look() === 'matrix') drawBg(dt);
     if (!calm) requestAnimationFrame(loop);
   })(last);
 
   // ---------- Opening animation: rain morphs into your logo ----------
-  if (calm) return;
+  if (calm || look() === 'og') return;
   const intro = canvas('mx-intro'); document.body.appendChild(intro);
   let done = false;
   const end = () => { if (done) return; done = true; intro.style.opacity = 0; setTimeout(() => intro.remove(), 650); };
@@ -2012,7 +2249,7 @@
       for (const p of drops) {
         const fy = (p.y + p.v*Math.min(t,3.2) + H) % H;
         if (Math.random() < .04) p.d = bit();
-        x.globalAlpha = 1 - show; x.fillStyle = e > .9 ? '#5eead4' : '#39ff74';
+        x.globalAlpha = 1 - show; x.fillStyle = e > .9 ? '#5eead4' : P()[2];
         x.fillText(p.d, p.x + (p.tx-p.x)*e, fy + (p.ty-fy)*e);
       }
       x.globalAlpha = show; x.drawImage(img, cx-S/2, cy-S/2, S, S); x.globalAlpha = 1;
