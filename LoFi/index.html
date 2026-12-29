@@ -48,11 +48,17 @@ window.fetch=async(url,opt={})=>{
     const {error}=await res.clone().json();window.lofiBlock?.(error);
     throw new DOMException(error,'AbortError'); // stops the backup models from answering instead
   }
+  if(res.headers.get('X-LoFi-Limit')){
+    const {error}=await res.clone().json();window.appendBubble?.('assistant',error);
+    throw new DOMException(error,'AbortError');
+  }
   return res;
 };
 })();
 </script>
 <!--/PATCH:v10head-->
+
+
 
 
 
@@ -3685,7 +3691,7 @@ window.fetch=async(url,opt)=>{
  const body=JSON.parse(opt.body), router=body.message.startsWith('You route requests');
  if(!router)body.system=(body.system||'')+' '+MODES[mode][2]+' Never write sexual or adult content.';
  opt={...opt,body:JSON.stringify(body)};
- if(Date.now()>serverDown)try{
+ if(!router||Date.now()>serverDown)try{
   const r=await limit(send(url,opt),30000),d=await r.clone().json();
   if(r.ok&&d.reply&&!(d.reply.length<500&&BAD.test(d.reply)))return r;
   serverDown=Date.now()+6e5;
@@ -3826,9 +3832,7 @@ const {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=aw
 // same project as sylkin.cfd, so both pages share one login
 const auth=getAuth(initializeApp({apiKey:'AIzaSyB4COaq7MTC37UCKHxy5QqMs5KtnoAI3WM',authDomain:'sylkin-4e505.firebaseapp.com',projectId:'sylkin-4e505',appId:'1:751152476951:web:6d2bb8d9d713cebbffbd52'}));
 const gate=document.getElementById('v10gate');
-const buttons=[document.createElement('button'),gate.querySelector('button')];
-for(const b of buttons){b.type='button';b.className='v10'}
-document.getElementById('drawer-history')?.before(buttons[0]);
+const gateBtn=gate.querySelector('button');
 const isGoogle=u=>u&&!u.isAnonymous;
 const click=async()=>{
   try{
@@ -3836,11 +3840,17 @@ const click=async()=>{
     else await signInWithPopup(auth,new GoogleAuthProvider());
   }catch(e){if(!/popup-closed|cancelled-popup/.test(e.code))alert('Google sign-in did not finish. Allow pop-ups and try again. ('+e.code+')')}
 };
-for(const b of buttons)b.onclick=click;
+gateBtn.onclick=click;
+// sign out by typing it, e.g. "sign me out"
+const command=window.lofiCommand;
+window.lofiCommand=text=>{
+  if(/^(please )?((sign|log) ?(me )?(out|off))( please)?[.!]*$/i.test(text)){signOut(auth).catch(()=>alert('Sign out did not finish. Try again.'));return true}
+  return command?.(text)||false;
+};
 
 const ownerBtn=Object.assign(document.createElement('button'),{type:'button',className:'v10',textContent:'👑 Owner panel',hidden:true});
 ownerBtn.style.display='none';
-buttons[0].before(ownerBtn);
+document.getElementById('drawer-history')?.before(ownerBtn);
 const panel=document.createElement('dialog');panel.id='v10panel';document.body.append(panel);
 const el=(tag,text,onclick)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(onclick){e.type='button';e.onclick=onclick}return e};
 const api=async(path,body)=>{
@@ -3862,12 +3872,11 @@ async function showPanel(){
   if(!panel.open)panel.showModal();
 }
 ownerBtn.onclick=()=>{setDrawer(false);act(showPanel)};
-window.lofiBlock=message=>{window.lofiGate(false,message);buttons[1].textContent=isGoogle(auth.currentUser)?'Sign out':'Sign up or sign in with Google'};
+window.lofiBlock=message=>{window.lofiGate(false,message);gateBtn.textContent=isGoogle(auth.currentUser)?'Use a different account':'Sign up or sign in with Google'};
 onAuthStateChanged(auth,user=>{
   if(user?.isAnonymous)user=null; // guest access doesn't count
   window.lofiAuthDone(user);window.lofiAuthReady=Promise.resolve(user);
-  buttons[0].textContent=user?'Sign out ('+(user.displayName||user.email)+')':'Continue with Google';
-  buttons[1].textContent='Sign up or sign in with Google';
+  gateBtn.textContent='Sign up or sign in with Google';
   window.lofiGate(Boolean(user),user?'':'Sign in to use LoFi.');
   ownerBtn.hidden=true;ownerBtn.style.display='none';
   if(user)api('me').then(d=>{if(d.owner){ownerBtn.hidden=false;ownerBtn.style.display=''}}).catch(()=>{});
