@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LoFi</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050707'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%235eead4' stroke-width='4'/%3E%3Cpath d='M18 32 C22 24 28 24 32 32 C36 40 42 40 46 32 C42 24 36 24 32 32 C28 40 22 40 18 32 Z' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <script src="https://js.puter.com/v2/"></script>
-  <style>
+    <style>
     :root {
       --bg: #040606;
       --bg-glow: rgba(94, 234, 212, 0.16);
@@ -3490,7 +3489,7 @@ add('MintID inspector','','🔍︎01✓',155,(u,i,t)=>ring(u*P*8,u,S(u*20-t*4)*.
 
 // image engines: each gets its own motion
 const M={};const img=(id,n,g,h,m)=>M[id]={n,g:[...g],h,m};
-img('free','Warming up','✦·',175,(u,i,t)=>ring(u*P+t,.7));
+img('perch','Perchance','✦',260,(u,i,t)=>ring(u*P*2+t,.4+.4*u));img('free','Warming up','✦·',175,(u,i,t)=>ring(u*P+t,.7));
 img('horde','AI Horde','🐜◆●',25,(u,i,t)=>ring(i*2.4+t*(.3+H(i)),.25+H(i+1)*.8,S(t*3+i)*.4));
 img('poll','Pollinations','❀✿•',320,(u,i,t)=>{const a=u*P+t*.3,r=A(C(a*3))*.9+.1;return ring(a,r,S(t+u*9)*.3)});
 const F1='openai/gpt-image-',G='google/',B='black-forest-labs/';
@@ -3595,36 +3594,44 @@ cv.onpointerup=cv.onpointercancel=cv.onpointerleave=()=>down=false;
 box.querySelector('button').onclick=()=>hide(true);addEventListener('resize',()=>raf&&layout());
 
 // ---------- the AI picks the tool ----------
-const KEY_MODELS=Object.keys(M).filter(k=>k.includes('/'));let pick='free',pass=false,routing=false;
-const CMDS=`weather in CITY | define WORD | wiki TOPIC | convert 20 usd to eur | calculate 12*(8+3) | qr TEXT | run python: CODE | password | word count: TEXT | uppercase: TEXT | lowercase: TEXT | title case: TEXT | reverse: TEXT | sort lines: TEXT | dedupe: TEXT | shuffle: TEXT | base64 encode: TEXT | base64 decode: TEXT | url encode: TEXT | url decode: TEXT | sha256: TEXT | format json: JSON | rot13: TEXT | to binary: TEXT | from binary: BITS | to hex: TEXT | morse: TEXT | slugify: TEXT | extract emails: TEXT | extract links: TEXT | palindrome: TEXT | uuid | roll 2d6 | flip a coin | random 1-100 | pick from A, B | 20% of 80 | tip 20% on 45 split 3 | convert 5 km to mi | days until March 3 2027 | timer 2 min | github owner/repo | books about TOPIC | tech news | write a story about IDEA | continue the story | download story | draw DESCRIPTION`;
+let pass=false,routing=false,extra=null;
+const CMDS=`weather in CITY | define WORD | wiki TOPIC | convert 20 usd to eur | calculate 12*(8+3) | qr TEXT | run python: CODE | password | word count: TEXT | uppercase: TEXT | lowercase: TEXT | title case: TEXT | reverse: TEXT | sort lines: TEXT | dedupe: TEXT | shuffle: TEXT | base64 encode: TEXT | base64 decode: TEXT | url encode: TEXT | url decode: TEXT | sha256: TEXT | format json: JSON | rot13: TEXT | to binary: TEXT | from binary: BITS | to hex: TEXT | morse: TEXT | slugify: TEXT | extract emails: TEXT | extract links: TEXT | palindrome: TEXT | uuid | roll 2d6 | flip a coin | random 1-100 | pick from A, B | 20% of 80 | tip 20% on 45 split 3 | convert 5 km to mi | days until March 3 2027 | timer 2 min | github owner/repo | books about TOPIC | tech news | story: IDEA | adult story: IDEA (explicit fiction between adults) | draw DESCRIPTION`;
 const FILES='remove background | crop 1:1 | resize width 800 | rotate 90 | flip | grayscale | sepia | blur | invert | brighten | darken | contrast | compress | convert to jpg | read text | detect objects | transcribe | inspect audio';
 const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-async function ask(message){try{const r=await limit(fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-User-Id':USER_ID},body:JSON.stringify({message,uid:USER_ID,history:[]})}),8000);const d=await r.json();if(r.ok&&d.reply)return d.reply}catch{}
- const x=await limit(puter.ai.chat(message),12000);return String(x?.message?.content??x)}
-async function route(text,files){const signed=window.puter?.auth?.isSignedIn?.();
- const out=await ask(`You route requests to tools. Reply with JSON only: {"command":string|null,"model":string|null}. "command" is one command below with the capitals filled in from the request, copying any user text exactly. Use null for ordinary conversation, questions you can answer yourself, or if unsure.
+async function ask(message){try{const r=await limit(fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-User-Id':USER_ID},body:JSON.stringify({message,uid:USER_ID,history:[]})}),6000);const d=await r.json();if(r.ok&&d.reply)return d.reply}catch{}
+ return limit(freeChat(message),8000)}
+async function route(text,files){
+ if(!files){ // obvious requests skip the wait
+  if(/\bstory\b/i.test(text)&&/\b(adult|explicit|nsfw|smut|spicy|erotic)\b/i.test(text))return{command:'adult story: '+text};
+  if(/^(draw|paint|illustrate)\b/i.test(text))return{command:text}}
+ const out=await ask(`You route requests to tools. Reply with JSON only: {"command":string|null}. "command" is one command below with the capitals filled in from the request, copying any user text exactly. Use null for ordinary conversation, questions you can answer yourself, or if unsure.
 Commands: ${files?FILES:CMDS}
-${files?'Attached files: '+files:''}${signed&&!files?'\nFor draw commands only, set "model" to the best of: '+KEY_MODELS.join(', '):''}
+${files?'Attached files: '+files:''}
 Recent chat: ${JSON.stringify(chatHistory.slice(-4).map(m=>m.content.slice(0,1500)))}
 Request: ${JSON.stringify(text)}`);
  return JSON.parse(out.match(/\{[\s\S]*\}/)[0])}
 addEventListener('submit',async e=>{if(e.target.id!=='composer'||pass||activeAbort)return;
  const input=document.getElementById('prompt-input'),text=input.value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^📎 |\s*✕$/g,'');
  if(!text)return;e.preventDefault();e.stopImmediatePropagation();if(routing)return;routing=true;
- input.value='';const dots=document.createElement('div');dots.className='bubble assistant';dots.innerHTML='<div class="thinking-dots"><span></span><span></span><span></span></div>';
- document.getElementById('messages').classList.add('visible');document.getElementById('messages').append(dots);
- let r=null;try{r=await route(text,files)}catch{}dots.remove();routing=false;
- const command=typeof r?.command==='string'&&r.command.trim();pick=KEY_MODELS.includes(r?.model)?r.model:'free';
- // if the router failed, behave as before; if it chose chat, stop keyword matching from grabbing the message
+ input.value='';
+ // your message and the screen appear right away
+ appendBubble('user',text);show(T.Thinking);
+ let r=null;try{r=await route(text,files)}catch{}routing=false;
+ const command=typeof r?.command==='string'&&r.command.trim();if(!command)hide(true);
  input.value=command||(r&&!files?'\u200B'+text:text);
  const bubble=window.appendBubble,count=chatHistory.length;
- window.appendBubble=(role,raw,...a)=>bubble(role,role==='user'?text:raw,...a);
+ window.appendBubble=(role,...a)=>{if(role!=='user')bubble(role,...a)};
  pass=true;try{e.target.requestSubmit()}finally{pass=false;window.appendBubble=bubble}
- const mine=chatHistory.slice(count).find(m=>m.role==='user');if(mine){mine.content=text;saveLocal()}},true);
+ const mine=chatHistory.slice(count).find(m=>m.role==='user');if(mine){mine.content=text;saveLocal()}
+ // no tool screen took over, so close the waiting one
+ if(command&&cur===T.Thinking)hide(true)},true);
 
 // ---------- hooks ----------
-const think=window.setThinking;window.setThinking=on=>{think(on);if(!on)hide()};
+const think=window.setThinking;window.setThinking=on=>{think(on);if(on)return;hide();const x=extra;extra=null;const last=document.getElementById('messages').lastElementChild;if(!x||!last)return;
+ if(x.text)last.append(Object.assign(document.createElement('small'),{textContent:x.text}));
+ for(const[label,url]of x.links||[])last.append(Object.assign(document.createElement('a'),{textContent:label,href:url,target:'_blank',rel:'noopener',className:'img-download-btn'}))};
 (window.lofiTools||[]).forEach(x=>{const run=x[1],s=T[x[2]];if(s)x[1]=(...a)=>{show(s);return run(...a)}});
+T['Thinking']={n:'Thinking',g:['·'],h:200,m:(u,i,t)=>ring(u*P+t,.8,S(u*P*2+t)*.3)};
 const builtIn=[[/^(?:what(?:'s| is) the )?weather (in|for) /i,'Weather'],[/^(define|definition of) [a-z-]+$/i,'Dictionary'],[/^(wiki|wikipedia) ./i,'Wikipedia'],[/^(convert )?[\d.]+ ?[a-z]{3} (to|in) [a-z]{3}$/i,'Currency'],[/^(calc(ulate)?|solve|what is)?\s*(?=.*\d\s*[-+*/^]\s*[\d(])[\d\s().+\-*/^%]+=?\??$/i,'Calculator'],[/^((make|create) )?(a )?qr( code)?( for| of)? ./i,'QR code'],[/^(run|compile|execute)\b/i,'Code runner'],[/^password$|^(make|generate) (me )?a (strong )?password/i,'Password']];
 addEventListener('submit',e=>{if(e.target.id!=='composer'||activeAbort)return;const t=document.getElementById('prompt-input').value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^📎 |\s*✕$/g,'');
  if(files){const n=/\.(png|jpe?g|webp|gif|bmp)/i.test(files)?(/background|transparent/i.test(t)?'Background remover':/crop|resize|rotate|flip|mirror|gr[ae]y|sepia|blur|invert|bright|dark|contrast|compress|convert/i.test(t)?'Image editor':/text|ocr|read|translate|transcribe/i.test(t)?'Text reader':/object|detect|count|find/i.test(t)?'Object finder':'Image vision'):/\.(mp3|wav|m4a|ogg|flac)/i.test(files)?'Audio tool':/\.(pdf|txt|md|csv|json|js|py|html|css|c|cpp|java)/i.test(files)?'Document reader':'File analyzer';show(T[n]);return}
@@ -3632,16 +3639,53 @@ addEventListener('submit',e=>{if(e.target.id!=='composer'||activeAbort)return;co
 const cut=window.lofiCutout;window.lofiCutout=f=>{show(T['Background remover']);return cut(f)};
 const read=window.readMintIdWatermarkFromFile;window.readMintIdWatermarkFromFile=f=>{if(!box.classList.contains('on'))show(T['MintID inspector']);return read(f)};
 
-// ---------- image engines ----------
-const free=window.generateWatermarkedImage;
-window.generateWatermarkedImage=async prompt=>{show(M[pick]);
- if(pick==='free')return free(prompt);
- note='Puter may ask you to sign in';
- try{const el=await puter.ai.txt2img(prompt,{model:pick});return{model:pick,dataUrl:await embedMintIdWatermark(el,{model:pick,prompt})}}
- catch(e){throw new Error(M[pick].n+' could not make that image'+(e?.message?': '+e.message:'')+'. Please try again.')}};
-const send=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=String(u);if(pick==='free'&&box.classList.contains('on')){if(s.includes('aihorde.net')&&cur!==M.horde)show(M.horde);if(s.includes('image.pollinations.ai')){note='Trying the backup service';show(M.poll)}}
- const r=await send(u,o);if(s.includes('aihorde.net/api/v2/generate/check'))r.clone().json().then(j=>{note=j.queue_position?'Place in line: '+j.queue_position:'Drawing now, about '+j.wait_time+' s left'}).catch(()=>{});return r};
+// ---------- free engines only ----------
+const MINOR=/\b(child(ren)?|kids?|minors?|under-?age|pre-?teens?|teen\w*|loli\w*|shota\w*|toddlers?|infants?|bab(y|ies)|school ?(girl|boy)s?|cubs?|young (girl|boy)s?|([1-9]|1[0-7])[- ]?(years?[- ]?old|yrs?|yo))\b/i;
+const SEXUAL=/\b(sex\w*|nude|nudity|naked|nsfw|porn\w*|erotic\w*|explicit|lewd|hentai|smut|topless|genital\w*)\b/i;
+const guard=(p,adult)=>{if(MINOR.test(p)&&(adult||SEXUAL.test(p)))throw new Error('I can\'t make that. Nothing sexual involving minors, ever.')};
+const json=async(u,o)=>{const r=await limit(fetch(u,o),20000);if(!r.ok)throw new Error(r.status);return r.json()};
+const dataUrl=blob=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(blob)});
+const find=v=>typeof v==='string'?(/^(data:image|https:\/\/\S+)/.test(v)?v:null):v&&typeof v==='object'?Object.values(v).map(find).find(Boolean):null;
+// Perchance Image API: a hidden frame that posts the picture back
+function perchance(prompt){return new Promise((ok,no)=>{const id='lofi'+Date.now(),f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;left:-9px';
+ const done=(fn,v)=>{removeEventListener('message',hear);clearTimeout(wait);f.remove();fn(v)};
+ const hear=e=>{if(!/^https:\/\/([\w-]+\.)?perchance\.org$/.test(e.origin)||e.data?.api!=='perchance-image-api')return;if(e.data.id&&e.data.id!==id)return;const url=find(e.data);if(url)done(ok,url);else if(e.data.error)done(no,new Error(e.data.error))};
+ const wait=setTimeout(()=>done(no,new Error('no reply')),35000);addEventListener('message',hear);
+ f.src='https://perchance.org/perchance-ai-api?format=json&id='+id+'&prompt='+encodeURIComponent(prompt);document.body.append(f)})}
+// AI Horde: walks through every model that is online, good and bad alike
+const HORDE='https://aihorde.net/api/v2/';
+async function horde(prompt){const list=(await json(HORDE+'status/models?type=image')).filter(m=>m.count>0).map(m=>m.name).sort();
+ const turn=+localStorage.getItem('lofi_turn')||0;localStorage.setItem('lofi_turn',turn+1);const model=list[turn%list.length],look=Object.values(M)[turn%Object.keys(M).length];
+ show({n:model.replace(/[^a-z0-9. -]/gi,' ').trim()||'AI Horde',m:look.m,g:look.g,h:look.h});
+ const job=await json(HORDE+'generate/async',{method:'POST',headers:{'Content-Type':'application/json',apikey:'0000000000','Client-Agent':'LoFi:7:web'},body:JSON.stringify({prompt,models:[model],params:{width:512,height:512,steps:20,n:1},nsfw:false,censor_nsfw:true,r2:false})});
+ for(const end=Date.now()+75000;Date.now()<end;){await new Promise(r=>setTimeout(r,3000));const c=await json(HORDE+'generate/check/'+job.id);note=c.queue_position?'Place in line: '+c.queue_position:'Drawing, about '+c.wait_time+' s left';
+  if(c.done){const g=(await json(HORDE+'generate/status/'+job.id)).generations[0];if(g.censored)throw new Error('censored');return{url:'data:image/webp;base64,'+g.img,name:model}}
+  if(c.faulted||c.is_possible===false)break}
+ throw new Error('busy')}
+async function pollinations(prompt){const model=Math.random()<.5?'flux':'turbo';const r=await limit(fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&safe=true&model=${model}&seed=${Date.now()%1e6}`),40000);
+ if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw new Error('unavailable');return{url:await dataUrl(await r.blob()),name:'Pollinations '+model}}
+window.generateWatermarkedImage=async prompt=>{guard(prompt);
+ const engines=[[M.perch,async p=>({url:await perchance(p),name:'Perchance'})],[M.horde,horde],[M.poll,pollinations]];
+ for(const[screen,make]of engines){show(screen);try{const r=await make(prompt);extra={text:'Made with '+r.name};return{model:r.name,dataUrl:await embedMintIdWatermark(r.url,{model:r.name,prompt})}}catch(e){note='Trying the next engine'}}
+ extra={links:[['Open Perchance','https://perchance.org/ai-text-to-image-generator']]};throw new Error('No free image service answered. Try again, or use Perchance directly.')};
+// anything that used to call Puter now goes to a free service
+async function freeChat(message,image){const content=image?[{type:'text',text:message},{type:'image_url',image_url:{url:image}}]:message;
+ const j=await json('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content}]})});return j.choices[0].message.content}
+window.puter={ai:{chat:freeChat,txt2img:async p=>(await pollinations(p)).url},auth:{isSignedIn:()=>false}};
 
+// ---------- stories ----------
+function story(adult,idea){guard(idea,adult);
+ if(adult&&!localStorage.getItem('lofi_18')){if(!confirm('Adult stories are for people 18 and over. Are you 18 or older?'))return{text:'Adult stories stay closed.'};localStorage.setItem('lofi_18','1')}
+ navigator.clipboard?.writeText(idea).catch(()=>{});
+ const[name,url]=adult?['Spiceylore','https://spiceylore.ai']:['Perchance Story AI','https://perchance.org/story-ai'];
+ extra={links:[['Open '+name,url]]};return{text:`Your idea is copied. Open ${name} and paste it in:\n\n${idea}`}}
+const list=window.lofiTools||[];for(let i=list.length;i--;)if(/^Story/.test(list[i][2]))list.splice(i,1);
+const tale=(re,name,adult)=>list.unshift([re,async(m,t)=>{show(T[name]);return story(adult,m[1]||t)},name]);
+T['Adult story']={...T['Story writer'],n:'Adult story'};
+tale(/^(?:(?:write|tell)(?: me)? (?:an? )?(?:\w+ )?story|story)\b:?\s*([\s\S]*)/i,'Story writer',false);
+tale(/^adult story\b:?\s*([\s\S]*)/i,'Adult story',true);
+
+// ---------- tools menu and image viewer ----------
 document.addEventListener('click',e=>{if(!e.target.matches?.('#messages .msg-image'))return;e.stopPropagation();const v=document.createElement('div');v.id='v7v';v.append(Object.assign(new Image(),{src:e.target.src,alt:e.target.alt}));v.onclick=()=>v.remove();document.body.append(v)},true);
 window.lofiV7={T,M};
 })();
