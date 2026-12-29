@@ -1,6 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!--PATCH:v9head-->
+<style>
+#d-paw-members,#view-paw-members,#view-paw-card,.paw-foil,.thought-box,#v9-hidden{display:none!important}
+body:not([data-think="Max"]) #v7s,body:not([data-think="Max"]) #thinking-aura{display:none!important}
+#v9q{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9500;width:min(90vw,420px);box-sizing:border-box;padding:12px 16px;border-radius:16px;background:#151b1b;color:#eef;border:1px solid #2c3838;font:14px/1.4 system-ui,sans-serif}
+#v9q progress{width:100%;height:6px;margin-top:8px}
+#v9q button{float:right;background:none;border:0;color:#9aa;font:inherit}
+</style>
+<script>
+/* Runs first, so it sees every send before the other layers do. */
+(function(){
+let pass=false,busy=false;
+const level=()=>{try{return thinkLevels[thinkIdx]}catch{return 'Deep'}};
+const sync=()=>{if(document.body)document.body.dataset.think=level()};
+window.lofiSyncThink=sync;
+addEventListener('click',()=>setTimeout(sync));
+addEventListener('DOMContentLoaded',sync);
+// [starting place in line, seconds]
+const Q={Normal:[1200,3],Deep:[14000,6],Max:[96000,12]};
+addEventListener('submit',e=>{
+  const form=e.target;
+  if(pass||!['composer','agent-form'].includes(form.id))return;
+  if(window.lofiBubble&&window.appendBubble!==window.lofiBubble)return; // internal re-send
+  sync();
+  const box=form.querySelector('textarea,input:not([type=file])'),text=(box?.value||'').trim();
+  const files=document.getElementById('lf9-chips')?.textContent.trim();
+  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  if(busy)return stop();
+  try{if(form.id==='composer'&&activeAbort)return}catch{}
+  if(!text&&!files)return;
+  // chat commands run right away: a file picker or sign-in window needs your tap
+  if(window.lofiCommand?.(text)){stop();box.value='';return}
+  stop();busy=true;box.readOnly=true;
+  const [base,secs]=Q[level()]||Q.Deep,start=Math.round(base*(.8+Math.random()*.4)),t0=Date.now();
+  const card=document.createElement('div');card.id='v9q';
+  card.innerHTML='<button type="button">Cancel</button><div></div><progress max="1" value="0"></progress>';
+  document.body.append(card);
+  const done=()=>{clearInterval(timer);card.remove();busy=false;box.readOnly=false};
+  const tick=()=>{
+    const p=Math.min(1,(Date.now()-t0)/(secs*1000));
+    card.querySelector('div').textContent='LoFi AI queue: #'+Math.max(1,Math.round(start*Math.pow(1-p,2))).toLocaleString()+' in line';
+    card.querySelector('progress').value=p;
+    if(p===1){done();pass=true;try{form.requestSubmit()}finally{pass=false}}
+  };
+  const timer=setInterval(tick,120);tick();
+  card.querySelector('button').onclick=done;
+},true);
+})();
+</script>
+<!--/PATCH:v9head-->
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LoFi</title>
@@ -1820,11 +1871,9 @@
   const commands = [
     ['Talk to LoFi', () => openLiveMode()],
     ['Open Agent', () => $('d-agent').click()],
-    ['Show PAW ID directory', () => $('d-paw-members').click()],
     ['Toggle temporary chat', () => $('btn-temp').click()],
     ['Change theme', () => $('row-theme').click()],
     ['Change voice', () => $('row-voice').click()],
-    ['Change image model', () => $('btn-img-model').click()],
     ['Upload an image to inspect', () => $('image-upload-input').click()],
     ['New chat (clears this one)', () => startNewChat()]
   ];
@@ -3675,5 +3724,79 @@ if(usePuter)loadPuter().catch(()=>{});
 })();
 </script>
 <!--/PATCH:v8-->
+<!--PATCH:v9-->
+<script>
+(function v9(){
+const $=id=>document.getElementById(id);
+const VENDOR=/pollinations|horde|perchance|puter|openai|gpt|gemini|flux|qwen|banana/i;
+window.lofiSyncThink?.();
+window.lofiBubble=window.appendBubble;
+
+// menu buttons become chat commands
+const buttons=[...document.querySelectorAll('button.v8')];
+const mint=buttons.find(b=>b.textContent.startsWith('🔏')),extra=buttons.find(b=>b.textContent.startsWith('🧠'));
+for(const b of [mint,extra])if(b)b.id='v9-hidden';
+window.lofiCommand=text=>{
+  const t=text.toLowerCase().replace(/[.!]+$/,'');
+  if(mint&&/^(add )?mint ?id( to (an |my )?(image|picture|photo))?$/.test(t)){mint.click();return true}
+  const m=t.match(/^(?:turn )?extra models (on|off)$/)||t.match(/^turn (on|off) extra models$/);
+  if(extra&&m){
+    if((localStorage.getItem('lofi_puter')==='1')!==(m[1]==='on'))extra.click();
+    appendBubble('assistant','Extra models are '+m[1]+'.','tool');return true}
+  return false;
+};
+
+// branding
+const label=$('model-label'),used=$('mm-model-used');
+const brand=()=>{if(label&&label.textContent!=='LoFi AI')label.textContent='LoFi AI'};
+if(label)new MutationObserver(brand).observe(label,{childList:true,characterData:true,subtree:true});
+brand();if(used)used.textContent='Used LoFi AI';
+const V=window.lofiV7;
+if(V){
+  for(const s of Object.values(V.M||{}))s.n='LoFi MintOS';
+  for(const s of Object.values(V.T||{}))if(VENDOR.test(s.n))s.n='LoFi MintOS';
+  if(V.T['Story writer'])V.T['Story writer'].n='LoFi StoryTeller';
+  V.say=()=>{};
+}
+for(const tool of window.lofiTools||[])if(tool[2]==='Story writer'){
+  const run=tool[1];
+  tool[1]=async(...a)=>{const r=await run(...a);return{...r,text:'📖 LoFi StoryTeller\n\n'+r.text}};
+}
+
+// images are MintOS
+const stamp=window.embedMintIdWatermark;
+window.embedMintIdWatermark=(src,meta={})=>stamp(src,{...meta,model:/^none/.test(meta.model||'')?meta.model:'LoFi MintOS'});
+const draw=window.generateWatermarkedImage;
+window.generateWatermarkedImage=async p=>{
+  try{return{...await draw(p),model:'LoFi MintOS'}}
+  catch(e){if(/adult|minor|allow/i.test(e.message))throw e;throw new Error('LoFi MintOS is busy. Please try again.')}
+};
+const msgs=$('messages');
+new MutationObserver(()=>{
+  msgs.querySelectorAll('small').forEach(s=>{if(s.textContent.startsWith('Made with ')&&s.textContent!=='Made with LoFi MintOS')s.textContent='Made with LoFi MintOS'});
+  msgs.querySelectorAll('a[href*="perchance.org"]').forEach(a=>a.remove());
+}).observe(msgs,{childList:true,subtree:true});
+
+// persona
+const send=window.fetch.bind(window);
+window.fetch=(url,opt)=>{
+  if(url==='/api/ai'&&opt?.body)try{
+    const body=JSON.parse(opt.body);
+    body.system=(body.system||'')+' You are LoFi AI. Refer to yourself only as LoFi AI and do not bring up which models or providers run you. If someone sincerely asks, you may say LoFi uses outside AI services; never claim otherwise.';
+    opt={...opt,body:JSON.stringify(body)};
+  }catch{}
+  return send(url,opt);
+};
+
+// privacy text without vendor names for AI (still says data leaves the device)
+const link=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
+if(link){
+  const open=link.onclick;
+  link.onclick=e=>{open.call(link,e);const body=$('lf-legal').firstElementChild;
+    body.textContent=body.textContent.replace(/Puter \(only if you turn it on\), Pollinations, and AI Horde volunteer computers \([^)]*\), ElevenLabs \(text read aloud\)/,'third-party AI and image providers, including volunteer-run computers (your chats and image prompts), a text-to-speech provider (text read aloud)')};
+}
+})();
+</script>
+<!--/PATCH:v9-->
 </body>
 </html>
