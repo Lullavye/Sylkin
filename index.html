@@ -965,7 +965,7 @@
     function escapeHtml(str) {
       const div = document.createElement("div");
       div.textContent = str || "";
-      return div.innerHTML;
+      return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function formatTime(ts) {
@@ -1454,7 +1454,7 @@
       const av = document.getElementById("current-user-avatar");
       av.style.backgroundColor = state.profile.avatarColor || "#00e58f";
       av.innerHTML = state.profile.avatarUrl
-        ? `<img src="${state.profile.avatarUrl}" class="w-full h-full object-cover" />`
+        ? `<img src="${escapeHtml(state.profile.avatarUrl)}" class="w-full h-full object-cover" />`
         : (state.profile.displayName || "S").charAt(0).toUpperCase();
       document.getElementById("current-user-name").textContent = state.profile.displayName || "Member";
     }
@@ -1463,7 +1463,7 @@
       const el = document.getElementById("server-list");
       el.innerHTML = state.servers.map(s => {
         const active = state.activeMode === "server" && state.activeServerId === s.id;
-        return `<button data-server-id="${s.id}" class="server-btn ${active ? "active bg-syl-mint text-black" : "bg-syl-sidebar text-zinc-200 hover:bg-syl-mint hover:text-black"} w-12 h-12 rounded-[24px] flex items-center justify-center text-lg font-extrabold">${escapeHtml(s.icon || "✦")}</button>`;
+        return `<button data-server-id="${escapeHtml(s.id)}" class="server-btn ${active ? "active bg-syl-mint text-black" : "bg-syl-sidebar text-zinc-200 hover:bg-syl-mint hover:text-black"} w-12 h-12 rounded-[24px] flex items-center justify-center text-lg font-extrabold">${escapeHtml(s.icon || "✦")}</button>`;
       }).join("");
       el.querySelectorAll("[data-server-id]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1510,7 +1510,7 @@
       if (!state.currentBanRecord && !state.currentMuteRecord) inputEl.placeholder = `Message #${activeCh?.name || "welcome"}`;
 
       document.getElementById("channel-list").innerHTML = textCh.map(c => `
-        <button data-channel-id="${c.id}" class="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm ${c.id === state.activeChannelId ? "bg-syl-elevated text-white" : "text-zinc-400 hover:text-white"}">
+        <button data-channel-id="${escapeHtml(c.id)}" class="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm ${c.id === state.activeChannelId ? "bg-syl-elevated text-white" : "text-zinc-400 hover:text-white"}">
           <span class="text-syl-mint font-bold">#</span><span class="truncate">${escapeHtml(c.name)}</span>
         </button>
       `).join("");
@@ -1535,7 +1535,7 @@
           const sender = state.users.find(u => u.uid === req.fromUid);
           return `<div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded bg-syl-void border border-syl-border text-xs">
             <span class="truncate text-white">${escapeHtml(sender?.displayName || req.fromUid.slice(0, 8))}</span>
-            <button data-accept-friend="${req.id}" type="button" class="px-2 py-0.5 rounded bg-syl-mint text-black font-bold">Accept</button>
+            <button data-accept-friend="${escapeHtml(req.id)}" type="button" class="px-2 py-0.5 rounded bg-syl-mint text-black font-bold">Accept</button>
           </div>`;
         }).join("");
         pendingList.querySelectorAll("[data-accept-friend]").forEach(btn => {
@@ -1559,7 +1559,7 @@
       const partners = state.users.filter(u => ids.has(u.uid));
       listEl.innerHTML = partners.length
         ? partners.map(u => `
-            <button data-dm-uid="${u.uid}" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm ${u.uid === state.activeDmPartnerId ? "bg-syl-elevated text-white" : "text-zinc-400 hover:text-white"}">
+            <button data-dm-uid="${escapeHtml(u.uid)}" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm ${u.uid === state.activeDmPartnerId ? "bg-syl-elevated text-white" : "text-zinc-400 hover:text-white"}">
               <span class="truncate">${escapeHtml(u.displayName)}</span>
             </button>
           `).join("")
@@ -1580,7 +1580,7 @@
       state.selectedMemberForModal = member;
       const av = document.getElementById("view-member-avatar");
       av.style.backgroundColor = member.avatarColor || "#00e58f";
-      av.innerHTML = member.avatarUrl ? `<img src="${member.avatarUrl}" class="w-full h-full object-cover" />` : (member.displayName || "M").charAt(0).toUpperCase();
+      av.innerHTML = member.avatarUrl ? `<img src="${escapeHtml(member.avatarUrl)}" class="w-full h-full object-cover" />` : (member.displayName || "M").charAt(0).toUpperCase();
       document.getElementById("view-member-name").textContent = member.displayName || "Member";
       document.getElementById("view-member-handle").textContent = member.handle || `@${member.uid.slice(0, 8)}`;
       document.getElementById("view-member-bio").textContent = member.bio || "No bio set.";
@@ -1631,15 +1631,15 @@
         return `
           <div class="px-2 py-1.5 rounded-lg hover:bg-syl-elevated/70 space-y-1">
             <div class="flex items-center gap-2 min-w-0">
-              <button data-member-uid="${u.uid}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
-                <div class="w-7 h-7 rounded-full flex items-center justify-center text-black text-xs font-bold shrink-0 overflow-hidden" style="background-color:${u.avatarColor || "#00e58f"}">
-                  ${u.avatarUrl ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />` : (u.displayName || "M").charAt(0).toUpperCase()}
+              <button data-member-uid="${escapeHtml(u.uid)}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center text-black text-xs font-bold shrink-0 overflow-hidden" style="background-color:${escapeHtml(u.avatarColor || "#00e58f")}">
+                  ${u.avatarUrl ? `<img src="${escapeHtml(u.avatarUrl)}" class="w-full h-full object-cover" />` : (u.displayName || "M").charAt(0).toUpperCase()}
                 </div>
                 <span class="text-sm truncate ${banned ? "line-through text-rose-400" : "text-zinc-200"}">${escapeHtml(u.displayName)}</span>
               </button>
               ${canMod ? `
-                <button data-row-ip="${u.uid}" type="button" class="px-1.5 py-0.5 rounded bg-syl-void border border-syl-border text-[10px] font-mono text-syl-mint">IP</button>
-                <button data-row-ban="${u.uid}" type="button" class="px-1.5 py-0.5 rounded ${banned ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white"} text-[10px] font-bold">${banned ? "Unban" : "Ban"}</button>
+                <button data-row-ip="${escapeHtml(u.uid)}" type="button" class="px-1.5 py-0.5 rounded bg-syl-void border border-syl-border text-[10px] font-mono text-syl-mint">IP</button>
+                <button data-row-ban="${escapeHtml(u.uid)}" type="button" class="px-1.5 py-0.5 rounded ${banned ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white"} text-[10px] font-bold">${banned ? "Unban" : "Ban"}</button>
               ` : ""}
             </div>
             ${canMod && ip ? `<div class="text-[10px] font-mono text-zinc-400 pl-9 select-text">${escapeHtml(ip)}</div>` : ""}
@@ -1680,13 +1680,13 @@
       document.getElementById("messages-list").innerHTML = msgs.map(m => {
         const u = state.users.find(x => x.uid === m.authorId) || { displayName: m.authorName, avatarColor: m.authorColor, avatarUrl: m.authorAvatarUrl };
         return `
-          <div class="py-1.5 px-3 -mx-3 rounded-lg hover:bg-syl-elevated/40 flex items-start gap-3">
-            <button data-open-author="${m.authorId}" class="w-9 h-9 rounded-full flex items-center justify-center text-black font-bold text-xs shrink-0 overflow-hidden" style="background-color:${u.avatarColor || "#00e58f"}">
-              ${u.avatarUrl ? `<img src="${u.avatarUrl}" class="w-full h-full object-cover" />` : (u.displayName || "S").charAt(0).toUpperCase()}
+          <div data-mid="${escapeHtml(m.id)}" class="py-1.5 px-3 -mx-3 rounded-lg hover:bg-syl-elevated/40 flex items-start gap-3">
+            <button data-open-author="${escapeHtml(m.authorId)}" class="w-9 h-9 rounded-full flex items-center justify-center text-black font-bold text-xs shrink-0 overflow-hidden" style="background-color:${escapeHtml(u.avatarColor || "#00e58f")}">
+              ${u.avatarUrl ? `<img src="${escapeHtml(u.avatarUrl)}" class="w-full h-full object-cover" />` : (u.displayName || "S").charAt(0).toUpperCase()}
             </button>
             <div class="min-w-0 flex-1">
               <div class="flex items-baseline gap-2">
-                <button data-open-author="${m.authorId}" class="font-semibold text-sm text-white hover:underline">${escapeHtml(u.displayName || "Member")}</button>
+                <button data-open-author="${escapeHtml(m.authorId)}" class="font-semibold text-sm text-white hover:underline">${escapeHtml(u.displayName || "Member")}</button>
                 <span class="text-[11px] text-zinc-500">${formatTime(m.createdAt)}</span>
               </div>
               <p class="text-sm text-zinc-200 whitespace-pre-wrap break-words">${escapeHtml(m.text)}</p>
@@ -2345,6 +2345,7 @@
       });
     }
 
+    window.syl={state,showToast,room:getActiveRoomId};
     setupUI();
 
     onAuthStateChanged(auth, async (user) => {
@@ -2364,5 +2365,131 @@
       }
     });
   </script>
+<!--PATCH:owner1-->
+<style>
+#site-footer,#btn-toggle-soundscape,#btn-owner-purge-room{display:none!important}
+header{border-color:transparent!important;box-shadow:0 1px 0 #ffffff0a}
+#messages-scroll-area{padding-top:20px}
+#messages-list>div{position:relative;max-width:900px}
+#messages-list>div.grp{padding-top:0;padding-bottom:2px}
+#messages-list>div.grp>button{visibility:hidden;height:0}
+#messages-list>div.grp .items-baseline{display:none}
+.syl-act{position:absolute;right:8px;top:2px;display:none;gap:4px}
+#messages-list>div:hover .syl-act{display:flex}
+@media(hover:none){.syl-act{display:flex;opacity:.45}}
+.syl-b{padding:6px 10px;border-radius:8px;background:#23252f;color:#e4e4e7;font-size:12px;font-weight:700}
+.syl-b:hover{background:var(--syl-accent);color:#000}
+.syl-card{padding:12px;border-radius:12px;background:#0b0c0e;border:1px solid #262832;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px}
+.syl-card>b{width:100%}
+.syl-card input,.syl-card select{flex:1;min-width:120px;background:#111216;border:1px solid #262832;border-radius:8px;padding:6px 10px;color:#fff}
+#syl-pins{font-size:12px;padding:6px 16px;background:#16171d;max-height:72px;overflow:auto}
+#syl-pins:empty{display:none}
+</style>
+<script type="module">
+import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, addDoc, updateDoc, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const auth=getAuth(), db=getFirestore(), {state,showToast,room}=window.syl;
+const OWNER="nFFzJ6FrAXQ0uRv0tg0YWCJcwhd2";
+const owner=()=>auth.currentUser?.uid===OWNER;
+const col=n=>collection(db,"artifacts","sylkin-cfd-chat","public","data",n);
+const ref=(n,id)=>doc(db,"artifacts","sylkin-cfd-chat","public","data",n,id);
+const $=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const run=async(fn,done)=>{if(!owner())return;try{await fn();showToast(done)}catch(e){showToast(e.message,"error")}};
+const btn=(text,fn)=>el("button",{type:"button",className:"syl-b",textContent:text,onclick:fn});
+
+// send a signed login token with owner requests, for the Worker to verify
+const send=window.fetch.bind(window);
+window.fetch=async(url,opt={})=>{
+  if(String(url).startsWith(location.origin+"/api/owner/")&&auth.currentUser)
+    opt={...opt,headers:{...opt.headers,Authorization:"Bearer "+await auth.currentUser.getIdToken()}};
+  return send(url,opt);
+};
+
+// partners button moves into the server rail
+const partners=btn("★",()=>$("btn-open-partners").click());partners.title="Our partners";
+$("btn-open-join-realm").after(partners);
+
+// ---------- messages: grouping, pins, owner buttons ----------
+const pins=el("div",{id:"syl-pins"});$("messages-scroll-area").before(pins);
+function decorate(){
+  let prev=null;
+  for(const row of $("messages-list").children){
+    const m=state.allMessages.find(x=>x.id===row.dataset.mid);if(!m)continue;
+    row.classList.toggle("grp",prev?.authorId===m.authorId&&m.createdAt-prev.createdAt<3e5);prev=m;
+    if(!owner()||row.querySelector(".syl-act"))continue;
+    row.append(el("div",{className:"syl-act"},
+      btn(m.pinned?"Unpin":"Pin",()=>run(()=>updateDoc(ref("sylkin_messages",m.id),{pinned:!m.pinned}),"Updated")),
+      btn("Delete",()=>run(()=>deleteDoc(ref("sylkin_messages",m.id)),"Message deleted"))));
+  }
+  pins.replaceChildren(...state.allMessages.filter(m=>m.pinned&&m.roomId===room()).map(m=>el("div",{textContent:"📌 "+m.authorName+": "+m.text})));
+}
+new MutationObserver(decorate).observe($("messages-list"),{childList:true});
+
+// ---------- channel lock and slow mode ----------
+const channel=()=>state.activeMode==="server"?state.channels.find(c=>c.id===state.activeChannelId):null;
+let lastSent=0;
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="message-form"||owner())return;
+  const c=channel();if(!c)return;
+  const wait=Math.ceil(((c.slow||0)*1000-(Date.now()-lastSent))/1000);
+  if(c.locked||wait>0){e.preventDefault();e.stopImmediatePropagation();showToast(c.locked?"This channel is locked.":`Slow mode: wait ${wait}s`,"error")}
+  else lastSent=Date.now();
+},true);
+
+// ---------- owner panel: Tools tab ----------
+const panel=el("div",{id:"owner-tab-tools",className:"owner-panel-tab hidden space-y-3"});
+$("owner-tab-audit").after(panel);
+const tab=el("button",{type:"button",className:"owner-tab-btn px-3 py-2 text-xs font-bold border-b-2 border-transparent text-zinc-400 whitespace-nowrap",textContent:"Tools"});
+tab.dataset.ownerTab="tools";
+document.querySelector("[data-owner-tab=audit]").after(tab);
+const card=(title,...k)=>el("div",{className:"syl-card"},el("b",{textContent:title}),...k);
+const picker=()=>el("select"), chSel=picker(), userSel=picker(), realmSel=picker();
+const name=el("input",{placeholder:"Channel name",maxLength:32});
+const slow=el("input",{type:"number",min:0,placeholder:"Slow mode seconds"});
+const stats=el("div");
+const chosen=()=>state.channels.find(c=>c.id===chSel.value);
+const clean=()=>name.value.trim().toLowerCase().replace(/\s+/g,"-");
+const wipe=list=>Promise.all(list.map(m=>deleteDoc(ref("sylkin_messages",m.id))));
+const publicMsgs=()=>state.allMessages.filter(m=>!m.roomId?.startsWith("dm_"));
+
+function fill(){
+  const set=(s,items)=>{const v=s.value;s.replaceChildren(...items.map(([id,t])=>new Option(t,id)));if(items.some(i=>i[0]===v))s.value=v};
+  const realm=id=>state.servers.find(s=>s.id===id)?.name||id;
+  set(chSel,state.channels.map(c=>[c.id,`${realm(c.serverId)} #${c.name}${c.locked?" 🔒":""}${c.slow?" ⏱":""}`]));
+  set(userSel,state.users.map(u=>[u.uid,u.displayName||u.uid]));
+  set(realmSel,state.servers.filter(s=>s.id!=="sylkin-hub").map(s=>[s.id,s.name]));
+  const all=publicMsgs(), day=all.filter(m=>Date.now()-m.createdAt<864e5), top={};
+  day.forEach(m=>top[m.authorName]=(top[m.authorName]||0)+1);
+  stats.textContent=`${all.length} channel messages · ${day.length} in 24h · ${state.channels.length} channels · ${state.servers.length} realms`
+    +(day.length?" · Most active: "+Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>`${x[0]} (${x[1]})`).join(", "):"");
+}
+
+panel.append(
+  card("Activity",stats),
+  card("Channels",chSel,name,
+    btn("Create in this realm",()=>{const c=chosen();if(!clean())return;run(()=>addDoc(col("sylkin_channels"),{serverId:c?.serverId||state.activeServerId,type:"text",name:clean(),createdAt:Date.now()}),"Channel created")}),
+    btn("Rename",()=>{if(chosen()&&clean())run(()=>updateDoc(ref("sylkin_channels",chSel.value),{name:clean()}),"Renamed")}),
+    btn("Lock / unlock",()=>{const c=chosen();if(c)run(()=>updateDoc(ref("sylkin_channels",c.id),{locked:!c.locked}),c.locked?"Unlocked":"Locked")}),
+    slow,btn("Set slow mode",()=>{if(chosen())run(()=>updateDoc(ref("sylkin_channels",chSel.value),{slow:Number(slow.value)||0}),"Slow mode saved")}),
+    btn("Clear messages",()=>{const c=chosen();if(c&&confirm(`Delete every message in #${c.name}?`))run(()=>wipe(state.allMessages.filter(m=>m.roomId===`server_${c.serverId}_${c.id}`)),"Channel cleared")}),
+    btn("Delete channel",()=>{const c=chosen();if(c&&confirm(`Delete #${c.name} and its messages?`))run(async()=>{await wipe(state.allMessages.filter(m=>m.roomId===`server_${c.serverId}_${c.id}`));await deleteDoc(ref("sylkin_channels",c.id))},"Channel deleted")})),
+  card("Member cleanup",userSel,
+    btn("Delete their channel messages",()=>{if(confirm("Delete all channel messages from this member?"))run(()=>wipe(publicMsgs().filter(m=>m.authorId===userSel.value)),"Messages deleted")})),
+  card("Realms",realmSel,
+    btn("Delete realm",()=>{const id=realmSel.value,s=state.servers.find(x=>x.id===id);if(s&&confirm(`Delete ${s.name}, its channels and messages?`))run(async()=>{await wipe(publicMsgs().filter(m=>m.roomId.startsWith(`server_${id}_`)));await Promise.all(state.channels.filter(c=>c.serverId===id).map(c=>deleteDoc(ref("sylkin_channels",c.id))));await deleteDoc(ref("sylkin_servers",id));state.activeServerId="sylkin-hub"},"Realm deleted")})),
+  card("Backup",btn("Download channel messages",()=>{if(!owner())return;el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(publicMsgs(),null,2)],{type:"application/json"})),download:"sylkin-messages.json"}).click()})),
+  card("This room",btn("Remove all messages here",()=>{if(confirm("Remove all messages in the room you have open?"))$("btn-owner-purge-room").click()}))
+);
+tab.onclick=()=>{
+  document.querySelectorAll(".owner-tab-btn").forEach(b=>{b.classList.remove("border-syl-mint","text-white");b.classList.add("border-transparent","text-zinc-400")});
+  tab.classList.add("border-syl-mint","text-white");tab.classList.remove("border-transparent","text-zinc-400");
+  document.querySelectorAll(".owner-panel-tab").forEach(p=>p.classList.add("hidden"));panel.classList.remove("hidden");fill();
+};
+// refresh the lists after each action
+panel.addEventListener("click",e=>{if(e.target.matches("button"))setTimeout(fill,900)});
+</script>
+<!--/PATCH:owner1-->
 </body>
 </html>
