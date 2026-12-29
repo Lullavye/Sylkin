@@ -30,6 +30,24 @@ addEventListener('submit',e=>{
 })();
 </script>
 <!--/PATCH:v9head-->
+<!--PATCH:v10head-->
+<script>
+/* Adds the Sylkin login token to LoFi's own API calls. */
+(function(){
+let ready;window.lofiAuthReady=new Promise(ok=>ready=ok);window.lofiAuthDone=ready;
+const send=window.fetch.bind(window);
+window.fetch=async(url,opt={})=>{
+  const to=new URL(url.url||url,location.href);
+  if(to.origin===location.origin&&to.pathname.startsWith('/api/')){
+    const user=await Promise.race([window.lofiAuthReady,new Promise(ok=>setTimeout(ok,5000))]);
+    if(user){const headers=new Headers(opt.headers);headers.set('Authorization','Bearer '+await user.getIdToken());headers.set('X-User-Id',user.uid);opt={...opt,headers}}
+  }
+  return send(url,opt);
+};
+})();
+</script>
+<!--/PATCH:v10head-->
+
 
 
   <meta charset="UTF-8" />
@@ -3778,5 +3796,48 @@ if(link){
 })();
 </script>
 <!--/PATCH:v9-->
+<!--PATCH:v10-->
+<style>.v10{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:320px;margin:8px auto;padding:11px 14px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;color:#111;font:600 14px system-ui,sans-serif}</style>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/11.6.1/';
+try{
+const {initializeApp}=await import(V+'firebase-app.js');
+const {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=await import(V+'firebase-auth.js');
+// same project as sylkin.cfd, so both pages share one login
+const auth=getAuth(initializeApp({apiKey:'AIzaSyB4COaq7MTC37UCKHxy5QqMs5KtnoAI3WM',authDomain:'sylkin-4e505.firebaseapp.com',projectId:'sylkin-4e505',appId:'1:751152476951:web:6d2bb8d9d713cebbffbd52'}));
+const buttons=[document.createElement('button'),document.createElement('button')];
+for(const b of buttons){b.type='button';b.className='v10'}
+document.getElementById('drawer-history')?.before(buttons[0]);
+document.getElementById('home-state')?.append(buttons[1]);
+const isGoogle=u=>u&&!u.isAnonymous;
+const click=async()=>{
+  try{
+    if(isGoogle(auth.currentUser))await signOut(auth);
+    else await signInWithPopup(auth,new GoogleAuthProvider());
+  }catch(e){if(!/popup-closed|cancelled-popup/.test(e.code))alert('Google sign-in did not finish. Allow pop-ups and try again. ('+e.code+')')}
+};
+for(const b of buttons)b.onclick=click;
+onAuthStateChanged(auth,user=>{
+  window.lofiAuthDone(user);window.lofiAuthReady=Promise.resolve(user);
+  buttons[0].textContent=isGoogle(user)?'Sign out ('+(user.displayName||user.email)+')':'Continue with Google';
+  buttons[1].textContent='Sign up or sign in with Google';
+  buttons[1].hidden=Boolean(isGoogle(user));buttons[1].style.display=isGoogle(user)?'none':'';
+  const now=localStorage.getItem('sylkin_uid')||'';
+  let next=now;
+  if(user){
+    next=user.uid;
+    const from='lofi_chat_history_'+now,to='lofi_chat_history_'+next;
+    if(now.startsWith('guest_')&&!localStorage.getItem(to)&&localStorage.getItem(from))localStorage.setItem(to,localStorage.getItem(from));
+    if(user.displayName&&now!==next)localStorage.setItem('lofi_display_name',user.displayName);
+  }else if(now&&!now.startsWith('guest_')){
+    next='guest_'+crypto.randomUUID().slice(0,18);localStorage.removeItem('lofi_display_name');
+  }
+  if(next!==now){localStorage.setItem('sylkin_uid',next);location.reload()}
+});
+const privacy=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
+privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nIf you sign in with Google, Google Firebase handles the login and LoFi receives your name, email, profile picture and a user ID.'});
+}catch(e){window.lofiAuthDone(null);console.warn('Sign-in unavailable',e)}
+</script>
+<!--/PATCH:v10-->
 </body>
 </html>
