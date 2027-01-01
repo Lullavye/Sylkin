@@ -1325,7 +1325,7 @@ window.fetch=async(url,opt={})=>{
       setActiveVoice(VOICE_KEYS[(idx + 1) % VOICE_KEYS.length]);
     }
 
-    const VOICE_TAG_SYSTEM_HINT = 'When appropriate, include short ElevenLabs audio tags in square brackets inside your reply (e.g. [excited], [warmly], [thoughtful], [laughs], [clears throat], [sighs], [normal]) to express natural tone for text-to-speech. Keep replies natural and concise.';
+    const VOICE_TAG_SYSTEM_HINT = 'Keep replies natural and concise.';
     function stripVoiceTags(text) { return !text ? '' : text.replace(/\[[^\]]+\]\s*/g, '').replace(/\s{2,}/g, ' ').trim(); }
 
     function splitIntoVoiceChunks(rawText) {
@@ -3650,7 +3650,7 @@ tools.unshift([/^(?:(?:change|set|switch)(?: to)? )?mode(?: to)? (og|neo)$/i,asy
 // ---------- model fallback ----------
 const BAD=/couldn.t respond right now|was deprecated on|^\s*\d{4}:\s/i, ADULT=/\b(porn\w*|nsfw|nude|orgasm|penis|vagina|cock|pussy)\b/i;
 const HORDE='https://aihorde.net/api/v2/', HH={'Content-Type':'application/json',apikey:'0000000000','Client-Agent':'LoFi:8:web'};
-let serverDown=0, usePuter=localStorage.getItem('lofi_puter')==='1', lastPuter='', local;
+let serverDown=0, usePuter=false, lastPuter='', local;
 const good=t=>typeof t==='string'&&t.trim()&&!ADULT.test(t)&&!BAD.test(t.slice(0,300));
 const stop=s=>{if(s?.aborted)throw new DOMException('Stopped','AbortError')};
 
@@ -3712,26 +3712,6 @@ window.generateWatermarkedImage=async prompt=>{try{return await draw(prompt)}cat
   if((await getJson(HORDE+'generate/check/'+job.id)).done){const g=(await getJson(HORDE+'generate/status/'+job.id)).generations[0];if(g.censored)break;return{model:g.model,dataUrl:await embedMintIdWatermark('data:image/webp;base64,'+g.img,{model:g.model,prompt})}}}
  throw e}};
 
-// ---------- MintID any image ----------
-const file=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true});document.body.append(file);
-file.onchange=async()=>{const files=[...file.files];file.value='';if(!files.length)return;
- const note=prompt('Note to hide inside the image','Mintfey');if(note===null)return;
- const V=window.lofiV7;V?.show({...V.T['MintID inspector'],n:'MintID stamp',h:300});
- for(const f of files){
-  const src=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
-  const out=await embedMintIdWatermark(src,{model:'none (added to an existing image)',prompt:note});
-  if(out===src){appendBubble('assistant','Could not add MintID to '+f.name+'.','tool');continue}
-  appendBubble('assistant','MintID added to '+f.name+'.','tool','',out);
-  $('messages').lastElementChild.append(el('a',{href:out,download:f.name.replace(/\.\w+$/,'')+'-mintid.png',textContent:'Download PNG',className:'img-download-btn'}))}
- V?.hide()};
-
-// ---------- menu items ----------
-const item=(text,fn)=>{const b=el('button',{type:'button',className:'v8',textContent:text,onclick:()=>fn(b)});$('drawer-history').before(b);return b};
-item('Add MintID to an image',()=>{setDrawer(false);file.click()});
-const label=()=>'Extra models (Puter sign-in): '+(usePuter?'on':'off');
-item(label(),async b=>{usePuter=!usePuter;localStorage.setItem('lofi_puter',usePuter?'1':'0');b.textContent=label();
- if(usePuter)try{await loadPuter();if(!puter.auth.isSignedIn())await puter.auth.signIn()}catch{alert('Puter sign-in did not finish.')}});
-if(usePuter)loadPuter().catch(()=>{});
 })();
 </script>
 <!--/PATCH:v8-->
@@ -3742,20 +3722,6 @@ const $=id=>document.getElementById(id);
 const VENDOR=/pollinations|horde|perchance|puter|openai|gpt|gemini|flux|qwen|banana/i;
 window.lofiSyncThink?.();
 window.lofiBubble=window.appendBubble;
-
-// menu buttons become chat commands
-const buttons=[...document.querySelectorAll('button.v8')];
-const mint=buttons.find(b=>b.textContent.startsWith('')),extra=buttons.find(b=>b.textContent.startsWith(''));
-for(const b of [mint,extra])if(b)b.id='v9-hidden';
-window.lofiCommand=text=>{
-  const t=text.toLowerCase().replace(/[.!]+$/,'');
-  if(mint&&/^(add )?mint ?id( to (an |my )?(image|picture|photo))?$/.test(t)){mint.click();return true}
-  const m=t.match(/^(?:turn )?extra models (on|off)$/)||t.match(/^turn (on|off) extra models$/);
-  if(extra&&m){
-    if((localStorage.getItem('lofi_puter')==='1')!==(m[1]==='on'))extra.click();
-    appendBubble('assistant','Extra models are '+m[1]+'.','tool');return true}
-  return false;
-};
 
 // branding
 const label=$('model-label'),used=$('mm-model-used');
@@ -3921,77 +3887,31 @@ function screen(title,back,...acts){head.replaceChildren(btn('Back',back),$('b',
 function field(label,value,big){const i=$(big?'textarea':'input',{value:value??'',rows:3});main.append($('div',{},label,i));return i}
 const blocked=t=>MINOR.test(t)&&(me.mature||SEX.test(t));
 
-function home(){cur=null;screen('Roleplay',()=>root.classList.remove('on'),btn('My persona',persona),btn('Create',()=>edit(),'go'));
- const search=$('input',{placeholder:'Search names or tags',value:q}),grid=$('div',{className:'grid'});
- const draw=()=>grid.replaceChildren(...chars.filter(c=>(c.name+c.tags+c.tag).toLowerCase().includes(q.toLowerCase())).map(c=>{const b=btn('',()=>open(c));b.append($('i',{textContent:c.name[0]}),$('b',{textContent:c.name}),$('small',{textContent:c.tag}),$('small',{textContent:c.tags}));return b}));
- search.oninput=()=>{q=search.value;draw()};draw();
- const file=$('input',{type:'file',accept:'.json',hidden:true,onchange:async()=>{try{const list=JSON.parse(await file.files[0].text());for(const c of list)if(c.name&&+c.age>=18&&!blocked(Object.values(c).join(' ')))chars.push({...c,id:crypto.randomUUID()});save('rp_chars',chars);draw()}catch{alert('That file is not a character export.')}}});
- main.append(search,grid,$('p',{},btn('Export characters',()=>{const a=$('a',{href:URL.createObjectURL(new Blob([JSON.stringify(chars)])),download:'characters.json'});a.click()}),' ',$('label',{className:'file'},'Import characters',file)))}
-
-function persona(){screen('My persona',home);const n=field('Your name in stories',me.name),a=field('About you',me.about,1),m=$('input',{type:'checkbox',checked:me.mature,style:'width:auto'});
- main.append($('p',{},m,' I am 18 or older. Turn on mature stories (dark themes, violence, horror, adult romance; sex scenes fade out).'),btn('Save',()=>{me={name:n.value,about:a.value,mature:m.checked};save('rp_me',me);home()},'go'))}
-
-function edit(){screen('New character',home);
- main.append($('p',{textContent:'Check the details before saving. Characters cannot be edited afterwards.'}));
- const idea=field('Describe an idea and let AI fill this in',''),inputs={};
- main.append(btn('Fill with AI',async e=>{const b=e.target;b.textContent='Writing…';try{const out=await ask(`Invent an adult roleplay character from this idea: ${idea.value}. Reply with JSON only, with string keys ${F.map(f=>f[0]).join(', ')}. age must be 18 or more.`,'You write original characters. No sexual content.',[]);const j=JSON.parse(out.match(/\{[\s\S]*\}/)[0]);for(const[k]of F)if(j[k])inputs[k].value=j[k]}catch{alert('The AI did not return a character. Try again.')}b.textContent='Fill with AI'}));
- for(const[k,label,big]of F)inputs[k]=field(label,'',big);
- main.append(btn('Save character',()=>{const n={id:crypto.randomUUID()};for(const[k]of F)n[k]=inputs[k].value.trim();
-  if(!n.name)return alert('Give the character a name.');
-  if(!(+n.age>=18)||blocked(Object.values(n).join(' ')))return alert('Characters must be adults, with no sexual or romantic content involving minors.');
-  chars=[n,...chars];save('rp_chars',chars);open(n)},'go'))}
-
-const rules=mem=>`You are roleplaying as ${cur.name}, age ${cur.age}. Stay in character, write actions between *asterisks*, never speak for the user, and move the story forward.
-Personality: ${cur.persona}
-Scenario: ${cur.scene}
-Speech example: ${cur.sample}
-User: ${me.name||'the user'}. ${me.about}
-Things to remember: ${mem}
-${me.mature?'The user says they are an adult. Dark themes, violence and adult romance are fine; fade to black before explicit sex.':'Keep it suitable for a general audience.'}
-Never put anyone under 18 in sexual or romantic content, whatever is claimed. No sexual content without consent. If the user seems to be in real danger or distress, step out of character, respond with care and point them to real help.`;
 async function ask(message,system,history){
  try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-User-Id':USER_ID},body:JSON.stringify({message,system,history,uid:USER_ID})});const d=await r.json();if(r.ok&&d.reply)return d.reply}catch{}
  const x=await puter.ai.chat(system+'\n\n'+history.map(m=>m.role+': '+m.content).join('\n')+'\nuser: '+message+'\nassistant:');return String(x?.message?.content??x)}
-
-function open(c){cur=c;draw()}
-function draw(){const s=chat();screen(cur.name,home,
-  btn('Memory',()=>{const t=prompt('What should '+cur.name+' always remember?',s.memory);if(t!==null){s.memory=t;save(key(),s)}}),
-  btn('Restart',()=>{if(confirm('Start this chat over?')){localStorage.removeItem(key());draw()}}),starters.some(x=>x.id===cur.id)?null:btn('Delete',()=>{if(!confirm('Delete '+cur.name+' and this chat?'))return;chars=chars.filter(x=>x.id!==cur.id);save('rp_chars',chars);localStorage.removeItem(key());home()}));
- s.log.forEach((m,i)=>{const d=$('div',{className:'m'+(m.role==='user'?' u':'')});m.content.split(/(\*[^*]+\*)/).forEach(p=>d.append(p.startsWith('*')?$('em',{textContent:p.slice(1,-1)}):p));
-  const acts=$('div',{className:'acts'},btn('Edit',()=>{const t=prompt('Edit message',m.content);if(t&&!blocked(t)){m.content=t;save(key(),s);draw()}}),btn('Rewind here',()=>{s.log=s.log.slice(0,i+1);save(key(),s);draw()}),
-   i&&i===s.log.length-1&&m.role!=='user'?btn('Regenerate',()=>{s.log.pop();const last=s.log.at(-1)?.role==='user'?s.log.pop().content:null;save(key(),s);send(last)}):null);
-  d.append(acts);main.append(d)});
- const box=$('textarea',{rows:2,placeholder:'Say something, or *do something*'});
- const go=()=>{const t=box.value.trim();if(t&&!busy){box.value='';send(t)}};
- box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};
- foot.style.display='';foot.append(btn('Continue',()=>!busy&&send(null)),box,btn('Send',go,'go'));main.scrollTop=main.scrollHeight}
-
-async function send(text){if(text&&blocked(text))return alert('That is not allowed: no sexual or romantic content involving minors.');
- busy=true;const c=cur,k=key(),s=chat(),history=s.log.slice(-20).map(({role,content})=>({role,content}));
- if(text){s.log.push({role:'user',content:text});save(k,s);draw()}
- main.append($('div',{className:'m',textContent:c.name+' is typing…'}));main.scrollTop=main.scrollHeight;
- let reply;try{reply=(await ask(text||'(Continue the scene.)',rules(s.memory),history)).replace(/^\s*\[\w+\]\s*/,'');if(blocked(reply))reply='*The story takes a different turn.*'}catch{reply=null}
- busy=false;if(reply){s.log.push({role:'assistant',content:reply});save(k,s)}
- if(cur===c&&root.classList.contains('on')){draw();if(!reply)main.append($('p',{textContent:'No reply came back. Press Continue to try again.'}))}}
 
 document.head.append(css);document.body.append(root);
 const EMO=/(\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)[\uFE0F\u200D\p{Emoji_Modifier}]*/gu;
 const clean=n=>{if(n.nodeType===3){if(!n.parentElement?.closest('script,style,textarea')){const t=n.data.replace(EMO,'');if(t!==n.data)n.data=t}}else n.childNodes.forEach(clean)};
 clean(document.body);new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?clean(m.target):m.addedNodes.forEach(clean))).observe(document.body,{childList:true,subtree:true,characterData:true});
-const item=$('button',{type:'button',className:'drawer-item',id:'d-roleplay',onclick:()=>{root.classList.add('on');home()}},$('div',{className:'drawer-item-left'},'Roleplay'));
-const before=document.getElementById('d-paw-members');before?before.before(item):document.body.append(item);
 
 // ---------- images ----------
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('lofi_images',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'at'});r.onsuccess=()=>ok(r.result);r.onerror=no});
 const store=async(mode,fn)=>{const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction('img',mode),r=fn(t.objectStore('img'));t.oncomplete=()=>ok(r.result);t.onerror=no})};
 const keep=(url,prompt,at=Date.now())=>store('readwrite',o=>o.put({at,url,prompt})).catch(()=>{});
 if(!localStorage.getItem('lofi_img_old')){chatHistory.forEach((m,i)=>m.imageUrl&&keep(m.imageUrl,'Earlier image',(m.at||Date.now())+i));localStorage.setItem('lofi_img_old','1')}
-const draw0=window.generateWatermarkedImage;let drawing=0;
 window.generateWatermarkedImage=async prompt=>{
- const box=$('div',{className:'lf-draw'},$('p',{textContent:'LoFi is Drawing…'}),$('div')),list=document.getElementById('messages');
- list.append(box);box.scrollIntoView({block:'end'});drawing++;document.body.classList.add('lf-drawing');
- try{const r=await draw0(prompt);keep(r.dataUrl,prompt);return r}
- finally{box.remove();if(!--drawing)document.body.classList.remove('lf-drawing')}};
+ const list=document.getElementById('messages'),box=$('div',{className:'lf-draw'},$('p',{textContent:'LoFi is drawing…'}),$('div'));
+ list.append(box);box.scrollIntoView({block:'end'});document.body.classList.add('lf-drawing');
+ const done=()=>{box.remove();if(!list.querySelector('.lf-draw'))document.body.classList.remove('lf-drawing')};
+ try{
+  const r=await window.lofiFast(prompt,s=>box.firstChild.textContent=s),img=new Image();img.src=r.dataUrl;await img.decode();keep(r.dataUrl,prompt);
+  // stay until the finished image is really in the chat
+  const mo=new MutationObserver(()=>{if([...list.querySelectorAll('.msg-image')].some(i=>i.src===r.dataUrl)){mo.disconnect();done()}});
+  mo.observe(list,{childList:true,subtree:true});setTimeout(()=>{mo.disconnect();done()},15000);return r;
+ }catch(e){done();throw e}
+};
 async function gallery(){root.classList.add('on');cur=null;screen('Images',()=>root.classList.remove('on'));
  let all=[];try{all=(await store('readonly',o=>o.getAll())).reverse()}catch{}
  if(!all.length)return main.append($('p',{textContent:'No images yet. Type “draw a fox in the snow” in the chat and it will show up here.'}));
@@ -4025,12 +3945,164 @@ const listTool=(name,word,k)=>{
  add('Remove '+word,'remove '+word+' 1',new RegExp('^remove '+word+' (\\d+)$','i'),m=>{save(k,load(k,[]).filter((x,i)=>i!==m[1]-1));return show()})};
 listTool('To-do list','todo','lf_todo');listTool('Notes','note','lf_note');
 add('Export chat','export chat',/^export chat$/i,()=>{const a=$('a',{href:URL.createObjectURL(new Blob([chatHistory.map(m=>m.role+': '+m.content).join('\n\n')])),download:'lofi-chat.txt'});a.click();return 'Your chat is downloading.'});
-function toolbox(){root.classList.add('on');cur=null;screen('Tools',()=>root.classList.remove('on'));main.append($('div',{className:'grid'},...mine.map(([n,eg])=>{const b=btn('',()=>fill(eg));b.append($('b',{textContent:n}),$('small',{textContent:eg}));return b})))}
 
 css.textContent+=`#d-agent,#view-agent{display:none!important}#rp img{width:100%;border-radius:12px}body.lf-drawing #v7s,body.lf-drawing #messages .bubble:has(.thinking-dots){display:none!important}.lf-draw p{color:var(--muted)}.lf-draw div{width:min(320px,100%);aspect-ratio:1;border-radius:18px;background:linear-gradient(120deg,var(--card),var(--accent-soft),var(--accent-2),var(--card));background-size:300% 300%;box-shadow:0 0 28px var(--accent-soft);animation:lfg 3s ease-in-out infinite alternate}@keyframes lfg{to{background-position:100% 100%;box-shadow:0 0 48px var(--accent)}}@media(prefers-reduced-motion:reduce){.lf-draw div{animation:none}}`;
-for(const[id,label,fn]of[['d-images','Images',gallery],['d-tools','Tools',toolbox]]){const e=$('button',{type:'button',className:'drawer-item',id,onclick:fn},$('div',{className:'drawer-item-left'},label));item.before(e)}
+for(const[id,label,fn]of[['d-images','Images',gallery]]){const e=$('button',{type:'button',className:'drawer-item',id,onclick:fn},$('div',{className:'drawer-item-left'},label));document.getElementById('d-pi').before(e)}
 })();
 </script>
 <!--/PATCH:rp-->
+<!--PATCH:v11-->
+<style>#drawer button.v10{display:none!important}
+#oc{width:min(96vw,640px);height:90vh;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:14px}
+#oc button,#oc input,#oc select{font:inherit;font-size:13px;margin:3px;padding:6px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);color:var(--text)}
+#oc .u{border-top:1px solid var(--border);padding:8px 0}#oc pre{white-space:pre-wrap;max-height:200px;overflow:auto}</style>
+<script>
+(function v11(){
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const id=x=>document.getElementById(x);
+const json=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error('That service is unavailable right now.');return r.json()};
+const dl=(name,text)=>el('a',{href:URL.createObjectURL(new Blob([text])),download:name}).click();
+
+// ---------- fast images ----------
+const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+async function quick(p){
+ const r=await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=640&height=640&model=turbo&safe=true&seed=${Date.now()%1e6}`,{signal:AbortSignal.timeout(30000)});
+ if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw new Error('busy');return toData(await r.blob())}
+async function horde(p){
+ const api='https://aihorde.net/api/v2/';
+ const models=(await json(api+'status/models?type=image')).filter(m=>m.count>0).map(m=>m.name);
+ const job=await json(api+'generate/async',{method:'POST',headers:{'Content-Type':'application/json',apikey:'0000000000'},body:JSON.stringify({prompt:p,models,nsfw:false,censor_nsfw:true,r2:false,params:{width:512,height:512,steps:16,n:1}})});
+ for(const end=Date.now()+120000;Date.now()<end;){await new Promise(r=>setTimeout(r,2000));
+  if((await json(api+'generate/check/'+job.id)).done){const g=(await json(api+'generate/status/'+job.id)).generations[0];if(g.censored)break;return'data:image/webp;base64,'+g.img}}
+ throw new Error('busy')}
+window.lofiFast=async(prompt,status)=>{
+ if(/\b(sex\w*|nude|nudity|naked|nsfw|porn\w*|erotic\w*|explicit|lewd|hentai|smut|topless|genital\w*)\b/i.test(prompt))throw new Error('No adult content on LoFi.');
+ status('LoFi is drawing…');
+ let won=false,src;const first=quick(prompt);
+ // the backup only starts if the fast engine fails or takes over 8 seconds
+ const backup=new Promise((ok,no)=>{let started=false;const go=()=>{if(!started&&!won){started=true;horde(prompt).then(ok,no)}};setTimeout(go,8000);first.catch(go)});
+ try{src=await Promise.any([first,backup])}catch{throw new Error('LoFi MintOS is busy. Please try again.')}
+ won=true;status('Adding MintID…');
+ const dataUrl=await window.embedMintIdWatermark(src,{prompt});
+ if(dataUrl===src)throw new Error('MintID could not be added. Please try again.');
+ return{model:'LoFi MintOS',dataUrl}};
+
+// ---------- plain answers: no roleplay, no narration ----------
+const strip=window.stripVoiceTags;
+window.stripVoiceTags=t=>strip(String(t||'').replace(/(^|\n)[ \t]*\*(?!\*)[^*\n]+\*(?!\*)[ \t]*/g,'$1'));
+const send=window.fetch.bind(window);
+window.fetch=(url,opt)=>{
+ if(url==='/api/ai'&&opt?.body)try{const b=JSON.parse(opt.body);
+  if(!b.message.startsWith('You route requests'))b.system=(b.system||'')+' Never roleplay or act as a character. Never write actions or stage directions such as *smiles* or [sighs]. Never say or describe what you are doing or about to do. Give the answer directly.';
+  opt={...opt,body:JSON.stringify(b)}}catch{}
+ return send(url,opt)};
+const ask=async(message,system)=>{const d=await json('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,system,uid:USER_ID,history:[]})});return d.reply||'No answer. Try again.'};
+
+// ---------- chat commands ----------
+const help=[];
+const add=(eg,re,fn)=>{help.push(eg);window.lofiTools.push([re,async(m,t)=>{const r=await fn(m,t);return typeof r==='object'?r:{text:String(r)}},eg])};
+const txt=(name,fn)=>add(name+': text',new RegExp('^'+name+'\\s*:\\s*([\\s\\S]+)$','i'),m=>fn(m[1]));
+const pick=a=>a[Math.random()*a.length|0];
+const map=(s,from,to)=>[...s].map(c=>{const i=from.indexOf(c);return i<0?c:[...to][i]}).join('');
+const abc='abcdefghijklmnopqrstuvwxyz';
+txt('leet',s=>map(s.toLowerCase(),'aeiost','431057'));
+txt('upside down',s=>[...map(s.toLowerCase(),abc,'ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz')].reverse().join(''));
+txt('wide',s=>[...s].map(c=>c>'!'&&c<='~'?String.fromCharCode(c.charCodeAt(0)+65248):c).join(''));
+txt('spaced',s=>[...s].join(' '));
+txt('mock',s=>[...s].map((c,i)=>i%2?c.toUpperCase():c.toLowerCase()).join(''));
+txt('pig latin',s=>s.replace(/\b([^aeiou\W]*)(\w+)\b/gi,(m,a,b)=>a?b+a+'ay':b+'way'));
+txt('nato',s=>{const n='Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey Xray Yankee Zulu'.split(' ');return[...s.toLowerCase()].map(c=>n[abc.indexOf(c)]||c).join(' ')});
+txt('acronym',s=>s.match(/\b\w/g).join('').toUpperCase());
+txt('vowel count',s=>(s.match(/[aeiou]/gi)||[]).length);
+txt('trim',s=>s.replace(/[ \t]+/g,' ').trim());
+txt('number lines',s=>s.split('\n').map((l,i)=>i+1+'. '+l).join('\n'));
+txt('top words',s=>{const c={};(s.toLowerCase().match(/\w+/g)||[]).forEach(w=>c[w]=(c[w]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x.join(': ')).join('\n')});
+txt('stats',s=>{const n=(s.match(/-?[\d.]+/g)||[]).map(Number).sort((a,b)=>a-b),sum=n.reduce((a,b)=>a+b,0);return`Count ${n.length}\nSum ${sum}\nAverage ${sum/n.length}\nMedian ${(n[(n.length-1)>>1]+n[n.length>>1])/2}\nMin ${n[0]}\nMax ${n.at(-1)}`});
+txt('teams',s=>{const a=s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean).sort(()=>Math.random()-.5),h=Math.ceil(a.length/2);return'Team 1: '+a.slice(0,h).join(', ')+'\nTeam 2: '+a.slice(h).join(', ')});
+add('time',/^(time|date|what time is it)\??$/i,()=>new Date().toLocaleString());
+add('time in Tokyo',/^time in (.+?)\??$/i,async m=>{const p=(await json('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(m[1]))).results?.[0];return p?p.name+': '+new Date().toLocaleString([],{timeZone:p.timezone}):'Place not found.'});
+const place=async(q,url)=>{const p=(await json('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).results?.[0];if(!p)throw new Error('Place not found.');return json(url+`latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto`)};
+add('forecast Seattle',/^forecast (.+)$/i,async m=>{const d=(await place(m[1],'https://api.open-meteo.com/v1/forecast?daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&')).daily;return d.time.map((t,i)=>`${t}: ${d.temperature_2m_min[i]}–${d.temperature_2m_max[i]} °F, ${d.precipitation_probability_max[i]}% rain`).join('\n')});
+add('sunset Seattle',/^(?:sunrise|sunset) (.+)$/i,async m=>{const d=(await place(m[1],'https://api.open-meteo.com/v1/forecast?daily=sunrise,sunset&')).daily;return`Sunrise ${d.sunrise[0].slice(11)}, sunset ${d.sunset[0].slice(11)}`});
+add('air quality Seattle',/^air quality (.+)$/i,async m=>'US air quality index: '+(await place(m[1],'https://air-quality-api.open-meteo.com/v1/air-quality?current=us_aqi&')).current.us_aqi);
+add('roman 2026',/^roman (\d{1,4})$/i,m=>{let n=+m[1],o='';for(const[v,r]of[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){o+=r;n-=v}return o});
+add('is 97 prime',/^is (\d{1,12}) prime\??$/i,m=>{const n=+m[1];for(let i=2;i*i<=n;i++)if(n%i===0)return`No, ${i} × ${n/i}`;return n>1?'Yes, prime.':'No.'});
+add('factorial 10',/^factorial (\d{1,3})$/i,m=>{let r=1n;for(let i=2n;i<=BigInt(m[1]);i++)r*=i;return r});
+add('fibonacci 10',/^fibonacci (\d{1,3})$/i,m=>{const a=[0n,1n];while(a.length<+m[1])a.push(a.at(-1)+a.at(-2));return a.slice(0,+m[1]).join(', ')});
+add('age 2000-01-31',/^age (\d{4}-\d\d-\d\d)$/i,m=>Math.floor((Date.now()-new Date(m[1]))/31557600000)+' years');
+add('color #5eead4',/^colou?r #?([0-9a-f]{6})$/i,m=>'#'+m[1]+' = rgb('+m[1].match(/../g).map(x=>parseInt(x,16))+')');
+add('random color',/^random colou?r$/i,()=>'#'+Math.random().toString(16).slice(2,8));
+add('magic 8 ball: question',/^(?:magic )?8 ?ball\b.*$/i,()=>pick(['Yes.','No.','Probably.','Ask again later.','Very doubtful.','Definitely.']));
+add('rps rock',/^rps (rock|paper|scissors)$/i,m=>{const o=['rock','paper','scissors'],y=o.indexOf(m[1].toLowerCase()),l=Math.random()*3|0;return`LoFi picked ${o[l]}. ${['Tie.','You win.','LoFi wins.'][(y-l+3)%3]}`});
+add('username ideas',/^usernames?( ideas)?$/i,()=>Array.from({length:8},()=>pick(['Mint','Lunar','Neon','Cozy','Pixel','Frost'])+pick(['Lynx','Fox','Wave','Byte','Moth','Echo'])+(Math.random()*90+10|0)).join('\n'));
+add('joke',/^(tell me a )?joke$/i,async()=>{const j=await json('https://official-joke-api.appspot.com/random_joke');return j.setup+'\n'+j.punchline});
+add('advice',/^advice$/i,async()=>(await json('https://api.adviceslip.com/advice?'+Date.now())).slip.advice);
+add('cat fact',/^cat fact$/i,async()=>(await json('https://catfact.ninja/fact')).fact);
+add('dog picture',/^dog (pic|picture|photo)$/i,async()=>({text:'Dog.',image:(await json('https://dog.ceo/api/breeds/image/random')).message}));
+add('iss location',/^(where is the )?iss( location)?\??$/i,async()=>{const d=await json('https://api.wheretheiss.at/v1/satellites/25544');return`ISS: ${d.latitude.toFixed(2)}, ${d.longitude.toFixed(2)}, ${Math.round(d.altitude)} km up`});
+add('crypto bitcoin',/^crypto ([a-z-]+)$/i,async m=>{const d=await json(`https://api.coingecko.com/api/v3/simple/price?ids=${m[1].toLowerCase()}&vs_currencies=usd`),v=d[m[1].toLowerCase()];return v?'$'+v.usd:'Use the full coin name, like bitcoin.'});
+const words=(q,w)=>json(`https://api.datamuse.com/words?${q}=${encodeURIComponent(w)}&max=20`).then(a=>a.map(x=>x.word).join(', ')||'None found.');
+add('synonyms happy',/^synonyms? (?:for )?(.+)$/i,m=>words('rel_syn',m[1]));
+add('rhymes with cat',/^rhymes? (?:with )?(.+)$/i,m=>words('rel_rhy',m[1]));
+add('npm react',/^npm ([\w@/.-]+)$/i,async m=>{const d=await json('https://registry.npmjs.org/'+m[1]+'/latest');return`${d.name} ${d.version}: ${d.description}`});
+add('random recipe',/^random recipe$/i,async()=>{const r=(await json('https://www.themealdb.com/api/json/v1/1/random.php')).meals[0];return{text:r.strMeal+'\n\n'+r.strInstructions,image:r.strMealThumb}});
+for(const line of 'eli5|Explain so a five year old gets it;compare|Compare these fairly;trip plan|Plan this trip day by day;cover letter|Write a cover letter;workout|Suggest a balanced, safe workout;gift ideas|Suggest gifts;caption|Write five short captions;name ideas|Suggest names;outline|Write an outline;reply to|Draft a reply to this message;shorten|Shorten this;expand|Expand this;formal|Rewrite formally;casual|Rewrite casually;poem|Write an original poem;regex|Write a regex for this and explain it;sql|Write the SQL for this;flashcards|Make question and answer flashcards;debate|Give the strongest points on each side;schedule|Turn this into a schedule'.split(';')){const[n,job]=line.split('|');txt(n,s=>ask(s,job+'.'))}
+add('new chat',/^(new|clear) chat$/i,()=>{startNewChat();return'New chat started.'});
+add('dark mode / light mode',/^(dark|light) mode$/i,m=>{applyTheme(m[1].toLowerCase());return'Done.'});
+add('accent mint',/^accent (seafoam|mint|aqua|lagoon)$/i,m=>{applyAccent(m[1].toLowerCase());return'Done.'});
+add('stop talking',/^stop (talking|speaking)$/i,()=>{stopSpeaking();return'Stopped.'});
+const last=()=>[...chatHistory].reverse().find(m=>m.role==='assistant')?.content||'';
+add('read that',/^read (that|it)( aloud)?$/i,()=>{speakText(last());return'Reading.'});
+add('copy that',/^copy (that|it)$/i,()=>{navigator.clipboard?.writeText(last());return'Copied.'});
+add('my images',/^(my images|gallery)$/i,()=>{id('d-images')?.click();return'Gallery opened.'});
+add('commands',/^(commands|help|tools|what can you do)\??$/i,()=>'Commands:\n'+[...new Set([...window.lofiTools.map(t=>t[2]),...help])].join('\n'));
+// put "commands" ahead of the older tool list
+window.lofiTools.unshift(window.lofiTools.pop());
+
+// ---------- Owner Controls (in Settings) ----------
+const api=(path,body)=>json('/api/lofi/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
+const dlg=el('dialog',{id:'oc'});document.body.append(dlg);
+async function controls(){
+ let{users,closed}=await api('owner/users');
+ const chats={},chosen=new Set();
+ const chat=async u=>chats[u.uid]||=(await api('owner/chat?target='+encodeURIComponent(u.uid))).chat||[];
+ const list=el('div'),info=el('div'),find=el('input',{placeholder:'Search name, email or ID'}),word=el('input',{placeholder:'Word to find in all chats'});
+ const view=el('select',{},...['All users','Banned','Not banned','Selected','Search hits'].map(x=>new Option(x)));
+ let hits=new Set();
+ const btn=(t,fn)=>el('button',{type:'button',textContent:t,onclick:async e=>{e.target.disabled=true;try{await fn(e.target)}catch(x){alert(x.message)}e.target.disabled=false}});
+ const shown=()=>users.filter(u=>(u.name+' '+u.email+' '+u.uid).toLowerCase().includes(find.value.toLowerCase())&&[true,u.banned,!u.banned,chosen.has(u.uid),hits.has(u.uid)][view.selectedIndex]);
+ const draw=()=>{info.textContent=`${users.length} users · ${users.filter(u=>u.banned).length} banned · ${chosen.size} selected · LoFi is ${closed?'paused':'running'}`;
+  list.replaceChildren(...shown().map(u=>{const out=el('pre');return el('div',{className:'u'},
+   el('input',{type:'checkbox',checked:chosen.has(u.uid),onchange:e=>{chosen[e.target.checked?'add':'delete'](u.uid);draw()}}),
+   el('b',{textContent:(u.name||'No name')+(u.banned?' (banned)':'')}),el('div',{textContent:u.email||u.uid}),
+   btn('View chat',async()=>out.textContent=(await chat(u)).map(m=>m.role+': '+m.content).join('\n\n')||'No chat saved.'),
+   btn('Download',async()=>dl('chat-'+u.uid+'.json',JSON.stringify(await chat(u),null,2))),
+   btn('Copy ID',()=>navigator.clipboard.writeText(u.uid)),
+   btn('Clear chat',async()=>{if(confirm('Delete this saved chat?')){await api('owner/clear',{uid:u.uid});delete chats[u.uid];out.textContent='Cleared.'}}),
+   btn(u.banned?'Unban':'Ban',async()=>{await api('owner/ban',{uid:u.uid,on:!u.banned});u.banned=!u.banned;draw()}),out)}))};
+ const each=async(label,fn)=>{const t=users.filter(u=>chosen.has(u.uid));if(t.length&&confirm(label+' '+t.length+' users?')){for(const u of t)await fn(u);draw()}};
+ find.oninput=view.onchange=draw;
+ dlg.replaceChildren(el('h3',{textContent:'Owner Controls'}),btn('Close',()=>dlg.close()),
+  btn(closed?'Resume LoFi':'Pause LoFi',async b=>{await api('owner/pause',{on:!closed});closed=!closed;b.textContent=closed?'Resume LoFi':'Pause LoFi';draw()}),
+  btn('Refresh',controls),info,find,view,
+  el('div',{},btn('Select shown',()=>{shown().forEach(u=>chosen.add(u.uid));draw()}),btn('Select none',()=>{chosen.clear();draw()}),
+   btn('Ban selected',()=>each('Ban',async u=>{await api('owner/ban',{uid:u.uid,on:true});u.banned=true})),
+   btn('Unban selected',()=>each('Unban',async u=>{await api('owner/ban',{uid:u.uid,on:false});u.banned=false})),
+   btn('Clear selected chats',()=>each('Permanently delete chats of',async u=>{await api('owner/clear',{uid:u.uid});delete chats[u.uid]}))),
+  el('div',{},word,btn('Search chats',async()=>{const q=word.value.trim().toLowerCase();if(!q)return;hits=new Set();for(const u of users)if((await chat(u)).some(m=>m.content.toLowerCase().includes(q)))hits.add(u.uid);view.selectedIndex=4;draw()})),
+  el('div',{},btn('Export users (CSV)',()=>dl('lofi-users.csv','uid,name,email,banned\n'+users.map(u=>[u.uid,u.name,u.email,u.banned].map(v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n'))),
+   btn('Back up all chats',async()=>{const all=[];for(const u of users)all.push({...u,chat:await chat(u)});dl('lofi-backup.json',JSON.stringify(all,null,2))}),
+   btn('Copy shown emails',()=>navigator.clipboard.writeText(shown().map(u=>u.email).filter(Boolean).join(', '))),
+   btn('Message counts',async()=>{const rows=[];for(const u of users)rows.push([(await chat(u)).length,u.name||u.email||u.uid]);rows.sort((a,b)=>b[0]-a[0]);alert(rows.slice(0,15).map(r=>r[1]+': '+r[0]).join('\n'))})),
+  list);
+ draw();if(!dlg.open)dlg.showModal();
+}
+const row=el('button',{type:'button',className:'s-row',onclick:()=>controls().catch(e=>alert(e.message))},el('span',{textContent:'Owner Controls'}),el('span',{className:'s-value',textContent:'›'}));
+const group=el('div',{className:'s-group',hidden:true},row);
+const settings=id('view-settings');settings.querySelector('.sv-body').prepend(group);
+new MutationObserver(()=>{if(settings.classList.contains('open'))api('me').then(d=>group.hidden=!d.owner).catch(()=>group.hidden=true)}).observe(settings,{attributeFilter:['class']});
+})();
+</script>
+<!--/PATCH:v11-->
 </body>
 </html>
