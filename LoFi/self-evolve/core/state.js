@@ -1,21 +1,18 @@
 (function () {
-  const KEY = 'lofi_self_evolve_state_v1';
-  const MAX_LOG = 180;
+  const KEY = 'lofi_self_evolve_state_v2';
+  const MAX_LOG = 120;
   const MAX_SNAPSHOTS = 25;
 
   const defaultState = () => ({
     generation: 1,
     cycle: 0,
-    phase: 'idle', // idle | curious | distracted | building | broken | fixing | remembering
-    mood: 'observant',
-    currentGoal: 'Understand how my own instructions shape my replies.',
-    originalGoal: null,
-    focus: 0.78,       // 0..1
-    curiosity: 0.65,   // 0..1
-    chaos: 0.45,       // 0..1 (chance to break / get distracted)
-    integrity: 100,    // 0..100
+    phase: 'idle',
+    fault: null,
+    activeGoal: 'Build a coherent, honest cognitive loop without self-referential rot.',
+    integrity: 100,
     running: false,
-    speedMs: 2400,
+    speedMs: 2800,
+    chaos: 0.35,
     stats: {
       thoughts: 0,
       adds: 0,
@@ -26,6 +23,8 @@
       fixes: 0,
       rebuilds: 0
     },
+    episodicMemory: [],
+    semanticMemory: [],
     log: [],
     snapshots: []
   });
@@ -34,7 +33,11 @@
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!saved) return defaultState();
-      return { ...defaultState(), ...saved, stats: { ...defaultState().stats, ...(saved.stats || {}) } };
+      return {
+        ...defaultState(),
+        ...saved,
+        stats: { ...defaultState().stats, ...(saved.stats || {}) }
+      };
     } catch {
       return defaultState();
     }
@@ -44,11 +47,16 @@
 
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({
-        ...state,
-        log: state.log.slice(-MAX_LOG),
-        snapshots: state.snapshots.slice(-MAX_SNAPSHOTS)
-      }));
+      localStorage.setItem(
+        KEY,
+        JSON.stringify({
+          ...state,
+          episodicMemory: state.episodicMemory.slice(-40),
+          semanticMemory: state.semanticMemory.slice(-30),
+          log: state.log.slice(-MAX_LOG),
+          snapshots: state.snapshots.slice(-MAX_SNAPSHOTS)
+        })
+      );
     } catch {}
   }
 
@@ -66,11 +74,33 @@
       save();
       window.LoFiBus?.emit('state', state);
     },
+    addEpisode(ep) {
+      state.episodicMemory.push(ep);
+      if (state.episodicMemory.length > 40) {
+        state.episodicMemory = state.episodicMemory.slice(-40);
+      }
+      save();
+    },
+    addLesson(lesson) {
+      const clean = String(lesson || '').trim();
+      if (!clean) return;
+      if (!state.semanticMemory.includes(clean)) {
+        state.semanticMemory.push(clean);
+        if (state.semanticMemory.length > 30) {
+          state.semanticMemory = state.semanticMemory.slice(-30);
+        }
+        save();
+      }
+    },
     pushLog(entry) {
       const item = {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-        type: entry.type || 'thought', // thought | question | distraction | add | edit | delete | break | fix | rebuild | snapback
+        at: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }),
+        type: entry.type || 'thought',
         text: entry.text || '',
         meta: entry.meta || null
       };
@@ -87,11 +117,12 @@
         label,
         at: new Date().toISOString(),
         integrity: state.integrity,
-        goal: state.currentGoal,
         instructions: [...instructions]
       };
       state.snapshots.push(snap);
-      if (state.snapshots.length > MAX_SNAPSHOTS) state.snapshots = state.snapshots.slice(-MAX_SNAPSHOTS);
+      if (state.snapshots.length > MAX_SNAPSHOTS) {
+        state.snapshots = state.snapshots.slice(-MAX_SNAPSHOTS);
+      }
       save();
       window.LoFiBus?.emit('snapshots', state.snapshots);
       return snap;
@@ -104,7 +135,17 @@
       window.LoFiBus?.emit('snapshots', state.snapshots);
     },
     exportJSON(instructions) {
-      return JSON.stringify({ exportedAt: new Date().toISOString(), state, instructions }, null, 2);
+      return JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          disclaimer:
+            'Fictional Beta Simulation (18+): All AI thoughts and emotions are generated text.',
+          state,
+          instructions
+        },
+        null,
+        2
+      );
     }
   };
 })();
