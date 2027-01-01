@@ -4821,27 +4821,48 @@ window.lofiV12={CMDS,dispatch,compose,renderSong,wav,parseFiles};
 <!--/PATCH:self-learn-->
 <!--PATCH:beta-settings-->
 <script>
-(function lofiBetaSettingsHook(){
-  // Settings body gets the attribute your script looks for first.
-  const body = document.querySelector('#view-settings .sv-body');
-  if (body) body.setAttribute('data-settings-panel', '');
-  let tries = 0;
-  (function go(){
-    const S = window.LoFiBetaSettings;
-    const ready = S && window.LoFiBetaModel && window.LoFiBus;
-    // Wait up to 10 s for the model and event bus, then mount anyway if the model exists.
-    if (ready || (++tries > 100 && S && window.LoFiBetaModel)) {
-      S.mount();
-      const card = document.getElementById('lf-beta-settings-card');
-      if (card && !card.previousElementSibling?.matches('.lf-beta-label')) {
-        const label = document.createElement('div');
-        label.className = 's-label lf-beta-label';
-        label.textContent = 'Model';
-        card.before(label);
-        card.style.alignSelf = 'flex-start';
-      }
-    } else if (tries <= 100) setTimeout(go, 100);
-  })();
+(function lofiBeta() {
+  const KEY = 'lofi_beta';
+  const PROMPT = ' Beta mode: be warmer and more expressive. Match the mood of the message (cheerful, curious, playful or calm). Keep everything all-ages: no romance or sexual content, never possessive or guilt-tripping, and respect it straight away if the person wants space.';
+  const isOn = () => localStorage.getItem(KEY) === '1';
+  localStorage.removeItem('lofi_active_model_v1');
+
+  const manage = document.querySelector('#view-settings [data-open="view-profile"]');
+  if (!manage) return console.warn('LoFi Beta: Manage account row not found');
+
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 's-row';
+  row.setAttribute('role', 'switch');
+  row.innerHTML = '<span>Beta mode</span><span class="toggle" aria-hidden="true"></span>';
+  manage.after(row);
+
+  const show = () => {
+    row.lastElementChild.classList.toggle('on', isOn());
+    row.setAttribute('aria-checked', isOn());
+    document.body.classList.toggle('lf-beta', isOn());
+  };
+  row.onclick = () => { localStorage.setItem(KEY, isOn() ? '0' : '1'); show(); };
+  show();
+
+  const style = document.createElement('style');
+  style.textContent = 'body.lf-beta #btn-model::after{content:"Beta";font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:1px 7px}';
+  document.head.append(style);
+
+  const send = window.fetch.bind(window);
+  window.fetch = (url, opt) => {
+    if (url === '/api/ai' && opt && opt.body && isOn()) {
+      try {
+        const body = JSON.parse(opt.body);
+        // only normal chat, voice and agent messages
+        if ((body.system || '').includes('Keep replies natural')) {
+          body.system += PROMPT;
+          opt = { ...opt, body: JSON.stringify(body) };
+        }
+      } catch {}
+    }
+    return send(url, opt);
+  };
 })();
 </script>
 <!--/PATCH:beta-settings-->
