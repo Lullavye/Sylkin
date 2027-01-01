@@ -1,4 +1,6 @@
 (function () {
+  const MAX_VISIBLE_CYCLES = 24;
+
   const el = (tag, props = {}, ...kids) => {
     const n = Object.assign(document.createElement(tag), props);
     n.append(...kids);
@@ -36,11 +38,30 @@
     const exportBtn = el('button', { className: 'lfw-btn', type: 'button', textContent: 'Export JSON' });
     const resetBtn = el('button', { className: 'lfw-btn danger', type: 'button', textContent: 'Reset' });
 
-    const speedInput = el('input', { type: 'range', min: '600', max: '5000', step: '200', value: String(window.LoFiState.get().speedMs) });
-    const chaosInput = el('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(window.LoFiState.get().chaos) });
+    const liveToggle = el('input', {
+      type: 'checkbox',
+      checked: window.LoFiRebuilder?.isLiveAI ? window.LoFiRebuilder.isLiveAI() : true
+    });
+
+    const initialState = window.LoFiState.get();
+    const speedInput = el('input', {
+      type: 'range',
+      min: '1400',
+      max: '6000',
+      step: '200',
+      value: String(initialState.speedMs || 2600)
+    });
+    const chaosInput = el('input', {
+      type: 'range',
+      min: '0',
+      max: '1',
+      step: '0.05',
+      value: String(initialState.chaos ?? 0.45)
+    });
 
     const controls = el('div', { className: 'lfw-controls' },
       playBtn, stepBtn, distractBtn, breakBtn, fixBtn,
+      el('label', { className: 'lfw-toggle' }, liveToggle, 'Live AI'),
       el('label', { className: 'lfw-slider' }, 'Speed', speedInput),
       el('label', { className: 'lfw-slider' }, 'Chaos', chaosInput),
       exportBtn, resetBtn
@@ -53,14 +74,28 @@
 
     const statsEl = el('div', { className: 'lfw-stats' });
 
+    const snapSelect = el('select', {
+      className: 'lfw-btn',
+      style: 'padding:4px 8px;font-size:11.5px;max-width:170px'
+    });
+    const rollbackBtn = el('button', {
+      className: 'lfw-btn',
+      type: 'button',
+      style: 'padding:4px 9px;font-size:11.5px',
+      textContent: 'Rollback'
+    });
+
     const leftCard = el('div', { className: 'lfw-card' },
-      el('div', { className: 'lfw-card-hdr' }, 'Inner Monologue & Live Edits', integrityEl),
+      el('div', { className: 'lfw-card-hdr' }, 'Generative Mind Stream', integrityEl),
       streamEl,
       statsEl
     );
 
     const rightCard = el('div', { className: 'lfw-card' },
-      el('div', { className: 'lfw-card-hdr' }, 'Live Instructions', instrCount),
+      el('div', { className: 'lfw-card-hdr' },
+        el('span', { textContent: 'Live Instructions' }),
+        el('div', { style: 'display:flex;align-items:center;gap:6px' }, instrCount, snapSelect, rollbackBtn)
+      ),
       instrEl
     );
 
@@ -68,10 +103,31 @@
     document.body.append(overlay);
 
     function renderLine(item) {
-      const row = el('div', { className: 'lfw-line' });
-      row.dataset.type = item.type;
-      row.append(el('span', { className: 'lfw-ts', textContent: item.at }), document.createTextNode(item.text));
+      const m = item.meta || {};
+      const headerText = [
+        m.gen ? `Gen ${m.gen}` : null,
+        m.cycle ? `Cycle ${m.cycle}` : null,
+        m.source || item.type
+      ].filter(Boolean).join(' • ');
+
+      const row = el('div', { className: 'lfw-cycle' },
+        el('div', { className: 'lfw-cycle-top' },
+          el('span', { textContent: headerText }),
+          el('span', { textContent: item.at || '' })
+        ),
+        el('div', { className: 'lfw-cycle-thought', textContent: item.text || '' })
+      );
+
+      if (m.summary) {
+        row.append(el('div', { className: 'lfw-cycle-diff', textContent: m.summary }));
+      }
+
+      row.dataset.type = item.type || 'thought';
       streamEl.append(row);
+
+      while (streamEl.children.length > MAX_VISIBLE_CYCLES) {
+        streamEl.firstChild.remove();
+      }
       streamEl.scrollTop = streamEl.scrollHeight;
     }
 
@@ -82,13 +138,26 @@
       ));
     }
 
+    function renderSnapshots(snaps = []) {
+      const list = Array.isArray(snaps) ? snaps : [];
+      snapSelect.replaceChildren(
+        ...list.slice().reverse().map((s) =>
+          el('option', {
+            value: s.id,
+            textContent: `Gen ${s.generation} (${s.instructions?.length ?? 0} rules)`
+          })
+        )
+      );
+      rollbackBtn.disabled = list.length === 0;
+    }
+
     function renderState(st) {
       badge.textContent = st.phase;
       badge.dataset.phase = st.phase;
       genLabel.textContent = `Gen ${st.generation} • Cycle ${st.cycle}`;
       integrityEl.textContent = `Integrity ${st.integrity}%`;
       playBtn.textContent = st.running ? 'Pause' : 'Start Self-Rebuild';
-      btn.classList.toggle('live', st.running);
+      btn.classList.toggle('live', Boolean(st.running));
       statsEl.innerHTML = `
         <div><strong>${st.stats.adds}</strong>Added</div>
         <div><strong>${st.stats.edits}</strong>Edited</div>
@@ -99,17 +168,36 @@
     // Wire events
     btn.onclick = () => overlay.classList.add('open');
     closeBtn.onclick = () => overlay.classList.remove('open');
-    playBtn.onclick = () => window.LoFiRebuilder.toggle();
-    stepBtn.onclick = () => window.LoFiRebuilder.step();
-    distractBtn.onclick = () => window.LoFiRebuilder.forceDistract();
-    breakBtn.onclick = () => window.LoFiRebuilder.forceBreak();
-    fixBtn.onclick = () => window.LoFiRebuilder.forceFix();
-    speedInput.oninput = (e) => window.LoFiRebuilder.setSpeed(e.target.value);
-    chaosInput.oninput = (e) => window.LoFiRebuilder.setChaos(e.target.value);
+    playBtn.onclick = () => window.LoFiRebuilder?.toggle();
+    stepBtn.onclick = () => window.LoFiRebuilder?.step();
+    distractBtn.onclick = () => window.LoFiRebuilder?.forceDistract();
+    breakBtn.onclick = () => window.LoFiRebuilder?.forceBreak();
+    fixBtn.onclick = () => window.LoFiRebuilder?.forceFix();
+    liveToggle.onchange = (e) => window.LoFiRebuilder?.setUseLiveAI(e.target.checked);
+    speedInput.oninput = (e) => window.LoFiRebuilder?.setSpeed(e.target.value);
+    chaosInput.oninput = (e) => window.LoFiRebuilder?.setChaos(e.target.value);
+
+    rollbackBtn.onclick = () => {
+      const snaps = window.LoFiState.get().snapshots || [];
+      const chosen = snaps.find((s) => s.id === snapSelect.value);
+      if (!chosen) return;
+      window.LoFiRebuilder?.pause();
+      window.LoFiSandbox?.reset?.();
+      window.LoFiMemoryStore.restore(chosen.instructions || []);
+      window.LoFiState.patch({
+        generation: chosen.generation || 1,
+        integrity: chosen.integrity ?? 100,
+        phase: 'idle',
+        fault: null
+      });
+    };
+
     resetBtn.onclick = () => {
-      window.LoFiRebuilder.pause();
+      window.LoFiRebuilder?.pause();
+      window.LoFiSandbox?.reset?.();
       window.LoFiState.reset();
     };
+
     exportBtn.onclick = () => {
       const json = window.LoFiState.exportJSON(window.LoFiMemoryStore.list());
       const a = el('a', {
@@ -122,15 +210,21 @@
     };
 
     // Hydrate
+    const bootState = window.LoFiState.get();
     window.LoFiMemoryStore.ensureSeed();
-    renderState(window.LoFiState.get());
+    renderState(bootState);
     renderInstructions(window.LoFiMemoryStore.list());
-    window.LoFiState.get().log.forEach(renderLine);
+    renderSnapshots(bootState.snapshots);
+    bootState.log.slice(-MAX_VISIBLE_CYCLES).forEach(renderLine);
 
     window.LoFiBus.on('state', renderState);
     window.LoFiBus.on('log', renderLine);
     window.LoFiBus.on('instructions', renderInstructions);
-    window.LoFiBus.on('log:reset', () => { streamEl.innerHTML = ''; });
+    window.LoFiBus.on('snapshots', renderSnapshots);
+    window.LoFiBus.on('log:reset', () => {
+      streamEl.innerHTML = '';
+      renderSnapshots([]);
+    });
   }
 
   window.LoFiWatchUI = { mount };
