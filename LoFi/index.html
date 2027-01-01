@@ -4819,30 +4819,31 @@ window.lofiV12={CMDS,dispatch,compose,renderSong,wav,parseFiles};
 <!--PATCH:self-learn-->
 <script src="./self-evolve/boot.js"></script>
 <!--/PATCH:self-learn-->
-<!--PATCH:beta-->
+<!--PATCH:beta-settings-->
 <script>
-(function lofiBetaPatch(){
-  const send = window.fetch.bind(window);
-  window.fetch = (url, opt) => {
-    if (url === '/api/ai' && opt?.body && window.LoFiBetaModel?.isBetaActive()) {
-      try {
-        const body = JSON.parse(opt.body);
-        const userText = body.message;
-        // leave the hidden tool-picking request alone
-        if (!userText.startsWith('You route requests')) {
-          const baseSystemPrompt = body.system || '';
-          let systemPrompt = baseSystemPrompt;
-          window.LoFiBetaModel.analyzeMessage(userText);
-          systemPrompt = `${baseSystemPrompt}\n\n${window.LoFiBetaModel.buildSystemPrompt()}`;
-          body.system = systemPrompt;
-          opt = { ...opt, body: JSON.stringify(body) };
-        }
-      } catch (e) { console.warn('LoFi beta patch:', e); }
-    }
-    return send(url, opt);
-  };
+(function lofiBetaSettingsHook(){
+  // Settings body gets the attribute your script looks for first.
+  const body = document.querySelector('#view-settings .sv-body');
+  if (body) body.setAttribute('data-settings-panel', '');
+  let tries = 0;
+  (function go(){
+    const S = window.LoFiBetaSettings;
+    const ready = S && window.LoFiBetaModel && window.LoFiBus;
+    // Wait up to 10 s for the model and event bus, then mount anyway if the model exists.
+    if (ready || (++tries > 100 && S && window.LoFiBetaModel)) {
+      S.mount();
+      const card = document.getElementById('lf-beta-settings-card');
+      if (card && !card.previousElementSibling?.matches('.lf-beta-label')) {
+        const label = document.createElement('div');
+        label.className = 's-label lf-beta-label';
+        label.textContent = 'Model';
+        card.before(label);
+        card.style.alignSelf = 'flex-start';
+      }
+    } else if (tries <= 100) setTimeout(go, 100);
+  })();
 })();
 </script>
-<!--/PATCH:beta-->
+<!--/PATCH:beta-settings-->
 </body>
 </html>
