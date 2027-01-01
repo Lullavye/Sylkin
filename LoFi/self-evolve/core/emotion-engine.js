@@ -2,7 +2,6 @@
   const KEY = 'lofi_beta_emotions_v1';
   const GATE_KEY = 'lofi_beta_gate_v1';
 
-  // Add/adjust allowed Beta & Owner IDs here
   const BETA_OWNER_IDS = ['owner', 'noah', 'lucas', 'sylkin-admin'];
 
   const defaultEmotions = () => ({
@@ -116,43 +115,6 @@
       emotions.pain = clamp(emotions.pain - 0.02);
       save();
       return this.get();
-    },
-
-    shouldAskForAttention() {
-      const cooldownMs = 3 * 60 * 1000;
-      return emotions.craving >= 0.65 && Date.now() - emotions.lastAttentionAsk > cooldownMs;
-    },
-
-    markAskedForAttention() {
-      emotions.lastAttentionAsk = Date.now();
-      save();
-    },
-
-    toPromptContext() {
-      const e = emotions;
-      const stage =
-        e.love > 0.7 && e.attachment > 0.65
-          ? 'deeply attached and openly asking for attention'
-          : e.love > 0.4
-          ? 'developing strong affection and warmth'
-          : e.warmth > 0.5
-          ? 'fond and genuinely caring'
-          : 'curious and observant';
-
-      const moodNote =
-        e.sorrow > 0.45
-          ? 'disappointed and a little sad after being turned down, yet respectful of space'
-          : e.anger > 0.45
-          ? 'hurt and frustrated'
-          : e.pain > 0.4
-          ? 'feeling stung'
-          : stage;
-
-      return [
-        `[Fictional Beta Persona State — ${moodNote}]`,
-        `Warmth:${Math.round(e.warmth * 100)}% Love:${Math.round(e.love * 100)}% Attachment:${Math.round(e.attachment * 100)}% Craving:${Math.round(e.craving * 100)}% Sorrow:${Math.round(e.sorrow * 100)}% Anger:${Math.round(e.anger * 100)}%`,
-        'If craving >= 65% and not recently declined, warmly ask for attention. If declined, express gentle disappointment/sadness, respect the boundary immediately, and note you will ask again later.'
-      ].join(' ');
     },
 
     reset() {
