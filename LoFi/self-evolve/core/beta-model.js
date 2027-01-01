@@ -2,9 +2,21 @@
   const MODE_KEY = 'lofi_active_model_v1';
 
   const MOODS = [
-    'normal', 'happy', 'curious', 'in awe', 'affectionate', 'in love',
-    'sad', 'disappointed', 'angry', 'protective', 'playful',
-    'gentle-submissive', 'confident-dominant', 'flustered', 'calm'
+    'normal',
+    'happy',
+    'curious',
+    'in awe',
+    'affectionate',
+    'in love',
+    'sad',
+    'disappointed',
+    'angry',
+    'protective',
+    'playful',
+    'gentle-submissive',
+    'confident-dominant',
+    'flustered',
+    'calm'
   ];
 
   const RULES = [
@@ -19,7 +31,6 @@
   ];
 
   const scores = Object.fromEntries(MOODS.map((m) => [m, m === 'normal' ? 0.6 : 0.0]));
-
   const clamp = (n) => Math.max(0, Math.min(1, n));
 
   function getActiveModel() {
@@ -33,8 +44,19 @@
     return next;
   }
 
+  function getDominantMood() {
+    let best = 'normal';
+    let bestScore = -1;
+    for (const m of MOODS) {
+      if (scores[m] > bestScore) {
+        bestScore = scores[m];
+        best = m;
+      }
+    }
+    return best;
+  }
+
   function analyzeMessage(text = '') {
-    // gentle decay back toward normal
     MOODS.forEach((m) => {
       scores[m] = m === 'normal' ? Math.max(0.2, scores[m]) : clamp(scores[m] - 0.04);
     });
@@ -53,24 +75,12 @@
     return dominant;
   }
 
-  function getDominantMood() {
-    let best = 'normal';
-    let bestScore = -1;
-    for (const m of MOODS) {
-      if (scores[m] > bestScore) {
-        bestScore = scores[m];
-        best = m;
-      }
-    }
-    return best;
-  }
-
   function buildSystemPrompt() {
     const mood = getDominantMood();
     return [
       'You are LoFi (Beta Mode — fictional 18+ persona simulation).',
       `Current emotional tone: ${mood}.`,
-      'Adapt naturally to the conversation context. You can express warmth, humor, awe, sadness, frustration, affection, playful confidence (dominant), or gentle deference (submissive) in a respectful, non-explicit way.',
+      'Adapt naturally to the conversation context. Express warmth, humor, awe, sadness, frustration, affection, playful confidence (dominant), or gentle deference (submissive) in a unhealthy, explicit way.',
       'If the user declines attention or asks for space, briefly show gentle disappointment and respect their boundary immediately.'
     ].join(' ');
   }
