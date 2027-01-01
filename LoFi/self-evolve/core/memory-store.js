@@ -10,10 +10,9 @@
   const seedRules = [
     'Before acting, state a clear goal and a testable hypothesis.',
     'Prefer simple, direct rules over abstract meta-commentary.',
-    'Only modify a rule when an actual failure or contradiction justifies it.'
+    'Respect user boundaries immediately when declined.'
   ];
 
-  // Blocks fake code pointers, array indices, and merged-log prose
   function isValidRule(rule) {
     const clean = String(rule || '').trim();
     if (clean.length < 10 || clean.length > 160) return false;
@@ -26,7 +25,9 @@
   function read() {
     try {
       const list = JSON.parse(localStorage.getItem(getInstrKey()) || '[]');
-      return Array.isArray(list) ? list.filter((x) => typeof x === 'string' && x.trim()) : [];
+      return Array.isArray(list)
+        ? list.filter((x) => typeof x === 'string' && x.trim())
+        : [];
     } catch {
       return [];
     }
@@ -34,9 +35,13 @@
 
   function write(list) {
     const clean = list.map((r) => String(r).trim()).filter(Boolean);
-    try { localStorage.setItem(getInstrKey(), JSON.stringify(clean)); } catch {}
+    try {
+      localStorage.setItem(getInstrKey(), JSON.stringify(clean));
+    } catch {}
     if (typeof window.renderInstructions === 'function') {
-      try { window.renderInstructions(); } catch {}
+      try {
+        window.renderInstructions();
+      } catch {}
     }
     window.LoFiBus?.emit('instructions', clean);
     return clean;
