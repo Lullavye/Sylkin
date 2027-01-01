@@ -1,1 +1,42 @@
+(function () {
+  const base = (document.currentScript && document.currentScript.src.replace(/boot\.js.*$/, '')) || './self-evolve/';
 
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = base + 'ui/watch-panel.css';
+  document.head.appendChild(css);
+
+  const files = [
+    'core/event-bus.js',
+    'core/state.js',
+    'core/memory-store.js',
+    'core/sandbox.js',
+    'mind/llm-bridge.js',
+    'mind/curiosity.js',
+    'mind/distraction.js',
+    'mind/monologue.js',
+    'mind/rebuilder.js',
+    'ui/watch-panel.js'
+  ];
+
+  function loadNext(i) {
+    if (i >= files.length) {
+      window.LoFiWatchUI?.mount();
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = base + files[i];
+    s.onload = () => loadNext(i + 1);
+    s.onerror = () => {
+      console.warn('[LoFi self-evolve] Failed to load:', files[i]);
+      loadNext(i + 1);
+    };
+    document.body.appendChild(s);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => loadNext(0));
+  } else {
+    loadNext(0);
+  }
+})();
