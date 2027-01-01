@@ -4104,5 +4104,717 @@ new MutationObserver(()=>{if(settings.classList.contains('open'))api('me').then(
 })();
 </script>
 <!--/PATCH:v11-->
+<!--PATCH:v12-->
+<style>
+.v12card{white-space:normal;display:flex;flex-direction:column;gap:8px;width:100%}
+.v12card pre{white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;margin:0;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+.v12card audio,.v12card img,.v12card canvas{width:100%;border-radius:12px}
+.v12card .row{display:flex;flex-wrap:wrap;gap:6px}
+.v12b{font:inherit;font-size:13px;padding:7px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card-2);color:var(--text);cursor:pointer}
+.v12b.go{background:var(--accent);color:var(--on-accent);border-color:transparent}
+#v12code{width:min(98vw,1000px);height:94vh;max-width:none;max-height:none;padding:10px;border-radius:16px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+#v12code[open]{display:flex;flex-direction:column;gap:8px}
+#v12code textarea,#v12code iframe,#v12code pre{flex:1;min-height:0;width:100%;border:1px solid var(--border);border-radius:10px;margin:0}
+#v12code textarea{background:var(--card);color:var(--text);font:12.5px/1.45 ui-monospace,Menlo,monospace;padding:10px;resize:none}
+#v12code iframe{background:#fff}
+#v12code input,#v12code select{font:inherit;font-size:14px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px}
+#v12code .row{display:flex;flex-wrap:wrap;gap:6px}
+#v12code pre{flex:0 0 auto;max-height:80px;overflow:auto;font-size:11.5px;padding:6px;color:#f87171}
+</style>
+<script>
+(function v12(){
+'use strict';
+/* ============ 1. basics ============ */
+const CDN='https://cdn.jsdelivr.net/npm/';
+const SUPER='UKICCrPGUtdrwn';               // Super Owner: UID starts with this
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null&&x!==false));return e};
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('v12_'+k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem('v12_'+k,JSON.stringify(v))}catch{}}};
+const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const pick=a=>a[rand(a.length)];
+const json=async(u,o={})=>{const r=await fetch(u,{signal:AbortSignal.timeout(30000),...o});if(!r.ok)throw new Error('That service replied '+r.status+'.');return r.json()};
+const save=(name,data,type='text/plain')=>{const a=el('a',{href:URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type})),download:name});document.body.append(a);a.click();a.remove()};
+const btn=(text,onclick,go)=>el('button',{type:'button',className:'v12b'+(go?' go':''),textContent:text,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await onclick(b)}catch(x){alert(x.message)}b.disabled=false}});
+const bottom=()=>{const s=$('chat-scroll');s.scrollTop=s.scrollHeight};
+
+/* ============ 2. chat cards ============ */
+function remember(role,content){if(isTempChat)return;chatHistory.push({role,content,mode:'tool',at:Date.now()});saveLocal()}
+function card(title){
+  $('home-state').style.display='none';$('messages').classList.add('visible');
+  const status=el('div',{textContent:title}),body=el('div',{className:'v12card'});
+  const box=el('div',{className:'bubble assistant'},el('div',{className:'v12card'},status,body));
+  $('messages').append(box);bottom();
+  return{box,body,
+    say(s){status.textContent=s;bottom()},
+    add(...n){body.append(...n.filter(Boolean));bottom()},
+    text(s,keep=true){const pre=el('pre',{textContent:s});this.add(pre,el('div',{className:'row'},btn('Copy',b=>{navigator.clipboard?.writeText(s);b.textContent='Copied'}),btn('Read aloud',()=>speakText(s))));if(keep)remember('assistant',s)}};
+}
+async function run(title,fn){
+  const c=card(title);
+  try{await fn(c)}catch(e){c.say(title+' did not finish: '+(e.message||'unknown error'))}
+}
+
+/* ============ 3. AI access ============ */
+async function ask(message,system,history=[]){
+  const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-User-Id':USER_ID},body:JSON.stringify({message,system,history,uid:USER_ID})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.reply)throw new Error(d.error||'The AI is not answering right now.');
+  return d.reply;
+}
+
+/* ============ 4. speed: skip the AI router for ordinary chat ============
+   The older router asked the AI which tool to use before EVERY message.
+   Now it only does that when the message looks like it wants a tool. */
+const TOOLISH=/\b(weather|forecast|timer|remind|convert|calculate|qr|password|theme|mode|roll|flip|random|pick|days until|tip|github|books? about|tech news|story|draw|paint|illustrate|crop|resize|rotate|blur|grayscale|compress|transcribe|read text|detect|background|define|wiki|run (python|javascript|js|c\+\+|java|rust|go|ruby|php|lua))\b/i;
+const below=window.fetch.bind(window);
+window.fetch=(url,opt)=>{
+  if(url==='/api/ai'&&opt?.body){
+    try{
+      const b=JSON.parse(opt.body);
+      if(b.message?.startsWith('You route requests')){
+        const asked=/Request: (".*")\s*$/s.exec(b.message),text=asked?JSON.parse(asked[1]):'';
+        const files=/Attached files: \S/.test(b.message);
+        if(!files&&!(text.length<160&&TOOLISH.test(text)))
+          return Promise.resolve(new Response('{"reply":"{\\"command\\":null}"}',{headers:{'Content-Type':'application/json'}}));
+      }
+    }catch{}
+  }
+  return below(url,opt);
+};
+
+/* ============ 5. command registry ============ */
+const CMDS=new Map();       // name -> {usage, group, run, level, gesture}
+const NATURAL=[];           // [regex, commandName, argument(match)]
+function cmd(name,usage,group,run,extra={}){CMDS.set(name,{name,usage,group,run,level:0,...extra})}
+function natural(re,name,arg=m=>m[1]||''){NATURAL.push([re,name,arg])}
+const alias=(from,to)=>CMDS.set(from,{...CMDS.get(to),hidden:true});
+
+const CORE=/^(?:(?:what(?:'s| is) the )?weather (?:in|for) |define |definition of |wiki |wikipedia |convert |calc|solve |qr |make .*qr|run|compile|execute|password|generate .*password|draw|paint|illustrate|(?:make|create|generate)(?: me)? (?:an? )?(?:image|picture|photo|logo|art|drawing))/i;
+
+function dispatch(raw){
+  const text=raw.trim();
+  let name,arg,typed=text.startsWith('/');
+  if(typed){
+    const m=/^\/([\w-]+)\s*:?\s*([\s\S]*)$/.exec(text);
+    if(!m)return false;
+    name=m[1].toLowerCase();arg=m[2].trim();
+    if(name==='image'&&arg){$('prompt-input').value='draw '+arg;return false}
+    if(!CMDS.has(name)){
+      // any older word command also works with a slash: /roll 2d6, /uuid, /timer 2 min
+      const rest=text.slice(1).trim();
+      if((window.lofiTools||[]).some(x=>x[0].test(rest))||CORE.test(rest)){$('prompt-input').value=rest;return false}
+      appendBubble('user',text);card('Unknown command /'+name+'. Type /help to see them all.');return true;
+    }
+  }else{
+    const hit=NATURAL.map(n=>[n,n[0].exec(text)]).find(x=>x[1]);
+    if(!hit)return false;
+    name=hit[0][1];arg=String(hit[0][2](hit[1])).trim();
+  }
+  const c=CMDS.get(name);
+  appendBubble('user',text);remember('user',text);
+  if(c.gesture){c.run(arg);return true}        // must run inside your tap
+  (async()=>{
+    if(c.level){
+      const r=await rank();
+      if(r.level<c.level){card(c.level>1?'/'+name+' is a Super Owner command.':'/'+name+' is an owner command.');return}
+    }
+    await c.run(arg);
+  })().catch(e=>card('/'+name+' did not finish: '+e.message));
+  return true;
+}
+const older=window.lofiCommand;
+window.lofiCommand=text=>{
+  if($('lf9-chips')?.textContent.trim())return older?.(text)||false;   // attached files use the file tools
+  if(dispatch(text))return true;
+  return older?.(text)||false;
+};
+// the Agent screen has its own box; commands there answer in the main chat
+$('agent-form')?.addEventListener('submit',e=>{
+  const box=$('agent-input');
+  if(box.value.trim().startsWith('/')){e.preventDefault();e.stopImmediatePropagation();$('view-agent').classList.remove('open');const t=box.value;box.value='';if(!dispatch(t)){$('prompt-input').value=t.slice(1);$('composer').requestSubmit()}}
+},true);
+
+/* ============ 6. owner and super owner ============ */
+const me=()=>Promise.race([window.lofiAuthReady,sleep(4000)]);
+const api=async(path,body)=>{
+  const r=await fetch('/api/lofi/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('Server replied '+r.status+'. The server may not allow your account.'));
+  return d;
+};
+async function rank(){
+  const user=await me();
+  if(!user)return{level:0,user:null,server:'not signed in'};
+  let owner=false,server='ok';
+  try{owner=Boolean((await api('me')).owner)}catch(e){server=e.message}
+  const isSuper=user.uid.startsWith(SUPER);
+  return{level:isSuper?2:owner?1:0,user,owner,isSuper,server};
+}
+const own=(name,usage,run,level=1)=>cmd(name,usage,level>1?'Super Owner':'Owner',run,{level});
+const users=async()=>(await api('owner/users'));
+async function findUsers(q){
+  const all=(await users()).users,s=q.toLowerCase();
+  if(!s)throw new Error('Say who: a name, email or user ID.');
+  return all.filter(u=>[u.uid,u.email,u.name].some(v=>String(v||'').toLowerCase().includes(s)));
+}
+async function one(q){
+  const hits=await findUsers(q),exact=hits.find(u=>u.uid===q||u.email===q);
+  if(exact)return exact;
+  if(hits.length!==1)throw new Error(hits.length?'More than one match: '+hits.map(u=>u.email||u.uid).join(', '):'No user matches that.');
+  return hits[0];
+}
+const chatOf=async uid=>(await api('owner/chat?target='+encodeURIComponent(uid))).chat||[];
+const line=u=>`${u.name||'No name'} | ${u.email||'no email'} | ${u.uid}${u.banned?' | BANNED':''}`;
+const protect=u=>{if(u.uid.startsWith(SUPER))throw new Error('The Super Owner account is protected.')};
+async function eachUser(list,fn,c){let n=0;for(const u of list){c.say(`Working ${++n} of ${list.length}…`);await fn(u)}}
+
+cmd('status','/status','General',()=>run('Checking your account…',async c=>{
+  const r=await rank();
+  c.say('Account status');
+  c.text([`Signed in: ${r.user?r.user.email:'no'}`,`User ID: ${r.user?r.user.uid:USER_ID}`,`Role: ${['User','Owner','Super Owner'][r.level]}`,`Server says owner: ${r.owner?'yes':'no'}`,`Server check: ${r.server}`,
+    r.isSuper&&!r.owner?'\nThe app sees you as Super Owner, but your SERVER does not list you as owner, so user commands will be refused until the server does.':''].join('\n'),false);
+}));
+cmd('myid','/myid','General',()=>run('Your ID',async c=>{const u=await me();c.text(u?u.uid:USER_ID,false)}));
+
+own('owner','/owner (owner command list)',()=>run('Owner commands',async c=>{
+  const r=await rank();
+  c.text([...CMDS.values()].filter(x=>x.level&&x.level<=r.level&&!x.hidden).map(x=>x.usage).join('\n'),false);
+}));
+own('users','/users [search]',q=>run('Loading users…',async c=>{
+  const d=await users(),list=d.users.filter(u=>line(u).toLowerCase().includes(q.toLowerCase()));
+  c.say(`${list.length} users · LoFi is ${d.closed?'paused':'running'}`);c.text(list.map(line).join('\n')||'Nobody found.',false);
+}));
+own('chat','/chat <user>',q=>run('Loading chat…',async c=>{
+  const u=await one(q),m=await chatOf(u.uid);c.say('Chat of '+(u.name||u.uid));c.text(m.map(x=>x.role+': '+x.content).join('\n\n')||'No chat saved.',false);
+}));
+own('ban','/ban <user>',q=>run('Banning…',async c=>{const u=await one(q);protect(u);if(!confirm('Ban '+line(u)+'?'))return c.say('Cancelled.');await api('owner/ban',{uid:u.uid,on:true});c.say('Banned '+(u.email||u.uid))}));
+own('unban','/unban <user>',q=>run('Unbanning…',async c=>{const u=await one(q);await api('owner/ban',{uid:u.uid,on:false});c.say('Unbanned '+(u.email||u.uid))}));
+own('clear','/clear <user>',q=>run('Clearing…',async c=>{const u=await one(q);protect(u);if(!confirm('Permanently delete the saved chat of '+line(u)+'?'))return c.say('Cancelled.');await api('owner/clear',{uid:u.uid});c.say('Chat deleted.')}));
+own('pause','/pause',()=>run('Pausing…',async c=>{await api('owner/pause',{on:true});c.say('LoFi is paused for everyone else.')}));
+own('resume','/resume',()=>run('Resuming…',async c=>{await api('owner/pause',{on:false});c.say('LoFi is running again.')}));
+own('panel','/panel',()=>run('Owner panel',async c=>{
+  $('view-settings').classList.add('open');await sleep(900);
+  const row=[...document.querySelectorAll('#view-settings .s-row')].find(x=>x.textContent.startsWith('Owner Controls'));
+  if(!row||row.parentElement.hidden)return c.say('The server did not confirm you as owner. Try /status.');
+  row.click();c.say('Owner Controls opened.');
+}));
+
+own('searchall','/searchall <word> (search every chat)',q=>run('Searching…',async c=>{
+  if(!q)throw new Error('Say what to search for.');
+  const out=[];
+  await eachUser((await users()).users,async u=>{for(const m of await chatOf(u.uid))if(m.content.toLowerCase().includes(q.toLowerCase()))out.push(`${u.email||u.uid} [${m.role}]: ${m.content.slice(0,200)}`)},c);
+  c.say(out.length+' matches');c.text(out.slice(0,200).join('\n\n')||'Nothing found.',false);
+}),2);
+own('stats','/stats',()=>run('Counting…',async c=>{
+  const d=await users(),rows=[];let total=0;
+  await eachUser(d.users,async u=>{const n=(await chatOf(u.uid)).length;total+=n;rows.push([n,u.email||u.uid])},c);
+  rows.sort((a,b)=>b[0]-a[0]);c.say('LoFi stats');
+  c.text([`Users: ${d.users.length}`,`Banned: ${d.users.filter(u=>u.banned).length}`,`Saved messages: ${total}`,`Status: ${d.closed?'paused':'running'}`,'','Most active:',...rows.slice(0,20).map(r=>`${r[0]}  ${r[1]}`)].join('\n'),false);
+}),2);
+own('backup','/backup (download every chat)',()=>run('Backing up…',async c=>{
+  const all=[];await eachUser((await users()).users,async u=>all.push({...u,chat:await chatOf(u.uid)}),c);
+  save('lofi-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(all,null,2),'application/json');c.say('Backup downloaded. Keep it private.');
+}),2);
+own('export','/export (user list as CSV)',()=>run('Exporting…',async c=>{
+  const q=v=>'"'+String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  save('lofi-users.csv','uid,name,email,banned\n'+(await users()).users.map(u=>[u.uid,u.name,u.email,u.banned].map(q).join(',')).join('\n'),'text/csv');c.say('Downloaded.');
+}),2);
+const bulk=(name,usage,verb,on)=>own(name,usage,q=>run(verb+'…',async c=>{
+  const list=(await findUsers(q)).filter(u=>!u.uid.startsWith(SUPER)&&Boolean(u.banned)!==on);
+  if(!list.length)return c.say('Nobody matches.');
+  if(prompt(`${verb} ${list.length} users?\n${list.slice(0,10).map(line).join('\n')}\nType YES`)!=='YES')return c.say('Cancelled.');
+  await eachUser(list,u=>api('owner/ban',{uid:u.uid,on}),c);c.say(`Done: ${list.length} users.`);
+}),2);
+bulk('massban','/massban <text> (ban every match, e.g. @spam.com)','Ban',true);
+bulk('massunban','/massunban <text>','Unban',false);
+own('purge','/purge <text> (delete chats of every match)',q=>run('Purging…',async c=>{
+  const list=(await findUsers(q)).filter(u=>!u.uid.startsWith(SUPER));
+  if(!list.length)return c.say('Nobody matches.');
+  if(prompt(`Permanently delete the chats of ${list.length} users? Type DELETE`)!=='DELETE')return c.say('Cancelled.');
+  await eachUser(list,u=>api('owner/clear',{uid:u.uid}),c);c.say('Deleted.');
+}),2);
+
+/* ============ 7. images: no third-party watermark ============
+   Pollinations' keyless endpoint stamps a logo, so it is no longer used.
+   Order: your own image server (if set) then AI Horde volunteers. */
+const HORDE='https://aihorde.net/api/v2/';
+const hordeHead=()=>({'Content-Type':'application/json',apikey:store.get('hordekey','0000000000'),'Client-Agent':'LoFi:12:web'});
+async function ownServer(prompt){
+  const url=store.get('imgserver','');if(!url)throw new Error('none');
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:AbortSignal.timeout(45000)});
+  if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw new Error('server');
+  const blob=await r.blob();
+  return new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(blob)});
+}
+async function hordeImage(prompt,status){
+  const live=(await json(HORDE+'status/models?type=image')).filter(m=>m.count>0&&!/nsfw|hentai|porn|pony|yiff/i.test(m.name));
+  live.sort((a,b)=>(a.eta-b.eta)||(b.count-a.count));          // shortest line first
+  const fast=live.filter(m=>/turbo|lightning|schnell|deliberate|dreamshaper|stable_diffusion|albedo/i.test(m.name));
+  const models=(fast.length>=3?fast:live).slice(0,8).map(m=>m.name);
+  const job=await json(HORDE+'generate/async',{method:'POST',headers:hordeHead(),body:JSON.stringify({prompt,models,nsfw:false,censor_nsfw:true,r2:false,params:{width:512,height:512,steps:18,n:1,sampler_name:'k_euler_a'}})});
+  for(const end=Date.now()+150000;Date.now()<end;){
+    await sleep(2000);
+    const c=await json(HORDE+'generate/check/'+job.id);
+    status(c.queue_position?`Place in line: ${c.queue_position}`:`Drawing, about ${c.wait_time}s left`);
+    if(c.faulted||c.is_possible===false)break;
+    if(c.done){const g=(await json(HORDE+'generate/status/'+job.id)).generations[0];if(!g||g.censored)throw new Error('The safety filter blocked that picture.');return'data:image/webp;base64,'+g.img}
+  }
+  throw new Error('The free image queue is full. Try again, or set /imageserver.');
+}
+const NOPE=/\b(sex\w*|nude|nudity|naked|nsfw|porn\w*|erotic\w*|explicit|lewd|hentai|smut|topless|genital\w*)\b/i;
+window.lofiFast=async(prompt,status)=>{
+  if(NOPE.test(prompt))throw new Error('No adult content on LoFi.');
+  status('LoFi is drawing…');
+  let src;try{src=await ownServer(prompt)}catch{src=await hordeImage(prompt,status)}
+  status('Adding MintID…');
+  return{model:'LoFi MintOS',dataUrl:await window.embedMintIdWatermark(src,{prompt})};
+};
+cmd('image','/image <description>','Create',()=>{});   // handled in dispatch as "draw …"
+cmd('imageserver','/imageserver <https url> or off','Settings',a=>run('Image server',async c=>{
+  if(a==='off'){store.set('imgserver','');return c.say('Using the free queue.')}
+  if(!/^https:\/\//.test(a))return c.say(store.get('imgserver','')?'Current: '+store.get('imgserver',''):'Paste the https address of your image server.');
+  store.set('imgserver',a);c.say('Saved. Images will use your server first.');
+}));
+cmd('hordekey','/hordekey <key> (free key from aihorde.net = shorter line)','Settings',a=>run('Image queue key',async c=>{
+  store.set('hordekey',a||'0000000000');c.say(a?'Saved on this device.':'Back to the anonymous key.');
+}));
+
+/* ============ 8. music studio: composed and rendered on your device ============ */
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const hz=m=>440*2**((m-69)/12);
+const STYLES={
+  lofi:     {bpm:78, swing:.16,prog:[[2,7,0,9],[0,9,2,7],[5,4,2,0]],minor:false,seventh:true, kick:'x.......x.x.....',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',lead:'triangle',pad:'sine',     crackle:.012,cut:2600},
+  pop:      {bpm:108,swing:0,  prog:[[0,7,9,5],[9,5,0,7],[0,5,9,7]],minor:false,seventh:false,kick:'x.......x.......',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',lead:'square',  pad:'triangle', crackle:0,   cut:7000},
+  synthwave:{bpm:96, swing:0,  prog:[[0,8,3,10],[0,10,8,10]],       minor:true, seventh:false,kick:'x...x...x...x...',snare:'....x.......x...',hat:'..x...x...x...x.',lead:'sawtooth',pad:'sawtooth', crackle:0,   cut:4200},
+  trap:     {bpm:140,swing:0,  prog:[[0,8,3,10],[0,5,8,7]],         minor:true, seventh:false,kick:'x.........x..x..',snare:'........x.......',hat:'x.x.x.xxx.x.xxxx',lead:'sine',    pad:'triangle', crackle:0,   cut:6000},
+  ambient:  {bpm:62, swing:0,  prog:[[0,5,9,7],[0,9,5,7]],          minor:false,seventh:true, kick:'................',snare:'................',hat:'................',lead:'sine',    pad:'sine',     crackle:.004,cut:1800},
+  rock:     {bpm:124,swing:0,  prog:[[0,10,5,0],[0,5,7,5]],         minor:false,seventh:false,kick:'x.....x.x.......',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',lead:'sawtooth',pad:'square',   crackle:0,   cut:5000},
+  edm:      {bpm:126,swing:0,  prog:[[9,5,0,7],[0,7,9,5]],          minor:false,seventh:false,kick:'x...x...x...x...',snare:'....x.......x...',hat:'..x...x...x...x.',lead:'sawtooth',pad:'sawtooth', crackle:0,   cut:9000},
+  jazz:     {bpm:112,swing:.3, prog:[[2,7,0,9],[4,9,2,7]],          minor:false,seventh:true, kick:'x.......x.......',snare:'..........x.....',hat:'x...x.x.x...x.x.',lead:'triangle',pad:'triangle', crackle:.003,cut:3500}
+};
+const styleOf=t=>Object.keys(STYLES).find(s=>new RegExp('^\\s*'+s+'\\b|\\b'+s+'\\s*$','i').test(t))||'lofi';
+function seeded(text){let s=2166136261;for(const c of text)s=Math.imul(s^c.charCodeAt(0),16777619)>>>0;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+function chordTones(root,st){
+  // pick chord quality from the scale so progressions sound in key
+  const scale=st.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],deg=scale.indexOf(root%12);
+  const at=i=>{const d=deg+i;return scale[d%7]+12*Math.floor(d/7)};
+  if(deg<0)return[root,root+4,root+7];
+  return(st.seventh?[0,2,4,6]:[0,2,4]).map(at);
+}
+function compose(subject,style,seed){
+  const st=STYLES[style],r=seeded(subject+style+seed),choose=a=>a[r()*a.length|0];
+  const key=48+(r()*12|0),verse=choose(st.prog),chorus=choose(st.prog);
+  const motif=()=>Array.from({length:8},(_,i)=>r()<(i%2?.4:.18)?null:{i:r()*4|0,up:r()<.25?12:0,len:choose([1,1,1,2])});
+  const A=motif(),B=motif();
+  const parts=[['intro',verse,null,false,4],['verse',verse,A,true,8],['chorus',chorus,B,true,8],['verse',verse,A,true,8],['chorus',chorus,B,true,8],['outro',chorus,null,false,4]];
+  const bars=[];
+  for(const[name,prog,m,drums,n]of parts)for(let i=0;i<n;i++)bars.push({name,drums,chord:chordTones(prog[i%prog.length],st),motif:m&&(i%4===3?motif():m)});
+  return{st,key,bars,beat:60/st.bpm,title:NOTES[key%12]+(st.minor?' minor':' major')+', '+st.bpm+' BPM'};
+}
+async function renderSong(song){
+  const{st,key,bars,beat}=song,sr=32000,barLen=beat*4,total=bars.length*barLen+2;
+  const ctx=new OfflineAudioContext(2,Math.ceil(total*sr),sr);
+  const master=ctx.createDynamicsCompressor(),tone=ctx.createBiquadFilter(),out=ctx.createGain();
+  tone.type='lowpass';tone.frequency.value=st.cut;out.gain.value=.8;tone.connect(master).connect(out).connect(ctx.destination);
+  const echo=ctx.createDelay(1),fb=ctx.createGain();echo.delayTime.value=beat*.75;fb.gain.value=.25;echo.connect(fb).connect(echo);echo.connect(tone);
+  const noise=ctx.createBuffer(1,sr,sr),nd=noise.getChannelData(0);for(let i=0;i<sr;i++)nd[i]=Math.random()*2-1;
+  const env=(g,t,a,peak,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.001,t+a+d)};
+  function note(type,midi,t,dur,vol,pan=0,send=0,attack=.01){
+    const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();
+    o.type=type;o.frequency.value=hz(midi);o.detune.value=(Math.random()-.5)*8;p.pan.value=pan;
+    env(g,t,attack,vol,dur);o.connect(g).connect(p).connect(tone);if(send){const s=ctx.createGain();s.gain.value=send;p.connect(s).connect(echo)}
+    o.start(t);o.stop(t+attack+dur+.05);
+  }
+  function hit(t,type,freq,dur,vol){
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    s.buffer=noise;f.type=type;f.frequency.value=freq;env(g,t,.002,vol,dur);s.connect(f).connect(g).connect(tone);s.start(t,Math.random()*.4);s.stop(t+dur+.05);
+  }
+  function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,t,.002,.9,.24);o.connect(g).connect(tone);o.start(t);o.stop(t+.3)}
+  bars.forEach((bar,b)=>{
+    const t0=b*barLen,six=beat/4;
+    const at=i=>t0+i*six+(i%2?six*st.swing:0);
+    bar.chord.forEach((n,i)=>note(st.pad,key+12+n,t0+i*.012,barLen*.95,.055,(i-1.5)*.35,0,.08));
+    note('sine',key-12+bar.chord[0],t0,beat*1.7,.34);
+    note('sine',key-12+bar.chord[0]+(b%2?7:0),t0+beat*2.5,beat*1.2,.26);
+    if(bar.drums)for(let i=0;i<16;i++){
+      if(st.kick[i]==='x')kick(at(i));
+      if(st.snare[i]==='x'){hit(at(i),'bandpass',1900,.16,.35);note('triangle',50,at(i),.08,.12)}
+      if(st.hat[i]==='x')hit(at(i),'highpass',7500,.035,i%4?.09:.14);
+    }
+    bar.motif?.forEach((m,i)=>{if(!m)return;const n=bar.chord[m.i%bar.chord.length];note(st.lead,key+24+n+m.up,at(i*2),beat*.45*m.len,st.lead==='sine'||st.lead==='triangle'?.14:.06,(i%2?.25:-.25),.3)});
+    if(st.crackle)for(let i=0;i<14;i++)hit(t0+Math.random()*barLen,'highpass',3000,.008,st.crackle*6*Math.random());
+  });
+  return ctx.startRendering();
+}
+function wav(buf){
+  const n=buf.length,ch=buf.numberOfChannels,v=new DataView(new ArrayBuffer(44+n*ch*2));
+  const str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+n*ch*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);
+  v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*ch*2,true);
+  const data=[...Array(ch)].map((_,c)=>buf.getChannelData(c));
+  for(let i=0,o=44;i<n;i++)for(let c=0;c<ch;c++,o+=2)v.setInt16(o,Math.max(-1,Math.min(1,data[c][i]))*32767,true);
+  return new Blob([v],{type:'audio/wav'});
+}
+let singer=0;
+const hush=()=>{singer++;speechSynthesis.cancel();document.querySelectorAll('.v12card audio').forEach(a=>a.pause())};
+function performLyrics(audio,song,lyrics){
+  hush();const mine=++singer,lines=lyrics.split('\n').map(s=>s.trim()).filter(s=>s&&!/^[\[(]|^title:/i.test(s));
+  const barLen=song.beat*4,start=4*barLen;           // words begin after the intro
+  let i=0;audio.currentTime=0;audio.volume=.55;audio.play();
+  (function tick(){
+    if(mine!==singer||audio.paused||audio.ended||i>=lines.length)return;
+    if(audio.currentTime>=start+i*barLen){const u=new SpeechSynthesisUtterance(lines[i++]);u.rate=Math.max(.8,Math.min(1.35,u.text.split(/\s+/).length/(barLen*2.4)));u.pitch=1.1;speechSynthesis.speak(u)}
+    setTimeout(tick,60);
+  })();
+}
+async function makeSong(subject,withWords){
+  const style=styleOf(subject),about=subject.replace(new RegExp('^\\s*'+style+'\\b','i'),'').trim()||'a quiet night';
+  await run(withWords?'Writing your song…':'Making a beat…',async c=>{
+    let lyrics='';
+    if(withWords){
+      try{lyrics=await ask(`Write brand new, original ${style} song lyrics about: ${about}. Do not quote or imitate any existing song. Give a title line, then [Verse 1] 8 short lines, [Chorus] 8 short lines, [Verse 2] 8 short lines, [Chorus]. Lyrics only.`,'You are a songwriter.');lyrics=stripVoiceTags(lyrics)}
+      catch(e){c.add(el('div',{textContent:'Lyrics are unavailable right now ('+e.message+'), so here is the music.'}))}
+    }
+    let take=Date.now()%100000;
+    const audio=el('audio',{controls:true}),info=el('div');let song,blob;
+    const build=async()=>{c.say('Composing and rendering…');song=compose(about,style,take);blob=wav(await renderSong(song));audio.src=URL.createObjectURL(blob);info.textContent=style+' · '+song.title;c.say((withWords?'Your song about ':'A beat for ')+about)};
+    await build();c.add(info,audio);
+    const row=el('div',{className:'row'},
+      lyrics&&btn('Play with voice',()=>performLyrics(audio,song,lyrics),true),
+      btn('Stop',hush),
+      btn('New tune',async()=>{take++;hush();await build()}),
+      btn('Download WAV',()=>save('lofi-song.wav',blob)),
+      lyrics&&btn('Download lyrics',()=>save('lofi-lyrics.txt',lyrics)));
+    c.add(row);if(lyrics)c.text(lyrics);
+  });
+}
+cmd('song','/song <subject> [lofi|pop|synthwave|trap|ambient|rock|edm|jazz]','Create',a=>makeSong(a,true));
+cmd('beat','/beat [style or mood]','Create',a=>makeSong(a,false));
+cmd('stopmusic','/stopmusic','Create',()=>{hush();card('Stopped.')});
+natural(/^(?:please )?(?:write|make|create|compose|sing)(?: me)? (?:an? )?(?:(\w+) )?song(?: (?:about|on|for) ([\s\S]+))?$/i,'song',m=>(m[1]||'')+' '+(m[2]||''));
+natural(/^(?:make|create|play|compose)(?: me)? (?:an? |some )?((?:\w+ )?(?:beat|music|instrumental))(?: (?:about|for) (.+))?$/i,'beat',m=>m[1].replace(/beat|music|instrumental/i,'')+(m[2]||''));
+natural(/^stop (?:the )?(?:music|song|beat)$/i,'stopmusic');
+
+/* MusicGen: a real AI instrumental model that runs in your browser (large download, slow) */
+const models={};
+async function hf(){if(!models.lib){models.lib=await import(CDN+'@huggingface/transformers@3.7.6');models.lib.env.allowLocalModels=false}return models.lib}
+const progress=c=>p=>{if(p.status==='progress'&&p.total>1e6)c.say(`Downloading ${p.file.split('/').pop()}: ${Math.round(p.progress)}%`)};
+cmd('musicgen','/musicgen <describe the music> (AI model, about 600 MB, first run is slow)','Create',a=>run('Loading MusicGen…',async c=>{
+  if(!a)return c.say('Describe the music, like: /musicgen warm lofi piano with rain');
+  if(!models.music){
+    if(!confirm('MusicGen downloads about 600 MB once. Continue?'))return c.say('Cancelled.');
+    const T=await hf(),id='Xenova/musicgen-small';
+    const tok=await T.AutoTokenizer.from_pretrained(id);
+    const model=await T.MusicgenForConditionalGeneration.from_pretrained(id,{dtype:{text_encoder:'q8',decoder_model_merged:'q8',encodec_decode:'fp32'},device:'wasm',progress_callback:progress(c)});
+    models.music={tok,model};
+  }
+  c.say('Generating about 8 seconds. This can take a few minutes…');await sleep(50);
+  const{tok,model}=models.music;
+  const values=await model.generate({...tok(a),max_new_tokens:400,do_sample:true,guidance_scale:3});
+  const sr=model.config.audio_encoder.sampling_rate,ctx=new OfflineAudioContext(1,values.data.length,sr),buf=ctx.createBuffer(1,values.data.length,sr);
+  buf.copyToChannel(values.data,0);const blob=wav(buf);
+  c.say('MusicGen: '+a);c.add(el('audio',{controls:true,src:URL.createObjectURL(blob)}),btn('Download WAV',()=>save('lofi-musicgen.wav',blob)),el('small',{textContent:'MusicGen is licensed for non-commercial use only.'}));
+}));
+
+/* ============ 9. coding workspace ============ */
+const project=store.get('project',{idea:'',files:{},versions:[]});
+const CODER='You are an expert software engineer. Reply ONLY with complete files. Each file is a fenced block whose opening line is ```language filename. Never abbreviate, never write "rest stays the same". For web apps produce index.html (plus styles.css and app.js when large), with no build step.';
+let localEngine=null,useLocal=store.get('localcoder',false);
+async function localCoder(messages,status){
+  if(!localEngine){
+    if(!navigator.gpu)throw new Error('This browser has no WebGPU, so the on-device coder cannot run. Use /localcoder off.');
+    const W=await import(CDN+'@mlc-ai/web-llm@0.2.89/+esm'),gpu=await navigator.gpu.requestAdapter();
+    const id=gpu?.features.has('shader-f16')?'Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC':'Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC';
+    localEngine=await W.CreateMLCEngine(id,{initProgressCallback:p=>status(p.text)});
+  }
+  const stream=await localEngine.chat.completions.create({messages,stream:true,temperature:.2,max_tokens:4096});
+  let out='';for await(const part of stream){out+=part.choices[0]?.delta?.content||'';status('Writing on your device: '+out.length+' characters')}
+  return out;
+}
+async function coderAsk(message,system,status){
+  if(useLocal)return localCoder([{role:'system',content:system},{role:'user',content:message}],status);
+  let out=await ask(message,system);
+  // replies can be cut off: keep asking until every code block is closed
+  for(let i=0;i<6&&(out.match(/```/g)||[]).length%2;i++){
+    status(`Long file, continuing (${i+2})…`);
+    const more=await ask('Continue EXACTLY where you stopped. No repeats, no new fence, no commentary.\n\nYour reply ended with:\n'+out.slice(-1500),system+' Task: '+message.slice(0,2000));
+    out+=more.replace(/^\s*```[^\n]*\n/,'');
+  }
+  return out;
+}
+function parseFiles(text){
+  const files={},re=/```([\w+#.-]*)[ \t]*([^\n`]*)\n([\s\S]*?)(?:```|$)/g;let m,n=0;
+  const ext={html:'index.html',css:'styles.css',javascript:'app.js',js:'app.js',python:'main.py',py:'main.py',typescript:'app.ts',java:'Main.java',cpp:'main.cpp',c:'main.c',json:'data.json'};
+  while((m=re.exec(text))){
+    let name=(m[2].trim().split(/\s+/).pop()||'').replace(/^[./\\]+/,'').replace(/[^\w./-]/g,'');
+    if(!name.includes('.'))name=ext[m[1].toLowerCase()]||`file${++n}.txt`;
+    files[name]=m[3];
+  }
+  return files;
+}
+const dump=()=>Object.entries(project.files).map(([n,t])=>'```'+n.split('.').pop()+' '+n+'\n'+t+'\n```').join('\n\n');
+function commit(files,label){
+  if(!Object.keys(files).length)throw new Error('The AI sent no code. Try again or describe it differently.');
+  project.versions.push({label,files:{...project.files}});project.versions=project.versions.slice(-10);
+  Object.assign(project.files,files);store.set('project',project);
+}
+async function build(idea,status){
+  status('1 of 3: planning…');
+  const plan=await coderAsk('Plan this app in at most 15 short bullet points: features, files, data, edge cases.\n\n'+idea,'You are a software architect. No code.',status);
+  status('2 of 3: writing code…');
+  project.idea=idea;project.files={};
+  commit(parseFiles(await coderAsk(`Build this app completely.\n\nRequest: ${idea}\n\nPlan:\n${plan}`,CODER,status)),'first build');
+  status('3 of 3: reviewing for bugs…');
+  const all=dump();
+  if(all.length<14000&&!useLocal){
+    const review=await coderAsk(`Review this code for bugs, missing features and broken wiring. If it is fine reply exactly OK. Otherwise send only the corrected files, complete.\n\nRequest: ${idea}\n\n${all}`,CODER,status);
+    const fixed=parseFiles(review);if(Object.keys(fixed).length)commit(fixed,'self review');
+  }
+}
+async function change(request,status){
+  status('Updating the code…');
+  commit(parseFiles(await coderAsk(`Change this app: ${request}\n\nSend every file you change, complete.\n\nCurrent files:\n${dump()}`,CODER,status)),request.slice(0,60));
+}
+function previewHtml(){
+  const f=project.files,main=f['index.html']??Object.entries(f).find(([n])=>n.endsWith('.html'))?.[1];
+  if(main==null)return null;
+  const hook=`<script>(function(){try{localStorage.length}catch{const m=new Map(),s={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}};for(const n of['localStorage','sessionStorage'])Object.defineProperty(window,n,{value:s})}const s=(k,a)=>parent.postMessage({v12log:k+': '+a.map(String).join(' ')},'*');onerror=(m,u,l)=>{s('Error',[m,'line '+l])};onunhandledrejection=e=>s('Error',[e.reason]);const c=console.error;console.error=(...a)=>{s('Error',a);c(...a)}})()<\/script>`;
+  let html=main.replace(/<link[^>]+href=["'](?:\.\/)?([^"':]+\.css)["'][^>]*>/gi,(m,n)=>f[n]!=null?'<style>'+f[n]+'</style>':m)
+    .replace(/<script([^>]*)src=["'](?:\.\/)?([^"':]+\.js)["']([^>]*)><\/script>/gi,(m,a,n,b)=>f[n]!=null?'<script'+a+b+'>'+f[n].replace(/<\/script/gi,'<\\/script')+'<\/script>':m);
+  return /<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+hook):hook+html;
+}
+const dlg=el('dialog',{id:'v12code'});document.body.append(dlg);
+const errors=[];
+function workspace(){
+  const names=()=>Object.keys(project.files);
+  if(!names().length){card('No project yet. Try: code me a snake game.');return}
+  const pickFile=el('select'),editor=el('textarea',{spellcheck:false}),frame=el('iframe',{hidden:true}),log=el('pre',{hidden:true}),state=el('div');
+  frame.setAttribute('sandbox','allow-scripts allow-modals allow-pointer-lock');   // no access to LoFi or your login
+  const load=()=>{pickFile.replaceChildren(...names().map(n=>new Option(n)));editor.value=project.files[pickFile.value]||''};
+  pickFile.onchange=()=>{editor.value=project.files[pickFile.value]};
+  editor.oninput=()=>{project.files[pickFile.value]=editor.value;store.set('project',project)};
+  const showCode=()=>{editor.hidden=false;frame.hidden=true};
+  const preview=()=>{const html=previewHtml();if(html==null){state.textContent='Only web apps can preview. For Python and others use the run command.';return}errors.length=0;log.hidden=true;editor.hidden=true;frame.hidden=false;frame.srcdoc=html};
+  addEventListener('message',function hear(e){if(!dlg.open){removeEventListener('message',hear);return}if(e.source!==frame.contentWindow||!e.data?.v12log)return;errors.push(String(e.data.v12log).slice(0,300));log.hidden=false;log.textContent=errors.slice(-8).join('\n')});
+  const ask_=el('input',{placeholder:'Describe a change, like: add a high score table'});
+  const work=async fn=>{await fn(s=>state.textContent=s);load();state.textContent='Done.';preview()};
+  dlg.replaceChildren(
+    el('div',{className:'row'},pickFile,btn('Code',showCode),btn('Preview',preview,true),
+      btn('Fix errors',()=>errors.length?work(s=>change('Fix these runtime errors:\n'+errors.join('\n'),s)):(state.textContent='No errors caught yet. Open Preview first.')),
+      btn('Undo',()=>{const v=project.versions.pop();if(!v||!Object.keys(v.files).length){state.textContent='Nothing to undo.';return}project.files=v.files;store.set('project',project);load();showCode()}),
+      btn('Download',async()=>{
+        if(names().length===1)return save(names()[0],project.files[names()[0]]);
+        const Z=(await import(CDN+'jszip@3.10.1/+esm')).default,zip=new Z();names().forEach(n=>zip.file(n,project.files[n]));save('lofi-app.zip',await zip.generateAsync({type:'blob'}));
+      }),
+      btn('Close',()=>{frame.srcdoc='';dlg.close()})),
+    editor,frame,log,state,
+    el('div',{className:'row'},ask_,btn('Apply change',()=>ask_.value.trim()&&work(s=>change(ask_.value.trim(),s)),true)));
+  ask_.style.flex='1';load();showCode();if(!dlg.open)dlg.showModal();
+}
+cmd('code','/code <what to build>','Code',a=>run('Coding…',async c=>{
+  if(!a)return c.say('Say what to build, like: /code a budget tracker with charts');
+  await build(a,s=>c.say(s));c.say('Built: '+a);
+  c.add(el('pre',{textContent:Object.entries(project.files).map(([n,t])=>`${n}  (${t.split('\n').length} lines)`).join('\n')}),el('div',{className:'row'},btn('Open workspace',workspace,true)));
+  remember('assistant','Built an app: '+a);
+}));
+cmd('fix','/fix <change to make>','Code',a=>run('Updating…',async c=>{
+  if(!Object.keys(project.files).length)return c.say('Build something first with /code.');
+  await change(a||'Find and fix bugs.',s=>c.say(s));c.say('Updated.');c.add(btn('Open workspace',workspace,true));
+}));
+cmd('workspace','/workspace','Code',()=>workspace());
+cmd('localcoder','/localcoder on|off (runs Qwen Coder on your device, no limits, 1-2 GB)','Code',a=>run('On-device coder',async c=>{
+  useLocal=a.toLowerCase()==='on';store.set('localcoder',useLocal);
+  c.say(useLocal?'On. The model downloads the first time you use /code. It needs a computer with a decent graphics chip.':'Off. Using the online AI.');
+}));
+natural(/^(?:please )?(?:code|program|develop|build)(?: me)? ((?:an? )[\s\S]*\b(?:app|game|website|site|page|tool|calculator|dashboard|tracker|bot|clone|timer|editor)\b[\s\S]*)$/i,'code');
+natural(/^(?:please )?(?:code|program) me ([\s\S]+)$/i,'code');
+natural(/^(?:make|create)(?: me)? (an? (?:[\w-]+ ){0,3}(?:app|game|website|web page)\b(?! (?:icon|logo|image|picture))[\s\S]*)$/i,'code');
+
+/* ============ 10. on-device AI tools (free, no keys) ============ */
+async function pipe(task,id,c,opts={}){
+  const k=task+id;
+  if(!models[k]){const T=await hf();models[k]=await T.pipeline(task,id,{progress_callback:progress(c),...opts})}
+  return models[k];
+}
+const need=(a,how)=>{if(!a)throw new Error('Use it like: '+how)};
+cmd('sentiment','/sentiment <text>','Local AI',a=>run('Reading the tone…',async c=>{
+  need(a,'/sentiment I love this');const p=await pipe('sentiment-analysis','Xenova/distilbert-base-uncased-finetuned-sst-2-english',c);
+  const[r]=await p(a);c.say(`${r.label.toLowerCase()} (${Math.round(r.score*100)}% sure)`);
+}));
+cmd('entities','/entities <text> (people, places, groups)','Local AI',a=>run('Finding names…',async c=>{
+  need(a,'/entities Ada visited Paris');const p=await pipe('token-classification','Xenova/bert-base-NER',c);
+  const out=[];for(const t of await p(a)){if(t.word.startsWith('##')&&out.length)out.at(-1).word+=t.word.slice(2);else out.push({word:t.word,type:t.entity.replace(/^[BI]-/,'')})}
+  c.say(out.length+' found');c.text(out.map(x=>x.word+'  '+x.type).join('\n')||'Nothing.',false);
+}));
+cmd('classify','/classify <text> | label, label, label','Local AI',a=>run('Sorting…',async c=>{
+  const[text,labels]=a.split('|');need(labels,'/classify my wifi is down | tech, billing, other');
+  const p=await pipe('zero-shot-classification','Xenova/mobilebert-uncased-mnli',c),r=await p(text.trim(),labels.split(',').map(s=>s.trim()));
+  c.say('Best match: '+r.labels[0]);c.text(r.labels.map((l,i)=>`${l}: ${Math.round(r.scores[i]*100)}%`).join('\n'),false);
+}));
+cmd('qa','/qa <question> | <text to search>','Local AI',a=>run('Looking for the answer…',async c=>{
+  const i=a.indexOf('|');need(i>0,'/qa Where is it? | The key is under the mat.');
+  const p=await pipe('question-answering','Xenova/distilbert-base-cased-distilled-squad',c),r=await p(a.slice(0,i).trim(),a.slice(i+1).trim());c.say(r.answer);
+}));
+cmd('find','/find <idea> (search your chat by meaning)','Local AI',a=>run('Searching your chat…',async c=>{
+  need(a,'/find that recipe');const items=chatHistory.map(m=>m.content).filter(t=>t&&!t.startsWith('/')).slice(-100);
+  if(!items.length)return c.say('No chat to search yet.');
+  const p=await pipe('feature-extraction','Xenova/all-MiniLM-L6-v2',c),vec=async t=>(await p(t,{pooling:'mean',normalize:true})).data;
+  const q=await vec(a),scored=[];for(const t of items){const v=await vec(t.slice(0,600));scored.push([v.reduce((s,x,i)=>s+x*q[i],0),t])}
+  scored.sort((x,y)=>y[0]-x[0]);c.say('Closest matches');c.text(scored.slice(0,4).map(s=>s[1].slice(0,300)).join('\n\n---\n\n'),false);
+}));
+cmd('say','/say <text> (natural AI voice, runs on your device)','Local AI',a=>run('Loading the voice…',async c=>{
+  need(a,'/say good evening');
+  if(!models.tts){const{KokoroTTS}=await import(CDN+'kokoro-js@1.2.1/+esm');models.tts=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:progress(c)})}
+  c.say('Speaking…');const voice=store.get('voice','af_heart'),blob=(await models.tts.generate(a.slice(0,600),{voice})).toBlob();
+  const player=el('audio',{controls:true,src:URL.createObjectURL(blob)});c.say('Done');c.add(player,btn('Download',()=>save('lofi-voice.wav',blob)));player.play().catch(()=>{});
+}));
+cmd('voice','/voice heart|bella|michael|fenrir|emma|george (for /say)','Settings',a=>run('Voice',async c=>{
+  const v={heart:'af_heart',bella:'af_bella',michael:'am_michael',fenrir:'am_fenrir',emma:'bf_emma',george:'bm_george'}[a.toLowerCase()];
+  if(!v)return c.say('Choose: heart, bella, michael, fenrir, emma or george.');store.set('voice',v);c.say('Voice set.');
+}));
+/* picture tools: the file picker has to open during your tap */
+function pickImage(then){const i=el('input',{type:'file',accept:'image/*'});i.onchange=()=>i.files[0]&&then(i.files[0]);i.click();card('Choose a picture.')}
+const picture=(name,usage,title,work)=>cmd(name,usage,'Pictures',a=>pickImage(f=>run(title,c=>work(c,URL.createObjectURL(f),a,f))),{gesture:true});
+const canvasOut=(c,img,name)=>{const cv=el('canvas',{width:img.width,height:img.height}),g=cv.getContext('2d'),d=g.createImageData(img.width,img.height),n=img.channels;
+  for(let i=0;i<img.width*img.height;i++){for(let k=0;k<3;k++)d.data[i*4+k]=img.data[i*n+(n<3?0:k)];d.data[i*4+3]=255}
+  g.putImageData(d,0,0);c.add(cv,btn('Download',()=>cv.toBlob(b=>save(name,b))))};
+picture('upscale','/upscale (make a small picture 2x sharper)','Upscaling…',async(c,url,a,f)=>{
+  const b=await createImageBitmap(f);if(b.width*b.height>640*640)return c.say('Use a picture up to 640×640 so your device can handle it.');
+  const p=await pipe('image-to-image','Xenova/swin2SR-classical-sr-x2-64',c);c.say('Working…');canvasOut(c,await p(url),'upscaled.png');c.say('Done');
+});
+picture('depth','/depth (3D depth map of a picture)','Measuring depth…',async(c,url)=>{
+  const p=await pipe('depth-estimation','onnx-community/depth-anything-v2-small',c);canvasOut(c,(await p(url)).depth,'depth.png');c.say('Brighter means closer.');
+});
+picture('labels','/labels <a, b, c> (which of these is in the picture)','Looking…',async(c,url,a)=>{
+  const p=await pipe('zero-shot-image-classification','Xenova/clip-vit-base-patch32',c);
+  const r=await p(url,(a||'a person, an animal, food, a landscape, a building, a vehicle, a document, artwork').split(',').map(s=>s.trim()));
+  c.say('Looks most like: '+r[0].label);c.text(r.map(x=>`${x.label}: ${Math.round(x.score*100)}%`).join('\n'),false);
+});
+picture('palette','/palette (main colours of a picture)','Reading colours…',async(c,url,a,f)=>{
+  const b=await createImageBitmap(f),cv=el('canvas',{width:64,height:64}),g=cv.getContext('2d');g.drawImage(b,0,0,64,64);
+  const d=g.getImageData(0,0,64,64).data,seen={};for(let i=0;i<d.length;i+=4){const k='#'+[0,1,2].map(j=>(d[i+j]&224|16).toString(16).padStart(2,'0')).join('');seen[k]=(seen[k]||0)+1}
+  const top=Object.entries(seen).sort((x,y)=>y[1]-x[1]).slice(0,6).map(x=>x[0]);c.say('Main colours');
+  c.add(el('div',{className:'row'},...top.map(h=>{const s=btn(h,()=>navigator.clipboard?.writeText(h));s.style.background=h;return s})));
+});
+natural(/^upscale (?:an?|this|my) (?:image|picture|photo)$/i,'upscale',()=>'');
+natural(/^(?:say|speak)(?: this)?(?: out loud)?: ([\s\S]+)$/i,'say');
+
+/* ============ 11. writing, study and life helpers ============ */
+const PROMPTS=`tutor|Teach step by step and check understanding
+solve|Solve the problem showing each step, then state the answer
+proofread|Correct spelling and grammar, then list what changed
+tone|Describe the tone, then offer a kinder and a firmer version
+simplify|Rewrite for a 10 year old reader
+bullet|Turn into tight bullet points
+headline|Write ten headlines
+tweet|Write a short social post
+bio|Write a short profile bio
+resume|Turn these details into resume bullet points without inventing facts
+interview|Give likely interview questions with strong answer outlines
+speech|Write a short speech
+toast|Write a warm toast
+apology|Draft a sincere apology
+complaint|Draft a firm, polite complaint
+recipe|Give a recipe with amounts and steps
+grocery|Make a grocery list grouped by aisle
+travel|Plan a trip with realistic timing and note what to double check
+packing|Make a packing list
+budget|Organize these numbers into a simple budget with totals
+goals|Turn this into goals with next steps
+habit|Design a small habit plan
+decide|Lay out options, tradeoffs and the question that settles it
+character|Create an original fictional character sheet
+plot|Outline an original story plot
+worldbuild|Build an original fictional world
+lyrics|Write original song lyrics, not copied from any song
+riddle|Write three riddles with answers at the bottom
+trivia|Write ten trivia questions with answers at the bottom
+roadmap|Make a learning roadmap with free resources
+cheatsheet|Write a compact cheat sheet
+explaincode|Explain this code line by line
+review|Review this code for bugs, security and clarity
+tests|Write unit tests for this code
+convertcode|Convert this code into the requested language
+document|Write clear documentation for this
+shell|Give the terminal command and explain every flag, warning about anything destructive
+excel|Write the spreadsheet formula and explain it
+commit|Write a git commit message
+api|Design a REST API for this
+schema|Design a database schema for this
+colors|Suggest a colour scheme with hex codes
+domain|Suggest domain name ideas
+slogan|Write ten slogans
+game|Design a simple game with rules`.split('\n');
+for(const row of PROMPTS){
+  const[name,job]=row.split('|');
+  cmd(name,'/'+name+' <text>','Helpers',a=>run('Working…',async c=>{need(a,'/'+name+' your text');const r=stripVoiceTags(await ask(a,job+'.'));c.say('/'+name);c.text(r)}));
+}
+
+/* ============ 12. free web lookups ============ */
+const web=(name,usage,fn)=>cmd(name,usage,'Lookups',a=>run('Looking it up…',async c=>{const r=await fn(a,c);c.say('/'+name);if(r)c.text(r)}));
+const enc=encodeURIComponent;
+const place=async q=>{const p=(await json('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+enc(q))).results?.[0];if(!p)throw new Error('Place not found.');return p};
+web('weather','/weather <city>',async a=>{need(a,'/weather Seattle');const p=await place(a),d=await json(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`);const c=d.current;return`${p.name}, ${p.country}: ${c.temperature_2m} °F (feels ${c.apparent_temperature}), wind ${c.wind_speed_10m} mph`});
+web('define','/define <word>',async a=>(await json('https://api.dictionaryapi.dev/api/v2/entries/en/'+enc(a)))[0].meanings.map(m=>m.partOfSpeech+': '+m.definitions[0].definition).join('\n'));
+web('wiki','/wiki <topic>',async a=>(await json('https://en.wikipedia.org/api/rest_v1/page/summary/'+enc(a))).extract);
+web('onthisday','/onthisday',async()=>{const d=new Date(),r=await json(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${d.getMonth()+1}/${d.getDate()}`);return r.events.slice(0,8).map(e=>e.year+': '+e.text).join('\n')});
+web('holidays','/holidays <country code>',async a=>(await json(`https://date.nager.at/api/v3/NextPublicHolidays/${enc(a||'US')}`)).slice(0,8).map(h=>h.date+'  '+h.localName).join('\n'));
+web('quakes','/quakes',async()=>(await json('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson')).features.slice(0,10).map(f=>`M${f.properties.mag}  ${f.properties.place}`).join('\n'));
+web('food','/food <barcode>',async a=>{const d=await json(`https://world.openfoodfacts.org/api/v2/product/${enc(a)}.json`);if(!d.product)return'No product with that barcode.';const p=d.product;return`${p.product_name} (${p.brands||'unknown brand'})\nIngredients: ${p.ingredients_text||'not listed'}\nAlways check the package itself.`});
+web('itunes','/itunes <artist or song>',async(a,c)=>{const d=await json(`https://itunes.apple.com/search?media=music&limit=5&term=${enc(a)}`);for(const t of d.results)c.add(el('div',{textContent:t.trackName+', '+t.artistName}),el('audio',{controls:true,src:t.previewUrl}));return d.results.length?'':'Nothing found.'});
+web('stack','/stack <coding question>',async a=>(await json(`https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&pagesize=6&site=stackoverflow&q=${enc(a)}`)).items.map(i=>i.title+'\n'+i.link).join('\n\n')||'Nothing found.');
+web('pypi','/pypi <package>',async a=>{const i=(await json(`https://pypi.org/pypi/${enc(a)}/json`)).info;return`${i.name} ${i.version}\n${i.summary}`});
+web('crate','/crate <rust package>',async a=>{const k=(await json(`https://crates.io/api/v1/crates/${enc(a)}`)).crate;return`${k.name} ${k.max_version}\n${k.description}`});
+web('devto','/devto <tag>',async a=>(await json(`https://dev.to/api/articles?per_page=6&tag=${enc(a||'webdev')}`)).map(p=>p.title+'\n'+p.url).join('\n\n'));
+web('zip','/zip <US zip code>',async a=>{const d=await json('https://api.zippopotam.us/us/'+enc(a));return d.places.map(p=>p['place name']+', '+p.state).join('\n')});
+web('quiz','/quiz (a trivia question)',async(a,c)=>{
+  const d=(await json('https://opentdb.com/api.php?amount=1&type=multiple&encode=url3986')).results[0],dec=decodeURIComponent,right=dec(d.correct_answer);
+  const all=[right,...d.incorrect_answers.map(dec)].sort(()=>Math.random()-.5);
+  c.add(el('div',{textContent:dec(d.question)}),el('div',{className:'row'},...all.map(x=>btn(x,b=>{b.textContent=x===right?x+' — correct':x+' — no, it is '+right}))));
+});
+
+/* ============ 13. handy tools that never leave your device ============ */
+const util=(name,usage,fn)=>cmd(name,usage,'Utilities',a=>run('/'+name,async c=>{const r=await fn(a,c);if(r!=null&&r!=='')c.text(String(r))}));
+const later=(ms,text)=>setTimeout(()=>{card(text);speechSynthesis.speak(new SpeechSynthesisUtterance(text));if(window.Notification?.permission==='granted')new Notification('LoFi',{body:text})},ms);
+util('remind','/remind <minutes> <what> (keep the page open)',(a,c)=>{const m=/^(\d+(?:\.\d+)?)\s*(?:m|min|minutes?)?\s+([\s\S]+)$/i.exec(a);need(m,'/remind 10 check the oven');window.Notification?.requestPermission();later(m[1]*60000,'Reminder: '+m[2]);c.say(`I will remind you in ${m[1]} minutes.`)});
+natural(/^remind me in (\d+) ?(?:m|min|minutes?) (?:to )?([\s\S]+)$/i,'remind',m=>m[1]+' '+m[2]);
+util('pomodoro','/pomodoro (25 minutes focus, 5 break)',(a,c)=>{later(25*60000,'Focus time done. Take 5 minutes.');later(30*60000,'Break over.');c.say('Focus for 25 minutes. Keep this page open.')});
+util('stopwatch','/stopwatch',(a,c)=>{let t0=0,id;const out=el('pre',{textContent:'0.0 s'});c.add(out,btn('Start / Stop',()=>{if(id){clearInterval(id);id=0}else{t0=performance.now();id=setInterval(()=>{if(!out.isConnected)clearInterval(id);out.textContent=((performance.now()-t0)/1000).toFixed(1)+' s'},100)}},true))});
+util('metronome','/metronome <bpm>',(a,c)=>{const bpm=Math.max(30,Math.min(300,+a||90));let ac,id,n=0;c.say(bpm+' BPM');c.add(btn('Start / Stop',()=>{if(id){clearInterval(id);id=0;return}ac||=new AudioContext();ac.resume();id=setInterval(()=>{if(!c.box.isConnected)return clearInterval(id);const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=n++%4?700:1100;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.06)},60000/bpm)},true))});
+util('draw-pad','/draw-pad (sketch and save)',(a,c)=>{const cv=el('canvas',{width:640,height:420}),g=cv.getContext('2d'),color=el('input',{type:'color',value:'#111111'});let on=false;const clear=()=>{g.fillStyle='#fff';g.fillRect(0,0,640,420)};clear();cv.style.touchAction='none';const xy=e=>[e.offsetX*640/cv.clientWidth,e.offsetY*420/cv.clientHeight];cv.onpointerdown=e=>{on=true;g.beginPath();g.moveTo(...xy(e));cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!on)return;g.strokeStyle=color.value;g.lineWidth=4;g.lineCap='round';g.lineTo(...xy(e));g.stroke()};cv.onpointerup=()=>on=false;c.add(cv,el('div',{className:'row'},color,btn('Clear',clear),btn('Save',()=>cv.toBlob(b=>save('sketch.png',b)))))});
+util('chart','/chart name=5, name=9, name=3',(a,c)=>{const d=a.split(',').map(s=>s.split('=')).filter(x=>x.length===2&&!isNaN(+x[1]));need(d.length,'/chart mon=3, tue=7');const cv=el('canvas',{width:640,height:360}),g=cv.getContext('2d'),max=Math.max(...d.map(x=>Math.abs(+x[1])),1),w=600/d.length;g.fillStyle='#fff';g.fillRect(0,0,640,360);g.font='14px system-ui';g.textAlign='center';d.forEach(([k,v],i)=>{const h=Math.abs(+v)/max*280,x=20+i*w;g.fillStyle=`hsl(${i*47%360} 70% 55%)`;g.fillRect(x+6,320-h,w-12,h);g.fillStyle='#111';g.fillText(k.trim(),x+w/2,340);g.fillText(v.trim(),x+w/2,314-h)});c.add(cv,btn('Save',()=>cv.toBlob(b=>save('chart.png',b))))});
+util('loan','/loan <amount> <yearly %> <years>',a=>{const[p,r,y]=a.split(/\s+/).map(Number);need(p&&y,'/loan 10000 6 3');const i=r/1200,n=y*12,m=i?p*i/(1-(1+i)**-n):p/n;return`Monthly: ${m.toFixed(2)}\nTotal paid: ${(m*n).toFixed(2)}\nInterest: ${(m*n-p).toFixed(2)}`});
+util('compound','/compound <start> <yearly %> <years>',a=>{const[p,r,y]=a.split(/\s+/).map(Number);need(p&&y,'/compound 1000 5 10');return'Ends with '+(p*(1+r/100)**y).toFixed(2)});
+util('base','/base <number> <from> <to>',a=>{const[n,f,t]=a.split(/\s+/);const v=parseInt(n,+f);need(!isNaN(v)&&+t>=2&&+t<=36,'/base ff 16 2');return v.toString(+t)});
+util('strength','/strength <password> (checked only on this device)',a=>{let pool=0;if(/[a-z]/.test(a))pool+=26;if(/[A-Z]/.test(a))pool+=26;if(/\d/.test(a))pool+=10;if(/\W|_/.test(a))pool+=32;const bits=a.length*Math.log2(pool||1);return`About ${Math.round(bits)} bits: ${bits<45?'weak':bits<70?'fair':'strong'}. Don’t type real passwords into chats.`});
+util('jwt','/jwt <token> (decode only)',a=>a.split('.').slice(0,2).map(p=>JSON.stringify(JSON.parse(atob(p.replace(/-/g,'+').replace(/_/g,'/'))),null,2)).join('\n'));
+util('csv2json','/csv2json <csv>',a=>{const[h,...rows]=a.split('\n').map(l=>l.split(',').map(s=>s.trim()));return JSON.stringify(rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??'']))),null,2)});
+util('json2csv','/json2csv <array>',a=>{const d=JSON.parse(a),h=[...new Set(d.flatMap(Object.keys))];return[h.join(','),...d.map(o=>h.map(k=>JSON.stringify(o[k]??'')).join(','))].join('\n')});
+util('diff','/diff <old> ||| <new>',a=>{const[x,y]=a.split('|||');need(y!=null,'/diff one ||| two');const A=x.trim().split('\n'),B=y.trim().split('\n');return[...A.filter(l=>!B.includes(l)).map(l=>'- '+l),...B.filter(l=>!A.includes(l)).map(l=>'+ '+l)].join('\n')||'No differences.'});
+util('lorem','/lorem <sentences>',a=>Array.from({length:Math.min(+a||5,50)},()=>{const s=Array.from({length:8+rand(8)},()=>pick('lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore magna aliqua'.split(' '))).join(' ');return s[0].toUpperCase()+s.slice(1)+'.'}).join(' '));
+util('gradient','/gradient',(a,c)=>{const h=rand(360),css=`linear-gradient(${rand(360)}deg, hsl(${h} 80% 60%), hsl(${(h+60+rand(120))%360} 80% 55%))`;const s=el('div');s.style.cssText='height:90px;border-radius:12px;background:'+css;c.add(s);return'background: '+css+';'});
+util('ascii','/ascii <word> (big block letters)',a=>{need(a,'/ascii HI');const cv=el('canvas',{width:10*Math.min(a.length,8),height:14}),g=cv.getContext('2d');g.font='bold 14px monospace';g.fillText(a.slice(0,8).toUpperCase(),0,12);const d=g.getImageData(0,0,cv.width,14).data;let out='';for(let y=1;y<14;y++){for(let x=0;x<cv.width;x++)out+=d[(y*cv.width+x)*4+3]>110?'#':' ';out+='\n'}return out});
+
+/* ============ 14. help, privacy note, small fixes ============ */
+cmd('help','/help [word]','General',q=>run('LoFi commands',async c=>{
+  const r=await rank(),groups={};
+  for(const x of CMDS.values())if(!x.hidden&&x.level<=r.level&&(!q||(x.usage+x.group).toLowerCase().includes(q.toLowerCase())))(groups[x.group]||=[]).push(x.usage);
+  const n=Object.values(groups).flat().length;c.say(n+' slash commands. Older word commands also work with a slash.');
+  c.text(Object.entries(groups).map(([g,l])=>g.toUpperCase()+'\n'+l.join('\n')).join('\n\n'),false);
+  c.add(el('div',{textContent:'You can also just ask: “write me a song about rain”, “code me a snake game”, “remind me in 10 minutes to stretch”.'}));
+}));
+alias('commands','help');
+cmd('signout','/signout','General',()=>window.lofiCommand('sign out'));
+cmd('newchat','/newchat','General',()=>startNewChat());
+natural(/^(?:\/?commands|help|what can you do)\??$/i,'help',()=>'');
+// search results were inserted as HTML; show them as plain text instead
+window.renderSearch=(q='')=>{const box=$('search-results');const hits=chatHistory.filter(m=>m.role==='user'&&m.content.toLowerCase().includes(q.toLowerCase())).slice(-20).reverse();box.replaceChildren(...hits.map(m=>el('div',{className:'search-row'},el('span',{textContent:m.content.slice(0,60)}))));if(!hits.length)box.append(el('p',{textContent:'No matching chats yet.'}))};
+const privacy=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
+privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nCommand tools send what you type to the service they name (weather, Wikipedia, iTunes, Stack Exchange, Open Food Facts and similar). Image prompts go to AI Horde volunteers or to an image server you set. On-device tools download models from Hugging Face and jsDelivr and then run in your browser.'});
+window.lofiV12={CMDS,dispatch,compose,renderSong,wav,parseFiles};
+})();
+</script>
+<!--/PATCH:v12-->
 </body>
 </html>
