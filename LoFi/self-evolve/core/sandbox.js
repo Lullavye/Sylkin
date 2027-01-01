@@ -6,7 +6,7 @@
     getVersion: () => kernel.version,
 
     induceFault(reason) {
-      if (kernel.fault) return kernel.fault; // prevents duplicate stacked breaks
+      if (kernel.fault) return kernel.fault;
       kernel.fault = String(reason || 'self-check drift').slice(0, 120);
       const st = window.LoFiState.get();
       const integrity = Math.max(15, st.integrity - 18);
