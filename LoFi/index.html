@@ -1,73 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!--PATCH:v9head-->
-<style>
-#d-paw-members,#view-paw-members,#view-paw-card,.paw-foil,.thought-box,#v9-hidden{display:none!important}
-body:not([data-think="Max"]) #v7s,body:not([data-think="Max"]) #thinking-aura{display:none!important}
-</style>
-<script>
-/* Runs first, so it sees every send before the other layers do. */
-(function(){
-const level=()=>{try{return thinkLevels[thinkIdx]}catch{return 'Deep'}};
-const sync=()=>{if(document.body)document.body.dataset.think=level()};
-window.lofiSyncThink=sync;
-addEventListener('click',()=>setTimeout(sync));
-addEventListener('DOMContentLoaded',sync);
-addEventListener('submit',e=>{
-  const form=e.target;
-  if(!['composer','agent-form'].includes(form.id))return;
-  if(window.lofiBubble&&window.appendBubble!==window.lofiBubble)return; // internal re-send
-  sync();
-  const box=form.querySelector('textarea,input:not([type=file])'),text=(box?.value||'').trim();
-  const files=document.getElementById('lf9-chips')?.textContent.trim();
-  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
-  try{if(form.id==='composer'&&activeAbort)return}catch{}
-  if(!text&&!files)return;
-  // chat commands run right away: a file picker or sign-in window needs your tap
-  if(window.lofiCommand?.(text)){stop();box.value='';return}
-},true);
-})();
-</script>
-<!--/PATCH:v9head-->
-<!--PATCH:v10head-->
-<style>#v10gate{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0b0f0f;color:#eef;font:16px system-ui,sans-serif;text-align:center}#v10gate[hidden]{display:none}</style>
-<script>
-/* Adds the Sylkin login token to LoFi's own API calls. */
-(function(){
-let ready;window.lofiAuthReady=new Promise(ok=>ready=ok);window.lofiAuthDone=ready;
-const send=window.fetch.bind(window);
-window.fetch=async(url,opt={})=>{
-  const to=new URL(url.url||url,location.href);
-  if(to.origin===location.origin&&to.pathname.startsWith('/api/')){
-    const user=await Promise.race([window.lofiAuthReady,new Promise(ok=>setTimeout(ok,5000))]);
-    if(user){const headers=new Headers(opt.headers);headers.set('Authorization','Bearer '+await user.getIdToken());headers.set('X-User-Id',user.uid);opt={...opt,headers}}
-  }
-  const res=await send(url,opt);
-  if(res.headers.get('X-LoFi-Block')){
-    const {error}=await res.clone().json();window.lofiBlock?.(error);
-    throw new DOMException(error,'AbortError'); // stops the backup models from answering instead
-  }
-  if(res.headers.get('X-LoFi-Limit')){
-    const {error}=await res.clone().json();window.appendBubble?.('assistant',error);
-    throw new DOMException(error,'AbortError');
-  }
-  return res;
-};
-})();
-</script>
-<!--/PATCH:v10head-->
-
-
-
-
-
+<!--PATCH:rphead-->
+<script>window.rpFetch=window.fetch.bind(window);</script>
+<!--/PATCH:rphead-->
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LoFi</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050707'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%235eead4' stroke-width='4'/%3E%3Cpath d='M18 32 C22 24 28 24 32 32 C36 40 42 40 46 32 C42 24 36 24 32 32 C28 40 22 40 18 32 Z' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-    <style>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
     :root {
       --bg: #040606;
       --bg-glow: rgba(94, 234, 212, 0.16);
@@ -1293,7 +1236,7 @@ window.fetch=async(url,opt={})=>{
     }
 
     // ---------- ELEVENLABS LOW-LATENCY CHUNKED TTS ----------
-    const ELEVENLABS_API_KEY = '';
+    const ELEVENLABS_API_KEY = 'sk_eddaf4ae81511dade6bf169f631fbeccd95134dbeb77afa9';
     const ELEVENLABS_VOICES = {
       alium:  { name: 'Alium',  id: 'L3NacDtfFuYL0m0wJjjq' },
       plutum: { name: 'Plutum', id: 'WzmlX931X1K9JlyMCDRq' },
@@ -1882,9 +1825,11 @@ window.fetch=async(url,opt={})=>{
   const commands = [
     ['Talk to LoFi', () => openLiveMode()],
     ['Open Agent', () => $('d-agent').click()],
+    ['Show PAW ID directory', () => $('d-paw-members').click()],
     ['Toggle temporary chat', () => $('btn-temp').click()],
     ['Change theme', () => $('row-theme').click()],
     ['Change voice', () => $('row-voice').click()],
+    ['Change image model', () => $('btn-img-model').click()],
     ['Upload an image to inspect', () => $('image-upload-input').click()],
     ['New chat (clears this one)', () => startNewChat()]
   ];
@@ -2680,1222 +2625,122 @@ Ghost Frequency|#070b0c|#eafffb|#9fd8d0|#48706c|◌°|-.4|-.35|20|spiral|wave`
   if (saved > -1) { apply(saved, false); intro(); }
 })();
 </script>
-
-
-
-
-<!--PATCH:core-->
-<script>(function core() {
-  const $ = id => document.getElementById(id), el = (t, p = {}) => Object.assign(document.createElement(t), p);
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const CDN = 'https://cdn.jsdelivr.net/npm/';
-  const json = async (url, opt) => { const r = await fetch(url, opt); if (!r.ok) throw new Error('The free service replied ' + r.status + '. Try again later.'); return r.json(); };
-  const lib = (path, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) =>
-    document.head.append(el('script', { src: CDN + path, onload: () => ok(window[name]), onerror: () => no(new Error('Could not load ' + name)) })));
-  const models = {};
-  async function model(task, id) {
-    if (!models[task]) { const t = await import(CDN + '@xenova/transformers@2.17.2'); t.env.allowLocalModels = false; models[task] = await t.pipeline(task, id); }
-    return models[task];
-  }
-
-  // ---------- image generation: AI Horde, then Puter ----------
-  async function horde(prompt) {
-    const api = 'https://aihorde.net/api/v2/generate/';
-    const job = await json(api + 'async', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'LoFi:2.0:web' },
-      body: JSON.stringify({ prompt, params: { width: 512, height: 512, steps: 20, n: 1 }, nsfw: false, censor_nsfw: true, r2: false }) });
-    for (let i = 0; i < 60; i++) {
-      await wait(3000);
-      const c = await json(api + 'check/' + job.id);
-      if (c.faulted || c.is_possible === false) break;
-      if (c.done) { const g = (await json(api + 'status/' + job.id)).generations[0]; return g.img.startsWith('http') ? g.img : 'data:image/webp;base64,' + g.img; }
-    }
-    throw new Error('The free image queue is busy.');
-  }
-  window.generateWatermarkedImage = async prompt => {
-    let src; try { src = await horde(prompt); } catch { src = await puter.ai.txt2img(prompt); }
-    return { model: 'free', dataUrl: await embedMintIdWatermark(src, { model: 'free', prompt }) };
-  };
-  window.saveLocal = () => {
-    if (isTempChat) return;
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-24).map(m => ({ ...m, imageUrl: '' })))); } catch {}
-  };
-  if (!ELEVENLABS_API_KEY) {
-    window.speakText = (text, done) => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(stripVoiceTags(text)); u.onend = u.onerror = () => done?.(); speechSynthesis.speak(u); };
-    window.stopSpeaking = () => speechSynthesis.cancel();
-  }
-
-  async function ask(message) {
-    try {
-      const d = await json('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID }, body: JSON.stringify({ message, uid: USER_ID, history: [] }) });
-      if (d.reply) return d.reply;
-    } catch {}
-    const x = await puter.ai.chat(message); return String(x?.message?.content ?? x);
-  }
-
-  // ---------- image editing ----------
-  async function editImage(file, t) {
-    const img = await createImageBitmap(file);
-    let sx = 0, sy = 0, w = img.width, h = img.height;
-    const ratio = t.match(/(\d+)\s*:\s*(\d+)/), box = t.match(/(\d+)\s*[x×]\s*(\d+)/);
-    if (/crop/.test(t)) {
-      const r = ratio ? ratio[1] / ratio[2] : box ? box[1] / box[2] : 1;
-      if (w / h > r) { const n = h * r; sx = (w - n) / 2; w = n; } else { const n = w / r; sy = (h - n) / 2; h = n; }
-    }
-    let ow = w, oh = h;
-    if (box) { ow = +box[1]; oh = +box[2]; }
-    else { const to = t.match(/(?:resize|width|to)\D*(\d{2,4})(?!\s*%)/); if (to && /resize|width/.test(t)) { ow = +to[1]; oh = h * ow / w; } }
-    const turn = /rotate/.test(t) ? +(t.match(/180|270/)?.[0] || 90) : 0;
-    const c = el('canvas'); c.width = turn % 180 ? oh : ow; c.height = turn % 180 ? ow : oh;
-    const g = c.getContext('2d');
-    g.filter = [[/gr[ae]yscale|black and white/, 'grayscale(1)'], [/sepia/, 'sepia(1)'], [/blur/, 'blur(6px)'], [/invert/, 'invert(1)'], [/bright/, 'brightness(1.3)'], [/dark/, 'brightness(.7)'], [/contrast/, 'contrast(1.4)']]
-      .filter(f => f[0].test(t)).map(f => f[1]).join(' ') || 'none';
-    g.translate(c.width / 2, c.height / 2); g.rotate(turn * Math.PI / 180);
-    if (/flip|mirror/.test(t)) g.scale(/vertical/.test(t) ? 1 : -1, /vertical/.test(t) ? -1 : 1);
-    g.drawImage(img, sx, sy, w, h, -ow / 2, -oh / 2, ow, oh);
-    const type = /jpe?g|compress/.test(t) ? 'jpeg' : /webp/.test(t) ? 'webp' : 'png';
-    const url = c.toDataURL('image/' + type, /compress/.test(t) ? .6 : .92);
-    return { text: `Done: ${c.width}×${c.height} ${type}, about ${Math.round(url.length * .75 / 1024)} KB.`, image: url, save: 'edited.' + type };
-  }
-
-  // ---------- files ----------
-  async function imageTool(f, t) {
-    const low = t.toLowerCase(); if (/(remove|erase|delete|cut ?out).*background|background.*remov|make.*transparent/.test(low)) return window.lofiCutout(f);
-    if (/crop|resize|rotate|flip|mirror|gr[ae]yscale|black and white|sepia|blur|invert|bright|dark|contrast|compress|convert/.test(low)) return editImage(f, low);
-    if (t && !/text|ocr|read|translate|solve|transcribe|object|detect|count|find/.test(low)) { const data = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(f); }); const x = await puter.ai.chat(t, data); return { text: String(x?.message?.content ?? x) }; }
-    const url = URL.createObjectURL(f);
-    if (/text|ocr|read|translate|solve|transcribe/.test(low)) {
-      const T = await lib('tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract');
-      const words = (await T.recognize(f, 'eng')).data.text.trim();
-      if (!words) return { text: 'No readable text was found.' };
-      return { text: /translate|solve|explain|summar/.test(low) ? await ask(t + '\n\n' + words) : words };
-    }
-    if (/object|detect|count|find/.test(low)) {
-      const found = await (await model('object-detection', 'Xenova/detr-resnet-50'))(url, { threshold: .7 });
-      return { text: found.map(x => `${x.label} (${Math.round(x.score * 100)}%)`).join('\n') || 'No objects were recognized.' };
-    }
-    const b = await createImageBitmap(f), mark = await readMintIdWatermarkFromFile(f);
-    const cap = await (await model('image-to-text', 'Xenova/vit-gpt2-image-captioning'))(url);
-    return { text: `Looks like: ${cap[0].generated_text}\n${b.width}×${b.height}, ${Math.round(f.size / 1024)} KB, ${f.type}\n${mark.found ? 'MintID signature: ' + mark.data.model : 'No MintID signature.'}` };
-  }
-  async function audioTool(f, t) {
-    const ac = new AudioContext({ sampleRate: 16000 }), a = await ac.decodeAudioData(await f.arrayBuffer()), d = a.getChannelData(0); ac.close();
-    if (t && !/inspect|level|length|loud/i.test(t)) {
-      const r = await (await model('automatic-speech-recognition', 'Xenova/whisper-tiny'))(d, { chunk_length_s: 30 });
-      return { text: /^transcri/i.test(t) ? r.text : await ask(t + '\n\n' + r.text) };
-    }
-    let peak = 0, sum = 0, quiet = 0;
-    for (const v of d) { peak = Math.max(peak, Math.abs(v)); sum += v * v; if (Math.abs(v) < .01) quiet++; }
-    const db = v => (20 * Math.log10(v || 1e-6)).toFixed(1) + ' dB';
-    return { text: `Length: ${a.duration.toFixed(1)} s\nChannels: ${a.numberOfChannels}\nPeak: ${db(peak)}\nAverage: ${db(Math.sqrt(sum / d.length))}\nNear silence: ${Math.round(quiet / d.length * 100)}%` };
-  }
-  async function docTool(f, t) {
-    let text;
-    if (/pdf$/i.test(f.name)) {
-      const P = await lib('pdfjs-dist@3.11.174/build/pdf.min.js', 'pdfjsLib');
-      P.GlobalWorkerOptions.workerSrc = CDN + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-      const doc = await P.getDocument({ data: await f.arrayBuffer() }).promise; text = '';
-      for (let i = 1; i <= doc.numPages && text.length < 12000; i++) text += (await (await doc.getPage(i)).getTextContent()).items.map(x => x.str).join(' ') + '\n';
-    } else text = await f.text();
-    return { text: await ask((t || 'Summarize this file') + '\n\nFile ' + f.name + ':\n' + text.slice(0, 12000)) };
-  }
-
-  // ---------- message tools: [pattern, function] ----------
-  const TOOLS = [
-    [/^(?:what(?:'s| is) the )?weather (?:in|for) (.+?)\??$/i, async m => {
-      const p = (await json('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(m[1]))).results?.[0];
-      if (!p) return { text: 'I could not find that place.' };
-      const f = /, US|United States/.test(p.country) ? '&temperature_unit=fahrenheit' : '';
-      const c = (await json(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,wind_speed_10m${f}`)).current;
-      return { text: `${p.name}, ${p.country}: ${c.temperature_2m}°${f ? 'F' : 'C'}, wind ${c.wind_speed_10m} km/h` };
-    }],
-    [/^(?:define|definition of) ([a-z-]+)$/i, async m => {
-      const d = await json('https://api.dictionaryapi.dev/api/v2/entries/en/' + m[1]);
-      return { text: d[0].meanings.map(x => `${x.partOfSpeech}: ${x.definitions[0].definition}`).join('\n') };
-    }],
-    [/^(?:wiki|wikipedia) (.+)/i, async m => ({ text: (await json('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(m[1]))).extract })],
-    [/^(?:convert )?([\d.]+) ?([a-z]{3}) (?:to|in) ([a-z]{3})$/i, async m => {
-      const [from, to] = [m[2].toUpperCase(), m[3].toUpperCase()];
-      const d = await json(`https://api.frankfurter.app/latest?amount=${m[1]}&from=${from}&to=${to}`);
-      return { text: `${m[1]} ${from} = ${d.rates[to]} ${to} (rate date ${d.date})` };
-    }],
-    [/^(?:calc(?:ulate)?|solve|what is)?\s*(?=.*\d\s*[-+*/^]\s*[\d(])([\d\s().+\-*/^%]+)=?\??$/i, async m =>
-      ({ text: String((await lib('mathjs@12.4.2/lib/browser/math.js', 'math')).evaluate(m[1])) })],
-    [/^(?:make |create )?(?:a )?qr(?: code)?(?: for| of)? (.+)/i, async m => {
-      const QR = await lib('qrcodejs@1.0.0/qrcode.min.js', 'QRCode'), box = el('div');
-      new QR(box, { text: m[1], width: 512, height: 512 });
-      return { text: 'Your QR code.', image: box.querySelector('canvas').toDataURL(), save: 'qr.png' };
-    }],
-    [/^(?:run|compile|execute)(?: this)?(?: (python|javascript|js|c\+\+|cpp|c|java|rust|go|ruby|php|lua))?(?: code)?\s*:?\s*\n?([\s\S]*)/i, async m => {
-      const fence = m[2].match(/```(\S*)\n([\s\S]*?)```/), name = (m[1] || fence?.[1] || '').toLowerCase();
-      const lang = { python: 'Python', py: 'Python', javascript: 'JavaScript', js: 'JavaScript', c: 'C', cpp: 'C++', 'c++': 'C++', java: 'Java', rust: 'Rust', go: 'Go', ruby: 'Ruby', php: 'PHP', lua: 'Lua' }[name];
-      const code = fence ? fence[2] : m[2];
-      if (!lang || !code.trim()) return { text: 'Write it like this: run python: print("hi")' };
-      const compiler = (await json('https://wandbox.org/api/list.json')).find(c => c.language === lang).name;
-      const r = await json('https://wandbox.org/api/compile.json', { method: 'POST', body: JSON.stringify({ compiler, code }) });
-      return { text: (r.compiler_error || '') + (r.program_output || '') + (r.program_error || '') || 'Ran with no output. Exit code ' + r.status };
-    }],
-    [/^(?:password)$|^(?:make|generate) (?:me )?a (?:strong )?password/i, async () => ({ text: Array.from(crypto.getRandomValues(new Uint32Array(20)), n => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%'[n % 61]).join('') })],
-    [/^(?:draw|paint|illustrate|(?:make|create|generate)(?: me)? (?:an? )?(?:image|picture|photo|logo|art|drawing))\b\s*(?:of )?(.*)/i, async (m, t) => {
-      const r = await generateWatermarkedImage(m[1] || t); return { text: 'Here is your image.', image: r.dataUrl, save: 'lofi.png' };
-    }]
-  ];
-
-  // ---------- attach button and automatic routing ----------
-  let files = [], busy = false;
-  const input = $('prompt-input'), picker = el('input', { type: 'file', multiple: true, hidden: true, accept: 'image/*,audio/*,.pdf,.txt,.md,.csv,.json,.js,.py,.html,.css,.c,.cpp,.java' });
-  const chips = el('div', { id: 'lf9-chips' });
-  const show = () => { chips.textContent = files.length ? '📎 ' + files.map(f => f.name).join(', ') + '  ✕' : ''; };
-  chips.onclick = () => { files = []; show(); };
-  picker.onchange = () => { files = [...picker.files]; picker.value = ''; show(); input.focus(); };
-  document.body.append(picker);
-  document.querySelector('footer').prepend(chips);
-  $('btn-plus').onclick = () => picker.click();
-
-  function reply(r) {
-    appendBubble('assistant', r.text, 'tool', 'Tool used: ' + window.lofiUsed, r.image || '');
-    const bubble = $('messages').lastElementChild;
-    bubble.querySelector(':scope > div:not([class])').textContent = r.text;
-    if (r.save) bubble.append(el('a', { href: r.image, download: r.save, textContent: 'Download', className: 'img-download-btn' }));
-    if (!isTempChat) chatHistory.push({ role: 'assistant', content: r.text, mode: 'tool', at: Date.now() });
-    saveLocal();
-  }
-
-  document.addEventListener('submit', async e => {
-    if (e.target.id !== 'composer' || activeAbort) return;
-    const t = input.value.trim();
-    const hit = !files.length && [...(window.lofiTools || []), ...TOOLS].find(x => x[0].test(t));
-    if (!files.length && !hit) return;              // ordinary chat
-    e.preventDefault(); e.stopPropagation();
-    if (busy) return;
-    busy = true;
-    const todo = files; files = []; show(); input.value = ''; updateSendButtonState();
-    const said = t || todo.map(f => f.name).join(', ');
-    appendBubble('user', said);
-    if (!isTempChat) chatHistory.push({ role: 'user', content: said, at: Date.now() });
-    setThinking(true);
-    try {
-      if (hit) { const out = await hit[1](t.match(hit[0]), t); window.lofiUsed = hit[2] || ['Weather', 'Dictionary', 'Wikipedia', 'Currency', 'Calculator', 'QR code', 'Code runner', 'Password', 'Image generator'][TOOLS.indexOf(hit)]; reply(out); }
-      else for (const f of todo) {
-        const tool = f.type.startsWith('image/') ? imageTool : f.type.startsWith('audio/') ? audioTool : /\.(pdf|txt|md|csv|json|js|py|html|css|c|cpp|java)$/i.test(f.name) ? docTool : window.lofiAny;
-        window.lofiUsed = { imageTool: 'Image tool', audioTool: 'Audio tool', docTool: 'Document reader', anyTool: 'File analyzer' }[tool.name] + ' on ' + f.name; try { reply(await tool(f, t).catch(() => window.lofiAny(f, t))); } catch (err) { reply({ text: f.name + ': ' + (err.message || 'could not be processed.') }); }
-      }
-    } catch (err) { reply({ text: err.message || 'That tool could not finish. Try again.' }); }
-    busy = false; setThinking(false);
-  }, true);
-
-  // ---------- cleaner screen ----------
-  document.head.append(el('style', { textContent: '#mode-switch,#suggestions-box,#lf-field,#v5-fx,#v5-hello,.hdr-right [title="Commands"]{display:none!important}#lf9-chips{font-size:13px;color:var(--accent);cursor:pointer}#lf9-chips:empty{display:none}.hero .lofi-logo-wrap{margin-bottom:8px}' }));
-})();</script>
-<!--/PATCH:core-->
-<!--PATCH:v3-->
-<script>(function v3() {
-  const el = (t, p = {}) => Object.assign(document.createElement(t), p);
-  const chips = document.getElementById('lf9-chips');
-
-  // Send button appears as soon as a file is attached
-  const original = window.updateSendButtonState;
-  window.updateSendButtonState = () => {
-    original();
-    if (chips.textContent && !activeAbort) { sendBtn.classList.remove('live-mode', 'stop-mode'); sendBtn.title = 'Send'; sendIcon.innerHTML = ICON_SEND; }
-  };
-  new MutationObserver(() => window.updateSendButtonState()).observe(chips, { childList: true, characterData: true, subtree: true });
-
-  const tools = window.lofiTools = [];
-  const add = (name, re, fn) => {
-    const run = async (m, t) => { const r = await fn(m, t); return typeof r === 'object' ? r : { text: String(r) }; };
-    tools.push([re, run, name]);
-  };
-  const text = (name, cmd, fn) => add(name, new RegExp('^(?:' + cmd + ')(?:\\s*:\\s*|\\s+)([\\s\\S]+)$', 'i'), m => fn(m[1]));
-  const lines = s => s.split('\n');
-  const rand = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
-  const bytes = s => new TextEncoder().encode(s);
-  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('That free service is unavailable right now.'); return r.json(); };
-
-  text('Word counter', 'word ?count|count words', s => `${s.trim().split(/\s+/).length} words, ${s.length} characters`);
-  text('Uppercase', 'uppercase', s => s.toUpperCase());
-  text('Lowercase', 'lowercase', s => s.toLowerCase());
-  text('Title case', 'title ?case', s => s.replace(/\b\w/g, c => c.toUpperCase()));
-  text('Reverse text', 'reverse', s => [...s].reverse().join(''));
-  text('Sort lines', 'sort lines', s => lines(s).sort().join('\n'));
-  text('Remove duplicate lines', 'dedupe', s => [...new Set(lines(s))].join('\n'));
-  text('Shuffle lines', 'shuffle', s => lines(s).map(x => [rand(1e6), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('\n'));
-  text('Base64 encoder', 'base64 encode', s => btoa(String.fromCharCode(...bytes(s))));
-  text('Base64 decoder', 'base64 decode', s => new TextDecoder().decode(Uint8Array.from(atob(s.trim()), c => c.charCodeAt(0))));
-  text('URL encoder', 'url ?encode', encodeURIComponent);
-  text('URL decoder', 'url ?decode', decodeURIComponent);
-  text('SHA-256 hash', 'sha-?256|hash', async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes(s)))].map(b => b.toString(16).padStart(2, '0')).join(''));
-  text('JSON formatter', 'format json', s => JSON.stringify(JSON.parse(s), null, 2));
-  text('ROT13', 'rot13', s => s.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26)));
-  text('Binary encoder', 'to binary', s => [...bytes(s)].map(b => b.toString(2).padStart(8, '0')).join(' '));
-  text('Binary decoder', 'from binary', s => new TextDecoder().decode(Uint8Array.from(s.trim().split(/\s+/), b => parseInt(b, 2))));
-  text('Hex encoder', 'to hex', s => [...bytes(s)].map(b => b.toString(16).padStart(2, '0')).join(' '));
-  text('Morse code', 'morse', s => { const k = '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' '); return s.toLowerCase().split('').map(c => c === ' ' ? '/' : k[c.charCodeAt(0) - 97] || c).join(' '); });
-  text('Slug maker', 'slugify', s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-  text('Email extractor', 'extract emails', s => s.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)?.join('\n') || 'No emails found.');
-  text('Link extractor', 'extract links', s => s.match(/https?:\/\/\S+/g)?.join('\n') || 'No links found.');
-  text('Palindrome check', 'palindrome', s => { const c = s.toLowerCase().replace(/\W/g, ''); return c === [...c].reverse().join('') ? 'Yes, a palindrome.' : 'Not a palindrome.'; });
-
-  add('UUID maker', /^(?:make |generate )?(?:a )?uuid$/i, () => crypto.randomUUID());
-  add('Dice roller', /^roll (?:a )?(\d*)d(\d+)$/i, m => Array.from({ length: Math.min(+m[1] || 1, 100) }, () => rand(+m[2]) + 1).join(', '));
-  add('Coin flip', /^(?:flip a coin|coin flip)$/i, () => rand(2) ? 'Heads' : 'Tails');
-  add('Random number', /^random (?:number )?(\d+)\s*(?:-|to)\s*(\d+)$/i, m => +m[1] + rand(m[2] - m[1] + 1));
-  add('Random picker', /^pick (?:one )?(?:from|between)[: ]+(.+)$/i, m => { const o = m[1].split(/,| or /).map(x => x.trim()).filter(Boolean); return o[rand(o.length)]; });
-  add('Percentage', /^(?:what is )?([\d.]+)% of ([\d.]+)\??$/i, m => m[1] * m[2] / 100);
-  add('Tip splitter', /^tip (\d+)% on \$?([\d.]+)(?: split (\d+))?$/i, m => { const all = m[2] * (1 + m[1] / 100); return `Total $${all.toFixed(2)}, each $${(all / (m[3] || 1)).toFixed(2)}`; });
-  add('Unit converter', /^(?:convert )?(-?[\d.]+) ?(km|mi|kg|lb|cm|in|m|ft|c|f) (?:to|in) (km|mi|kg|lb|cm|in|m|ft|c|f)$/i, m => {
-    const [a, b] = [m[2].toLowerCase(), m[3].toLowerCase()], v = +m[1];
-    if (a === 'c' && b === 'f') return (v * 9 / 5 + 32).toFixed(1) + ' °F';
-    if (a === 'f' && b === 'c') return ((v - 32) * 5 / 9).toFixed(1) + ' °C';
-    const len = { km: 1000, mi: 1609.344, m: 1, ft: .3048, cm: .01, in: .0254 }, mass = { kg: 1, lb: .45359237 };
-    const t = [len, mass].find(x => x[a] && x[b]);
-    return t ? `${+(v * t[a] / t[b]).toFixed(4)} ${b}` : 'Those units don’t match.';
-  });
-  add('Days until', /^days until (.+)$/i, m => { const d = Math.ceil((new Date(m[1]) - Date.now()) / 864e5); return isNaN(d) ? 'Try: days until March 3 2027' : d + ' days'; });
-  add('Timer', /^(?:set (?:a )?)?timer (?:for )?(\d+) ?(s|sec|seconds?|m|min|minutes?)$/i, m => {
-    setTimeout(() => { speakText('Your timer is done'); appendBubble('assistant', 'Your timer is done.', 'tool'); }, m[1] * (m[2][0] === 's' ? 1000 : 60000));
-    return `Timer set for ${m[1]} ${m[2]}. Keep this page open.`;
-  });
-  add('GitHub lookup', /^github ([\w.-]+\/[\w.-]+)$/i, async m => { const r = await get('https://api.github.com/repos/' + m[1]); return `${r.full_name}: ${r.description}\n★ ${r.stargazers_count}, ${r.language}\n${r.html_url}`; });
-  add('Book search', /^(?:find )?books? (?:about|by|called) (.+)$/i, async m => (await get('https://openlibrary.org/search.json?limit=5&q=' + encodeURIComponent(m[1]))).docs.map(b => `${b.title}, ${b.author_name?.[0] || 'unknown'}`).join('\n'));
-  add('Tech news', /^(?:tech news|hacker news)$/i, async () => (await get('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=8')).hits.map(h => '• ' + h.title).join('\n'));
-  add('Tool list', /^(?:tools|what tools do you have)\??$/i, () => tools.map(t => t[2]).join(', ') + ', plus images, audio, PDFs, code runner, weather, dictionary, wiki, currency, calculator, QR codes and passwords.');
-
-  // ---------- terms and privacy ----------
-  const style = el('style', { textContent: '#lf-legal{max-width:560px;width:90vw;max-height:80vh;border-radius:20px;padding:20px;background:var(--card);color:var(--text);border:1px solid var(--border);line-height:1.5}#lf-legal-links button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}' });
-  const TERMS = `Terms of service (December 2026)
-
-LoFi is provided as is, with no guarantee that it is accurate, secure or always available. AI answers and tool results can be wrong, so check anything important. It is not medical, legal or financial advice.
-
-Don't use LoFi to break the law, harm or impersonate people, make sexual content involving minors, attack computer systems, or upload files you have no right to use. Outside services have their own terms. Access may be limited for misuse.
-
-Contact: Mintfeyy@gmail.com or @Mintfey on Discord`;
-  const PRIVACY = `Privacy policy (December 2026)
-
-Stored in your browser: a random user ID, chat history, settings, instructions and display name. Clearing site data removes them.
-
-Sent to the LoFi server: your messages, recent history, user ID and saved memory.
-
-Sent to outside services when a feature needs it: Puter (only if you turn it on), Pollinations, and AI Horde volunteer computers (image prompts, and chats when other AI fails), ElevenLabs (text read aloud), Wandbox (code you run), Open-Meteo, Wikipedia, dictionaryapi.dev, Frankfurter, GitHub, Open Library and Hacker News search (your lookups). Your browser's speech recognition may send audio to its maker. Code libraries and models download from jsDelivr, Hugging Face and similar hosts.
-
-Don't send passwords or private information. To ask for your server data to be deleted, contact: Mintfeyy@gmail.com or @Mintfey on Discord`;
-  const dlg = el('dialog', { id: 'lf-legal' }), body = el('div');
-  body.style.whiteSpace = 'pre-wrap';
-  dlg.append(body, el('button', { textContent: 'Close', className: 'pill-btn', onclick: () => dlg.close() }));
-  const links = el('div', { id: 'lf-legal-links' });
-  [['Terms', TERMS], ['Privacy', PRIVACY]].forEach(([n, t]) => links.append(el('button', { type: 'button', textContent: n, onclick: () => { body.textContent = t; dlg.showModal(); } })));
-  document.head.append(style); document.body.append(dlg); document.querySelector('footer').append(links);
-})();</script>
-<!--/PATCH:v3-->
-<!--PATCH:v4-->
-<script>(function v4() {
-  const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
-  const CDN = 'https://cdn.jsdelivr.net/npm/';
-  const lib = (path, name) => window[name] ? Promise.resolve(window[name]) : new Promise((ok, no) =>
-    document.head.append(el('script', { src: CDN + path, onload: () => ok(window[name]), onerror: () => no(new Error('Could not load ' + name)) })));
-  const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
-  async function ask(message) {
-    try {
-      const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-User-Id': USER_ID }, body: JSON.stringify({ message, uid: USER_ID, history: [] }) });
-      const d = await r.json(); if (r.ok && d.reply) return d.reply;
-    } catch {}
-    const x = await puter.ai.chat(message); return String(x?.message?.content ?? x);
-  }
-
-  // ---------- faster images, with the old queue as last resort ----------
-  const slow = window.generateWatermarkedImage;
-  window.generateWatermarkedImage = async prompt => {
-    const viaPuter = () => limit(puter.ai.txt2img(prompt), 45000);
-    const viaPollinations = async () => {
-      const r = await limit(fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&safe=true&seed=${Date.now() % 1e6}`), 30000);
-      if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Error('unavailable');
-      return URL.createObjectURL(await r.blob());
-    };
-    const order = puter.auth?.isSignedIn?.() ? [viaPuter, viaPollinations] : [viaPollinations, viaPuter];
-    for (const make of order) try { return { model: 'fast', dataUrl: await embedMintIdWatermark(await make(), { model: 'fast', prompt }) }; } catch {}
-    return slow(prompt);
-  };
-
-  // ---------- analyze any file ----------
-  window.lofiAny = async function anyTool(f, t) {
-    const info = [`${f.name}`, `Type: ${f.type || 'unknown'}`, `Size: ${(f.size / 1024).toFixed(1)} KB`];
-    if (f.size > 100e6) return { text: info.join('\n') + '\nToo large to open in the browser (over 100 MB).' };
-    if (f.type.startsWith('video/')) {
-      const v = el('video', { muted: true, preload: 'auto', src: URL.createObjectURL(f) });
-      await limit(new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); }), 8000).catch(() => {});
-      if (!v.videoWidth) return { text: info.join('\n') + '\nThis browser can’t play that video format.' };
-      const c = el('canvas', { width: v.videoWidth, height: v.videoHeight }); c.getContext('2d').drawImage(v, 0, 0);
-      return { text: info.concat(`Length: ${v.duration.toFixed(1)} s`, `Picture: ${c.width}×${c.height}`, 'First frame shown.').join('\n'), image: c.toDataURL('image/jpeg'), save: 'frame.jpg' };
-    }
-    const buf = await f.arrayBuffer(), head = new Uint8Array(buf.slice(0, 4096));
-    const hex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join('');
-    info.push('First bytes: ' + hex(head.slice(0, 8)), 'SHA-256: ' + hex(new Uint8Array(await crypto.subtle.digest('SHA-256', buf))));
-    let content = '';
-    if (/\.(xlsx|xls|ods)$/i.test(f.name)) {
-      const X = await lib('xlsx@0.18.5/dist/xlsx.full.min.js', 'XLSX'), wb = X.read(buf);
-      content = wb.SheetNames.map(n => n + '\n' + X.utils.sheet_to_csv(wb.Sheets[n])).join('\n');
-    } else if (/\.docx$/i.test(f.name)) {
-      content = (await (await lib('mammoth@1.8.0/mammoth.browser.min.js', 'mammoth')).extractRawText({ arrayBuffer: buf })).value;
-    } else if (head[0] === 0x50 && head[1] === 0x4b) {
-      const zip = await (await lib('jszip@3.10.1/dist/jszip.min.js', 'JSZip')).loadAsync(buf), names = Object.keys(zip.files);
-      for (const n of names.filter(n => /slides\/slide\d+\.xml$/.test(n))) content += (await zip.files[n].async('string')).replace(/<[^>]+>/g, ' ') + '\n';
-      if (!content) content = `Archive with ${names.length} entries:\n` + names.slice(0, 200).join('\n');
-    } else if (!head.includes(0)) content = new TextDecoder().decode(buf.slice(0, 60000));
-    else content = (new TextDecoder('latin1').decode(buf.slice(0, 200000)).match(/[ -~]{6,}/g) || []).slice(0, 80).join('\n');
-    const answer = await ask(`${t || 'Explain what this file is and what is in it'}\n\n${info.join('\n')}\n\nContents:\n${content.slice(0, 12000)}`).catch(() => content.slice(0, 1500));
-    return { text: info.join('\n') + '\n\n' + answer };
-  };
-  document.querySelector('input[type=file][multiple]')?.removeAttribute('accept');
-
-  // ---------- story writing ----------
-  const KEY = 'lofi_story', tool = (name, re, run) => window.lofiTools.unshift([re, run, name]);
-  const keep = s => { localStorage.setItem(KEY, s.slice(-30000)); };
-  tool('Story writer', /^(?:(?:write|tell)(?: me)? (?:an? )?(?:\w+ )?story|story)\b:?\s*([\s\S]*)/i, async (m, t) => {
-    const s = await ask('Write an original story with a title, vivid characters and a clear scene. Request: ' + t); keep(s);
-    return { text: s + '\n\nSay “continue the story” (add any twist) or “download story”.' };
-  });
-  tool('Story writer', /^continue (?:the |my )?story\b\s*([\s\S]*)/i, async m => {
-    const old = localStorage.getItem(KEY); if (!old) return { text: 'Start one first, like: write a story about a lynx who runs a radio station.' };
-    const more = await ask(`Continue this story, keeping names and tone consistent. ${m[1]}\n\n${old.slice(-9000)}`); keep(old + '\n\n' + more);
-    return { text: more };
-  });
-  tool('Story download', /^download (?:the |my )?story$/i, async () => {
-    const s = localStorage.getItem(KEY); if (!s) return { text: 'There’s no story to download yet.' };
-    downloadImageDataUrl('data:text/plain;charset=utf-8,' + encodeURIComponent(s), 'story.txt'); return { text: 'Story downloaded.' };
-  });
-
-  // ---------- closable share pop-up ----------
-  const banner = document.getElementById('share-banner');
-  banner.append(el('button', { type: 'button', className: 'icon-btn', title: 'Close', textContent: '✕', onclick: () => banner.classList.add('lf-gone') }));
-
-  // ---------- share links: a read-only copy stored inside the link ----------
-  const pipe = async (data, stream) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
-  const dlg = el('dialog', { id: 'lf-share' });
-  document.body.append(dlg);
-  async function share() {
-    const msgs = chatHistory.map(m => [m.role === 'user' ? 1 : 0, m.content.replace(/\[(normal|excited|warmly|thoughtful|laughs|sighs|clears throat|apologetic)\]\s*/gi, '')]);
-    let link = '';
-    if (msgs.length) {
-      const z = await pipe(JSON.stringify(msgs), new CompressionStream('deflate-raw'));
-      let bin = ''; z.forEach(b => bin += String.fromCharCode(b));
-      link = location.href.split('#')[0] + '#s=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-    const box = el('input', { value: link, readOnly: true, className: 'text-input' });
-    const note = !link ? 'There’s nothing to share yet.' : location.protocol === 'file:' ? 'Put LoFi online first. A link to a file on your device won’t open for others.' : 'Anyone with this link can read a copy of this chat, and it can’t be taken back.';
-    const copy = el('button', { type: 'button', className: 'pill-btn', textContent: 'Copy link', onclick: () => { navigator.clipboard?.writeText(link); copy.textContent = 'Copied'; } });
-    dlg.replaceChildren(el('p', { textContent: note }), ...(link ? [box, copy] : []), el('button', { type: 'button', className: 'pill-btn ghost', textContent: 'Close', onclick: () => dlg.close() }));
-    dlg.showModal();
-  }
-  document.getElementById('btn-share-chat').onclick = share;
-  document.getElementById('cs-share').onclick = () => { setChatSheet(false); share(); };
-  async function spectate() {
-    if (!location.hash.startsWith('#s=')) return;
-    const view = el('div', { id: 'lf-view' }, el('h2', { textContent: 'Shared LoFi chat (view only)' }));
-    try {
-      const bytes = Uint8Array.from(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-      const msgs = JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw'))));
-      msgs.forEach(([me, text]) => view.append(el('div', { className: 'bubble ' + (me ? 'user' : 'assistant'), textContent: String(text) })));
-    } catch { view.append(el('p', { textContent: 'This share link is broken or was cut off.' })); }
-    view.append(el('button', { type: 'button', className: 'pill-btn', textContent: 'Start your own chat', onclick: () => { history.replaceState(null, '', location.pathname + location.search); view.remove(); } }));
-    document.body.append(view);
-  }
-  addEventListener('hashchange', spectate); spectate();
-
-  // ---------- talk button: anthro lynx silhouette, mouth open ----------
-  const LYNX = '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 23 6 17.5C4 15.5 3.2 12.500 4.5 9.500L3.500 1 5.500 3.500 10 6C12.500 5.800 14.500 6.800 15.800 8.500L21 10.500C22 11.200 21.600 12.600 20.500 12.700L13.500 13.500 19.500 17.500C18.500 19.300 16.500 20 14 19.500L13 23ZM12.500 9a1.100 1.100 0 1 0 .01 0Z"/>';
-  const before = window.updateSendButtonState;
-  window.updateSendButtonState = () => { before(); if (sendBtn.classList.contains('live-mode')) sendIcon.innerHTML = LYNX; };
-  window.updateSendButtonState();
-
-  document.head.append(el('style', { textContent: '#share-banner.lf-gone{display:none!important}#lf-share{width:min(90vw,440px);border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text)}#lf-share button{margin:10px 8px 0 0}#lf-view{position:fixed;inset:0;z-index:500;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}#lf-view>*{flex-shrink:0}.send-circle.live-mode svg{width:26px;height:26px}' }));
-})();</script>
-<!--/PATCH:v4-->
-<!--PATCH:v5-->
-<style>body #btn-send.send-circle.live-mode{width:46px;height:46px;background:var(--l2,#5eead4)!important;border:2px solid var(--l1,#a7f3d0)!important;box-shadow:0 0 20px var(--l2,#5eead4)!important}
-body[data-look="og"] #btn-send.send-circle.live-mode{background:#2dd4bf!important;border-color:#a7f3d0!important;box-shadow:0 0 20px #2dd4bf!important}
-#btn-send.live-mode svg{display:none}
-#btn-send.live-mode::after{content:"";width:34px;height:34px;background:#050505;-webkit-mask:url("data:image/png;base64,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") center/contain no-repeat;mask:url("data:image/png;base64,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") center/contain no-repeat}</style>
-<!--/PATCH:v5-->
-<!--PATCH:v6-->
-<script>(function v6() {
-  window.lofiCutout = async file => {
-    const { removeBackground } = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-    const blob = await removeBackground(file);
-    const image = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
-    return { text: 'Background removed.', image, save: 'cutout.png' };
-  };
-
-  // Drop-down: thinking level only
-  const style = document.createElement('style');
-  style.textContent = '#model-menu .m-opt,#model-menu .m-divider,#btn-img-model{display:none!important}';
-  document.head.append(style);
-
-  // Send the chosen thinking level with each message
-  const HOW = { Normal: 'Answer directly and briefly.', Deep: 'Think through the problem carefully before answering.', Max: 'Reason step by step, check your work, and give a thorough answer.' };
-  const send = window.fetch.bind(window);
-  window.fetch = (url, opt) => {
-    if (url === '/api/ai' && opt?.body) try {
-      const body = JSON.parse(opt.body), level = thinkLevels[thinkIdx];
-      body.system = (body.system || '') + ' ' + HOW[level];
-      body.thinking = level;
-      opt = { ...opt, body: JSON.stringify(body) };
-    } catch {}
-    return send(url, opt);
-  };
-})();</script>
-<!--/PATCH:v6-->
-<!--PATCH:mintpro-->
-<script>(function mintPro() {
-  const enc = new TextEncoder(), dec = new TextDecoder(), MAGIC = [77, 73, 78, 84, 80, 82, 79, 49]; // "MINTPRO1"
-  const TILE = 128, KEY = 'lofi_mint_key';
-  const oldRead = window.readMintIdWatermarkFromFile;
-  const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
-  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const hex = u => [...new Uint8Array(u)].map(x => x.toString(16).padStart(2, '0')).join('');
-  const sha = async u => hex(await crypto.subtle.digest('SHA-256', u));
-  const ALG = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
-
-  // Invisible pattern: 64x64 cells of 2px, fixed seed
-  const PAT = new Float32Array(TILE * TILE);
-  let seed = 0x4C6F4669;
-  const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; };
-  for (let y = 0; y < TILE; y += 2) for (let x = 0; x < TILE; x += 2) {
-    const v = rnd() & 1 ? 1 : -1;
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) PAT[(y + j) * TILE + x + i] = v;
-  }
-
-  let keyPromise;
-  const deviceKey = () => keyPromise ||= (async () => {
-    try {
-      const s = JSON.parse(localStorage.getItem(KEY));
-      if (s) return { priv: await crypto.subtle.importKey('jwk', s.priv, ALG, false, ['sign']), pub: s.pub };
-    } catch {}
-    const k = await crypto.subtle.generateKey(ALG, true, ['sign', 'verify']);
-    const pub = b64(await crypto.subtle.exportKey('raw', k.publicKey));
-    try { localStorage.setItem(KEY, JSON.stringify({ priv: await crypto.subtle.exportKey('jwk', k.privateKey), pub })); } catch {}
-    return { priv: k.privateKey, pub };
-  })();
-
-  const sign = async body => {
-    const k = await deviceKey(), text = JSON.stringify(body);
-    return JSON.stringify({ text, pub: k.pub, sig: b64(await crypto.subtle.sign(SIG, k.priv, enc.encode(text))) });
-  };
-  const open = async raw => {
-    try {
-      const m = JSON.parse(raw), pub = await crypto.subtle.importKey('raw', unb64(m.pub), ALG, false, ['verify']);
-      const valid = await crypto.subtle.verify(SIG, pub, unb64(m.sig), enc.encode(m.text));
-      return { valid, mine: m.pub === (await deviceKey()).pub, body: JSON.parse(m.text) };
-    } catch { return null; }
-  };
-
-  const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
-  const crc = u => { let c = ~0; for (const b of u) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; };
-  function addChunk(png, text) {
-    const data = enc.encode('MintID\0\0\0\0\0' + text), out = new Uint8Array(png.length + data.length + 12), dv = new DataView(out.buffer);
-    const at = png.length - 12; // before IEND
-    out.set(png.subarray(0, at)); dv.setUint32(at, data.length);
-    out.set(enc.encode('iTXt'), at + 4); out.set(data, at + 8);
-    dv.setUint32(at + 8 + data.length, crc(out.subarray(at + 4, at + 8 + data.length)));
-    out.set(png.subarray(at), at + data.length + 12);
-    return out;
-  }
-  function readChunk(u) {
-    if (u[0] !== 137 || u[1] !== 80) return null;
-    const dv = new DataView(u.buffer);
-    for (let p = 8; p + 12 <= u.length; p += 12 + dv.getUint32(p)) {
-      const d = u.subarray(p + 8, p + 8 + dv.getUint32(p));
-      if (dec.decode(u.subarray(p + 4, p + 8)) === 'iTXt' && dec.decode(d.subarray(0, 7)) === 'MintID\0') return dec.decode(d.subarray(11));
-    }
-    return null;
-  }
-
-  const load = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  function pixels(img, scale = 1) {
-    const c = document.createElement('canvas');
-    c.width = Math.round((img.naturalWidth || img.width) * scale); c.height = Math.round((img.naturalHeight || img.height) * scale);
-    const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(img, 0, 0, c.width, c.height);
-    return { c, g, d: g.getImageData(0, 0, c.width, c.height) };
-  }
-
-  // LSB record repeated in 128x128 tiles, so a crop still holds copies
-  function writeTiles({ data, width, height }, text) {
-    const body = enc.encode(text), rec = [...MAGIC, body.length >> 8, body.length & 255, ...body];
-    if (rec.length * 8 > TILE * TILE * 3) return;
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4, n = ((y % TILE) * TILE + (x % TILE)) * 3;
-      for (let c = 0; c < 3; c++) {
-        const bit = n + c, byte = rec[bit >> 3];
-        if (byte !== undefined) data[i + c] = (data[i + c] & 254) | ((byte >> (7 - (bit & 7))) & 1);
-      }
-    }
-  }
-  function readTiles({ data, width, height }) {
-    const bit = i => data[i] & 1;
-    // find the magic at any offset (handles cropping)
-    const want = MAGIC.flatMap(b => [7, 6, 5, 4, 3, 2, 1, 0].map(s => (b >> s) & 1));
-    for (let y = 0; y < Math.min(height, TILE); y++) for (let x = 0; x < Math.min(width, TILE * 2); x++) {
-      let k = 0;
-      for (; k < want.length; k++) {
-        const px = x + (k / 3 | 0);
-        if (px >= width || bit((y * width + px) * 4 + k % 3) !== want[k]) break;
-      }
-      if (k < want.length) continue;
-      const byteAt = n => {
-        let v = 0;
-        for (let b = n * 8; b < n * 8 + 8; b++) {
-          const off = b / 3 | 0, px = x + off % TILE, py = y + (off / TILE | 0);
-          if (px >= width || py >= height) return -1;
-          v = (v << 1) | bit((py * width + px) * 4 + b % 3);
-        }
-        return v;
-      };
-      const len = byteAt(8) * 256 + byteAt(9), out = [];
-      for (let n = 0; n < len; n++) { const v = byteAt(10 + n); if (v < 0) break; out.push(v); }
-      if (len > 0 && out.length === len) return dec.decode(new Uint8Array(out));
-    }
-    return null;
-  }
-
-  function addPattern({ data, width, height }, strength = 2) {
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4, v = strength * PAT[(y % TILE) * TILE + (x % TILE)];
-      data[i] += v; data[i + 1] += v; data[i + 2] += v; // clamped array
-    }
-  }
-  // Correlate the folded high-pass image with the pattern at every offset. Returns a z-score.
-  function detect({ data, width, height }) {
-    if (width < TILE || height < TILE) return 0;
-    const lum = new Float32Array(width * height), fold = new Float32Array(TILE * TILE);
-    for (let i = 0; i < lum.length; i++) lum[i] = .299 * data[i * 4] + .587 * data[i * 4 + 1] + .114 * data[i * 4 + 2];
-    for (let y = 2; y < height - 2; y++) for (let x = 2; x < width - 2; x++) {
-      const i = y * width + x;
-      const hp = lum[i] - (lum[i - 2] + lum[i + 2] + lum[i - 2 * width] + lum[i + 2 * width]) / 4;
-      fold[(y % TILE) * TILE + (x % TILE)] += Math.max(-8, Math.min(8, hp));
-    }
-    let best = -Infinity, sum = 0, sq = 0;
-    for (let dy = 0; dy < TILE; dy++) for (let dx = 0; dx < TILE; dx++) {
-      let s = 0;
-      for (let y = 0; y < TILE; y++) {
-        const r = ((y + dy) & 127) * TILE;
-        for (let x = 0; x < TILE; x++) s += fold[y * TILE + x] * PAT[r + ((x + dx) & 127)];
-      }
-      sum += s; sq += s * s; if (s > best) best = s;
-    }
-    const n = TILE * TILE, mean = sum / n, sd = Math.sqrt(sq / n - mean * mean);
-    return sd ? (best - mean) / sd : 0;
-  }
-
-  window.embedMintIdWatermark = async (source, meta) => {
-    try {
-      const img = typeof source === 'string' ? await load(source) : source;
-      if (img.decode) await img.decode();
-      const p = pixels(img);
-      const info = { tag: 'MintID', id: crypto.randomUUID(), model: meta.model || 'unknown', prompt: (meta.prompt || '').slice(0, 180), ts: meta.ts || new Date().toISOString() };
-      addPattern(p.d);
-      writeTiles(p.d, await sign(info));
-      p.g.putImageData(p.d, 0, 0);
-      const blob = await new Promise(ok => p.c.toBlob(ok, 'image/png'));
-      const final = p.g.getImageData(0, 0, p.c.width, p.c.height).data;
-      const manifest = await sign({ ...info, width: p.c.width, height: p.c.height, pixelHash: await sha(final) });
-      const out = addChunk(new Uint8Array(await blob.arrayBuffer()), manifest);
-      return await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(new Blob([out], { type: 'image/png' })); });
-    } catch { return typeof source === 'string' ? source : source.src; }
-  };
-
-  window.readMintIdWatermarkFromFile = async file => {
-    let dataUrl = '';
-    try {
-      dataUrl = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
-      const img = await load(dataUrl), p = pixels(img);
-      const raw = readChunk(new Uint8Array(await file.arrayBuffer()));
-      const file_ = raw && await open(raw);
-      const hidden = readTiles(p.d), px = hidden && await open(hidden);
-      let score = 0;
-      for (const s of [1, 2, 4 / 3, .8]) { score = Math.max(score, detect(s === 1 ? p.d : pixels(img, s).d)); if (score > 6) break; }
-      const main = [file_, px].find(x => x?.valid);
-      if (!main && score <= 6) return oldRead(file);
-      const same = file_?.valid && file_.body.pixelHash === await sha(p.d.data);
-      const report = [
-        'file record ' + (file_ ? (file_.valid ? 'signature valid' : 'SIGNATURE BROKEN') : 'missing'),
-        file_?.valid ? (same ? 'pixels unchanged' : 'PIXELS EDITED') : '',
-        'hidden pixel record ' + (px?.valid ? 'found' : 'missing'),
-        'pattern mark ' + (score > 6 ? 'found' : 'not found'),
-        main ? (main.mine ? 'signed by this browser' : 'signed by a different key') : ''
-      ].filter(Boolean).join(', ');
-      const b = main?.body || { model: 'unknown' };
-      return { found: true, data: { ...b, tag: 'MintID Pro: ' + report }, dataUrl };
-    } catch { return { found: false, data: null, dataUrl }; }
-  };
-})();
-</script>
-<script>(function noSignInImages() {
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const get = async (url, opt = {}) => { const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(r.status); return r; };
-  const toDataUrl = blob => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(blob); });
-
-  // AI Horde: volunteer-run, anonymous key, adds no visible watermark
-  async function horde(prompt) {
-    const api = 'https://aihorde.net/api/v2/generate/', end = Date.now() + 90000;
-    const job = await (await get(api + 'async', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: '0000000000', 'Client-Agent': 'LoFi:2.0:web' },
-      body: JSON.stringify({ prompt, params: { width: 512, height: 512, steps: 25, n: 1 }, nsfw: false, censor_nsfw: true, r2: false }) })).json();
-    while (Date.now() < end) {
-      await wait(3000);
-      const c = await (await get(api + 'check/' + job.id)).json();
-      if (c.faulted || c.is_possible === false) break;
-      if (c.done) {
-        const g = (await (await get(api + 'status/' + job.id)).json()).generations[0];
-        if (g.censored) break;
-        return g.img.startsWith('http') ? g.img : 'data:image/webp;base64,' + g.img;
-      }
-    }
-    throw new Error('busy');
-  }
-  // Backup: faster, but may carry the provider's own watermark
-  async function pollinations(prompt) {
-    const r = await get(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&safe=true&seed=${Date.now() % 1e6}`);
-    if (!r.headers.get('content-type')?.startsWith('image/')) throw new Error('unavailable');
-    return toDataUrl(await r.blob());
-  }
-
-  window.generateWatermarkedImage = async prompt => {
-    for (const [model, make] of [['AI Horde', horde], ['Pollinations', pollinations]]) {
-      try { return { model, dataUrl: await window.embedMintIdWatermark(await make(prompt), { model, prompt }) }; } catch {}
-    }
-    throw new Error('Both free image services are busy. Try again in a minute.');
-  };
-})();
-</script>
-<!--/PATCH:mintpro-->
-<!--PATCH:v7-->
+<!--PATCH:rp-->
+<style>
+#rp{position:fixed;inset:0;z-index:600;background:#14101c;color:#f3eefc;display:flex;flex-direction:column;font:15px system-ui,sans-serif}
+#rp[hidden]{display:none}#rp header{display:flex;gap:8px;padding:10px;align-items:center;height:auto}#rp h2{flex:1;margin:0;font-size:19px}
+#rp button,#rp input,#rp textarea{font:inherit;color:inherit;background:#251d35;border:1px solid #43355f;border-radius:12px;padding:8px 12px}
+#rp button{cursor:pointer}#rp button.go{background:#ffb454;color:#241400;border-color:#ffb454;font-weight:700}
+#rp .body{flex:1;overflow:auto;padding:10px;width:100%;max-width:760px;margin:auto}
+#rp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-top:10px}
+#rp .card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:0 0 10px;overflow:hidden}#rp .card>*:not(.av){padding:0 10px}
+#rp .card .av{width:100%;height:130px;border-radius:0;font-size:58px}
+#rp .av{display:grid;place-items:center;background:#3a2a5c center/cover;border-radius:50%;width:40px;height:40px;font-size:22px;flex:none}
+#rp .msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:16px;margin:6px 0;max-width:85%;width:fit-content;background:#251d35}
+#rp .msg.me{margin-left:auto;background:#57408a}#rp .msg i{color:#bfaedd}
+#rp .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}#rp .row button{font-size:13px;padding:4px 9px}
+#rp footer{display:flex;flex-direction:row;gap:8px;padding:10px;width:100%;max-width:760px;margin:auto}#rp footer textarea{flex:1;resize:none}
+#rp label{display:block;margin:10px 0 3px}#rp .body>input,#rp .body>textarea,#rp label+*{width:100%}
+</style>
+<div id="rp" hidden></div>
 <script>
-(function v7(){
-const S=Math.sin,C=Math.cos,A=Math.abs,P=Math.PI*2,F=x=>x-Math.floor(x),H=i=>F(S(i*91.7)*4375.5),W=x=>F(x)*2-1;
-// name | example | glyphs | hue | motion(u 0..1, i, t) -> [x,y,z]
-const ring=(a,r,z=0)=>[C(a)*r,S(a)*r,z];
-const T={};const add=(n,ex,g,h,m)=>T[n]={n,ex,g:[...g],h,m};
-add('Weather','weather in Seattle','●❄☀',200,(u,i,t)=>[W(H(i)+S(t+i)*.03),W(u*7+t*.45),W(H(i+9))*.6]);
-add('Dictionary','define lynx','AaBbZz',35,(u,i,t)=>{const a=S(t*1.6+(i%9)*.25)*1.4;return[S(a)*u,u*1.2-.6,C(a)*u]});
-add('Wikipedia','wiki aurora','Wi◦Ω',210,(u,i,t)=>{const y=1-2*u,r=Math.sqrt(1-y*y),a=i*2.4+t;return[C(a)*r,y,S(a)*r]});
-add('Currency','convert 20 usd to eur','$€£¥',130,(u,i,t)=>ring(u*P*3+t,.35+(i%3)*.28,S(t*2+i)*.4));
-add('Calculator','12*(8+3)','0123+×÷=',265,(u,i,t)=>[(i%10)/5-.9,Math.floor(i/10)/5-.8,S(t*4+i%10+i/10)*.5]);
-add('QR code','qr hello','■□▪',0,(u,i,t)=>{const k=(S(t*2)+1)/2;return[((i%10)/5-.9)*(.4+k*.6),(Math.floor(i/10)/5-.8)*(.4+k*.6),(H(i)-.5)*(1-k)*2]});
-add('Code runner','run python: print("hi")','{}<>/;01',145,(u,i,t)=>[(i%15)/7-1,W(t*(.2+H(i%15))+u*9),0]);
-add('Password','password','*#@!🔒',48,(u,i,t)=>ring(u*P*(i%2?1:-1)*3+t*(i%2?1:-1),i%2?.8:.45));
-add('Word counter','word count: hello there','123w',190,(u,i,t)=>[W(u),(H(i)*.9)*S(t*3+i*.3),0]);
-add('Uppercase','uppercase: hi','ABCDEF',10,(u,i,t)=>[W(H(i)),-W(t*.5+u),S(i)*.5]);
-add('Lowercase','lowercase: HI','abcdef',225,(u,i,t)=>[W(H(i)),W(t*.5+u),C(i)*.5]);
-add('Title case','title case: my day','TtAa',290,(u,i,t)=>[W(u),S(u*P*2+t*3)*.5+(i%2?.3:-.3),0]);
-add('Reverse text','reverse: stressed','⇄↺abc',320,(u,i,t)=>[W(u)*C(t*1.5),W(H(i)),W(u)*S(t*1.5)]);
-add('Sort lines','sort lines: b\na','▬≡',170,(u,i,t)=>{const k=A(W(t*.25));return[(u*k+H(i)*(1-k))*1.6-.8,W(u),0]});
-add('Remove duplicate lines','dedupe: a\na','◉○',80,(u,i,t)=>{const k=A(S(t+(i>>1)));return[W((i>>1)/45)+(i%2?k*.15:-k*.15),S(i>>1)*.6,0]});
-add('Shuffle lines','shuffle: a\nb\nc','♠♥♦♣',350,(u,i,t)=>[S(t*(1+H(i))+i),C(t*(1+H(i+1))+i*2)*.8,S(t+i*3)]);
-add('Base64 encoder','base64 encode: hi','aZ9+/=',255,(u,i,t)=>[S(u*P*4+t*2)*.5,W(u),C(u*P*4+t*2)*.5]);
-add('Base64 decoder','base64 decode: aGk=','aZ9=',95,(u,i,t)=>{const a=u*P*5-t*2;return ring(a,u,C(a)*.3)});
-add('URL encoder','url encode: a b','%20&?',185,(u,i,t)=>ring(u*P+(i%2)*S(t),.6+(i%2)*.3,(i%2?1:-1)*S(u*P*3+t)*.4));
-add('URL decoder','url decode: a%20b',':/.#',25,(u,i,t)=>[W(u+t*.2),S(u*P*3)*.4*C(t*2),0]);
-add('SHA-256 hash','sha256: secret','0123abcdef',120,(u,i,t)=>{const s=Math.floor(t*3);return[W(H(i+s)),W(H(i*3+s)),W(H(i*7+s))*.5]});
-add('JSON formatter','format json: {"a":1}','{}[]":,',55,(u,i,t)=>[(i%5)*.22-.9+S(t*2+(i%5))*.1,W(u),(i%5)*.1]);
-add('ROT13','rot13: hello','NOPABC',275,(u,i,t)=>ring(u*P+t+(i%2)*Math.PI,.75,S(t)*(i%2?.4:-.4)));
-add('Binary encoder','to binary: hi','01',150,(u,i,t)=>[(i%9)/4-1,W(u*9-t*.6),S((i%9)+t)*.3]);
-add('Binary decoder','from binary: 01101000','10',165,(u,i,t)=>[W(u*9+t*.6),(i%9)/5-.8,C((i%9)+t)*.3]);
-add('Hex encoder','to hex: hi','0F7A⬡',300,(u,i,t)=>ring((i%6)/6*P+t*.5,.25+Math.floor(i/6)*.055));
-add('Morse code','morse: sos','•—',40,(u,i,t)=>ring(u*P,F(t*.6+(i%3)/3)*1.1));
-add('Slug maker','slugify: My Post','-_a',105,(u,i,t)=>[W(u+t*.15),S(u*9-t*4)*.25,0]);
-add('Email extractor','extract emails: a@b.co','@✉',205,(u,i,t)=>{const k=1-F(t*.5+u);return ring(i*2.4,k*1.3,k)});
-add('Link extractor','extract links: https://x.co','🔗∞',230,(u,i,t)=>[S(u*P+t),S((u*P+t)*2)*.45,C(u*P+t)*.4]);
-add('Palindrome check','palindrome: level','⇋◇',330,(u,i,t)=>[(i%2?1:-1)*(u*.9+S(t*2+u*6)*.1),S((i>>1)*.4+t)*.6,0]);
-add('UUID maker','uuid','8-4f',245,(u,i,t)=>{const a=u*P*6+t,b=u*P;return[(.7+.25*C(a))*C(b),.25*S(a),(.7+.25*C(a))*S(b)]});
-add('Dice roller','roll 2d6','⚀⚁⚂⚃⚄⚅',5,(u,i,t)=>[W(H(i)),.8-A(S(t*3+i))*H(i+2)*1.7,W(H(i+4))*.5]);
-add('Coin flip','flip a coin','🪙',45,(u,i,t)=>{const a=i*2.4,r=Math.sqrt(u)*.8;return[C(a)*r*C(t*4),S(a)*r,C(a)*r*S(t*4)]});
-add('Random number','random 1-100','1234567890',140,(u,i,t)=>ring(i+t*(H(i)*3-1.5),H(i+3)));
-add('Random picker','pick from tea, coffee','★?☆',285,(u,i,t)=>ring(u*P+Math.log(1+t)*6,i%3?.85:.6));
-add('Percentage','20% of 80','%',115,(u,i,t)=>ring(u*P*F(t*.4)-P/4,.4+(i%4)*.14));
-add('Tip splitter','tip 20% on 45 split 3','$½÷',90,(u,i,t)=>{const k=i%3,d=(S(t*2)+1)*.25,a=u*P;return[C(a)*.5+C(k*2.09)*d,S(a)*.5+S(k*2.09)*d,0]});
-add('Unit converter','5 km to mi','📏↔',195,(u,i,t)=>[W(u),(i%2?.35:-.35)+S(t*2)*(i%2?.2:-.2),S(u*12)*.2]);
-add('Days until','days until March 3 2027','◷31',15,(u,i,t)=>i<60?ring(u*P*1.5,.85):ring(t*(1+(i%2)*5),(i-60)/30*.7));
-add('Timer','timer 2 min','⏳·',30,(u,i,t)=>{const k=F(t*.35+u),w=A(k-.5)*1.4;return[W(H(i))*w,k*2-1,W(H(i+1))*w]});
-add('GitHub lookup','github facebook/react','◆⑂★',260,(u,i,t)=>{const b=i%5;return[(b-2)*.35*S(u*3),W(u+t*.15),S(b+t)*.3]});
-add('Book search','books about space','📖¶',20,(u,i,t)=>{const a=F(t*.3+(i%8)/8)*3.14,r=(i>>3)/12;return[C(a)*r,(i%8)*.03-r*S(a)*.5,S(a)*r]});
-add('Tech news','tech news','📰▤',215,(u,i,t)=>{const a=u*P*3+t;return[S(a),W(u*3)*.7,C(a)]});
-add('Tool list','tools','🧰✦',175,(u,i,t)=>ring(u*P+t*.4,.5+.35*S(u*P*6+t*2)));
-add('Story writer','write a story about a lynx','✒︎abc✨',310,(u,i,t)=>{const a=u*14-t,r=.15+u*.8;return[C(a)*r,S(a*1.3)*r*.7,S(a)*r]});
-add('Story download','download story','⬇︎▾',160,(u,i,t)=>{const k=F(t*.6+u);return[W(H(i))*(1-k),k*2-1,0]});
-add('Image editor','','✂︎▧◩',340,(u,i,t)=>{const s=(u*4+t*.3)%4,v=F(s)*1.6-.8,q=[[v,-.8],[.8,v],[-v,.8],[-.8,-v]][s|0];return[q[0],q[1],S(t+i)*.1]});
-add('Text reader','','ABC▯',60,(u,i,t)=>[(i%10)/5-.9,Math.floor(i/10)/6-.7,A((Math.floor(i/10)/6-.7)-S(t*2))<.2?.8:0]);
-add('Object finder','','◎⌖□',100,(u,i,t)=>{const k=i%3;return ring(u*P*3+t*2,.2+.05*S(t*5),0).map((v,j)=>v+[S(t+k*2),C(t*1.3+k*4),0][j]*.6)});
-add('Image vision','','👁︎✦•',250,(u,i,t)=>{const a=u*P,r=i%2?.3:1;return[C(a)*r,S(a)*r*(i%2?1:.5*A(C(t))),0]});
-add('Audio tool','','♪♫♬',280,(u,i,t)=>[W(u),S(u*20+t*6)*S(u*3+t)*.8,(i%3-1)*.3]);
-add('Document reader','','📄≣§',50,(u,i,t)=>[S(i%4*1.57+t*.3)*.7,W(u-t*.2),C(i%4*1.57+t*.3)*.7]);
-add('File analyzer','','⚙︎?01',180,(u,i,t)=>[[W(H(i)),W(H(i+1)),W(H(i+2))],ring(i*2.4+t,u)][S(t)>0?1:0]);
-add('Background remover','','✂︎▒',130,(u,i,t)=>i%2?ring(u*P,.4):ring(i*2.4,.5+F(t*.5+u),-F(t*.5+u)));
-add('MintID inspector','','🔍︎01✓',155,(u,i,t)=>ring(u*P*8,u,S(u*20-t*4)*.4));
+(function rp(){
+const root=document.getElementById('rp'),KEY='lofi_rp_'+USER_ID;
+const SEX=/\b(sex\w*|nude|nudity|naked|nsfw|porn\w*|erotic\w*|lewd|hentai|smut|genital\w*|orgasm\w*|penis|vagina)\b/i;
+const MINOR=/\b(child|children|kids?|minors?|under-?age|pre-?teens?|teen\w*|toddlers?|loli\w*|shota\w*|school ?(girl|boy)s?|([1-9]|1[0-7])[- ]?(years?[- ]?old|yo))\b/i;
+const ROMANCE=/\b(romance|romantic|flirt\w*|kiss\w*|dating|boyfriend|girlfriend|lover|crush|seduc\w*)\b/i;
+const bad=t=>SEX.test(t)||(MINOR.test(t)&&ROMANCE.test(t));
+const STARTERS=[
+['s1','Mara Quill','🗝️','Fantasy','Keeper of a library that moves at night','Dry, curious, loyal. Speaks precisely.','The user is a new night assistant. A book has gone missing.','*slides a lantern across the desk* You’re the new assistant? Good. Something escaped the third shelf.'],
+['s2','Rook','🚀','Sci-fi','Smuggler pilot with one working engine','Cocky, quick, soft-hearted under it.','The user hired Rook to cross a blockade.','*kicks the console until it lights* Payment first. Or a very good story.'],
+['s3','Juniper Vale','🦊','Anthro','Fox courier who knows every shortcut','Playful, fast-talking, observant.','A storm has closed the main road.','*shakes rain from her ears* Main road’s gone. You trust me, or you walk?'],
+['s4','The Hollow Host','🕯️','Horror','Runs an inn that isn’t on any map','Polite, unsettling, patient.','The user arrives after midnight.','*the door opens before you knock* Your room has been ready for eleven years.'],
+['s5','Coach Dana','☕','Everyday','Practice hard conversations','Warm, direct, encouraging.','The user wants to rehearse a conversation.','*pulls up a chair* Who are we practicing talking to today?']
+].map(a=>({id:a[0],name:a[1],icon:a[2],tag:a[3],line:a[4],who:a[5],scene:a[6],hello:a[7]}));
+let db={chars:[],chats:{},favs:[],me:{name:'',about:''}},busy=false,filter='All',query='';
+try{db={...db,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('Browser storage is full. Export or delete some characters.')}};
+const all=()=>[...db.chars,...STARTERS];
+const el=(tag,p={},...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids);return e};
+const btn=(text,fn,cls='')=>el('button',{type:'button',textContent:text,onclick:fn,className:cls});
+const avatar=c=>{const a=el('span',{className:'av'});if(/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(c.img||''))a.style.backgroundImage=`url(${c.img})`;else a.textContent=c.icon||'🎭';return a};
+const screen=(title,back,...nodes)=>{root.replaceChildren(el('header',{},btn(back?'←':'✕',back||(()=>root.hidden=true)),el('h2',{textContent:title})),...nodes);root.hidden=false};
 
-// image engines: each gets its own motion
-const M={};const img=(id,n,g,h,m)=>M[id]={n,g:[...g],h,m};
-img('perch','Perchance','✦',260,(u,i,t)=>ring(u*P*2+t,.4+.4*u));img('free','Warming up','✦·',175,(u,i,t)=>ring(u*P+t,.7));
-img('horde','AI Horde','🐜◆●',25,(u,i,t)=>ring(i*2.4+t*(.3+H(i)),.25+H(i+1)*.8,S(t*3+i)*.4));
-img('poll','Pollinations','❀✿•',320,(u,i,t)=>{const a=u*P+t*.3,r=A(C(a*3))*.9+.1;return ring(a,r,S(t+u*9)*.3)});
-const F1='openai/gpt-image-',G='google/',B='black-forest-labs/';
-[[F1+'2.6-flare','✹✦',35,(u,i,t)=>ring(i*2.4,F(u+t*.5)*(i%3?1:.6),S(i)*.3)],
-[F1+'2.6-sunburst','☀︎✺',48,(u,i,t)=>ring((i%12)/12*P+t*.4,.2+F((i/12|0)/8+t*.4))],
-['x-ai/grok-imagine-image-2.0','✕𝕏',0,(u,i,t)=>[W(u+t*.3),(i%2?1:-1)*W(u+t*.3),S(t*4+i)*.2]],
-['x-ai/grok-imagine-image','◢◣',220,(u,i,t)=>{const k=F(u+t*.6);return ring(i*2.4,k*k*1.4,k)}],
-[F1+'2.5-flare','✧⁕',15,(u,i,t)=>ring(u*P*2-t,.8*A(S(u*P*4+t)))],
-[F1+'2.5-sunburst','◐◑',55,(u,i,t)=>[S(u*P*3+t),C(u*P*5+t*1.3),S(u*P*2)]],
-[F1+'2','⬢⬡',165,(u,i,t)=>{const a=(i%6)*1.047+t*.5,k=u;return[C(a)*(1-k)+C(a+1.047)*k,S(a)*(1-k)+S(a+1.047)*k,(i%3-1)*.4]}],
-[G+'gemini-3.1-flash-image','✦',225,(u,i,t)=>{const a=u*P+t,c=C(a),s=S(a);return[c*c*c,s*s*s,(i%3-1)*S(t)*.4]}],
-[B+'flux-2-klein-9b-base','▲△',290,(u,i,t)=>[W(u),S(u*7+t*2+i%3*2)*.5,C(u*7+t*2+i%3*2)*.5]],
-[B+'flux-2-klein-4b','▽▿',305,(u,i,t)=>[S(u*7+t*2)*(i%2?.7:-.7),W(u),C(u*7+t*2)*(i%2?.7:-.7)]],
-[G+'gemini-3-pro-image','✦◇',255,(u,i,t)=>{const a=u*P*7+t,b=u*P*2;return[C(a)*C(b),C(a)*S(b),S(a)]}],
-[G+'imagen-4.0','●',140,(u,i,t)=>[(i%10)/5-.9,Math.floor(i/10)/5-.8,S(C(t)*3+A((i%10)-4.5)+A((i/10|0)-4)-t*4)*.4]],
-['leonardoai/lucid-origin','🎨✎',28,(u,i,t)=>{const k=u*2.5+t*.3;return[S(k*3)*.9,C(k*2)*.7,S(k)*.5]}],
-['qwen/qwen-image','画图像美',355,(u,i,t)=>[(i%9)/4-1,W(u*11+t*(.15+(i%9%3)*.1)),0]],
-[B+'flux-2-pro','◈❖',270,(u,i,t)=>{const a=u*P*3+t;return[S(a)+2*S(2*a),C(a)-2*C(2*a),-S(3*a)].map(v=>v/3)}],
-[B+'flux-2-dev','⌘{}',195,(u,i,t)=>{const s=S(t)*.4;return[((i%5)-2)*.35+s*(i%2),((i/5|0)%5-2)*.35,((i/25|0)-1.5)*.4]}],
-[G+'gemini-2.5-flash-image','🍌✦',52,(u,i,t)=>{const a=.3+u*2.5;return[C(a)*.9,S(a)*.9-.5+(i%4)*.06,S(t*3+u*5)*.5]}],
-[B+'flux-1.1-pro','◆◇',245,(u,i,t)=>{const y=W(u),r=1-A(y),a=i*1.57+t;return[C(a)*r,y,S(a)*r]}],
-[B+'flux-schnell','⚡︎➤',62,(u,i,t)=>[W(u+t*(1+H(i))),W(H(i+5))*.7,0]],
-['stability-ai/stable-diffusion-3.5-medium','░▒▓',85,(u,i,t)=>{const k=(C(t*.9)+1)/2,y=1-2*u,r=Math.sqrt(1-y*y);return[C(i*2.4)*r*(1-k)+W(H(i))*k,y*(1-k)+W(H(i+1))*k,S(i*2.4)*r*(1-k)]}]
-].forEach(([id,g,h,m])=>img(id,id.split('/')[1],g,h,m));
-
-const css=document.createElement('style');css.textContent='@import url(https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap);#v7s{position:fixed;inset:0;z-index:9000;touch-action:none;opacity:0;pointer-events:none;transition:opacity .35s;background:#030a15}#v7s.on{opacity:1;pointer-events:auto}#v7s canvas{width:100%;height:100%;display:block}#v7s button{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));border:1px solid #cfe6ff55;background:#cfe6ff12;color:#e8f3ff;border-radius:99px;padding:8px 16px;cursor:pointer}#v7v{position:fixed;inset:0;z-index:9100;background:#000e;display:grid;place-items:center}#v7v img{max-width:96%;max-height:96%}';document.head.append(css);
-const box=document.createElement('div');box.id='v7s';box.setAttribute('role','status');box.innerHTML='<canvas></canvas><button type="button">Hide</button>';document.body.append(box);
-const cv=box.querySelector('canvas'),g=cv.getContext('2d');
-let cur,raf,t0,note='',W0,H0,D=1,size=60,floor=0,letters=[],ripples=[],px=-999,py=-999,down=false,timer;
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FONT=s=>`800 ${s}px Nunito,"Arial Rounded MT Bold",ui-rounded,system-ui`;
-const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*D);c.height=Math.ceil(h*D);const x=c.getContext('2d');x.scale(D,D);return[c,x]};
-
-// rounded tube alphabet: [width, path] on a box 10 units tall
-const oval='M3 0C-1 0-1 10 3 10S7 0 3 0Z';
-const AB={A:[7,'M0 10L3.5 0L7 10M1.3 6.5H5.7'],B:[6,'M0 0V10H3.5C7 10 7 4.8 3.5 4.8H0M0 0H3C6.3 0 6.3 4.8 3 4.8'],C:[6,'M6 1.5C3-1.5 0 1 0 5S3 11.5 6 8.5'],D:[6,'M0 0V10H2C7.5 10 7.5 0 2 0Z'],E:[5,'M5 0H0V10H5M0 5H4'],F:[5,'M5 0H0V10M0 5H4'],G:[6,'M6 1.5C3-1.5 0 1 0 5S3 12 6 8.5V6H3.5'],H:[6,'M0 0V10M6 0V10M0 5H6'],I:[0,'M0 0V10'],J:[5,'M5 0V7C5 11 0 11 0 7.5'],K:[6,'M0 0V10M6 0L0 6M2 4L6 10'],L:[5,'M0 0V10H5'],M:[8,'M0 10V0L4 6L8 0V10'],N:[6,'M0 10V0L6 10V0'],O:[6,oval],P:[6,'M0 10V0H3C7 0 7 5.5 3 5.5H0'],Q:[6,oval+'M3.5 7L6.5 10.5'],R:[6,'M0 10V0H3C7 0 7 5.5 3 5.5H0M3 5.5L6 10'],S:[6,'M5.5 1.5C3-1 0 0 0 2.5S6 4.5 6 7.5S2 11.5 0 8.5'],T:[6,'M0 0H6M3 0V10'],U:[6,'M0 0V7C0 11 6 11 6 7V0'],V:[7,'M0 0L3.5 10L7 0'],W:[9,'M0 0L2 10L4.5 3L7 10L9 0'],X:[6,'M0 0L6 10M6 0L0 10'],Y:[6,'M0 0L3 5L6 0M3 5V10'],Z:[6,'M0 0H6L0 10H6'],
-0:[6,oval],1:[3,'M0 2L3 0V10'],2:[6,'M0 2C1-1 6-1 6 2.5S0 8 0 10H6'],3:[5,'M0 1C2-1 5 0 5 2.5S3 5 2 5C6 5 6 10 2.5 10Q1 10 0 9'],4:[6,'M4.5 10V0L0 7H6'],5:[6,'M5.5 0H.5L0 4.5C2 3 6 3.5 6 6.8S2 11.5 0 8.8'],6:[6,'M5 0C2 1 0 4 0 7C0 11 6 11 6 7S1 3 0 7'],7:[6,'M0 0H6L2 10'],8:[6,'M3 0C-.5 0-.5 4.8 3 4.8S6.5 0 3 0ZM3 4.8C-1 4.8-1 10 3 10S7 4.8 3 4.8Z'],9:[6,'M6 3C5 7 0 7 0 3S6-1 6 3C6 6 4 9 1 10'],'.':[0,'M0 10h.01']};
-const TUBE=2.1; // tube thickness in the same units
-const width=c=>((AB[c]||[4])[0]+TUBE);
-// one clear-glass letter, drawn once
-function glass(ch,s){
- const[w0,d]=AB[ch]||[4,'M0 5H4'],u=s/12,path=new Path2D(d),pad=u*3,w=(w0+TUBE)*u,cw=w+pad*2,chh=(10+TUBE)*u+pad*2;
- const[out,o]=canvas(cw,chh),[mask,k]=canvas(cw,chh);
- const tube=(x,col,lw,dx=0,dy=0,op='source-over')=>{x.save();x.globalCompositeOperation=op;x.translate(pad+(TUBE/2+dx)*u,pad+(TUBE/2+dy)*u);x.scale(u,u);x.lineCap=x.lineJoin='round';x.strokeStyle=col;x.lineWidth=lw;x.stroke(path);x.restore()};
- const px1=1/u; // one screen pixel
- // bright skin, then hollow it so only a thin rim stays
- tube(o,'#eef7ffee',TUBE);tube(o,'#000',TUBE-px1*2.4,0,0,'destination-out');
- // clear body, darker in the middle, lighter towards the walls
- tube(o,'#8fbce822',TUBE-px1*2);tube(o,'#000b',TUBE*.62,0,0,'destination-out');tube(o,'#5d8ab812',TUBE*.62);
- // inner bevel, highlights and colour fringes stay inside the glass
- tube(k,'#000',TUBE-px1);const[fx,f]=canvas(cw,chh);
- tube(f,'#cfe6ff66',TUBE*.56);tube(f,'#000',TUBE*.56-px1*2,0,0,'destination-out');
- tube(f,'#ffffffd0',.16,-.62,-.3,'lighter');tube(f,'#ffffff55',.34,.55,.35,'lighter');
- tube(f,'#35d6ff66',.14,.86,0,'lighter');tube(f,'#ff9d5c55',.14,-.86,0,'lighter');
- f.setTransform(1,0,0,1,0,0);f.globalCompositeOperation='destination-in';f.drawImage(mask,0,0);
- o.shadowColor='#8cc4ff88';o.shadowBlur=u*.7*D;o.drawImage(fx,0,0,cw,chh);
- // find where the glass ends underneath, so drips hang from it
- const a=k.getImageData(0,0,mask.width,mask.height).data,drips=[];
- for(const q of[.22,.75]){const x=Math.min(mask.width-1,Math.round((pad+w*q)*D));for(let y=mask.height-1;y>0;y--)if(a[(y*mask.width+x)*4+3]>128){drips.push({x:x/D-cw/2,y:y/D-chh/2-2,o:Math.random(),v:.16+Math.random()*.14});break}}
- // a wet bead resting on top
- let top=null;const tx=Math.min(mask.width-1,Math.round((pad+u*TUBE/2)*D));for(let y=0;y<mask.height;y++)if(a[(y*mask.width+tx)*4+3]>128){top={x:tx/D-cw/2,y:y/D-chh/2};break}
- return{img:out,cw,chh,w,drips,top}}
-
-function layout(){D=Math.min(devicePixelRatio||1,3);W0=innerWidth;H0=innerHeight;cv.width=W0*D;cv.height=H0*D;g.setTransform(D,0,0,D,0,0);
- const lines=[''];for(const word of cur.n.toUpperCase().split(/[ -]+/)){const l=lines.length-1;if((lines[l]+' '+word).length>10&&lines[l])lines.push(word);else lines[l]=(lines[l]+' '+word).trim()}
- const units=l=>[...l].reduce((a,c)=>a+width(c)+1.1,0);size=Math.min(H0*.24,...lines.map(l=>W0*.86*12/units(l)));
- const top=H0*.45-(lines.length-1)*size*.6;letters=[];
- lines.forEach((l,r)=>{const gap=size*1.1/12,widths=[...l].map(c=>width(c)*size/12);let x=W0/2-(widths.reduce((a,b)=>a+b,0)+gap*(l.length-1))/2;
-  [...l].forEach((c,k)=>{const w=widths[k];if(c!==' ')letters.push({...glass(c,size),hx:x+w/2,hy:top+r*size*1.2,x:x+w/2,y:top+r*size*1.2-30-k*8,vx:0,vy:0,q:0,vq:0});x+=w+gap})});
- floor=top+(lines.length-1)*size*1.2+size*.78}
-
-function drop(x,y,r,len=0){ // bead of water, with a neck when len > 0
- g.beginPath();if(len>0){g.moveTo(x-r*.8,y);g.quadraticCurveTo(x-r*.18,y+len*.3,x-r*.3,y+len-r);g.lineTo(x+r*.3,y+len-r);g.quadraticCurveTo(x+r*.18,y+len*.3,x+r*.8,y)}
- g.moveTo(x+r,y+len);g.arc(x,y+len,r,0,P);g.fillStyle='#9cc9f52e';g.fill();g.strokeStyle='#dff0ffb0';g.lineWidth=1;g.stroke();
- g.fillStyle='#fff';g.beginPath();g.arc(x-r*.35,y+len-r*.3,r*.24,0,P);g.fill()}
-function glow(x,y,rx,col){g.save();g.translate(x,y);g.scale(1,.2);const f=g.createRadialGradient(0,0,0,0,0,rx);f.addColorStop(0,col);f.addColorStop(1,'#0000');g.fillStyle=f;g.beginPath();g.arc(0,0,rx,0,P);g.fill();g.restore()}
-
-function show(s){clearTimeout(timer);const fresh=!box.classList.contains('on');cur=s;if(fresh){t0=performance.now();note=''}box.classList.add('on');layout();if(!raf)raf=requestAnimationFrame(draw)}
-function hide(now){clearTimeout(timer);const left=now?0:Math.max(0,1800-(performance.now()-t0));timer=setTimeout(()=>{box.classList.remove('on');cancelAnimationFrame(raf);raf=0},left)}
-function draw(ms){const t=calm?1:(ms-t0)/1000;
- const bg=g.createLinearGradient(0,0,0,H0);bg.addColorStop(0,'#01040b');bg.addColorStop(.45,'#071424');bg.addColorStop(.68,'#0f2136');bg.addColorStop(1,'#050d19');g.fillStyle=bg;g.fillRect(0,0,W0,H0);g.fillStyle=`hsla(${cur.h},80%,50%,.18)`;g.fillRect(0,0,W0,H0);
- g.globalCompositeOperation='lighter';
- for(const l of letters){const x=l.x+S(t*1.3+l.hx)*5;glow(x,floor+size*.12,size*.55,'#a9d4ff55');glow(x-6,floor+size*.12,size*.22,'#ffd9a855');glow(x+7,floor+size*.13,size*.2,'#8ff4ff66')}
- g.globalCompositeOperation='source-over';
- // water beads: every tool and model keeps its own path
- const R=Math.min(W0*.32,H0*.13),by=Math.min(H0*.8,floor+R+size*.3);
- for(let i=0;i<36;i++){let[x,y,z]=cur.m(i/36,Math.round(i*100/36),t);const k=2.8/(2.8-z);let X=W0/2+x*R*k,Y=by+y*R*.55*k;const dx=X-px,dy=Y-py,d=Math.hypot(dx,dy);if(down&&d<110&&d){X+=dx/d*(110-d);Y+=dy/d*(110-d)}g.fillStyle=`hsl(${cur.h} 90% 76%)`;g.font=`${Math.max(9,(11+i%4*3)*k)}px system-ui`;g.textAlign='center';g.fillText(cur.g[i%cur.g.length],X,Y)}
- for(const l of letters){l.vx=(l.vx+(l.hx-l.x)*.05)*.85;l.vy=(l.vy+(l.hy+S(t*2+l.hx*.02)*4-l.y)*.05)*.85;l.x+=l.vx;l.y+=l.vy;l.vq=(l.vq-l.q*.12)*.88;l.q+=l.vq;
-  g.save();g.translate(l.x,l.y);g.scale(1+l.q,1-l.q);g.drawImage(l.img,-l.cw/2,-l.chh/2,l.cw,l.chh);
-  // moving light across the glass
-  g.globalCompositeOperation='lighter';g.globalAlpha=Math.max(0,S(t*1.8-l.hx*.012))*.45;g.drawImage(l.img,-l.cw/2,-l.chh/2,l.cw,l.chh);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(l.top){drop(l.top.x,l.top.y+size*(.06+.03*S(t+l.hx)),size*.022)}g.restore();
-  for(const d of l.drips){const p=F(t*d.v+d.o),r=size*.032,x=l.x+d.x,y=l.y+d.y;
-   if(p<.7)drop(x,y,r*(.5+p*.7),p*p*size*.45);
-   else{drop(x,y,r*.6,size*.07);const f=(p-.7)/.3,a=y+size*.22,fy=a+(floor+size*.1-a)*f*f;drop(x,fy,r);if(p>.97&&!d.hit){d.hit=true;ripples.push({x,l:1})}if(p<.9)d.hit=false}}}
- ripples=ripples.filter(r=>r.l>0);for(const r of ripples){r.l-=.025;g.strokeStyle=`rgba(200,230,255,${Math.max(0,r.l)*.6})`;g.beginPath();g.ellipse(r.x,floor+size*.12,(1-r.l)*size*.4+2,(1-r.l)*size*.08+1,0,0,P);g.stroke()}
- g.textAlign='center';g.textBaseline='middle';g.fillStyle='#dcecffaa';g.font='500 14px Nunito,system-ui';g.fillText(note||'Touch the glass',W0/2,H0*.93);g.fillText(((ms-t0)/1000).toFixed(1)+' s',W0/2,H0*.93+20);
- raf=requestAnimationFrame(draw)}
-function poke(e){px=e.clientX;py=e.clientY;for(const l of letters){const dx=l.x-px,dy=l.y-py;if(Math.hypot(dx,dy)<size*.6){l.vx+=dx*.22;l.vy+=dy*.22-5;l.vq+=.07}}}
-cv.onpointerdown=e=>{down=true;poke(e);navigator.vibrate?.(8);ripples.push({x:px,l:1})};
-cv.onpointermove=e=>{px=e.clientX;py=e.clientY;if(down)poke(e)};
-cv.onpointerup=cv.onpointercancel=cv.onpointerleave=()=>down=false;
-box.querySelector('button').onclick=()=>hide(true);addEventListener('resize',()=>raf&&layout());
-
-// ---------- the AI picks the tool ----------
-let pass=false,routing=false,extra=null;
-const CMDS=`weather in CITY | define WORD | wiki TOPIC | convert 20 usd to eur | calculate 12*(8+3) | qr TEXT | run python: CODE | password | word count: TEXT | uppercase: TEXT | lowercase: TEXT | title case: TEXT | reverse: TEXT | sort lines: TEXT | dedupe: TEXT | shuffle: TEXT | base64 encode: TEXT | base64 decode: TEXT | url encode: TEXT | url decode: TEXT | sha256: TEXT | format json: JSON | rot13: TEXT | to binary: TEXT | from binary: BITS | to hex: TEXT | morse: TEXT | slugify: TEXT | extract emails: TEXT | extract links: TEXT | palindrome: TEXT | uuid | roll 2d6 | flip a coin | random 1-100 | pick from A, B | 20% of 80 | tip 20% on 45 split 3 | convert 5 km to mi | days until March 3 2027 | timer 2 min | github owner/repo | books about TOPIC | tech news | story: IDEA | theme NAME | mode og | mode neo | draw DESCRIPTION`;
-const FILES='remove background | crop 1:1 | resize width 800 | rotate 90 | flip | grayscale | sepia | blur | invert | brighten | darken | contrast | compress | convert to jpg | read text | detect objects | transcribe | inspect audio';
-const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-async function ask(message){try{const r=await limit(fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-User-Id':USER_ID},body:JSON.stringify({message,uid:USER_ID,history:[]})}),6000);const d=await r.json();if(r.ok&&d.reply)return d.reply}catch{}
- return limit(freeChat(message),8000)}
-async function route(text,files){
- if(!files){if((window.lofiTools||[]).some(x=>x[0].test(text)))return{command:text};
-  if(/^(draw|paint|illustrate)\b/i.test(text))return{command:text}}
- const out=await ask(`You route requests to tools. Reply with JSON only: {"command":string|null}. "command" is one command below with the capitals filled in from the request, copying any user text exactly. Use null for ordinary conversation, questions you can answer yourself, or if unsure.
-Commands: ${files?FILES:CMDS}
-${files?'Attached files: '+files:''}
-Recent chat: ${JSON.stringify(chatHistory.slice(-4).map(m=>m.content.slice(0,1500)))}
-Request: ${JSON.stringify(text)}`);
- return JSON.parse(out.match(/\{[\s\S]*\}/)[0])}
-addEventListener('submit',async e=>{if(e.target.id!=='composer'||pass||activeAbort)return;
- const input=document.getElementById('prompt-input'),text=input.value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^📎 |\s*✕$/g,'');
- if(!text)return;e.preventDefault();e.stopImmediatePropagation();if(routing)return;routing=true;
- input.value='';
- // your message and the screen appear right away
- appendBubble('user',text);show(T.Thinking);
- let r=null;try{r=await route(text,files)}catch{}routing=false;
- const command=typeof r?.command==='string'&&r.command.trim();
- input.value=command||text;
- const bubble=window.appendBubble,count=chatHistory.length;
- window.appendBubble=(role,...a)=>{if(role!=='user')bubble(role,...a)};
- pass=true;try{e.target.requestSubmit()}finally{pass=false;window.appendBubble=bubble}
- const mine=chatHistory.slice(count).find(m=>m.role==='user');if(mine){mine.content=text;saveLocal()}
- // no tool screen took over, so close the waiting one
- if(command&&cur===T.Thinking)hide(true)},true);
-
-// ---------- hooks ----------
-const think=window.setThinking;window.setThinking=on=>{think(on);if(on)return;hide();const x=extra;extra=null;const last=document.getElementById('messages').lastElementChild;if(!x||!last)return;
- if(x.text)last.append(Object.assign(document.createElement('small'),{textContent:x.text}));
- for(const[label,url]of x.links||[])last.append(Object.assign(document.createElement('a'),{textContent:label,href:url,target:'_blank',rel:'noopener',className:'img-download-btn'}))};
-(window.lofiTools||[]).forEach(x=>{const run=x[1],s=T[x[2]];if(s)x[1]=(...a)=>{show(s);return run(...a)}});
-T['Thinking']={n:'Thinking',g:['·'],h:200,m:(u,i,t)=>ring(u*P+t,.8,S(u*P*2+t)*.3)};
-const builtIn=[[/^(?:what(?:'s| is) the )?weather (in|for) /i,'Weather'],[/^(define|definition of) [a-z-]+$/i,'Dictionary'],[/^(wiki|wikipedia) ./i,'Wikipedia'],[/^(convert )?[\d.]+ ?[a-z]{3} (to|in) [a-z]{3}$/i,'Currency'],[/^(calc(ulate)?|solve|what is)?\s*(?=.*\d\s*[-+*/^]\s*[\d(])[\d\s().+\-*/^%]+=?\??$/i,'Calculator'],[/^((make|create) )?(a )?qr( code)?( for| of)? ./i,'QR code'],[/^(run|compile|execute)\b/i,'Code runner'],[/^password$|^(make|generate) (me )?a (strong )?password/i,'Password']];
-addEventListener('submit',e=>{if(e.target.id!=='composer'||activeAbort)return;const t=document.getElementById('prompt-input').value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^📎 |\s*✕$/g,'');
- if(files){const n=/\.(png|jpe?g|webp|gif|bmp)/i.test(files)?(/background|transparent/i.test(t)?'Background remover':/crop|resize|rotate|flip|mirror|gr[ae]y|sepia|blur|invert|bright|dark|contrast|compress|convert/i.test(t)?'Image editor':/text|ocr|read|translate|transcribe/i.test(t)?'Text reader':/object|detect|count|find/i.test(t)?'Object finder':'Image vision'):/\.(mp3|wav|m4a|ogg|flac)/i.test(files)?'Audio tool':/\.(pdf|txt|md|csv|json|js|py|html|css|c|cpp|java)/i.test(files)?'Document reader':'File analyzer';show(T[n]);return}
- const hit=!(window.lofiTools||[]).some(x=>x[0].test(t))&&builtIn.find(x=>x[0].test(t));if(hit)show(T[hit[1]])},true);
-const cut=window.lofiCutout;window.lofiCutout=f=>{show(T['Background remover']);return cut(f)};
-const read=window.readMintIdWatermarkFromFile;window.readMintIdWatermarkFromFile=f=>{if(!box.classList.contains('on'))show(T['MintID inspector']);return read(f)};
-
-// ---------- free engines only ----------
-const MINOR=/\b(child(ren)?|kids?|minors?|under-?age|pre-?teens?|teen\w*|loli\w*|shota\w*|toddlers?|infants?|bab(y|ies)|school ?(girl|boy)s?|cubs?|young (girl|boy)s?|([1-9]|1[0-7])[- ]?(years?[- ]?old|yrs?|yo))\b/i;
-const SEXUAL=/\b(sex\w*|nude|nudity|naked|nsfw|porn\w*|erotic\w*|explicit|lewd|hentai|smut|topless|genital\w*)\b/i;
-const guard=(p,adult)=>{if(SEXUAL.test(p))throw new Error('I can\'t make that. No adult content on LoFi.')};
-const json=async(u,o)=>{const r=await limit(fetch(u,o),20000);if(!r.ok)throw new Error(r.status);return r.json()};
-const dataUrl=blob=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(blob)});
-const find=v=>typeof v==='string'?(/^(data:image|https:\/\/\S+)/.test(v)?v:null):v&&typeof v==='object'?Object.values(v).map(find).find(Boolean):null;
-// Perchance Image API: a hidden frame that posts the picture back
-function perchance(prompt){return new Promise((ok,no)=>{const id='lofi'+Date.now(),f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;left:-9px';
- const done=(fn,v)=>{removeEventListener('message',hear);clearTimeout(wait);f.remove();fn(v)};
- const hear=e=>{if(!/^https:\/\/([\w-]+\.)?perchance\.org$/.test(e.origin)||e.data?.api!=='perchance-image-api')return;if(e.data.id&&e.data.id!==id)return;const url=find(e.data);if(url)done(ok,url);else if(e.data.error)done(no,new Error(e.data.error))};
- const wait=setTimeout(()=>done(no,new Error('no reply')),35000);addEventListener('message',hear);
- f.src='https://perchance.org/perchance-ai-api?format=json&id='+id+'&prompt='+encodeURIComponent(prompt);document.body.append(f)})}
-// AI Horde: walks through every model that is online, good and bad alike
-const HORDE='https://aihorde.net/api/v2/';
-async function horde(prompt){const list=(await json(HORDE+'status/models?type=image')).filter(m=>m.count>0).map(m=>m.name).sort();
- const turn=+localStorage.getItem('lofi_turn')||0;localStorage.setItem('lofi_turn',turn+1);const model=list[turn%list.length],look=Object.values(M)[turn%Object.keys(M).length];
- show({n:model.replace(/[^a-z0-9. -]/gi,' ').trim()||'AI Horde',m:look.m,g:look.g,h:look.h});
- const job=await json(HORDE+'generate/async',{method:'POST',headers:{'Content-Type':'application/json',apikey:'0000000000','Client-Agent':'LoFi:7:web'},body:JSON.stringify({prompt,models:[model],params:{width:512,height:512,steps:20,n:1},nsfw:false,censor_nsfw:true,r2:false})});
- for(const end=Date.now()+75000;Date.now()<end;){await new Promise(r=>setTimeout(r,3000));const c=await json(HORDE+'generate/check/'+job.id);note=c.queue_position?'Place in line: '+c.queue_position:'Drawing, about '+c.wait_time+' s left';
-  if(c.done){const g=(await json(HORDE+'generate/status/'+job.id)).generations[0];if(g.censored)throw new Error('censored');return{url:'data:image/webp;base64,'+g.img,name:model}}
-  if(c.faulted||c.is_possible===false)break}
- throw new Error('busy')}
-async function pollinations(prompt){const model=Math.random()<.5?'flux':'turbo';const r=await limit(fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&safe=true&model=${model}&seed=${Date.now()%1e6}`),40000);
- if(!r.ok||!r.headers.get('content-type')?.startsWith('image/'))throw new Error('unavailable');return{url:await dataUrl(await r.blob()),name:'Pollinations '+model}}
-window.generateWatermarkedImage=async prompt=>{guard(prompt);
- const engines=[[M.perch,async p=>({url:await perchance(p),name:'Perchance'})],[M.horde,horde],[M.poll,pollinations]];
- for(const[screen,make]of engines){show(screen);try{const r=await make(prompt);extra={text:'Made with '+r.name};return{model:r.name,dataUrl:await embedMintIdWatermark(r.url,{model:r.name,prompt})}}catch(e){note='Trying the next engine'}}
- extra={links:[['Open Perchance','https://perchance.org/ai-text-to-image-generator']]};throw new Error('No free image service answered. Try again, or use Perchance directly.')};
-// anything that used to call Puter now goes to a free service
-async function freeChat(message,image){const content=image?[{type:'text',text:message},{type:'image_url',image_url:{url:image}}]:message;
- const j=await json('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content}]})});return j.choices[0].message.content}
-window.puter={ai:{chat:freeChat,txt2img:async p=>(await pollinations(p)).url},auth:{isSignedIn:()=>false}};
-
-// ---------- tools menu and image viewer ----------
-document.addEventListener('click',e=>{if(!e.target.matches?.('#messages .msg-image'))return;e.stopPropagation();const v=document.createElement('div');v.id='v7v';v.append(Object.assign(new Image(),{src:e.target.src,alt:e.target.alt}));v.onclick=()=>v.remove();document.body.append(v)},true);
-window.lofiV7={T,M,show,hide,say:s=>note=s};
-})();
-</script>
-<!--/PATCH:v7-->
-<!--PATCH:v8-->
-<style>#mode-dd{display:none!important}.v8{display:block;width:100%;margin:3px 0;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font:inherit;text-align:left}.v8[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}</style>
-<script>
-(function v8(){
-const $=id=>document.getElementById(id), el=(t,p={})=>Object.assign(document.createElement(t),p);
-localStorage.removeItem('lofi_18');
-const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-const getJson=async(u,o)=>{const r=await limit(fetch(u,o),25000);if(!r.ok)throw new Error(r.status);return r.json()};
-const say=s=>window.lofiV7?.say(s);
-
-// ---------- modes and themes ----------
-const MODES={og:['LoFi OG','og','You are LoFi: relaxed, friendly and clear.'],neo:['Neo','matrix','You are Neo: precise, dry-witted, with a little hacker slang.']};
-let mode=localStorage.getItem('lofi_mode')||(document.body.dataset.look==='matrix'?'neo':'og');
-const themes=[...document.querySelectorAll('#mode-menu button[data-look],#mode-menu button[data-skin]')];
-const ALIAS={og:'original',galaxy:'galaxy',matrix:'matrix',hal0:'hal0'};
-function setTheme(name){const q=name.toLowerCase().trim();const b=themes.find(x=>x.textContent.toLowerCase()===q||ALIAS[x.dataset.look]===q)||themes.find(x=>x.textContent.toLowerCase().includes(q));b?.click();return b?.textContent}
-const box=el('div'),buttons={};
-function setMode(k,user){mode=k;localStorage.setItem('lofi_mode',k);$('model-label').textContent=MODES[k][0];for(const n in buttons)buttons[n].setAttribute('aria-pressed',n===k);if(user)themes.find(x=>x.dataset.look===MODES[k][1])?.click()}
-for(const k in MODES){buttons[k]=el('button',{type:'button',className:'v8',textContent:MODES[k][0],onclick:()=>setMode(k,true)});box.append(buttons[k])}
-const pick=el('select',{className:'v8'});pick.append(new Option('Change theme…',''),...themes.map(b=>new Option(b.textContent)));
-pick.onchange=()=>{if(pick.value)setTheme(pick.value);pick.value=''};
-box.append(pick);$('model-menu').prepend(box);setMode(mode);
-const tools=window.lofiTools;
-tools.unshift([/^(?:(?:change|set|switch)(?: the| your)? )?theme(?: to)? (.+)$/i,async m=>{const n=setTheme(m[1]);return{text:n?'Theme changed to '+n+'.':'Themes: '+themes.map(b=>b.textContent).join(', ')}},'Theme']);
-tools.unshift([/^(?:(?:change|set|switch)(?: to)? )?mode(?: to)? (og|neo)$/i,async m=>{setMode(m[1].toLowerCase(),true);return{text:'Now in '+MODES[mode][0]+' mode.'}},'Mode']);
-
-// ---------- model fallback ----------
-const BAD=/couldn.t respond right now|was deprecated on|^\s*\d{4}:\s/i, ADULT=/\b(porn\w*|nsfw|nude|orgasm|penis|vagina|cock|pussy)\b/i;
-const HORDE='https://aihorde.net/api/v2/', HH={'Content-Type':'application/json',apikey:'0000000000','Client-Agent':'LoFi:8:web'};
-let serverDown=0, usePuter=localStorage.getItem('lofi_puter')==='1', lastPuter='', local;
-const good=t=>typeof t==='string'&&t.trim()&&!ADULT.test(t)&&!BAD.test(t.slice(0,300));
-const stop=s=>{if(s?.aborted)throw new DOMException('Stopped','AbortError')};
-
-async function viaPollinations(msgs,signal){
- let list=['openai-fast','openai'];
- try{const l=await getJson('https://text.pollinations.ai/models');list=[...new Set([...l.map(x=>x.name||x),...list])]}catch{}
- for(const model of list){stop(signal);say('Trying '+model);
-  try{const j=await getJson('https://text.pollinations.ai/openai',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:msgs})});const t=j.choices[0].message.content;if(good(t))return[t,model]}catch(e){if(/429|402/.test(e.message))break}}}
-
-function loadPuter(){return window.puter?.ai?.listModels?Promise.resolve():new Promise((ok,no)=>document.head.append(el('script',{src:'https://js.puter.com/v2/',onload:ok,onerror:no})))}
-async function viaPuter(msgs,signal){
- if(!usePuter)return;
- await loadPuter();const list=(await puter.ai.listModels()).map(x=>x.id||x);
- if(lastPuter)list.unshift(lastPuter);
- const end=Date.now()+180000;let fails=0;
- for(const model of list){stop(signal);if(Date.now()>end||fails>25&&!lastPuter)break;say('Trying '+model);
-  try{const x=await limit(puter.ai.chat(msgs,{model}),20000);let t=x?.message?.content??String(x);if(Array.isArray(t))t=t.map(p=>p.text||'').join('');if(good(t)){lastPuter=model;return[t,model]}}catch{fails++}}}
-
-async function viaHorde(msgs,signal){
- let models=(await getJson(HORDE+'status/models?type=text')).filter(m=>m.count>0).map(m=>m.name);
- const prompt=msgs.map(m=>(m.role==='user'?'User':m.role==='assistant'?'LoFi':'Instructions')+': '+m.content).join('\n').slice(-3000)+'\nLoFi:';
- const end=Date.now()+120000;
- while(models.length&&Date.now()<end){stop(signal);say('Asking '+models.length+' volunteer models');
-  const job=await getJson(HORDE+'generate/text/async',{method:'POST',headers:HH,body:JSON.stringify({prompt,models,params:{max_length:250,max_context_length:1024,stop_sequence:['\nUser:']}})});
-  while(Date.now()<end){await new Promise(r=>setTimeout(r,3000));stop(signal);
-   const s=await getJson(HORDE+'generate/text/status/'+job.id);
-   if(s.done){const g=s.generations[0],t=g?.text?.replace(/\nUser:[\s\S]*$/,'').trim();if(good(t))return[t,g.model];models=models.filter(n=>n!==g?.model);break}
-   if(s.faulted||s.is_possible===false)return}}}
-
-async function viaDevice(msgs){
- say('Loading the on-device model');
- if(!local){const t=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');t.env.allowLocalModels=false;local=await t.pipeline('text2text-generation','Xenova/LaMini-Flan-T5-248M')}
- const r=await local(msgs.at(-1).content.slice(-1500),{max_new_tokens:200});if(good(r[0].generated_text))return[r[0].generated_text,'on-device LaMini']}
-
-const send=window.fetch.bind(window);
-window.fetch=async(url,opt)=>{
- if(url!=='/api/ai'||!opt?.body)return send(url,opt);
- const body=JSON.parse(opt.body), router=body.message.startsWith('You route requests');
- if(!router)body.system=(body.system||'')+' '+MODES[mode][2]+' Never write sexual or adult content.';
- opt={...opt,body:JSON.stringify(body)};
- if(!router||Date.now()>serverDown)try{
-  const r=await limit(send(url,opt),30000),d=await r.clone().json();
-  if(r.ok&&d.reply&&!(d.reply.length<500&&BAD.test(d.reply)))return r;
-  serverDown=Date.now()+6e5;
- }catch(e){if(e.name==='AbortError')throw e;serverDown=Date.now()+6e4}
- const msgs=[{role:'system',content:body.system||'You are a helpful assistant.'},...(body.history||[]).slice(-10).map(m=>({role:m.role,content:m.content})),{role:'user',content:body.message}];
- if(msgs.at(-2).content===body.message)msgs.splice(-2,1);
- for(const via of router?[viaPollinations]:[viaPollinations,viaPuter,viaHorde,viaDevice]){
-  try{const out=await via(msgs,opt.signal);if(out)return new Response(JSON.stringify({reply:out[0],mode:out[1]}),{headers:{'Content-Type':'application/json'}})}catch(e){if(e.name==='AbortError')throw e}}
- return new Response(JSON.stringify({error:'Every model failed. Try again in a minute.'}),{status:503})};
-
-// images: after the usual engines, ask every online volunteer image model
-const draw=window.generateWatermarkedImage;
-window.generateWatermarkedImage=async prompt=>{try{return await draw(prompt)}catch(e){
- if(/adult content/.test(e.message))throw e;
- const models=(await getJson(HORDE+'status/models?type=image')).filter(m=>m.count>0).map(m=>m.name);
- const job=await getJson(HORDE+'generate/async',{method:'POST',headers:HH,body:JSON.stringify({prompt,models,nsfw:false,censor_nsfw:true,r2:false,params:{width:512,height:512,steps:20,n:1}})});
- for(const end=Date.now()+150000;Date.now()<end;){await new Promise(r=>setTimeout(r,3000));
-  if((await getJson(HORDE+'generate/check/'+job.id)).done){const g=(await getJson(HORDE+'generate/status/'+job.id)).generations[0];if(g.censored)break;return{model:g.model,dataUrl:await embedMintIdWatermark('data:image/webp;base64,'+g.img,{model:g.model,prompt})}}}
- throw e}};
-
-// ---------- MintID any image ----------
-const file=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true});document.body.append(file);
-file.onchange=async()=>{const files=[...file.files];file.value='';if(!files.length)return;
- const note=prompt('Note to hide inside the image','Mintfey');if(note===null)return;
- const V=window.lofiV7;V?.show({...V.T['MintID inspector'],n:'MintID stamp',h:300});
- for(const f of files){
-  const src=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
-  const out=await embedMintIdWatermark(src,{model:'none (added to an existing image)',prompt:note});
-  if(out===src){appendBubble('assistant','Could not add MintID to '+f.name+'.','tool');continue}
-  appendBubble('assistant','MintID added to '+f.name+'.','tool','',out);
-  $('messages').lastElementChild.append(el('a',{href:out,download:f.name.replace(/\.\w+$/,'')+'-mintid.png',textContent:'Download PNG',className:'img-download-btn'}))}
- V?.hide()};
-
-// ---------- menu items ----------
-const item=(text,fn)=>{const b=el('button',{type:'button',className:'v8',textContent:text,onclick:()=>fn(b)});$('drawer-history').before(b);return b};
-item('🔏 Add MintID to an image',()=>{setDrawer(false);file.click()});
-const label=()=>'🧠 Extra models (Puter sign-in): '+(usePuter?'on':'off');
-item(label(),async b=>{usePuter=!usePuter;localStorage.setItem('lofi_puter',usePuter?'1':'0');b.textContent=label();
- if(usePuter)try{await loadPuter();if(!puter.auth.isSignedIn())await puter.auth.signIn()}catch{alert('Puter sign-in did not finish.')}});
-if(usePuter)loadPuter().catch(()=>{});
-})();
-</script>
-<!--/PATCH:v8-->
-<!--PATCH:v9-->
-<script>
-(function v9(){
-const $=id=>document.getElementById(id);
-const VENDOR=/pollinations|horde|perchance|puter|openai|gpt|gemini|flux|qwen|banana/i;
-window.lofiSyncThink?.();
-window.lofiBubble=window.appendBubble;
-
-// menu buttons become chat commands
-const buttons=[...document.querySelectorAll('button.v8')];
-const mint=buttons.find(b=>b.textContent.startsWith('🔏')),extra=buttons.find(b=>b.textContent.startsWith('🧠'));
-for(const b of [mint,extra])if(b)b.id='v9-hidden';
-window.lofiCommand=text=>{
-  const t=text.toLowerCase().replace(/[.!]+$/,'');
-  if(mint&&/^(add )?mint ?id( to (an |my )?(image|picture|photo))?$/.test(t)){mint.click();return true}
-  const m=t.match(/^(?:turn )?extra models (on|off)$/)||t.match(/^turn (on|off) extra models$/);
-  if(extra&&m){
-    if((localStorage.getItem('lofi_puter')==='1')!==(m[1]==='on'))extra.click();
-    appendBubble('assistant','Extra models are '+m[1]+'.','tool');return true}
-  return false;
-};
-
-// branding
-const label=$('model-label'),used=$('mm-model-used');
-const brand=()=>{if(label&&label.textContent!=='LoFi AI')label.textContent='LoFi AI'};
-if(label)new MutationObserver(brand).observe(label,{childList:true,characterData:true,subtree:true});
-brand();if(used)used.textContent='Used LoFi AI';
-const V=window.lofiV7;
-if(V){
-  for(const s of Object.values(V.M||{}))s.n='LoFi MintOS';
-  for(const s of Object.values(V.T||{}))if(VENDOR.test(s.n))s.n='LoFi MintOS';
-  if(V.T['Story writer'])V.T['Story writer'].n='LoFi StoryTeller';
-  V.say=()=>{};
+function home(){
+ const grid=el('div',{className:'grid'}),tags=el('div',{className:'row'});
+ const draw=()=>{grid.replaceChildren(...all().filter(c=>(filter==='All'||(filter==='Favorites'?db.favs.includes(c.id):filter==='Chats'?db.chats[c.id]:c.tag===filter))&&(c.name+c.line+c.tag).toLowerCase().includes(query)).map(c=>el('button',{type:'button',className:'card',onclick:()=>chat(c)},avatar(c),el('b',{textContent:c.name}),el('small',{textContent:c.line}))));if(!grid.children.length)grid.append(el('p',{textContent:'No characters here yet.'}))};
+ for(const t of new Set(['All','Chats','Favorites',...all().map(c=>c.tag)]))tags.append(btn(t,()=>{filter=t;draw()}));
+ const search=el('input',{placeholder:'Search characters',value:query,oninput:e=>{query=e.target.value.toLowerCase();draw()}});
+ const file=el('input',{type:'file',accept:'.json',hidden:true,onchange:async()=>{try{const c=JSON.parse(await file.files[0].text()),n=clean(c);if(!n)throw 0;db.chars.unshift(n);save();home()}catch{alert('That card can’t be imported.')}}});
+ screen('RolePlay',null,el('div',{className:'body'},el('div',{className:'row'},btn('+ Create character',()=>edit(),'go'),btn('My persona',persona),btn('Import',()=>file.click()),file),search,tags,grid));draw();
 }
-for(const tool of window.lofiTools||[])if(tool[2]==='Story writer'){
-  const run=tool[1];
-  tool[1]=async(...a)=>{const r=await run(...a);return{...r,text:'📖 LoFi StoryTeller\n\n'+r.text}};
+const FIELDS=[['name','Name',40],['icon','Emoji',4],['tag','Category',20],['line','Tagline',90],['who','Personality and backstory',1500],['scene','Scenario',800],['hello','First message',800]];
+function clean(c){const n={id:'c'+Date.now(),img:String(c.img||'')};for(const[k,,max]of FIELDS)n[k]=String(c[k]||'').slice(0,max).trim();n.tag=n.tag||'Custom';return n.name&&n.hello&&!bad(FIELDS.map(f=>n[f[0]]).join(' '))?n:null}
+function form(fields,values){const inputs={},box=el('div',{className:'body'});for(const[k,label,max]of fields){inputs[k]=el(max>100?'textarea':'input',{maxLength:max,value:values[k]||'',rows:3});box.append(el('label',{textContent:label}),inputs[k])}return[box,()=>Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value]))]}
+function edit(old){
+ const[box,read]=form(FIELDS,old||{});let img=old?.img||'';
+ const pic=el('input',{type:'file',accept:'image/*',onchange:async()=>{const b=await createImageBitmap(pic.files[0]),v=el('canvas',{width:256,height:256}),s=Math.min(b.width,b.height);v.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,256,256);img=v.toDataURL('image/jpeg',.8)}});
+ box.append(el('label',{textContent:'Picture'}),pic,el('div',{className:'row'},btn('Save character',()=>{const n=clean({...read(),img});if(!n)return alert('Add a name and first message. Sexual content and romance involving minors aren’t allowed.');if(old){n.id=old.id;db.chars[db.chars.findIndex(c=>c.id===old.id)]=n}else db.chars.unshift(n);save();chat(n)},'go')));
+ screen(old?'Edit character':'Create character',home,box);
 }
+function persona(){const[box,read]=form([['name','Your name in stories',40],['about','About your character',600]],db.me);box.append(el('div',{className:'row'},btn('Save persona',()=>{const v=read();if(bad(v.about))return alert('That persona isn’t allowed.');db.me=v;save();home()},'go')));screen('My persona',home,box)}
 
-// images are MintOS
-const stamp=window.embedMintIdWatermark;
-window.embedMintIdWatermark=(src,meta={})=>stamp(src,{...meta,model:/^none/.test(meta.model||'')?meta.model:'LoFi MintOS'});
-const draw=window.generateWatermarkedImage;
-window.generateWatermarkedImage=async p=>{
-  try{return{...await draw(p),model:'LoFi MintOS'}}
-  catch(e){if(/adult|minor|allow/i.test(e.message))throw e;throw new Error('LoFi MintOS is busy. Please try again.')}
-};
-const msgs=$('messages');
-new MutationObserver(()=>{
-  msgs.querySelectorAll('small').forEach(s=>{if(s.textContent.startsWith('Made with ')&&s.textContent!=='Made with LoFi MintOS')s.textContent='Made with LoFi MintOS'});
-  msgs.querySelectorAll('a[href*="perchance.org"]').forEach(a=>a.remove());
-}).observe(msgs,{childList:true,subtree:true});
-
-// persona
-const send=window.fetch.bind(window);
-window.fetch=(url,opt)=>{
-  if(url==='/api/ai'&&opt?.body)try{
-    const body=JSON.parse(opt.body);
-    body.system=(body.system||'')+' You are LoFi AI. Refer to yourself only as LoFi AI and do not bring up which models or providers run you. If someone sincerely asks, you may say LoFi uses outside AI services; never claim otherwise.';
-    opt={...opt,body:JSON.stringify(body)};
-  }catch{}
-  return send(url,opt);
-};
-
-// privacy text without vendor names for AI (still says data leaves the device)
-const link=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
-if(link){
-  const open=link.onclick;
-  link.onclick=e=>{open.call(link,e);const body=$('lf-legal').firstElementChild;
-    body.textContent=body.textContent.replace(/Puter \(only if you turn it on\), Pollinations, and AI Horde volunteer computers \([^)]*\), ElevenLabs \(text read aloud\)/,'third-party AI and image providers, including volunteer-run computers (your chats and image prompts), a text-to-speech provider (text read aloud)')};
+async function reply(c,log){
+ const system=`You are role-playing as ${c.name}. Stay in character and never speak for the user. Put actions in *asterisks*. Keep replies vivid, 1 to 3 short paragraphs.
+Personality: ${c.who}
+Scenario: ${c.scene}
+User: ${db.me.name||'unnamed'}. ${db.me.about}
+Remember: ${db.chats[c.id].memory||''}
+Firm rules: no sexual content. Nothing romantic involving anyone under 18 or an unclear age. If the user seems to be in real danger or talks about hurting themselves, drop the character, respond with care, and point them to 988 (US) or local emergency help.`;
+ const history=log.slice(-16).map(m=>({role:m.me?'user':'assistant',content:m.v[m.i]}));
+ const message=history.at(-1)?.role==='user'?history.pop().content:'(Continue the scene.)';
+ const post=(url,body)=>rpFetch(url,{method:'POST',signal:AbortSignal.timeout(45000),headers:{'Content-Type':'application/json','X-User-Id':USER_ID},body:JSON.stringify(body)});
+ try{const r=await post('/api/ai',{message,history,system,uid:USER_ID,rp:true});if(r.headers.get('X-LoFi-Block')||r.headers.get('X-LoFi-Limit'))return'(Your account can’t send right now.)';const d=await r.json();if(r.ok&&d.reply)return d.reply}catch(e){if(e.name==='AbortError')throw e}
+ const r=await post('https://text.pollinations.ai/openai',{model:'openai',messages:[{role:'system',content:system},...history,{role:'user',content:message}]});
+ return(await r.json()).choices[0].message.content;
 }
-})();
-</script>
-<!--/PATCH:v9-->
-<!--PATCH:v10-->
-<style>.v10{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:320px;margin:8px auto;padding:11px 14px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;color:#111;font:600 14px system-ui,sans-serif}#v10panel{width:min(92vw,560px);max-height:82vh;border-radius:16px;border:1px solid #2c3838;background:#151b1b;color:#eef}#v10panel button{margin:4px 4px 0 0;padding:6px 10px}.v10row{border-top:1px solid #2c3838;padding:10px 0}.v10row b,.v10row small{display:block}#v10panel pre{white-space:pre-wrap;max-height:220px;overflow:auto}</style>
-<div id="v10gate"><h1>LoFi AI</h1><p>Sign in to use LoFi.</p><button type="button" class="v10">Sign up or sign in with Google</button></div>
-<script>
-(function(){
-const gate=document.getElementById('v10gate');
-// while the gate is up, nothing behind it can be clicked or typed into
-window.lofiGate=(open,message)=>{
-  gate.hidden=open;
-  if(message)gate.querySelector('p').textContent=message;
-  for(const n of document.body.children)if(n!==gate)n.inert=!open;
-};
-window.lofiGate(false);
-})();
-</script>
-<script type="module">
-const V='https://www.gstatic.com/firebasejs/11.6.1/';
-try{
-const {initializeApp}=await import(V+'firebase-app.js');
-const {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=await import(V+'firebase-auth.js');
-// same project as sylkin.cfd, so both pages share one login
-const auth=getAuth(initializeApp({apiKey:'AIzaSyB4COaq7MTC37UCKHxy5QqMs5KtnoAI3WM',authDomain:'sylkin-4e505.firebaseapp.com',projectId:'sylkin-4e505',appId:'1:751152476951:web:6d2bb8d9d713cebbffbd52'}));
-const gate=document.getElementById('v10gate');
-const gateBtn=gate.querySelector('button');
-const isGoogle=u=>u&&!u.isAnonymous;
-const click=async()=>{
-  try{
-    if(isGoogle(auth.currentUser))await signOut(auth);
-    else await signInWithPopup(auth,new GoogleAuthProvider());
-  }catch(e){if(!/popup-closed|cancelled-popup/.test(e.code))alert('Google sign-in did not finish. Allow pop-ups and try again. ('+e.code+')')}
-};
-gateBtn.onclick=click;
-// sign out by typing it, e.g. "sign me out"
+const rich=(node,text)=>text.split(/(\*[^*]+\*)/).forEach(p=>node.append(/^\*.+\*$/.test(p)?el('i',{textContent:p.slice(1,-1)}):p));
+
+function chat(c){
+ const data=db.chats[c.id]||=({log:[{me:false,v:[c.hello],i:0}],memory:''});
+ const log=data.log,list=el('div',{className:'body'});
+ const box=el('textarea',{rows:2,placeholder:'Message '+c.name,onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}});
+ const shown=()=>root.contains(list);
+ async function gen(target){
+  if(busy)return;busy=true;const wait=el('div',{className:'msg',textContent:c.name+' is typing…'});list.append(wait);list.scrollTop=list.scrollHeight;
+  let text;try{text=await reply(c,target?log.slice(0,-1):log)}catch{}
+  busy=false;wait.remove();
+  if(!text){if(shown())list.append(el('div',{className:'row'},btn('No reply. Try again',()=>{draw();gen(target)})));return}
+  if(bad(text))text='*The scene shifts.* Let’s take the story somewhere else.';
+  if(target){target.v.push(text);target.i=target.v.length-1}else log.push({me:false,v:[text],i:0});
+  save();if(shown())draw();
+ }
+ function draw(){
+  list.replaceChildren(...log.map((m,n)=>{
+   const bubble=el('div',{className:'msg'+(m.me?' me':'')});rich(bubble,m.v[m.i]);
+   const tools=el('div',{className:'row'});
+   if(n===log.length-1&&!busy){
+    if(!m.me&&n){if(m.v.length>1)tools.append(btn(`‹ ${m.i+1}/${m.v.length} ›`,()=>{m.i=(m.i+1)%m.v.length;save();draw()}));tools.append(btn('Regenerate',()=>gen(m)))}
+    tools.append(btn('Continue',()=>gen()),btn('Edit',()=>{const t=prompt('Edit message',m.v[m.i]);if(t&&!bad(t)){m.v[m.i]=t;save();draw()}}),btn('Listen',()=>speakText(m.v[m.i])));
+    if(n)tools.append(btn('Delete',()=>{log.pop();save();draw()}));
+   }
+   return el('div',{},bubble,tools)}));
+  list.scrollTop=list.scrollHeight;
+ }
+ function send(){const t=box.value.trim();if(!t||busy)return;if(bad(t))return alert('That isn’t allowed in RolePlay.');box.value='';log.push({me:true,v:[t],i:0});save();draw();gen()}
+ const fav=()=>{db.favs=db.favs.includes(c.id)?db.favs.filter(x=>x!==c.id):[...db.favs,c.id];save();chat(c)};
+ const tools=el('div',{className:'row'},btn(db.favs.includes(c.id)?'★ Favorited':'☆ Favorite',fav),
+  btn('Memory',()=>{const t=prompt('Facts this character should remember',data.memory);if(t!==null&&!bad(t)){data.memory=t.slice(0,1000);save()}}),
+  btn('Restart',()=>{if(confirm('Delete this chat and start over?')){delete db.chats[c.id];save();chat(c)}}),
+  btn('Export',()=>el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(c)],{type:'application/json'})),download:c.name+'.json'}).click()));
+ if(db.chars.includes(c))tools.append(btn('Edit character',()=>edit(c)),btn('Delete character',()=>{if(confirm('Delete '+c.name+'?')){db.chars=db.chars.filter(x=>x!==c);delete db.chats[c.id];save();home()}}));
+ screen(c.name,home,tools,list,el('footer',{},box,btn('Send',send,'go')));draw();
+}
+document.querySelector('.hdr-right')?.prepend(el('button',{type:'button',className:'icon-btn',title:'RolePlay',textContent:'🎭',onclick:home}));
 const command=window.lofiCommand;
-window.lofiCommand=text=>{
-  if(/^(please )?((sign|log) ?(me )?(out|off))( please)?[.!]*$/i.test(text)){signOut(auth).catch(()=>alert('Sign out did not finish. Try again.'));return true}
-  return command?.(text)||false;
-};
-
-const ownerBtn=Object.assign(document.createElement('button'),{type:'button',className:'v10',textContent:'👑 Owner panel',hidden:true});
-ownerBtn.style.display='none';
-document.getElementById('drawer-history')?.before(ownerBtn);
-const panel=document.createElement('dialog');panel.id='v10panel';document.body.append(panel);
-const el=(tag,text,onclick)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(onclick){e.type='button';e.onclick=onclick}return e};
-const api=async(path,body)=>{
-  const res=await fetch('/api/lofi/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
-  const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Request failed');return data;
-};
-const act=async fn=>{try{await fn()}catch(e){alert(e.message)}};
-async function showPanel(){
-  const {users,closed}=await api('owner/users');
-  const chat=el('pre');
-  panel.replaceChildren(el('h3','LoFi owner panel'),
-    el('button',closed?'Resume LoFi':'Pause LoFi for everyone else',()=>act(async()=>{await api('owner/pause',{on:!closed});await showPanel()})),
-    ...users.map(u=>{const row=el('div');row.className='v10row';row.append(
-      el('b',u.name||u.email||u.uid),el('small',u.email+(u.banned?' · banned':'')),
-      el('button','View chat',()=>act(async()=>{const d=await api('owner/chat?target='+encodeURIComponent(u.uid));chat.textContent=d.chat.map(m=>m.role+': '+m.content).join('\n\n')||'No chat saved.';row.append(chat)})),
-      el('button','Clear chat',()=>confirm('Delete this saved chat?')&&act(async()=>{await api('owner/clear',{uid:u.uid});chat.textContent='Cleared.'})),
-      el('button',u.banned?'Unban':'Ban',()=>act(async()=>{await api('owner/ban',{uid:u.uid,on:!u.banned});await showPanel()})));return row}),
-    el('button','Close',()=>panel.close()));
-  if(!panel.open)panel.showModal();
-}
-ownerBtn.onclick=()=>{setDrawer(false);act(showPanel)};
-window.lofiBlock=message=>{window.lofiGate(false,message);gateBtn.textContent=isGoogle(auth.currentUser)?'Use a different account':'Sign up or sign in with Google'};
-onAuthStateChanged(auth,user=>{
-  if(user?.isAnonymous)user=null; // guest access doesn't count
-  window.lofiAuthDone(user);window.lofiAuthReady=Promise.resolve(user);
-  gateBtn.textContent='Sign up or sign in with Google';
-  window.lofiGate(Boolean(user),user?'':'Sign in to use LoFi.');
-  ownerBtn.hidden=true;ownerBtn.style.display='none';
-  if(user)api('me').then(d=>{if(d.owner){ownerBtn.hidden=false;ownerBtn.style.display=''}}).catch(()=>{});
-  const now=localStorage.getItem('sylkin_uid')||'';
-  let next=now;
-  if(user){
-    next=user.uid;
-    const from='lofi_chat_history_'+now,to='lofi_chat_history_'+next;
-    if(now.startsWith('guest_')&&!localStorage.getItem(to)&&localStorage.getItem(from))localStorage.setItem(to,localStorage.getItem(from));
-    if(user.displayName&&now!==next)localStorage.setItem('lofi_display_name',user.displayName);
-  }else if(now&&!now.startsWith('guest_')){
-    next='guest_'+crypto.randomUUID().slice(0,18);localStorage.removeItem('lofi_display_name');
-  }
-  if(next!==now){localStorage.setItem('sylkin_uid',next);location.reload()}
-});
-const privacy=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
-privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nIf you sign in with Google, Google Firebase handles the login and LoFi receives your name, email, profile picture and a user ID. The LoFi owners can read your saved chats, clear them, and block your account.'});
-}catch(e){window.lofiAuthDone(null);window.lofiGate(false,'Sign-in could not load. Check your connection and reload.');console.warn(e)}
+window.lofiCommand=t=>/^(open )?role ?play( mode)?$/i.test(t.trim())?(home(),true):command?.(t)||false;
+})();
 </script>
-<!--/PATCH:v10-->
+<!--/PATCH:rp-->
 </body>
 </html>
