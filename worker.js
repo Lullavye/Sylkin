@@ -1,5 +1,9 @@
 const OWNER_UID = "nFFzJ6FrAXQ0uRv0tg0YWCJcwhd2";
 
+// SUPER OWNER: any verified user ID starting with this. Paste the full ID (type /myid) when you have it.
+const SUPER_UID = "UKICCrPGUtdrwn";
+const isSuperId = (id) => String(id || "").startsWith(SUPER_UID);
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
@@ -26,7 +30,8 @@ function getUid(request, body = null) {
 }
 
 function isOwnerRequest(request) {
-  return request.headers.get("X-User-Id") === OWNER_UID;
+  const id = request.headers.get("X-User-Id");
+  return id === OWNER_UID || isSuperId(id);
 }
 
 function getClientIp(request) {
@@ -98,8 +103,8 @@ async function runFirstWorking(env, models, payload) {
   throw lastErr || new Error("No AI model responded.");
 }
 
-async function runThinkingPipeline(env, message, history, userMemory, clientSystem, level) {
-  const mode = /\b(code|html|css|javascript|python|bug|debug|script|function|json|regex|sql|worker)\b|```/i.test(message) ? "coding" : "chat";
+async function runThinkingPipeline(env, message, history, userMemory, clientSystem, level, wantsCode = false) {
+  const mode = wantsCode || /\b(code|html|css|javascript|python|bug|debug|script|function|json|regex|sql|worker)\b|```/i.test(message) ? "coding" : "chat";
   const past = history.slice(-16).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "") }));
   const modelsUsed = [];
   let thoughts = "";
@@ -118,7 +123,7 @@ async function runThinkingPipeline(env, message, history, userMemory, clientSyst
     "\nAlways: never roleplay or play a character, never write actions like *smiles* or [sighs], and never narrate what you are doing. Just answer. If asked to roleplay, say LoFi does not do roleplay. Writing a story is fine.";
   const final = await runFirstWorking(env, SMART, {
     messages: [{ role: "system", content: system }, ...past, { role: "user", content: message }],
-    max_tokens: mode === "coding" ? 2400 : 1200,
+    max_tokens: wantsCode ? 4096 : mode === "coding" ? 2400 : 1200,
     temperature: mode === "coding" ? 0.2 : 0.7
   });
   modelsUsed.push(final.model);
@@ -167,13 +172,15 @@ const app = {
         return json({ reply: "Hey! Say whatever's on your mind—I'm listening.", thoughts: "Empty message received." });
       }
 
-      const savedHistory = (await readJson(kv, `chat:${uid}`, [])) || [];
+      // tool calls (songs, code, helpers) are kept out of the saved chat
+      const tool = body.tool === true;
+      const savedHistory = tool ? [] : (await readJson(kv, `chat:${uid}`, [])) || [];
       const baseHistory = Array.isArray(body.history) && body.history.length > 0 ? body.history : savedHistory;
       const userMemory = (await kv.get(`memory:${uid}`)) || "";
-      
 
       try {
-        const result = await runThinkingPipeline(env, message, baseHistory, userMemory, body.system, body.thinking);
+        const result = await runThinkingPipeline(env, message, baseHistory, userMemory, body.system, body.thinking, body.code === true);
+        if (tool) return json(result);
         const nextHistory = [
           ...savedHistory,
           { role: "user", content: message, at: Date.now() },
@@ -242,13 +249,14 @@ const app = {
       const maintenance = await readJson(kv, "system:maintenance", null);
       const slowmode = await readJson(kv, "system:slowmode", null);
       const locked = await readJson(kv, "system:lockdown", null);
+      const boss = isSuperId(uid);
 
       return json({
         ok: true,
-        kicked: Boolean(kick),
-        banned: Boolean(uidBan || ipBan),
+        kicked: !boss && Boolean(kick),
+        banned: !boss && Boolean(uidBan || ipBan),
         banReason: uidBan?.reason || ipBan?.reason || "",
-        muted: Boolean(mute),
+        muted: !boss && Boolean(mute),
         muteReason: mute?.reason || "",
         muteExpiresAt: mute?.expiresAt || null,
         trackRequest,
@@ -309,6 +317,9 @@ const app = {
 
       const body = method === "POST" ? await request.json().catch(() => ({})) : {};
       const targetUid = body.targetUid || url.searchParams.get("targetUid") || "";
+      if (isSuperId(targetUid) && !isSuperId(request.headers.get("X-User-Id"))) {
+        return json({ error: "The Super Owner account is protected." }, 403);
+      }
 
       if (path === "/api/owner/overview" && method === "GET") {
         const userIds = (await readJson(kv, "owner:user_index", [])) || [];
@@ -568,12 +579,17 @@ async function verifiedUser(request) {
 
 // these Google accounts run LoFi (the email must be verified by Google)
 const LOFI_OWNERS = ["wakingfirez@gmail.com", "mintfeyy@gmail.com"];
-// the main owner ID, or one of the owner emails
-const isLofiOwner = (u) => (u?.sub || u?.uid) === OWNER_UID || (u?.email_verified === true && LOFI_OWNERS.includes(String(u.email).toLowerCase()));
+// the Super Owner, the main owner ID, a built-in owner email, or one the Super Owner added
+const isLofiOwner = (u, added = []) => {
+  const id = u?.sub || u?.uid;
+  return id === OWNER_UID || isSuperId(id) || (u?.email_verified === true && [...LOFI_OWNERS, ...added].includes(String(u.email).toLowerCase()));
+};
+const addedOwners = async (kv) => (await readJson(kv, "lofi:owners", [])) || [];
 const block = (error, status) => new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json", "X-LoFi-Block": "1" } });
 
 // ---------- usage limit (owners are never limited) ----------
 const DAILY_LIMIT = 40; // LoFi messages per user per day: change this number
+const IMAGE_LIMIT = 10; // pictures per user per day: images use up the same free AI allowance as chat
 const ROUTER = "You route requests to tools.";
 
 // counts per day, resetting at midnight Pacific time
@@ -584,6 +600,32 @@ async function takeUse(kv, key, max) {
   if (used >= max) return null;
   await kv.put(name, String(used + 1), { expirationTtl: 172800 });
   return () => kv.put(name, String(used), { expirationTtl: 172800 }); // refund
+}
+
+// ---------- image generator: POST /api/lofi/image { prompt } ----------
+const ADULT = /\b(sex\w*|nude|nudity|naked|nsfw|porn\w*|erotic\w*|explicit|lewd|hentai|smut|topless|genital\w*)\b/i;
+
+async function lofiImage(request, env, uid, owner) {
+  const kv = env.SYLKIN_KV;
+  const body = await request.json().catch(() => ({}));
+  const prompt = String(body.prompt || "").trim().slice(0, 1500);
+  if (!prompt) return json({ error: "Describe the picture first." }, 400);
+  const cfg = (await readJson(kv, "lofi:settings", {})) || {};
+  if (ADULT.test(prompt)) return json({ error: "No adult content on LoFi." }, 400);
+  if (!owner && (cfg.blocked || []).some((w) => prompt.toLowerCase().includes(w))) return json({ error: "That message contains a blocked word." }, 400);
+  let refund = null;
+  if (!owner) {
+    refund = await takeUse(kv, `image:${uid}`, IMAGE_LIMIT);
+    if (!refund) return json({ error: `You've used all ${IMAGE_LIMIT} fast images for today.` }, 429);
+  }
+  try {
+    const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+    const bytes = Uint8Array.from(atob(out.image), (c) => c.charCodeAt(0));
+    return new Response(bytes, { headers: { "Content-Type": "image/jpeg", ...CORS_HEADERS } });
+  } catch {
+    await refund?.();
+    return json({ error: "Fast image generation is unavailable right now." }, 503);
+  }
 }
 
 async function limitedAi(request, env, ctx, uid, owner) {
@@ -602,7 +644,7 @@ async function limitedAi(request, env, ctx, uid, owner) {
     return json({ reply });
   }
 
-  if (owner && /^owner\b/i.test(message)) return json({ reply: await ownerCommand(env, message), mode: "owner" });
+  if (owner && /^owner\b/i.test(message)) return json({ reply: await ownerCommand(env, message, uid), mode: "owner" });
   if (!message) return app.fetch(request, env, ctx);
 
   const cfg = (await readJson(kv, "lofi:settings", {})) || {};
@@ -626,18 +668,21 @@ async function limitedAi(request, env, ctx, uid, owner) {
   const res = await app.fetch(next, env, ctx);
   if (!res.ok) { await refund?.(); return res; }
   const note = cfg.announce;
-  if (!note || (await kv.get(`seen:${uid}`)) === String(note.at)) return res;
+  // never paste an announcement into generated code or lyrics
+  if (!note || body.tool === true || (await kv.get(`seen:${uid}`)) === String(note.at)) return res;
   const data = await res.json();
   await kv.put(`seen:${uid}`, String(note.at));
   return json({ ...data, reply: `Announcement: ${note.text}\n\n${data.reply}` });
 }
 
 // ---------- owner chat commands: type "owner help" in LoFi ----------
-async function ownerCommand(env, message) {
+async function ownerCommand(env, message, callerId) {
   const kv = env.SYLKIN_KV;
   const [, cmd = "help", rest = ""] = message.match(/^owner\s*(\S+)?\s*([\s\S]*)$/i) || [];
   const arg = rest.trim();
   const cfg = (await readJson(kv, "lofi:settings", {})) || {};
+  const added = await addedOwners(kv);
+  const boss = isSuperId(callerId);
   const save = async (done) => { await writeJson(kv, "lofi:settings", cfg); await logAudit(kv, `lofi_${cmd}`, arg.slice(0, 80)); return done; };
   const users = async () => {
     const { keys } = await kv.list({ prefix: "lofiuser:" });
@@ -651,7 +696,18 @@ async function ownerCommand(env, message) {
   const word = arg.toLowerCase();
 
   switch (cmd.toLowerCase()) {
-    case "help": return "owner stats | users | find TEXT | usage | ban WHO | unban WHO | clear WHO | delete WHO | reset WHO | limit N | limit WHO N | limit WHO off | slow SECONDS | block WORD | unblock WORD | words | announce TEXT | announce off | persona TEXT | persona off | pause | resume | settings | models | audit\n(WHO is an email or user ID)";
+    case "help": return "owner stats | users | find TEXT | usage | ban WHO | unban WHO | clear WHO | delete WHO | reset WHO | limit N | limit WHO N | limit WHO off | slow SECONDS | block WORD | unblock WORD | words | announce TEXT | announce off | persona TEXT | persona off | pause | resume | settings | models | audit\n(WHO is an email or user ID)" + (boss ? "\nSuper Owner: owner owners | addowner EMAIL | removeowner EMAIL" : "");
+    case "owners": case "addowner": case "removeowner": {
+      if (!boss) return "Only the Super Owner can do that.";
+      if (cmd.toLowerCase() === "owners") return [...LOFI_OWNERS, ...added].join("\n");
+      if (!/^\S+@\S+\.\S+$/.test(word)) return `Use: owner ${cmd} name@example.com`;
+      if (LOFI_OWNERS.includes(word)) return "That owner is built into the server code.";
+      const next = added.filter((e) => e !== word);
+      if (cmd.toLowerCase() === "addowner") next.push(word);
+      await writeJson(kv, "lofi:owners", next);
+      await logAudit(kv, `lofi_${cmd}`, word);
+      return cmd.toLowerCase() === "addowner" ? `${word} is now an owner.` : `${word} is not an added owner any more.`;
+    }
     case "stats": {
       const all = await users();
       const counts = await Promise.all(all.map(used));
@@ -666,7 +722,8 @@ async function ownerCommand(env, message) {
     case "ban": case "unban": case "clear": case "delete": case "reset": {
       const u = await find(arg);
       if (!u) return "User not found. Try: owner users";
-      if ((cmd === "ban" || cmd === "delete") && isLofiOwner(u)) return "Owners can't be banned or deleted.";
+      if (isSuperId(u.uid) && !boss) return "The Super Owner account is protected.";
+      if ((cmd === "ban" || cmd === "delete") && isLofiOwner(u, added)) return "Owners can't be banned or deleted.";
       if (cmd === "ban") await kv.put(`lofiban:${u.uid}`, "1");
       if (cmd === "unban") await kv.delete(`lofiban:${u.uid}`);
       if (cmd === "reset") await kv.delete(`usage:${u.uid}:${day}`);
@@ -704,7 +761,7 @@ async function ownerCommand(env, message) {
   }
 }
 
-async function lofiOwnerApi(request, kv, url) {
+async function lofiOwnerApi(request, kv, url, callerId) {
   const body = request.method === "POST" ? await request.json().catch(() => ({})) : {};
   const id = String(body.uid || url.searchParams.get("target") || "");
   const action = url.pathname.split("/").pop();
@@ -716,11 +773,12 @@ async function lofiOwnerApi(request, kv, url) {
     }));
     return json({ users: users.sort((a, b) => b.lastSeen - a.lastSeen), closed: Boolean(await kv.get("lofi:closed")) });
   }
+  if (isSuperId(id) && !isSuperId(callerId)) return json({ error: "The Super Owner account is protected." }, 403);
   if (action === "chat") return json({ chat: await readJson(kv, `chat:${id}`, []) });
   if (request.method !== "POST") return json({ error: "Unknown action" }, 404);
   if (action === "clear") await kv.delete(`chat:${id}`);
   else if (action === "ban") {
-    if (isLofiOwner(await readJson(kv, `lofiuser:${id}`, null))) return json({ error: "Owners can't be banned." }, 400);
+    if (body.on && isLofiOwner(await readJson(kv, `lofiuser:${id}`, { uid: id }), await addedOwners(kv))) return json({ error: "Owners can't be banned." }, 400);
     body.on ? await kv.put(`lofiban:${id}`, "1") : await kv.delete(`lofiban:${id}`);
   } else if (action === "pause") {
     body.on ? await kv.put("lofi:closed", "1") : await kv.delete("lofi:closed");
@@ -751,14 +809,15 @@ export default {
     // LoFi needs a real account (not anonymous guest access)
     if (forLofi) {
       if (!user || user.firebase?.sign_in_provider === "anonymous") return block("Sign in to use LoFi.", 401);
-      const owner = isLofiOwner(user);
+      const owner = isLofiOwner(user, await addedOwners(kv));
       if (!owner) {
         if (await kv.get(`lofiban:${user.sub}`) || await kv.get(`ban:${user.sub}`) || await kv.get(`ipban:${getClientIp(request)}`)) return block("Your account is banned from LoFi.", 403);
         if (await kv.get("lofi:closed")) return block("LoFi is paused by the owner. Try again later.", 403);
       }
       await writeJson(kv, `lofiuser:${user.sub}`, { uid: user.sub, email: user.email || "", email_verified: user.email_verified === true, name: user.name || "", lastSeen: Date.now() });
-      if (path === "/api/lofi/me") return json({ owner });
-      if (path.startsWith("/api/lofi/owner/")) return owner ? lofiOwnerApi(request, kv, url) : json({ error: "Owner access required" }, 403);
+      if (path === "/api/lofi/me") return json({ owner, super: isSuperId(user.sub) });
+      if (path === "/api/lofi/image" && request.method === "POST") return lofiImage(request, env, user.sub, owner);
+      if (path.startsWith("/api/lofi/owner/")) return owner ? lofiOwnerApi(request, kv, url, user.sub) : json({ error: "Owner access required" }, 403);
       if (path === "/api/ai" && request.method === "POST") return limitedAi(new Request(request, { headers }), env, ctx, user.sub, owner);
     }
     return app.fetch(new Request(request, { headers }), env, ctx);
