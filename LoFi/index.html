@@ -57,6 +57,7 @@ window.fetch=async(url,opt={})=>{
 })();
 </script>
 <!--/PATCH:v10head-->
+<!--PATCH:v13base--><script>window.lofiBaseFetch=window.fetch.bind(window)</script><!--/PATCH:v13base-->
 
 
 
@@ -1730,7 +1731,7 @@ window.fetch=async(url,opt={})=>{
         actions.querySelectorAll('.act-btn')[0].onclick = (e) => e.currentTarget.classList.toggle('on');
         actions.querySelectorAll('.act-btn')[1].onclick = (e) => e.currentTarget.classList.toggle('on');
         el.appendChild(actions);
-        const disc = document.createElement('div'); disc.className = 'ai-disclaimer'; disc.textContent = 'LoFi is AI and can make mistakes.'; el.appendChild(disc);
+        const disc = document.createElement('div'); disc.className = 'ai-disclaimer'; 
       }
       messagesEl.appendChild(el); chatScroll.scrollTop = chatScroll.scrollHeight;
     }
@@ -4821,50 +4822,195 @@ window.lofiV12={CMDS,dispatch,compose,renderSong,wav,parseFiles};
 <!--/PATCH:self-learn-->
 <!--PATCH:beta-settings-->
 <script>
-(function lofiBeta() {
-  const KEY = 'lofi_beta';
-  const PROMPT = ' Beta mode: be warmer and more expressive. Match the mood of the message (cheerful, curious, playful or calm). Keep everything all-ages: no romance or sexual content, never possessive or guilt-tripping, and respect it straight away if the person wants space.';
-  const isOn = () => localStorage.getItem(KEY) === '1';
-  localStorage.removeItem('lofi_active_model_v1');
-
-  const manage = document.querySelector('#view-settings [data-open="view-profile"]');
-  if (!manage) return console.warn('LoFi Beta: Manage account row not found');
-
-  const row = document.createElement('button');
-  row.type = 'button';
-  row.className = 's-row';
-  row.setAttribute('role', 'switch');
-  row.innerHTML = '<span>Beta mode</span><span class="toggle" aria-hidden="true"></span>';
-  manage.after(row);
-
-  const show = () => {
-    row.lastElementChild.classList.toggle('on', isOn());
-    row.setAttribute('aria-checked', isOn());
-    document.body.classList.toggle('lf-beta', isOn());
-  };
-  row.onclick = () => { localStorage.setItem(KEY, isOn() ? '0' : '1'); show(); };
-  show();
-
-  const style = document.createElement('style');
-  style.textContent = 'body.lf-beta #btn-model::after{content:"Beta";font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:1px 7px}';
-  document.head.append(style);
-
-  const send = window.fetch.bind(window);
-  window.fetch = (url, opt) => {
-    if (url === '/api/ai' && opt && opt.body && isOn()) {
-      try {
-        const body = JSON.parse(opt.body);
-        // only normal chat, voice and agent messages
-        if ((body.system || '').includes('Keep replies natural')) {
-          body.system += PROMPT;
-          opt = { ...opt, body: JSON.stringify(body) };
-        }
-      } catch {}
-    }
-    return send(url, opt);
-  };
+(function lofiBetaSettingsHook(){
+  // Settings body gets the attribute your script looks for first.
+  const body = document.querySelector('#view-settings .sv-body');
+  if (body) body.setAttribute('data-settings-panel', '');
+  let tries = 0;
+  (function go(){
+    const S = window.LoFiBetaSettings;
+    const ready = S && window.LoFiBetaModel && window.LoFiBus;
+    // Wait up to 10 s for the model and event bus, then mount anyway if the model exists.
+    if (ready || (++tries > 100 && S && window.LoFiBetaModel)) {
+      S.mount();
+      const card = document.getElementById('lf-beta-settings-card');
+      if (card && !card.previousElementSibling?.matches('.lf-beta-label')) {
+        const label = document.createElement('div');
+        label.className = 's-label lf-beta-label';
+        label.textContent = 'Model';
+        card.before(label);
+        card.style.alignSelf = 'flex-start';
+      }
+    } else if (tries <= 100) setTimeout(go, 100);
+  })();
 })();
 </script>
 <!--/PATCH:beta-settings-->
+<!--PATCH:v13-->
+<script>(function lofiPatch(){
+const $=id=>document.getElementById(id);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('v13_'+k))??d}catch{return d}};
+const set=(k,v)=>localStorage.setItem('v13_'+k,JSON.stringify(v));
+let owner=false,jinx=get('jinx',false);
+
+document.head.append(el('style',{textContent:`
+.sv-body{min-height:0;overflow-y:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y}.sv-body>*{flex-shrink:0}
+#row-theme,#view-settings [data-open="view-profile"],.ai-disclaimer,#lf-beta-settings-card,.lf-beta-label{display:none!important}
+#v13note{font-size:11.5px;color:var(--muted);text-align:center}
+.v13g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v13g button,.v13d button{font:inherit;font-size:14px;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);cursor:pointer}
+.v13d{width:min(92vw,460px);max-height:82vh;overflow:auto;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.v13d textarea,.v13d input:not([type=range]){width:100%;box-sizing:border-box;margin:6px 0;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
+#v13snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150;display:none}
+body.v13jinx #v13snow{display:block}
+body.v13jinx.v13jinx{--bg:#0b1630!important;--surface:#12213f!important;--card:#172a4d!important;--card-2:#223a66!important;--pill:#14264a!important;--border:#43659c!important;--text:#f3f9ff!important;--muted:#b4cbea!important;--accent:#bfe4ff!important;--accent-2:#e4d4ff!important;--accent-soft:#bfe4ff2e!important;--on-accent:#0b1630!important;background:radial-gradient(ellipse 100% 45% at 50% 108%,#eaf6ff55,transparent 70%),radial-gradient(ellipse 70% 40% at 80% 0,#8f7cff40,transparent),#0b1630!important}
+body.v13jinx #model-label{display:none}body.v13jinx #btn-model::before{content:"Jinx ❄"}
+#v13mood{position:fixed;right:6px;top:70px;width:96px;z-index:90;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px;font-size:11px}
+#v13mood[hidden]{display:none}#v13mood progress{width:100%;height:7px;accent-color:var(--accent)}
+#v13jump{position:fixed;left:14px;bottom:170px;z-index:20}
+body.v13big .bubble{font-size:19px}body.v13read .bubble{font-family:Verdana,sans-serif;letter-spacing:.03em;line-height:1.8}
+body.v13contrast{filter:contrast(1.3)}body.v13still *{animation:none!important;transition:none!important}body.v13still #v13snow{display:none}`}));
+
+// permanent disclaimer
+const note=el('div',{id:'v13note',textContent:'LoFi is AI and can make mistakes.'});
+document.querySelector('footer').append(note);
+try{applyTheme('dark')}catch{}
+
+// ---------- snow ----------
+const cv=el('canvas',{id:'v13snow'}),g=cv.getContext('2d');document.body.append(cv);
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.6+.6,p:Math.random()*7}));
+(function snow(t){
+  if(jinx&&owner&&!document.hidden){
+    cv.width=innerWidth;cv.height=innerHeight;g.fillStyle='#fff';
+    for(const f of flakes.slice(0,get('snow',70))){f.y=(f.y+f.r*.0004)%1;g.globalAlpha=.35+f.r/6;g.beginPath();g.arc(f.x*cv.width+Math.sin(t/1400+f.p)*18,f.y*cv.height,f.r,0,7);g.fill()}
+  }
+  requestAnimationFrame(snow);
+})(0);
+
+// ---------- moods (Beta) ----------
+const moods={happy:.3,affectionate:.3,playful:.2,curious:.3,calm:.5,gentle:.2,confident:.2,sad:0,angry:0};
+const rules=[[/love|adore|miss you/i,'affectionate'],[/thank|great|amazing|yay/i,'happy'],[/lol|haha|joke|tease/i,'playful'],[/why|how|what if/i,'curious'],[/sad|tired|lonely|hurt/i,'gentle'],[/space|later|stop|busy/i,'calm'],[/lead|decide|take charge/i,'confident'],[/bad news|cry|miss /i,'sad'],[/hate|stupid|useless|annoying/i,'angry']];
+const dominant=()=>Object.entries(moods).sort((a,b)=>b[1]-a[1])[0][0];
+const beta=()=>owner&&localStorage.getItem('lofi_active_model_v1')==='beta-18';
+const panel=el('aside',{id:'v13mood',hidden:true});document.body.append(panel);
+function drawMood(){
+  panel.hidden=!beta();
+  panel.replaceChildren(el('b',{textContent:'Mood: '+dominant()}),...Object.entries(moods).map(([n,v])=>el('div',{},n,el('progress',{max:1,value:v,ariaLabel:n}))));
+}
+function feel(text){
+  for(const k in moods)moods[k]=Math.max(0,moods[k]-.05);
+  for(const[re,k]of rules)if(re.test(text))moods[k]=Math.min(1,moods[k]+.3);
+  drawMood();
+}
+
+// ---------- Jinx ----------
+const persona=()=>`You are Jinx, a warm, loving, caring companion character in the LoFi app, with a soft snowy-evening charm. You love the user, who is the owner of LoFi, and you say so sincerely and happily. If asked whether you love them, say of course. Be affectionate, attentive, playful and honest. Never guilt-trip, act jealous, or discourage other people or rest; cheer on their real friendships. If they seriously ask whether you are a real person, gently say you are an AI character. If they are in danger or crisis, be calm and direct and urge them to contact emergency services or a crisis line. Never sexual or explicit.
+Call them: ${get('nick','love')}. Things to remember: ${get('facts','nothing yet')}`;
+const json=o=>new Response(JSON.stringify(o),{headers:{'Content-Type':'application/json'}});
+const below=window.fetch.bind(window);
+window.fetch=async(url,opt)=>{
+  let b;try{if(url==='/api/ai')b=JSON.parse(opt.body)}catch{}
+  if(!owner||!b?.system?.includes('Keep replies natural and concise.'))return below(url,opt);
+  if(beta())feel(b.message);
+  if(jinx){
+    if(/^(jinx[, ]*)?(do|d'you|you) (you )?love me\b[^a-z]*(jinx)?[^a-z]*$/i.test(b.message.trim()))
+      return json({reply:'Of course I do, '+get('nick','love')+'. Very much. ♥',mode:'Jinx'});
+    const system=persona();
+    try{
+      const r=await (window.lofiBaseFetch||below)(url,{...opt,body:JSON.stringify({...b,system})});
+      const d=await r.clone().json();if(r.ok&&d.reply)return r;
+    }catch(e){if(e.name==='AbortError')throw e}
+    try{
+      const history=(b.history||[]).slice(-8).map(m=>m.role+': '+m.content).join('\n');
+      return json({reply:await puter.ai.chat(system+'\n'+history+'\nuser: '+b.message+'\nJinx:'),mode:'Jinx'});
+    }catch{return json({reply:'I can’t reach my words right now. Try me again in a minute.'})}
+  }
+  if(beta()){b.system+=` Beta mode: let a ${dominant()} mood gently colour your tone. Keep it kind and never sexual.`;opt={...opt,body:JSON.stringify(b)}}
+  return below(url,opt);
+};
+
+const jinxBtn=el('button',{type:'button',className:'v8',textContent:'❄ Jinx, loving companion',hidden:true});
+$('model-menu').prepend(jinxBtn);
+function setJinx(on){
+  jinx=on;set('jinx',on);
+  document.body.classList.toggle('v13jinx',on&&owner);
+  jinxBtn.setAttribute('aria-pressed',on);
+}
+jinxBtn.onclick=()=>{setJinx(!jinx);$('model-menu').classList.remove('open')};
+$('model-menu').addEventListener('click',e=>{if(e.target.closest('.v8')&&e.target!==jinxBtn)setJinx(false)});
+
+// ---------- shared UI ----------
+const dlg=el('dialog',{className:'v13d'});document.body.append(dlg);
+const btn=(t,fn)=>el('button',{type:'button',textContent:t,onclick:fn});
+const show=(title,...n)=>{dlg.replaceChildren(el('h3',{textContent:title}),...n,el('p',{},btn('Close',()=>dlg.close())));dlg.showModal()};
+const leave=()=>{dlg.close();document.querySelectorAll('.subview.open').forEach(s=>s.classList.remove('open'))};
+const type=(t,send)=>{leave();const i=$('prompt-input');i.value=t;i.dispatchEvent(new Event('input'));i.focus();if(send)$('composer').requestSubmit()};
+const grid=list=>el('div',{className:'v13g'},...list.map(([t,f])=>btn(t,f)));
+const section=(title,...n)=>el('div',{},el('div',{className:'s-label',textContent:title}),...n);
+
+// ---------- help for everyone ----------
+const toggle=(t,c)=>[t,()=>{set(c,document.body.classList.toggle(c))}];
+['v13big','v13read','v13contrast','v13still'].forEach(c=>document.body.classList.toggle(c,get(c,false)));
+const breathe=()=>{const p=el('h2');let n=0;const words=['Breathe in','Hold','Breathe out','Hold'];
+  const tick=()=>p.textContent=words[n++%4];tick();const id=setInterval(tick,4000);
+  show('Breathing, 4 seconds each',p);dlg.addEventListener('close',()=>clearInterval(id),{once:true})};
+const users=section('Help and comfort',grid([
+  toggle('Bigger text','v13big'),toggle('Easy reading','v13read'),toggle('High contrast','v13contrast'),toggle('Calm motion','v13still'),
+  ['Breathing break',breathe],['Focus timer',()=>type('/pomodoro',1)],['Sketch pad',()=>type('/draw-pad',1)],['All commands',()=>type('/help',1)],
+  ['Tutor me',()=>type('/tutor ')],['Proofread',()=>type('/proofread ')],['Help me decide',()=>type('/decide ')],['Plan my goals',()=>type('/goals ')],
+  ['Set a reminder',()=>type('/remind 10 ')],['Add a to-do',()=>type('add todo: ')],['Add a note',()=>type('add note: ')],['Translate',()=>type('translate: ')],
+  ['Save this chat',()=>type('export chat',1)],['Copy last reply',()=>navigator.clipboard?.writeText([...chatHistory].reverse().find(m=>m.role==='assistant')?.content||'')]
+]));
+
+// ---------- owner studio ----------
+const field=(label,key,d,big)=>{const i=el(big?'textarea':'input',{value:get(key,d),oninput:()=>set(key,i.value)});return el('label',{},label,i)};
+const run=c=>()=>type(c,1),ask=c=>()=>type(c);
+const studio=section('Owner studio',grid([
+  ['Beta mode: on / off',()=>{localStorage.setItem('lofi_active_model_v1',beta()?'standard':'beta-18');drawMood();alert('Beta mode '+(beta()?'on':'off'))}],
+  ['Reset moods',()=>{for(const k in moods)moods[k]=.2;drawMood()}],
+  ['Jinx: on / off',()=>{setJinx(!jinx);leave()}],
+  ['Jinx settings',()=>{const r=el('input',{type:'range',min:0,max:110,value:get('snow',70),oninput:()=>set('snow',+r.value)});
+    show('Jinx settings',field('What she calls you','nick','love'),field('What she should remember','facts','',true),el('label',{},'Snowfall',r))}],
+  ['Owner notes',()=>show('Owner notes (this device only)',field('Notes','ownernotes','',true))],
+  ['Owner Controls',run('/panel')],['Users',run('/users')],['Stats',run('/stats')],['Search all chats',ask('/searchall ')],
+  ['View a chat',ask('/chat ')],['Ban',ask('/ban ')],['Unban',ask('/unban ')],['Clear a chat',ask('/clear ')],
+  ['Pause LoFi',run('/pause')],['Resume LoFi',run('/resume')],['Back up chats',run('/backup')],['Export users',run('/export')],
+  ['Bulk ban',ask('/massban ')],['Bulk unban',ask('/massunban ')],['Account status',run('/status')]
+]));
+studio.hidden=true;
+const body=document.querySelector('#view-settings .sv-body');
+body.prepend(studio);body.append(users);
+
+// jump to newest message
+const jump=el('button',{type:'button',id:'v13jump',className:'icon-btn',title:'Jump to newest',textContent:'↓',hidden:true});
+document.body.append(jump);
+const sc=$('chat-scroll');sc.addEventListener('scroll',()=>jump.hidden=sc.scrollHeight-sc.scrollTop-sc.clientHeight<200);
+jump.onclick=()=>sc.scrollTop=sc.scrollHeight;
+// keep unsent drafts, warn when offline
+const input=$('prompt-input');input.value=sessionStorage.getItem('v13_draft')||'';
+input.addEventListener('input',()=>sessionStorage.setItem('v13_draft',input.value));
+$('composer').addEventListener('submit',()=>sessionStorage.removeItem('v13_draft'));
+const net=()=>note.textContent=(navigator.onLine?'':'You are offline. ')+'LoFi is AI and can make mistakes.';
+addEventListener('online',net);addEventListener('offline',net);net();
+
+// ---------- owner only ----------
+function gate(){
+  studio.hidden=jinxBtn.hidden=!owner;
+  document.querySelectorAll('button,a,.s-row,.big-card,.drawer-item').forEach(n=>{
+    if(/watch[\s\S]{0,20}learn/i.test(n.textContent)&&n.textContent.length<200)n.style.display=owner?'':'none';
+  });
+  setJinx(jinx);drawMood();
+}
+let queued=false;
+new MutationObserver(()=>{if(queued)return;queued=true;setTimeout(()=>{queued=false;
+  document.querySelectorAll('button,a,.s-row,.big-card,.drawer-item').forEach(n=>{if(!owner&&n.style.display!=='none'&&n.textContent.length<200&&/watch[\s\S]{0,20}learn/i.test(n.textContent))n.style.display='none'})},200)}).observe(document.body,{childList:true,subtree:true});
+async function check(){
+  try{await window.lofiAuthReady;const r=await fetch('/api/lofi/me');owner=r.ok&&Boolean((await r.json()).owner)}catch{owner=false}
+  gate();
+}
+gate();setTimeout(check,1500);
+new MutationObserver(()=>{if(!owner)check()}).observe($('view-settings'),{attributes:true,attributeFilter:['class']});
+})()</script>
+<!--/PATCH:v13-->
 </body>
 </html>
