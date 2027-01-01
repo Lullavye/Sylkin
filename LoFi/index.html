@@ -3931,14 +3931,15 @@ function home(){cur=null;screen('Roleplay',()=>root.classList.remove('on'),btn('
 function persona(){screen('My persona',home);const n=field('Your name in stories',me.name),a=field('About you',me.about,1),m=$('input',{type:'checkbox',checked:me.mature,style:'width:auto'});
  main.append($('p',{},m,' I am 18 or older. Turn on mature stories (dark themes, violence, horror, adult romance; sex scenes fade out).'),btn('Save',()=>{me={name:n.value,about:a.value,mature:m.checked};save('rp_me',me);home()},'go'))}
 
-function edit(c){screen(c?'Edit character':'New character',c?()=>open(c):home);
+function edit(){screen('New character',home);
+ main.append($('p',{textContent:'Check the details before saving. Characters cannot be edited afterwards.'}));
  const idea=field('Describe an idea and let AI fill this in',''),inputs={};
  main.append(btn('Fill with AI',async e=>{const b=e.target;b.textContent='Writing…';try{const out=await ask(`Invent an adult roleplay character from this idea: ${idea.value}. Reply with JSON only, with string keys ${F.map(f=>f[0]).join(', ')}. age must be 18 or more.`,'You write original characters. No sexual content.',[]);const j=JSON.parse(out.match(/\{[\s\S]*\}/)[0]);for(const[k]of F)if(j[k])inputs[k].value=j[k]}catch{alert('The AI did not return a character. Try again.')}b.textContent='Fill with AI'}));
- for(const[k,label,big]of F)inputs[k]=field(label,c?.[k],big);
- main.append(btn('Save character',()=>{const n={id:c?.id||crypto.randomUUID()};for(const[k]of F)n[k]=inputs[k].value.trim();
+ for(const[k,label,big]of F)inputs[k]=field(label,'',big);
+ main.append(btn('Save character',()=>{const n={id:crypto.randomUUID()};for(const[k]of F)n[k]=inputs[k].value.trim();
   if(!n.name)return alert('Give the character a name.');
   if(!(+n.age>=18)||blocked(Object.values(n).join(' ')))return alert('Characters must be adults, with no sexual or romantic content involving minors.');
-  chars=c?chars.map(x=>x.id===c.id?n:x):[n,...chars];save('rp_chars',chars);open(n)},'go'),' ',c?btn('Delete character',()=>{if(!confirm('Delete '+c.name+' and this chat?'))return;chars=chars.filter(x=>x.id!==c.id);save('rp_chars',chars);localStorage.removeItem('rp_chat_'+c.id);home()}):null)}
+  chars=[n,...chars];save('rp_chars',chars);open(n)},'go'))}
 
 const rules=mem=>`You are roleplaying as ${cur.name}, age ${cur.age}. Stay in character, write actions between *asterisks*, never speak for the user, and move the story forward.
 Personality: ${cur.persona}
@@ -3955,7 +3956,7 @@ async function ask(message,system,history){
 function open(c){cur=c;draw()}
 function draw(){const s=chat();screen((cur.icon||'🎭')+' '+cur.name,home,
   btn('Memory',()=>{const t=prompt('What should '+cur.name+' always remember?',s.memory);if(t!==null){s.memory=t;save(key(),s)}}),
-  btn('Restart',()=>{if(confirm('Start this chat over?')){localStorage.removeItem(key());draw()}}),btn('Edit',()=>edit(cur)));
+  btn('Restart',()=>{if(confirm('Start this chat over?')){localStorage.removeItem(key());draw()}}),starters.some(x=>x.id===cur.id)?null:btn('Delete',()=>{if(!confirm('Delete '+cur.name+' and this chat?'))return;chars=chars.filter(x=>x.id!==cur.id);save('rp_chars',chars);localStorage.removeItem(key());home()}));
  s.log.forEach((m,i)=>{const d=$('div',{className:'m'+(m.role==='user'?' u':'')});m.content.split(/(\*[^*]+\*)/).forEach(p=>d.append(p.startsWith('*')?$('em',{textContent:p.slice(1,-1)}):p));
   const acts=$('div',{className:'acts'},btn('Edit',()=>{const t=prompt('Edit message',m.content);if(t&&!blocked(t)){m.content=t;save(key(),s);draw()}}),btn('Rewind here',()=>{s.log=s.log.slice(0,i+1);save(key(),s);draw()}),
    i&&i===s.log.length-1&&m.role!=='user'?btn('Regenerate',()=>{s.log.pop();const last=s.log.at(-1)?.role==='user'?s.log.pop().content:null;save(key(),s);send(last)}):null);
@@ -3976,6 +3977,55 @@ async function send(text){if(text&&blocked(text))return alert('That is not allow
 document.head.append(css);document.body.append(root);
 const item=$('button',{type:'button',className:'drawer-item',id:'d-roleplay',onclick:()=>{root.classList.add('on');home()}},$('div',{className:'drawer-item-left'},'🎭 Roleplay'));
 const before=document.getElementById('d-paw-members');before?before.before(item):document.body.append(item);
+
+// ---------- images ----------
+const dbp=new Promise((ok,no)=>{const r=indexedDB.open('lofi_images',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'at'});r.onsuccess=()=>ok(r.result);r.onerror=no});
+const store=async(mode,fn)=>{const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction('img',mode),r=fn(t.objectStore('img'));t.oncomplete=()=>ok(r.result);t.onerror=no})};
+const keep=(url,prompt,at=Date.now())=>store('readwrite',o=>o.put({at,url,prompt})).catch(()=>{});
+if(!localStorage.getItem('lofi_img_old')){chatHistory.forEach((m,i)=>m.imageUrl&&keep(m.imageUrl,'Earlier image',(m.at||Date.now())+i));localStorage.setItem('lofi_img_old','1')}
+const draw0=window.generateWatermarkedImage;let drawing=0;
+window.generateWatermarkedImage=async prompt=>{
+ const box=$('div',{className:'lf-draw'},$('p',{textContent:'LoFi is Drawing…'}),$('div')),list=document.getElementById('messages');
+ list.append(box);box.scrollIntoView({block:'end'});drawing++;document.body.classList.add('lf-drawing');
+ try{const r=await draw0(prompt);keep(r.dataUrl,prompt);return r}
+ finally{box.remove();if(!--drawing)document.body.classList.remove('lf-drawing')}};
+async function gallery(){root.classList.add('on');cur=null;screen('Images',()=>root.classList.remove('on'));
+ let all=[];try{all=(await store('readonly',o=>o.getAll())).reverse()}catch{}
+ if(!all.length)return main.append($('p',{textContent:'No images yet. Type “draw a fox in the snow” in the chat and it will show up here.'}));
+ main.append($('div',{className:'grid'},...all.map(x=>{const b=btn('',()=>view(x));b.append($('img',{src:x.url,alt:x.prompt}));return b})))}
+function view(x){screen('Image',gallery);main.append($('img',{src:x.url,alt:x.prompt}),$('p',{textContent:x.prompt}),
+ $('a',{href:x.url,download:'lofi-'+x.at+'.png',textContent:'Download',style:'color:var(--accent)'}),' ',
+ btn('Draw again',()=>fill('draw '+x.prompt)),' ',btn('Delete',async()=>{if(confirm('Delete this image?')){await store('readwrite',o=>o.delete(x.at));gallery()}}))}
+function fill(t){root.classList.remove('on');document.getElementById('drawer-backdrop')?.click();const i=document.getElementById('prompt-input');i.value=t;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}
+
+// ---------- tools ----------
+const mine=[];
+const add=(name,eg,re,fn)=>{mine.push([name,eg]);(window.lofiTools||=[]).push([re,async(m,t)=>({text:await fn(m,t)}),name])};
+const ai=(name,cmd,job)=>add(name,cmd+': ',new RegExp('^'+cmd+'\\s*:\\s*([\\s\\S]+)$','i'),m=>ask(m[1],'You are LoFi. '+job,[]));
+ai('Translator','translate','Translate into the language asked for, or English if none is given.');
+ai('Summarizer','summarize','Summarize in a few short points.');
+ai('Grammar fixer','fix grammar','Correct the text and return only the corrected version.');
+ai('Rewriter','rewrite','Rewrite the text to be clearer and friendlier.');
+ai('Simple explainer','explain','Explain in plain words with one example.');
+ai('Brainstorm','ideas','Give ten varied ideas.');
+ai('Pros and cons','pros and cons','List pros and cons, then what would decide it.');
+ai('Quiz maker','quiz me','Write five questions on the topic, with answers at the end.');
+ai('Study planner','study plan','Make a practical study plan.');
+ai('Lesson planner','lesson plan','Make a short lesson plan with a hands-on activity.');
+ai('Meal ideas','meals with','Suggest meals using these ingredients.');
+ai('Email writer','email','Draft a clear, polite email.');
+ai('Code helper','debug','Find the bug, explain it and show the fix.');
+const listTool=(name,word,k)=>{
+ const show=()=>load(k,[]).map((x,i)=>i+1+'. '+x).join('\n')||'Nothing saved yet.';
+ add(name,'add '+word+': ',new RegExp('^add '+word+'\\s*:\\s*(.+)$','i'),m=>{save(k,[...load(k,[]),m[1]]);return show()});
+ add('Show '+word+'s','my '+word+'s',new RegExp('^my '+word+'s$','i'),show);
+ add('Remove '+word,'remove '+word+' 1',new RegExp('^remove '+word+' (\\d+)$','i'),m=>{save(k,load(k,[]).filter((x,i)=>i!==m[1]-1));return show()})};
+listTool('To-do list','todo','lf_todo');listTool('Notes','note','lf_note');
+add('Export chat','export chat',/^export chat$/i,()=>{const a=$('a',{href:URL.createObjectURL(new Blob([chatHistory.map(m=>m.role+': '+m.content).join('\n\n')])),download:'lofi-chat.txt'});a.click();return 'Your chat is downloading.'});
+function toolbox(){root.classList.add('on');cur=null;screen('Tools',()=>root.classList.remove('on'));main.append($('div',{className:'grid'},...mine.map(([n,eg])=>{const b=btn('',()=>fill(eg));b.append($('b',{textContent:n}),$('small',{textContent:eg}));return b})))}
+
+css.textContent+=`#d-agent,#view-agent{display:none!important}#rp img{width:100%;border-radius:12px}body.lf-drawing #v7s,body.lf-drawing #messages .bubble:has(.thinking-dots){display:none!important}.lf-draw p{color:var(--muted)}.lf-draw div{width:min(320px,100%);aspect-ratio:1;border-radius:18px;background:linear-gradient(120deg,var(--card),var(--accent-soft),var(--accent-2),var(--card));background-size:300% 300%;box-shadow:0 0 28px var(--accent-soft);animation:lfg 3s ease-in-out infinite alternate}@keyframes lfg{to{background-position:100% 100%;box-shadow:0 0 48px var(--accent)}}@media(prefers-reduced-motion:reduce){.lf-draw div{animation:none}}`;
+for(const[id,label,fn]of[['d-images','🖼️ Images',gallery],['d-tools','🧰 Tools',toolbox]]){const e=$('button',{type:'button',className:'drawer-item',id,onclick:fn},$('div',{className:'drawer-item-left'},label));item.before(e)}
 })();
 </script>
 <!--/PATCH:rp-->
