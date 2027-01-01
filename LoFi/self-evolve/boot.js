@@ -11,6 +11,7 @@
     'core/state.js',
     'core/memory-store.js',
     'core/sandbox.js',
+    'core/emotion-engine.js',
     'mind/llm-bridge.js',
     'mind/curiosity.js',
     'mind/distraction.js',
