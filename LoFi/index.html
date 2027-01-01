@@ -1459,7 +1459,7 @@ window.fetch=async(url,opt={})=>{
     function renderAgentFeed() {
       const name = (localStorage.getItem('lofi_display_name') || 'there').split(' ')[0];
       const ts = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', ' •');
-      let html = `<div class="agent-ts">${ts}</div><div class="agent-bubble" data-raw="[warmly] Hi ${name}!">Hi ${name} 👋</div><div class="agent-bubble" data-raw="[normal] I’m here to help you stay a step ahead.">I’m here to help you stay a step ahead. I can keep track of your ideas, plans, and chats.</div>`;
+      let html = `<div class="agent-ts">${ts}</div><div class="agent-bubble" data-raw="[warmly] Hi ${name}!">Hi ${name} </div><div class="agent-bubble" data-raw="[normal] I’m here to help you stay a step ahead.">I’m here to help you stay a step ahead. I can keep track of your ideas, plans, and chats.</div>`;
       agentHistory.forEach(m => { const div = document.createElement('div'); div.textContent = stripVoiceTags(m.content); html += `<div class="agent-bubble ${m.role === 'user' ? 'user' : ''}" data-raw="${m.content.replace(/"/g, '&quot;')}">${div.innerHTML}</div>`; });
       agentFeed.innerHTML = html;
       agentFeed.querySelectorAll('.agent-bubble').forEach(b => b.addEventListener('click', () => openAgentCtx(b.dataset.raw || b.textContent)));
@@ -1690,7 +1690,7 @@ window.fetch=async(url,opt={})=>{
       chatHistory.map((m, idx) => ({ m, idx })).filter(x => x.m.role === 'user').slice(-12).reverse().forEach(({ m, idx }) => {
         const meta = chatMeta[idx] || {}; const title = meta.title || (m.content.slice(0, 34) + (m.content.length > 34 ? '…' : ''));
         const row = document.createElement('button'); row.className = 'drawer-item'; const on = selectedSet.has(idx);
-        row.innerHTML = selectMode ? `<div class="drawer-item-left"><span class="sel-check ${on ? 'on' : ''}">${on ? '✓' : ''}</span><span>${title}</span></div>` : `<div class="drawer-item-left"><span>${meta.pinned ? '📌 ' : ''}${title}</span></div><span style="color:var(--muted);padding:0 6px" class="item-dots">⋯</span>`;
+        row.innerHTML = selectMode ? `<div class="drawer-item-left"><span class="sel-check ${on ? 'on' : ''}">${on ? '✓' : ''}</span><span>${title}</span></div>` : `<div class="drawer-item-left"><span>${meta.pinned ? '' : ''}${title}</span></div><span style="color:var(--muted);padding:0 6px" class="item-dots">⋯</span>`;
         row.onclick = (e) => { if (selectMode) { if (selectedSet.has(idx)) selectedSet.delete(idx); else selectedSet.add(idx); document.getElementById('sel-count').textContent = `${selectedSet.size} selected`; renderDrawerHistory(); } else if (e.target.closest('.item-dots')) { e.stopPropagation(); activeChatIdx = idx; setChatSheet(true); } else { viewAgent.classList.remove('open'); setDrawer(false); } };
         box.appendChild(row);
       });
@@ -2629,10 +2629,10 @@ Ghost Frequency|#070b0c|#eafffb|#9fd8d0|#48706c|◌°|-.4|-.35|20|spiral|wave`
   const shuffle = () => apply(rnd()*SKINS.length|0, true);
   const find = document.createElement('input'); find.placeholder = 'Search modes'; menu.prepend(find);
   find.oninput = () => menu.querySelectorAll('button').forEach(b => b.style.display = b.textContent.toLowerCase().includes(find.value.toLowerCase()) ? '' : 'none');
-  add('🎲 Surprise me', () => { menu.hidden = true; shuffle(); });
-  const djb = add('📻 Auto DJ: off', () => {
+  add('Surprise me', () => { menu.hidden = true; shuffle(); });
+  const djb = add('Auto DJ: off', () => {
     if (dj) { clearInterval(dj); dj = 0; } else { dj = setInterval(() => { if (!document.hidden) shuffle(); }, 60000); shuffle(); }
-    djb.textContent = '📻 Auto DJ: ' + (dj ? 'on' : 'off');
+    djb.textContent = 'Auto DJ: ' + (dj ? 'on' : 'off');
   });
   SKINS.forEach((s,i) => add(s.name, () => { menu.hidden = true; apply(i, true); }, s.b).dataset.skin = i);
   menu.addEventListener('click', e => { if (e.target.closest('[data-look]')) clearSkin(); }, true);
@@ -2844,7 +2844,7 @@ Ghost Frequency|#070b0c|#eafffb|#9fd8d0|#48706c|◌°|-.4|-.35|20|spiral|wave`
   let files = [], busy = false;
   const input = $('prompt-input'), picker = el('input', { type: 'file', multiple: true, hidden: true, accept: 'image/*,audio/*,.pdf,.txt,.md,.csv,.json,.js,.py,.html,.css,.c,.cpp,.java' });
   const chips = el('div', { id: 'lf9-chips' });
-  const show = () => { chips.textContent = files.length ? '📎 ' + files.map(f => f.name).join(', ') + '  ✕' : ''; };
+  const show = () => { chips.textContent = files.length ? '' + files.map(f => f.name).join(', ') + '  ✕' : ''; };
   chips.onclick = () => { files = []; show(); };
   picker.onchange = () => { files = [...picker.files]; picker.value = ''; show(); input.focus(); };
   document.body.append(picker);
@@ -3380,7 +3380,7 @@ add('Currency','convert 20 usd to eur','$€£¥',130,(u,i,t)=>ring(u*P*3+t,.35+
 add('Calculator','12*(8+3)','0123+×÷=',265,(u,i,t)=>[(i%10)/5-.9,Math.floor(i/10)/5-.8,S(t*4+i%10+i/10)*.5]);
 add('QR code','qr hello','■□▪',0,(u,i,t)=>{const k=(S(t*2)+1)/2;return[((i%10)/5-.9)*(.4+k*.6),(Math.floor(i/10)/5-.8)*(.4+k*.6),(H(i)-.5)*(1-k)*2]});
 add('Code runner','run python: print("hi")','{}<>/;01',145,(u,i,t)=>[(i%15)/7-1,W(t*(.2+H(i%15))+u*9),0]);
-add('Password','password','*#@!🔒',48,(u,i,t)=>ring(u*P*(i%2?1:-1)*3+t*(i%2?1:-1),i%2?.8:.45));
+add('Password','password','*#@!',48,(u,i,t)=>ring(u*P*(i%2?1:-1)*3+t*(i%2?1:-1),i%2?.8:.45));
 add('Word counter','word count: hello there','123w',190,(u,i,t)=>[W(u),(H(i)*.9)*S(t*3+i*.3),0]);
 add('Uppercase','uppercase: hi','ABCDEF',10,(u,i,t)=>[W(H(i)),-W(t*.5+u),S(i)*.5]);
 add('Lowercase','lowercase: HI','abcdef',225,(u,i,t)=>[W(H(i)),W(t*.5+u),C(i)*.5]);
@@ -3402,38 +3402,38 @@ add('Hex encoder','to hex: hi','0F7A⬡',300,(u,i,t)=>ring((i%6)/6*P+t*.5,.25+Ma
 add('Morse code','morse: sos','•—',40,(u,i,t)=>ring(u*P,F(t*.6+(i%3)/3)*1.1));
 add('Slug maker','slugify: My Post','-_a',105,(u,i,t)=>[W(u+t*.15),S(u*9-t*4)*.25,0]);
 add('Email extractor','extract emails: a@b.co','@✉',205,(u,i,t)=>{const k=1-F(t*.5+u);return ring(i*2.4,k*1.3,k)});
-add('Link extractor','extract links: https://x.co','🔗∞',230,(u,i,t)=>[S(u*P+t),S((u*P+t)*2)*.45,C(u*P+t)*.4]);
+add('Link extractor','extract links: https://x.co','∞',230,(u,i,t)=>[S(u*P+t),S((u*P+t)*2)*.45,C(u*P+t)*.4]);
 add('Palindrome check','palindrome: level','⇋◇',330,(u,i,t)=>[(i%2?1:-1)*(u*.9+S(t*2+u*6)*.1),S((i>>1)*.4+t)*.6,0]);
 add('UUID maker','uuid','8-4f',245,(u,i,t)=>{const a=u*P*6+t,b=u*P;return[(.7+.25*C(a))*C(b),.25*S(a),(.7+.25*C(a))*S(b)]});
 add('Dice roller','roll 2d6','⚀⚁⚂⚃⚄⚅',5,(u,i,t)=>[W(H(i)),.8-A(S(t*3+i))*H(i+2)*1.7,W(H(i+4))*.5]);
-add('Coin flip','flip a coin','🪙',45,(u,i,t)=>{const a=i*2.4,r=Math.sqrt(u)*.8;return[C(a)*r*C(t*4),S(a)*r,C(a)*r*S(t*4)]});
+add('Coin flip','flip a coin','',45,(u,i,t)=>{const a=i*2.4,r=Math.sqrt(u)*.8;return[C(a)*r*C(t*4),S(a)*r,C(a)*r*S(t*4)]});
 add('Random number','random 1-100','1234567890',140,(u,i,t)=>ring(i+t*(H(i)*3-1.5),H(i+3)));
 add('Random picker','pick from tea, coffee','★?☆',285,(u,i,t)=>ring(u*P+Math.log(1+t)*6,i%3?.85:.6));
 add('Percentage','20% of 80','%',115,(u,i,t)=>ring(u*P*F(t*.4)-P/4,.4+(i%4)*.14));
 add('Tip splitter','tip 20% on 45 split 3','$½÷',90,(u,i,t)=>{const k=i%3,d=(S(t*2)+1)*.25,a=u*P;return[C(a)*.5+C(k*2.09)*d,S(a)*.5+S(k*2.09)*d,0]});
-add('Unit converter','5 km to mi','📏↔',195,(u,i,t)=>[W(u),(i%2?.35:-.35)+S(t*2)*(i%2?.2:-.2),S(u*12)*.2]);
+add('Unit converter','5 km to mi','↔',195,(u,i,t)=>[W(u),(i%2?.35:-.35)+S(t*2)*(i%2?.2:-.2),S(u*12)*.2]);
 add('Days until','days until March 3 2027','◷31',15,(u,i,t)=>i<60?ring(u*P*1.5,.85):ring(t*(1+(i%2)*5),(i-60)/30*.7));
-add('Timer','timer 2 min','⏳·',30,(u,i,t)=>{const k=F(t*.35+u),w=A(k-.5)*1.4;return[W(H(i))*w,k*2-1,W(H(i+1))*w]});
+add('Timer','timer 2 min','·',30,(u,i,t)=>{const k=F(t*.35+u),w=A(k-.5)*1.4;return[W(H(i))*w,k*2-1,W(H(i+1))*w]});
 add('GitHub lookup','github facebook/react','◆⑂★',260,(u,i,t)=>{const b=i%5;return[(b-2)*.35*S(u*3),W(u+t*.15),S(b+t)*.3]});
-add('Book search','books about space','📖¶',20,(u,i,t)=>{const a=F(t*.3+(i%8)/8)*3.14,r=(i>>3)/12;return[C(a)*r,(i%8)*.03-r*S(a)*.5,S(a)*r]});
-add('Tech news','tech news','📰▤',215,(u,i,t)=>{const a=u*P*3+t;return[S(a),W(u*3)*.7,C(a)]});
-add('Tool list','tools','🧰✦',175,(u,i,t)=>ring(u*P+t*.4,.5+.35*S(u*P*6+t*2)));
-add('Story writer','write a story about a lynx','✒︎abc✨',310,(u,i,t)=>{const a=u*14-t,r=.15+u*.8;return[C(a)*r,S(a*1.3)*r*.7,S(a)*r]});
+add('Book search','books about space','¶',20,(u,i,t)=>{const a=F(t*.3+(i%8)/8)*3.14,r=(i>>3)/12;return[C(a)*r,(i%8)*.03-r*S(a)*.5,S(a)*r]});
+add('Tech news','tech news','▤',215,(u,i,t)=>{const a=u*P*3+t;return[S(a),W(u*3)*.7,C(a)]});
+add('Tool list','tools','✦',175,(u,i,t)=>ring(u*P+t*.4,.5+.35*S(u*P*6+t*2)));
+add('Story writer','write a story about a lynx','✒︎abc',310,(u,i,t)=>{const a=u*14-t,r=.15+u*.8;return[C(a)*r,S(a*1.3)*r*.7,S(a)*r]});
 add('Story download','download story','⬇︎▾',160,(u,i,t)=>{const k=F(t*.6+u);return[W(H(i))*(1-k),k*2-1,0]});
 add('Image editor','','✂︎▧◩',340,(u,i,t)=>{const s=(u*4+t*.3)%4,v=F(s)*1.6-.8,q=[[v,-.8],[.8,v],[-v,.8],[-.8,-v]][s|0];return[q[0],q[1],S(t+i)*.1]});
 add('Text reader','','ABC▯',60,(u,i,t)=>[(i%10)/5-.9,Math.floor(i/10)/6-.7,A((Math.floor(i/10)/6-.7)-S(t*2))<.2?.8:0]);
 add('Object finder','','◎⌖□',100,(u,i,t)=>{const k=i%3;return ring(u*P*3+t*2,.2+.05*S(t*5),0).map((v,j)=>v+[S(t+k*2),C(t*1.3+k*4),0][j]*.6)});
 add('Image vision','','👁︎✦•',250,(u,i,t)=>{const a=u*P,r=i%2?.3:1;return[C(a)*r,S(a)*r*(i%2?1:.5*A(C(t))),0]});
 add('Audio tool','','♪♫♬',280,(u,i,t)=>[W(u),S(u*20+t*6)*S(u*3+t)*.8,(i%3-1)*.3]);
-add('Document reader','','📄≣§',50,(u,i,t)=>[S(i%4*1.57+t*.3)*.7,W(u-t*.2),C(i%4*1.57+t*.3)*.7]);
+add('Document reader','','≣§',50,(u,i,t)=>[S(i%4*1.57+t*.3)*.7,W(u-t*.2),C(i%4*1.57+t*.3)*.7]);
 add('File analyzer','','⚙︎?01',180,(u,i,t)=>[[W(H(i)),W(H(i+1)),W(H(i+2))],ring(i*2.4+t,u)][S(t)>0?1:0]);
 add('Background remover','','✂︎▒',130,(u,i,t)=>i%2?ring(u*P,.4):ring(i*2.4,.5+F(t*.5+u),-F(t*.5+u)));
-add('MintID inspector','','🔍︎01✓',155,(u,i,t)=>ring(u*P*8,u,S(u*20-t*4)*.4));
+add('MintID inspector','','︎01✓',155,(u,i,t)=>ring(u*P*8,u,S(u*20-t*4)*.4));
 
 // image engines: each gets its own motion
 const M={};const img=(id,n,g,h,m)=>M[id]={n,g:[...g],h,m};
 img('perch','Perchance','✦',260,(u,i,t)=>ring(u*P*2+t,.4+.4*u));img('free','Warming up','✦·',175,(u,i,t)=>ring(u*P+t,.7));
-img('horde','AI Horde','🐜◆●',25,(u,i,t)=>ring(i*2.4+t*(.3+H(i)),.25+H(i+1)*.8,S(t*3+i)*.4));
+img('horde','AI Horde','◆●',25,(u,i,t)=>ring(i*2.4+t*(.3+H(i)),.25+H(i+1)*.8,S(t*3+i)*.4));
 img('poll','Pollinations','❀✿•',320,(u,i,t)=>{const a=u*P+t*.3,r=A(C(a*3))*.9+.1;return ring(a,r,S(t+u*9)*.3)});
 const F1='openai/gpt-image-',G='google/',B='black-forest-labs/';
 [[F1+'2.6-flare','✹✦',35,(u,i,t)=>ring(i*2.4,F(u+t*.5)*(i%3?1:.6),S(i)*.3)],
@@ -3448,13 +3448,13 @@ const F1='openai/gpt-image-',G='google/',B='black-forest-labs/';
 [B+'flux-2-klein-4b','▽▿',305,(u,i,t)=>[S(u*7+t*2)*(i%2?.7:-.7),W(u),C(u*7+t*2)*(i%2?.7:-.7)]],
 [G+'gemini-3-pro-image','✦◇',255,(u,i,t)=>{const a=u*P*7+t,b=u*P*2;return[C(a)*C(b),C(a)*S(b),S(a)]}],
 [G+'imagen-4.0','●',140,(u,i,t)=>[(i%10)/5-.9,Math.floor(i/10)/5-.8,S(C(t)*3+A((i%10)-4.5)+A((i/10|0)-4)-t*4)*.4]],
-['leonardoai/lucid-origin','🎨✎',28,(u,i,t)=>{const k=u*2.5+t*.3;return[S(k*3)*.9,C(k*2)*.7,S(k)*.5]}],
+['leonardoai/lucid-origin','✎',28,(u,i,t)=>{const k=u*2.5+t*.3;return[S(k*3)*.9,C(k*2)*.7,S(k)*.5]}],
 ['qwen/qwen-image','画图像美',355,(u,i,t)=>[(i%9)/4-1,W(u*11+t*(.15+(i%9%3)*.1)),0]],
 [B+'flux-2-pro','◈❖',270,(u,i,t)=>{const a=u*P*3+t;return[S(a)+2*S(2*a),C(a)-2*C(2*a),-S(3*a)].map(v=>v/3)}],
 [B+'flux-2-dev','⌘{}',195,(u,i,t)=>{const s=S(t)*.4;return[((i%5)-2)*.35+s*(i%2),((i/5|0)%5-2)*.35,((i/25|0)-1.5)*.4]}],
-[G+'gemini-2.5-flash-image','🍌✦',52,(u,i,t)=>{const a=.3+u*2.5;return[C(a)*.9,S(a)*.9-.5+(i%4)*.06,S(t*3+u*5)*.5]}],
+[G+'gemini-2.5-flash-image','✦',52,(u,i,t)=>{const a=.3+u*2.5;return[C(a)*.9,S(a)*.9-.5+(i%4)*.06,S(t*3+u*5)*.5]}],
 [B+'flux-1.1-pro','◆◇',245,(u,i,t)=>{const y=W(u),r=1-A(y),a=i*1.57+t;return[C(a)*r,y,S(a)*r]}],
-[B+'flux-schnell','⚡︎➤',62,(u,i,t)=>[W(u+t*(1+H(i))),W(H(i+5))*.7,0]],
+[B+'flux-schnell','︎➤',62,(u,i,t)=>[W(u+t*(1+H(i))),W(H(i+5))*.7,0]],
 ['stability-ai/stable-diffusion-3.5-medium','░▒▓',85,(u,i,t)=>{const k=(C(t*.9)+1)/2,y=1-2*u,r=Math.sqrt(1-y*y);return[C(i*2.4)*r*(1-k)+W(H(i))*k,y*(1-k)+W(H(i+1))*k,S(i*2.4)*r*(1-k)]}]
 ].forEach(([id,g,h,m])=>img(id,id.split('/')[1],g,h,m));
 
@@ -3553,14 +3553,14 @@ Recent chat: ${JSON.stringify(chatHistory.slice(-4).map(m=>m.content.slice(0,150
 Request: ${JSON.stringify(text)}`);
  return JSON.parse(out.match(/\{[\s\S]*\}/)[0])}
 addEventListener('submit',async e=>{if(e.target.id!=='composer'||pass||activeAbort)return;
- const input=document.getElementById('prompt-input'),text=input.value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^📎 |\s*✕$/g,'');
+ const input=document.getElementById('prompt-input'),text=input.value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^|\s*✕$/g,'');
  if(!text)return;e.preventDefault();e.stopImmediatePropagation();if(routing)return;routing=true;
  input.value='';
  // your message and the screen appear right away
  appendBubble('user',text);show(T.Thinking);
  let r=null;try{r=await route(text,files)}catch{}routing=false;
  const command=typeof r?.command==='string'&&r.command.trim();
- input.value=command||text;
+ await new Promise(ok=>setTimeout(ok)); input.value=command||text;
  const bubble=window.appendBubble,count=chatHistory.length;
  window.appendBubble=(role,...a)=>{if(role!=='user')bubble(role,...a)};
  pass=true;try{e.target.requestSubmit()}finally{pass=false;window.appendBubble=bubble}
@@ -3575,7 +3575,7 @@ const think=window.setThinking;window.setThinking=on=>{think(on);if(on)return;hi
 (window.lofiTools||[]).forEach(x=>{const run=x[1],s=T[x[2]];if(s)x[1]=(...a)=>{show(s);return run(...a)}});
 T['Thinking']={n:'Thinking',g:['·'],h:200,m:(u,i,t)=>ring(u*P+t,.8,S(u*P*2+t)*.3)};
 const builtIn=[[/^(?:what(?:'s| is) the )?weather (in|for) /i,'Weather'],[/^(define|definition of) [a-z-]+$/i,'Dictionary'],[/^(wiki|wikipedia) ./i,'Wikipedia'],[/^(convert )?[\d.]+ ?[a-z]{3} (to|in) [a-z]{3}$/i,'Currency'],[/^(calc(ulate)?|solve|what is)?\s*(?=.*\d\s*[-+*/^]\s*[\d(])[\d\s().+\-*/^%]+=?\??$/i,'Calculator'],[/^((make|create) )?(a )?qr( code)?( for| of)? ./i,'QR code'],[/^(run|compile|execute)\b/i,'Code runner'],[/^password$|^(make|generate) (me )?a (strong )?password/i,'Password']];
-addEventListener('submit',e=>{if(e.target.id!=='composer'||activeAbort)return;const t=document.getElementById('prompt-input').value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^📎 |\s*✕$/g,'');
+addEventListener('submit',e=>{if(e.target.id!=='composer'||activeAbort)return;const t=document.getElementById('prompt-input').value.trim(),files=(document.getElementById('lf9-chips')?.textContent||'').replace(/^|\s*✕$/g,'');
  if(files){const n=/\.(png|jpe?g|webp|gif|bmp)/i.test(files)?(/background|transparent/i.test(t)?'Background remover':/crop|resize|rotate|flip|mirror|gr[ae]y|sepia|blur|invert|bright|dark|contrast|compress|convert/i.test(t)?'Image editor':/text|ocr|read|translate|transcribe/i.test(t)?'Text reader':/object|detect|count|find/i.test(t)?'Object finder':'Image vision'):/\.(mp3|wav|m4a|ogg|flac)/i.test(files)?'Audio tool':/\.(pdf|txt|md|csv|json|js|py|html|css|c|cpp|java)/i.test(files)?'Document reader':'File analyzer';show(T[n]);return}
  const hit=!(window.lofiTools||[]).some(x=>x[0].test(t))&&builtIn.find(x=>x[0].test(t));if(hit)show(T[hit[1]])},true);
 const cut=window.lofiCutout;window.lofiCutout=f=>{show(T['Background remover']);return cut(f)};
@@ -3727,8 +3727,8 @@ file.onchange=async()=>{const files=[...file.files];file.value='';if(!files.leng
 
 // ---------- menu items ----------
 const item=(text,fn)=>{const b=el('button',{type:'button',className:'v8',textContent:text,onclick:()=>fn(b)});$('drawer-history').before(b);return b};
-item('🔏 Add MintID to an image',()=>{setDrawer(false);file.click()});
-const label=()=>'🧠 Extra models (Puter sign-in): '+(usePuter?'on':'off');
+item('Add MintID to an image',()=>{setDrawer(false);file.click()});
+const label=()=>'Extra models (Puter sign-in): '+(usePuter?'on':'off');
 item(label(),async b=>{usePuter=!usePuter;localStorage.setItem('lofi_puter',usePuter?'1':'0');b.textContent=label();
  if(usePuter)try{await loadPuter();if(!puter.auth.isSignedIn())await puter.auth.signIn()}catch{alert('Puter sign-in did not finish.')}});
 if(usePuter)loadPuter().catch(()=>{});
@@ -3745,7 +3745,7 @@ window.lofiBubble=window.appendBubble;
 
 // menu buttons become chat commands
 const buttons=[...document.querySelectorAll('button.v8')];
-const mint=buttons.find(b=>b.textContent.startsWith('🔏')),extra=buttons.find(b=>b.textContent.startsWith('🧠'));
+const mint=buttons.find(b=>b.textContent.startsWith('')),extra=buttons.find(b=>b.textContent.startsWith(''));
 for(const b of [mint,extra])if(b)b.id='v9-hidden';
 window.lofiCommand=text=>{
   const t=text.toLowerCase().replace(/[.!]+$/,'');
@@ -3771,7 +3771,7 @@ if(V){
 }
 for(const tool of window.lofiTools||[])if(tool[2]==='Story writer'){
   const run=tool[1];
-  tool[1]=async(...a)=>{const r=await run(...a);return{...r,text:'📖 LoFi StoryTeller\n\n'+r.text}};
+  tool[1]=async(...a)=>{const r=await run(...a);return{...r,text:'LoFi StoryTeller\n\n'+r.text}};
 }
 
 // images are MintOS
@@ -3848,7 +3848,7 @@ window.lofiCommand=text=>{
   return command?.(text)||false;
 };
 
-const ownerBtn=Object.assign(document.createElement('button'),{type:'button',className:'v10',textContent:'👑 Owner panel',hidden:true});
+const ownerBtn=Object.assign(document.createElement('button'),{type:'button',className:'v10',textContent:'Owner panel',hidden:true});
 ownerBtn.style.display='none';
 document.getElementById('drawer-history')?.before(ownerBtn);
 const panel=document.createElement('dialog');panel.id='v10panel';document.body.append(panel);
@@ -3906,12 +3906,12 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Storage is full. Export your characters, then delete some chats.')}};
 const MINOR=/\b(child(ren)?|kids?|minors?|under-?age|pre-?teens?|teen(s|age\w*)?|loli\w*|shota\w*|toddlers?|infants?|school ?(girl|boy)s?|(middle|high|elementary) school\w*|([1-9]|1[0-7])[- ]?(years?[- ]?old|yrs?|yo))\b/i;
 const SEX=/\b(sex\w*|nude|naked|nsfw|porn\w*|erotic\w*|explicit|lewd|hentai|smut|seduc\w*|kiss\w*|romanc\w*|romantic|flirt\w*|dating|lover|(girl|boy)friend)\b/i;
-const F=[['name','Name'],['age','Age (18 or older)'],['icon','Emoji'],['tag','Tagline'],['tags','Tags, comma separated'],['persona','Personality and looks',1],['scene','Scenario',1],['hello','Opening message',1],['sample','Example of how they talk',1]];
-const mk=(name,icon,age,tag,tags,persona,hello)=>({id:name,name,icon,age,tag,tags,persona,scene:'',hello,sample:''});
+const F=[['name','Name'],['age','Age (18 or older)'],['tag','Tagline'],['tags','Tags, comma separated'],['persona','Personality and looks',1],['scene','Scenario',1],['hello','Opening message',1],['sample','Example of how they talk',1]];
+const mk=(name,age,tag,tags,persona,hello)=>({id:name,name,age,tag,tags,persona,scene:'',hello,sample:''});
 const starters=[
- mk('Captain Vera','🏴‍☠️',34,'Sky pirate with a debt to pay','adventure,fantasy','Bold, dry wit, loyal to her crew.','*slides a torn map across the table* You look like someone who can keep a secret.'),
- mk('Professor Quill','🦉',58,'Patient tutor for any subject','study,helper','Warm, curious, teaches by asking questions.','What are we puzzling out today?'),
- mk('Detective Rook','🕵️',41,'One last case in a rainy city','mystery','Observant, terse, secretly kind.','*doesn’t look up* Sit. Tell me what went missing.')];
+ mk('Captain Vera',34,'Sky pirate with a debt to pay','adventure,fantasy','Bold, dry wit, loyal to her crew.','*slides a torn map across the table* You look like someone who can keep a secret.'),
+ mk('Professor Quill',58,'Patient tutor for any subject','study,helper','Warm, curious, teaches by asking questions.','What are we puzzling out today?'),
+ mk('Detective Rook',41,'One last case in a rainy city','mystery','Observant, terse, secretly kind.','*doesn’t look up* Sit. Tell me what went missing.')];
 let chars=load('rp_chars',starters),me=load('rp_me',{name:'',about:'',mature:false}),cur=null,busy=false,q='';
 const css=$('style',{textContent:`#rp{position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--text);display:none;flex-direction:column;font:15px/1.5 inherit;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#rp.on{display:flex}#rp header,#rp footer{display:flex;gap:8px;padding:10px 14px;align-items:center;flex-wrap:wrap}#rp header b{flex:1;font-size:18px}#rp main{flex:1;overflow:auto;padding:8px 14px;width:100%;max-width:720px;margin:0 auto;box-sizing:border-box}#rp button,#rp input,#rp textarea,#rp label.file{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font:inherit}#rp button{cursor:pointer}#rp .go{background:var(--accent);color:var(--on-accent);border-color:transparent}#rp input,#rp textarea{width:100%;box-sizing:border-box;margin:4px 0 10px}#rp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}#rp .grid button{text-align:left;display:flex;flex-direction:column;min-height:150px}#rp .grid i{font-size:40px;font-style:normal}#rp .grid small{color:var(--muted)}#rp .m{white-space:pre-wrap;padding:10px 14px;border-radius:18px;background:var(--card);margin:8px 12% 0 0;overflow-wrap:anywhere}#rp .m.u{margin:8px 0 0 12%;background:var(--accent-soft)}#rp em{color:var(--muted)}#rp .acts button{font-size:12px;padding:2px 8px;margin:4px 4px 0 0}#rp footer{flex-wrap:nowrap}#rp footer textarea{margin:0;resize:none}`});
 const head=$('header'),main=$('main'),foot=$('footer'),root=$('div',{id:'rp'},head,main,foot);
@@ -3923,7 +3923,7 @@ const blocked=t=>MINOR.test(t)&&(me.mature||SEX.test(t));
 
 function home(){cur=null;screen('Roleplay',()=>root.classList.remove('on'),btn('My persona',persona),btn('Create',()=>edit(),'go'));
  const search=$('input',{placeholder:'Search names or tags',value:q}),grid=$('div',{className:'grid'});
- const draw=()=>grid.replaceChildren(...chars.filter(c=>(c.name+c.tags+c.tag).toLowerCase().includes(q.toLowerCase())).map(c=>{const b=btn('',()=>open(c));b.append($('i',{textContent:c.icon||'🎭'}),$('b',{textContent:c.name}),$('small',{textContent:c.tag}),$('small',{textContent:c.tags}));return b}));
+ const draw=()=>grid.replaceChildren(...chars.filter(c=>(c.name+c.tags+c.tag).toLowerCase().includes(q.toLowerCase())).map(c=>{const b=btn('',()=>open(c));b.append($('i',{textContent:c.name[0]}),$('b',{textContent:c.name}),$('small',{textContent:c.tag}),$('small',{textContent:c.tags}));return b}));
  search.oninput=()=>{q=search.value;draw()};draw();
  const file=$('input',{type:'file',accept:'.json',hidden:true,onchange:async()=>{try{const list=JSON.parse(await file.files[0].text());for(const c of list)if(c.name&&+c.age>=18&&!blocked(Object.values(c).join(' ')))chars.push({...c,id:crypto.randomUUID()});save('rp_chars',chars);draw()}catch{alert('That file is not a character export.')}}});
  main.append(search,grid,$('p',{},btn('Export characters',()=>{const a=$('a',{href:URL.createObjectURL(new Blob([JSON.stringify(chars)])),download:'characters.json'});a.click()}),' ',$('label',{className:'file'},'Import characters',file)))}
@@ -3954,7 +3954,7 @@ async function ask(message,system,history){
  const x=await puter.ai.chat(system+'\n\n'+history.map(m=>m.role+': '+m.content).join('\n')+'\nuser: '+message+'\nassistant:');return String(x?.message?.content??x)}
 
 function open(c){cur=c;draw()}
-function draw(){const s=chat();screen((cur.icon||'🎭')+' '+cur.name,home,
+function draw(){const s=chat();screen(cur.name,home,
   btn('Memory',()=>{const t=prompt('What should '+cur.name+' always remember?',s.memory);if(t!==null){s.memory=t;save(key(),s)}}),
   btn('Restart',()=>{if(confirm('Start this chat over?')){localStorage.removeItem(key());draw()}}),starters.some(x=>x.id===cur.id)?null:btn('Delete',()=>{if(!confirm('Delete '+cur.name+' and this chat?'))return;chars=chars.filter(x=>x.id!==cur.id);save('rp_chars',chars);localStorage.removeItem(key());home()}));
  s.log.forEach((m,i)=>{const d=$('div',{className:'m'+(m.role==='user'?' u':'')});m.content.split(/(\*[^*]+\*)/).forEach(p=>d.append(p.startsWith('*')?$('em',{textContent:p.slice(1,-1)}):p));
@@ -3975,7 +3975,10 @@ async function send(text){if(text&&blocked(text))return alert('That is not allow
  if(cur===c&&root.classList.contains('on')){draw();if(!reply)main.append($('p',{textContent:'No reply came back. Press Continue to try again.'}))}}
 
 document.head.append(css);document.body.append(root);
-const item=$('button',{type:'button',className:'drawer-item',id:'d-roleplay',onclick:()=>{root.classList.add('on');home()}},$('div',{className:'drawer-item-left'},'🎭 Roleplay'));
+const EMO=/(\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)[\uFE0F\u200D\p{Emoji_Modifier}]*/gu;
+const clean=n=>{if(n.nodeType===3){if(!n.parentElement?.closest('script,style,textarea')){const t=n.data.replace(EMO,'');if(t!==n.data)n.data=t}}else n.childNodes.forEach(clean)};
+clean(document.body);new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?clean(m.target):m.addedNodes.forEach(clean))).observe(document.body,{childList:true,subtree:true,characterData:true});
+const item=$('button',{type:'button',className:'drawer-item',id:'d-roleplay',onclick:()=>{root.classList.add('on');home()}},$('div',{className:'drawer-item-left'},'Roleplay'));
 const before=document.getElementById('d-paw-members');before?before.before(item):document.body.append(item);
 
 // ---------- images ----------
@@ -4025,7 +4028,7 @@ add('Export chat','export chat',/^export chat$/i,()=>{const a=$('a',{href:URL.cr
 function toolbox(){root.classList.add('on');cur=null;screen('Tools',()=>root.classList.remove('on'));main.append($('div',{className:'grid'},...mine.map(([n,eg])=>{const b=btn('',()=>fill(eg));b.append($('b',{textContent:n}),$('small',{textContent:eg}));return b})))}
 
 css.textContent+=`#d-agent,#view-agent{display:none!important}#rp img{width:100%;border-radius:12px}body.lf-drawing #v7s,body.lf-drawing #messages .bubble:has(.thinking-dots){display:none!important}.lf-draw p{color:var(--muted)}.lf-draw div{width:min(320px,100%);aspect-ratio:1;border-radius:18px;background:linear-gradient(120deg,var(--card),var(--accent-soft),var(--accent-2),var(--card));background-size:300% 300%;box-shadow:0 0 28px var(--accent-soft);animation:lfg 3s ease-in-out infinite alternate}@keyframes lfg{to{background-position:100% 100%;box-shadow:0 0 48px var(--accent)}}@media(prefers-reduced-motion:reduce){.lf-draw div{animation:none}}`;
-for(const[id,label,fn]of[['d-images','🖼️ Images',gallery],['d-tools','🧰 Tools',toolbox]]){const e=$('button',{type:'button',className:'drawer-item',id,onclick:fn},$('div',{className:'drawer-item-left'},label));item.before(e)}
+for(const[id,label,fn]of[['d-images','Images',gallery],['d-tools','Tools',toolbox]]){const e=$('button',{type:'button',className:'drawer-item',id,onclick:fn},$('div',{className:'drawer-item-left'},label));item.before(e)}
 })();
 </script>
 <!--/PATCH:rp-->
