@@ -5,7 +5,6 @@
   function injectSettingsControl() {
     if (document.getElementById('lf-beta-settings-card')) return;
 
-    // Targets your Customize/Settings area, or falls back to a compact floating trigger in header
     const host =
       document.querySelector('[data-settings-panel], .settings-body, #settings-panel, #customize-panel') ||
       document.querySelector('.hdr-right');
@@ -37,7 +36,7 @@
     select.onchange = () => {
       if (select.value === 'beta-18') {
         const ok = window.confirm(
-          `${DISCLAIMER}\n\nClick OK to confirm you are 18+ and enable Beta Mode.`
+          `${DISCLAIMER}\n\nClick OK to confirm you are human and enable Beta Mode.`
         );
         if (!ok) {
           select.value = 'standard';
