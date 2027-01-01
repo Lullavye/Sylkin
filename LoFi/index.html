@@ -870,7 +870,6 @@ window.fetch=async(url,opt={})=>{
         <button class="s-row" data-open="view-avatar"><span>Avatar</span><span class="s-value">›</span></button>
         <div class="s-row" id="row-voice"><span>Voice</span><span class="s-value" id="voice-label">Alium ▾</span></div>
         <div class="s-row" id="row-theme"><span>Theme</span><span class="s-value" id="theme-label">System ▾</span></div>
-        <div class="s-row"><span>Style</span><div class="swatches"><button type="button" class="swatch" data-accent="seafoam" style="background:#5eead4"></button><button type="button" class="swatch" data-accent="mint" style="background:#34d399"></button><button type="button" class="swatch" data-accent="aqua" style="background:#38bdf8"></button><button type="button" class="swatch" data-accent="lagoon" style="background:#818cf8"></button></div></div>
       </div>
       <div class="s-label">Data &amp; privacy</div>
       <div class="s-group"><button class="s-row" id="row-clear-history"><span>Clear LoFi History</span><span class="s-value">›</span></button></div>
@@ -1513,7 +1512,7 @@ window.fetch=async(url,opt={})=>{
       if (dictationRec) { dictationRec.stop(); return; }
       dictationRec = new SpeechRec(); dictationRec.lang = 'en-US'; dictationRec.interimResults = false;
       micBtn.classList.add('recording'); setLogoState('listening');
-      dictationRec.onresult = (ev) => { input.value = (input.value ? input.value + ' ' : '') + ev.results[0][0].transcript; input.dispatchEvent(new Event('input')); };
+      dictationRec.onresult = (ev) => { if (window.lofiVoice?.(ev.results[0][0].transcript)) return; input.value = (input.value ? input.value + ' ' : '') + ev.results[0][0].transcript; input.dispatchEvent(new Event('input')); };
       dictationRec.onend = () => { micBtn.classList.remove('recording'); dictationRec = null; if (!activeAbort && !liveActive) setLogoState('idle'); };
       dictationRec.onerror = () => { micBtn.classList.remove('recording'); dictationRec = null; if (!activeAbort && !liveActive) setLogoState('idle'); };
       dictationRec.start();
@@ -1530,7 +1529,7 @@ window.fetch=async(url,opt={})=>{
       liveRec.onresult = (ev) => { let interim = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript; else interim += ev.results[i][0].transcript; } const shown = (finalText || interim).trim(); if (shown) { liveTranscript.classList.remove('muted'); liveTranscript.textContent = shown; } };
       liveRec.onend = async () => {
         liveMicBtn.classList.remove('active'); if (!liveActive || livePaused) { setLogoState('idle'); return; }
-        const spoken = finalText.trim(); if (!spoken) { startLiveListening(); return; }
+        const spoken = finalText.trim(); if (!spoken) { startLiveListening(); return; } if (window.lofiVoice?.(spoken)) { closeLiveMode(); return; }
         liveStatus.textContent = 'Thinking…'; setLogoState('thinking');
         try {
           const prev = chatHistory.slice(-16).map(m => ({ role: m.role, content: m.content }));
@@ -2969,7 +2968,7 @@ LoFi is provided as is, with no guarantee that it is accurate, secure or always 
 
 Don't use LoFi to break the law, harm or impersonate people, make sexual content involving minors, attack computer systems, or upload files you have no right to use. Outside services have their own terms. Access may be limited for misuse.
 
-Contact: Mintfeyy@gmail.com or @Mintfey on Discord`;
+Contact: Mintfeyy@gmail.com`;
   const PRIVACY = `Privacy policy (December 2026)
 
 Stored in your browser: a random user ID, chat history, settings, instructions and display name. Clearing site data removes them.
@@ -2978,7 +2977,7 @@ Sent to the LoFi server: your messages, recent history, user ID and saved memory
 
 Sent to outside services when a feature needs it: Puter (only if you turn it on), Pollinations, and AI Horde volunteer computers (image prompts, and chats when other AI fails), ElevenLabs (text read aloud), Wandbox (code you run), Open-Meteo, Wikipedia, dictionaryapi.dev, Frankfurter, GitHub, Open Library and Hacker News search (your lookups). Your browser's speech recognition may send audio to its maker. Code libraries and models download from jsDelivr, Hugging Face and similar hosts.
 
-Don't send passwords or private information. To ask for your server data to be deleted, contact: Mintfeyy@gmail.com or @Mintfey on Discord`;
+Don't send passwords or private information. To ask for your server data to be deleted, contact: Mintfeyy@gmail.com`;
   const dlg = el('dialog', { id: 'lf-legal' }), body = el('div');
   body.style.whiteSpace = 'pre-wrap';
   dlg.append(body, el('button', { textContent: 'Close', className: 'pill-btn', onclick: () => dlg.close() }));
@@ -5012,5 +5011,62 @@ gate();setTimeout(check,1500);
 new MutationObserver(()=>{if(!owner)check()}).observe($('view-settings'),{attributes:true,attributeFilter:['class']});
 })()</script>
 <!--/PATCH:v13-->
+<!--PATCH:v14-->
+<style>
+.subview.open{height:100dvh;overflow:hidden}
+.subview .sv-body{flex:1 1 0!important;min-height:0!important;overflow-y:scroll!important;touch-action:pan-y!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#chat-scroll,#agent-feed{-webkit-mask-image:linear-gradient(transparent,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent);mask-image:linear-gradient(transparent,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent)}
+.v8[hidden],.v14gone{display:none!important}
+</style>
+<script>(function v14(){
+const $=id=>document.getElementById(id);
+// fade chat text at whichever edge has more to scroll
+for(const s of [$('chat-scroll'),$('agent-feed')]){
+  if(!s)continue;
+  const fade=()=>{s.style.setProperty('--ft',s.scrollTop>4?'56px':'0px');s.style.setProperty('--fb',s.scrollHeight-s.scrollTop-s.clientHeight>4?'56px':'0px')};
+  s.addEventListener('scroll',fade,{passive:true});addEventListener('resize',fade);
+  new MutationObserver(fade).observe(s,{childList:true,subtree:true,characterData:true});fade();
+}
+// hide tap tools (they stay in the page so commands can trigger them)
+const sections=()=>[...document.querySelectorAll('#view-settings .sv-body>div')].filter(d=>/^(Owner studio|Help and comfort)$/.test(d.querySelector(':scope>.s-label')?.textContent));
+sections().forEach(d=>d.classList.add('v14gone'));
+document.querySelectorAll('#view-settings .s-row,.v10').forEach(b=>{if(/^Owner (Controls|panel)/.test(b.textContent))b.classList.add('v14gone')});
+
+const CMDS=window.lofiV12?.CMDS;if(!CMDS)return;
+const press=label=>{const d=sections().find(x=>!x.hidden&&[...x.querySelectorAll('button')].some(b=>b.textContent===label));[...(d?.querySelectorAll('button')||[])].find(b=>b.textContent===label)?.click()};
+const add=(name,level,run)=>CMDS.set(name,{name,usage:'/'+name,group:level?'Owner':'Comfort',level,run,gesture:!level});
+[['bigtext','Bigger text'],['easyread','Easy reading'],['highcontrast','High contrast'],['calmmotion','Calm motion'],['breathe','Breathing break']].forEach(([n,l])=>add(n,0,()=>press(l)));
+add('copylast',0,()=>press('Copy last reply'));
+[['jinx','Jinx: on / off'],['jinxsettings','Jinx settings'],['beta','Beta mode: on / off'],['resetmoods','Reset moods'],['ownernotes','Owner notes']].forEach(([n,l])=>add(n,1,()=>press(l)));
+add('controls',1,()=>[...document.querySelectorAll('#view-settings .s-row')].find(b=>b.textContent.startsWith('Owner Controls'))?.click());
+
+const cues=['“slash” + any command name (“slash breathe”)','“commands”','“send”','“new chat”','“open settings”','“close settings”'];
+async function list(){
+  let owner=false;try{await window.lofiAuthReady;const r=await fetch('/api/lofi/me');owner=r.ok&&Boolean((await r.json()).owner)}catch{}
+  const lines=[...CMDS.values()].filter(c=>!c.hidden&&(owner||!c.level)).map(c=>c.usage+(c.level>1?'  (super owner)':c.level?'  (owner)':''));
+  const words=[...new Set((window.lofiTools||[]).map(t=>t[2]).filter(Boolean))];
+  const text=(owner?'All commands':'Your commands')+'\n'+lines.join('\n')+'\n\nWORD COMMANDS\n'+words.join('\n')+'\n\nVOICE CUES\n'+cues.join('\n');
+  appendBubble('assistant',text,'tool');
+  const box=$('messages').lastElementChild.querySelector(':scope>div:not([class])');if(box){box.textContent=text;box.style.whiteSpace='pre-wrap'}
+}
+CMDS.set('commands',{name:'commands',usage:'/commands',group:'General',level:0,gesture:true,run:()=>{appendBubble('user','/commands');list()}});
+const older=window.lofiCommand;
+window.lofiCommand=t=>{if(/^\/?commands[.?!]*$/i.test(t.trim())){CMDS.get('commands').run();return true}return older(t)};
+// the dispatcher also echoes the typed text, so /commands is handled above only
+const send=t=>{const i=$('prompt-input');i.value=t;i.dispatchEvent(new Event('input'));$('composer').requestSubmit()};
+window.lofiVoice=said=>{
+  const t=said.toLowerCase().replace(/[.?!,]/g,'').trim();
+  if(t==='send'){$('composer').requestSubmit();return true}
+  if(t==='commands'){send('/commands');return true}
+  if(t==='new chat'){send('/newchat');return true}
+  if(t==='open settings'){$('btn-open-settings').click();return true}
+  if(t==='close settings'){$('view-settings').classList.remove('open');return true}
+  const m=/^(?:slash ?|\/)(.+)$/.exec(t);if(!m)return false;
+  const w=m[1].split(/\s+/);let n=w.shift();
+  if(!CMDS.has(n)&&w.length&&CMDS.has(n+w[0]))n+=w.shift();
+  send('/'+n+(w.length?' '+w.join(' '):''));return true;
+};
+})();</script>
+<!--/PATCH:v14-->
 </body>
 </html>
