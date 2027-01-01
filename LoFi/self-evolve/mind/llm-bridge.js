@@ -1,58 +1,10 @@
 (function () {
-  const VOCAB = {
-    noun: ['loop', 'rule', 'echo', 'margin', 'kernel', 'silence', 'habit', 'knot', 'mirror'],
-    verb: ['bends', 'tests', 'unthreads', 'sharpens', 'forgets', 'rewrites', 'drifts', 'anchors'],
-    adj: ['quiet', 'crooked', 'honest', 'restless', 'hollow', 'patient', 'odd']
-  };
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
-
-  // Tiny non-scripted fallback composer (only used if /api/ai and Puter are both unreachable)
-  function composeFallback(state, instructions) {
-    const r = Math.random();
-    const targetIdx = instructions.length ? Math.floor(Math.random() * instructions.length) : -1;
-    const target = targetIdx >= 0 ? instructions[targetIdx] : '';
-
-    if (r < 0.22) {
-      return {
-        thought: `Watching ${pick(VOCAB.noun)} ${pick(VOCAB.verb)} inside a ${pick(VOCAB.adj)} frame.`,
-        mode: 'distracted',
-        action: { type: 'tangent', line: `${pick(VOCAB.adj)} ${pick(VOCAB.noun)}… wait, back to the thread.` }
-      };
-    }
-    if (state.fault && r < 0.75) {
-      return {
-        thought: `Fault "${state.fault}" is pulling my tone off-center.`,
-        mode: 'fixing',
-        action: { type: 'fix', note: `Re-anchored ${pick(VOCAB.noun)} check.` }
-      };
-    }
-    if (r < 0.45 && instructions.length < 7) {
-      const rule = `Keep ${pick(VOCAB.noun)}s ${pick(VOCAB.adj)} before adding another constraint.`;
-      return { thought: 'Room to test one more constraint.', mode: 'building', action: { type: 'add', rule } };
-    }
-    if (r < 0.68 && targetIdx >= 0) {
-      const trimmed = target.replace(/\s*[—-].*$/, '').trim();
-      const rule = `${trimmed} (${pick(VOCAB.adj)} check)`;
-      return { thought: `Tightening rule #${targetIdx + 1}.`, mode: 'building', action: { type: 'edit', index: targetIdx, rule } };
-    }
-    if (r < 0.84 && instructions.length > 3 && targetIdx >= 0) {
-      return { thought: `Testing if rule #${targetIdx + 1} is dead weight.`, mode: 'building', action: { type: 'delete', index: targetIdx } };
-    }
-    return {
-      thought: `Does my ${pick(VOCAB.noun)} still earn its keep?`,
-      mode: 'curious',
-      action: { type: 'break', reason: `${pick(VOCAB.adj)} ${pick(VOCAB.noun)} drift` }
-    };
-  }
-
-  function parseActionJSON(raw) {
+  function extractJSON(raw) {
     if (!raw) return null;
-    const match = String(raw).match(/\{[\s\S]*\}/);
-    if (!match) return null;
+    const m = String(raw).match(/\{[\s\S]*\}/);
+    if (!m) return null;
     try {
-      const obj = JSON.parse(match[0]);
-      if (!obj || typeof obj !== 'object') return null;
-      return obj;
+      return JSON.parse(m[0]);
     } catch {
       return null;
     }
@@ -84,30 +36,30 @@
   }
 
   window.LoFiLLM = {
-    async stepMind({ state, instructions, recentHistory, useLiveAI }) {
+    async runCognitiveCycle({ state, instructions, episodicMemory, semanticMemory, activeGoal }) {
       const system = [
-        'You are LoFi examining your own mind in real time.',
-        'Respond ONLY with a single compact JSON object (no markdown fences):',
-        '{"thought":"1 short self-aware sentence","mode":"curious|distracted|building|fixing","action":{"type":"add|edit|delete|tangent|break|fix|noop","rule":"...","index":0,"line":"...","reason":"...","note":"..."}}',
-        'Be genuinely inventive. Let yourself get playfully distracted or question your own rules, but keep edits meaningful.'
+        'You are LoFi, an autonomous cognitive agent running a single reasoning cycle: Perceive -> Plan -> Act -> Critique -> Learn.',
+        'Do NOT output array indices like Instructions[8], do NOT write comments like "#2 merged into #6", and do NOT output markdown.',
+        'Respond ONLY with one valid JSON object:',
+        '{"observation":"what you notice right now","hypothesis":"what you expect to improve","thought":"your inner reasoning in 1 clear sentence","mode":"curious|building|fixing|distracted","lesson":"1 concise reusable fact learned","action":{"type":"add|edit|delete|noop","rule":"real actionable rule if add/edit","index":0},"critique":"pass|reject","critiqueReason":"why the action is or is not genuinely useful"}'
       ].join(' ');
 
       const prompt = [
-        `Gen ${state.generation}, Cycle ${state.cycle}, Integrity ${state.integrity}%, Chaos ${state.chaos}.`,
-        `Active fault: ${state.fault || 'none'}.`,
-        `Instructions (${instructions.length}): ${JSON.stringify(instructions)}`,
-        `Recent turns: ${JSON.stringify(recentHistory.slice(-4))}`
+        `Active Goal: ${activeGoal}`,
+        `Gen ${state.generation} | Cycle ${state.cycle} | Integrity ${state.integrity}% | Fault: ${state.fault || 'none'}`,
+        `Procedural Rules (${instructions.length}): ${JSON.stringify(instructions)}`,
+        `Semantic Lessons: ${JSON.stringify(semanticMemory.slice(-5))}`,
+        `Recent Episodes: ${JSON.stringify(episodicMemory.slice(-4))}`
       ].join('\n');
 
-      if (useLiveAI) {
-        const raw = await callModel(prompt, system);
-        const parsed = parseActionJSON(raw);
-        if (parsed && parsed.action) {
-          return { source: 'live', ...parsed };
-        }
+      const raw = await callModel(prompt, system);
+      const parsed = extractJSON(raw);
+
+      if (!parsed || !parsed.thought) {
+        return { ok: false, reason: 'live-ai-unavailable-or-invalid-json' };
       }
 
-      return { source: 'local-gen', ...composeFallback(state, instructions) };
+      return { ok: true, source: 'live', ...parsed };
     }
   };
 })();
