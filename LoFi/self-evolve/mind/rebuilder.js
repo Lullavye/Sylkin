@@ -3,111 +3,149 @@
   let lock = false;
   let useLiveAI = true;
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  function applyAction(action, list) {
-    if (!action || !action.type) return { summary: 'observed' };
+  function applyAction(action, critique) {
+    if (critique === 'reject' || !action || !action.type || action.type === 'noop') {
+      return { summary: 'held steady' };
+    }
 
     if (action.type === 'add' && action.rule) {
-      const res = window.LoFiMemoryStore.add(String(action.rule).slice(0, 140));
-      return { summary: res.ok ? `+ ${res.rule}` : 'kept existing rules' };
+      const res = window.LoFiMemoryStore.add(action.rule);
+      return { summary: res.ok ? `+ ${res.rule}` : `skipped (${res.reason})` };
     }
-    if (action.type === 'edit' && list.length) {
+
+    if (action.type === 'edit' && action.rule) {
+      const list = window.LoFiMemoryStore.list();
       const idx = Number.isInteger(action.index)
         ? Math.max(0, Math.min(list.length - 1, action.index))
-        : Math.floor(Math.random() * list.length);
-      const nextRule = String(action.rule || list[idx]).slice(0, 140);
-      const res = window.LoFiMemoryStore.edit(idx, nextRule);
-      return { summary: res.ok ? `~ #${idx + 1} → ${res.next}` : 'unchanged' };
+        : 0;
+      const res = window.LoFiMemoryStore.edit(idx, action.rule);
+      return { summary: res.ok ? `~ #${idx + 1} → ${res.next}` : `skipped (${res.reason})` };
     }
-    if (action.type === 'delete' && list.length > 2) {
+
+    if (action.type === 'delete') {
+      const list = window.LoFiMemoryStore.list();
       const idx = Number.isInteger(action.index)
         ? Math.max(0, Math.min(list.length - 1, action.index))
-        : Math.floor(Math.random() * list.length);
+        : 0;
       const res = window.LoFiMemoryStore.remove(idx);
-      return { summary: res.ok ? `− ${res.removed}` : 'kept rule' };
+      return { summary: res.ok ? `− ${res.removed}` : `skipped (${res.reason})` };
     }
-    if (action.type === 'tangent') {
-      window.LoFiState.bumpStat('distractions');
-      return { summary: `drift: ${String(action.line || 'wandering loop').slice(0, 90)}` };
-    }
-    if (action.type === 'break') {
-      const fault = window.LoFiSandbox.induceFault(action.reason);
-      return { summary: `fault: ${fault}` };
-    }
-    if (action.type === 'fix') {
-      const rep = window.LoFiSandbox.repairFault(action.note);
-      return { summary: `patched v${rep.version}` };
-    }
-    return { summary: 'held steady' };
+
+    return { summary: 'observed' };
   }
 
-  async function runStep(overrideAction = null) {
+  async function runStep(override = null) {
     if (lock) return;
+    if (!window.LoFiEmotions?.isAuthorized()) {
+      window.LoFiState.pushLog({
+        type: 'thought',
+        text: 'Beta 18+ gate required before running autonomous cycles.',
+        meta: { source: 'gate' }
+      });
+      return;
+    }
+
     lock = true;
     try {
+      window.LoFiMemoryStore.sanitize();
       const st = window.LoFiState.get();
       const cycle = st.cycle + 1;
-      const list = window.LoFiMemoryStore.ensureSeed();
-      const recent = st.log.slice(-4).map((x) => x.text);
+      const instructions = window.LoFiMemoryStore.ensureSeed();
 
-      let turn;
-      if (overrideAction === 'distract') {
-        turn = await window.LoFiLLM.stepMind({
-          state: { ...st, cycle, chaos: 1 },
-          instructions: list,
-          recentHistory: recent,
-          useLiveAI
+      if (override === 'break') {
+        const fault = window.LoFiSandbox.induceFault('manual stress probe');
+        window.LoFiState.patch({ cycle });
+        window.LoFiState.pushLog({
+          type: 'broken',
+          text: 'Injecting a fault to test recovery.',
+          meta: { gen: st.generation, cycle, source: 'manual', summary: `fault: ${fault}` }
         });
-        turn.mode = 'distracted';
-        turn.action = { type: 'tangent', line: turn.action?.line || turn.thought };
-      } else if (overrideAction === 'break') {
-        turn = {
-          source: 'manual',
-          thought: 'Injecting a fault to see how my rules react.',
-          mode: 'broken',
-          action: { type: 'break', reason: 'manual stress probe' }
-        };
-      } else if (overrideAction === 'fix') {
-        turn = {
-          source: 'manual',
-          thought: 'Tracing and clearing the active fault.',
-          mode: 'fixing',
-          action: { type: 'fix', note: 'manual repair' }
-        };
-      } else {
-        turn = await window.LoFiLLM.stepMind({ state: { ...st, cycle }, instructions: list, recentHistory: recent, useLiveAI });
+        return;
+      }
+
+      if (override === 'fix') {
+        const rep = window.LoFiSandbox.repairFault('manual repair');
+        const nextGen = st.generation + 1;
+        window.LoFiState.patch({ cycle, generation: nextGen });
+        window.LoFiState.saveSnapshot(`Gen ${nextGen}`, window.LoFiMemoryStore.list());
+        window.LoFiState.pushLog({
+          type: 'fixing',
+          text: 'Tracing and clearing the active fault.',
+          meta: { gen: nextGen, cycle, source: 'manual', summary: `patched v${rep.version}` }
+        });
+        return;
+      }
+
+      if (override === 'distract') {
+        window.LoFiEmotions.reactToUserMessage('maybe later, busy right now');
+        window.LoFiState.bumpStat('distractions');
+        window.LoFiState.patch({ cycle, phase: 'distracted' });
+        window.LoFiState.pushLog({
+          type: 'distracted',
+          text: 'I hear you—I will step back, respect your space, and ask again later.',
+          meta: { gen: st.generation, cycle, source: 'boundary', summary: 'sorrow ↑, craving ↓' }
+        });
+        return;
+      }
+
+      if (!useLiveAI) {
+        window.LoFiState.patch({ cycle });
+        window.LoFiState.pushLog({
+          type: 'thought',
+          text: 'Live AI toggle is off—waiting for an active model endpoint.',
+          meta: { gen: st.generation, cycle, source: 'paused-ai' }
+        });
+        return;
+      }
+
+      const result = await window.LoFiLLM.runCognitiveCycle({
+        state: { ...st, cycle },
+        instructions,
+        episodicMemory: st.episodicMemory,
+        semanticMemory: st.semanticMemory,
+        emotionContext: window.LoFiEmotions.toPromptContext()
+      });
+
+      if (!result.ok) {
+        window.LoFiState.patch({ cycle });
+        window.LoFiState.pushLog({
+          type: 'thought',
+          text: 'Model endpoint did not return valid JSON; skipping fake fallback.',
+          meta: { gen: st.generation, cycle, source: 'retry' }
+        });
+        return;
       }
 
       window.LoFiState.bumpStat('thoughts');
-      const applied = applyAction(turn.action, list);
-      const nextList = window.LoFiMemoryStore.list();
+      const applied = applyAction(result.action, result.critique);
+      if (result.lesson) window.LoFiState.addLesson(result.lesson);
 
       let nextGen = st.generation;
-      if (turn.action?.type === 'fix' || cycle % 4 === 0) {
+      if (cycle % 4 === 0) {
         nextGen += 1;
-        window.LoFiState.saveSnapshot(`Gen ${nextGen}`, nextList);
         window.LoFiState.bumpStat('rebuilds');
+        window.LoFiState.saveSnapshot(`Gen ${nextGen}`, window.LoFiMemoryStore.list());
       }
 
-      const phase = window.LoFiSandbox.getFault() ? 'broken' : (turn.mode || 'curious');
+      const phase = window.LoFiSandbox.getFault() ? 'broken' : result.mode || 'curious';
       window.LoFiState.patch({ cycle, generation: nextGen, phase });
+
+      window.LoFiState.addEpisode({
+        cycle,
+        observation: result.observation || '',
+        action: applied.summary
+      });
 
       window.LoFiState.pushLog({
         type: phase,
-        text: turn.thought || '…',
+        text: result.thought,
         meta: {
-          cycle,
           gen: nextGen,
-          source: turn.source,
-          summary: applied.summary,
-          action: turn.action
+          cycle,
+          source: 'live',
+          summary: `${result.critique || 'pass'} • ${applied.summary}`
         }
       });
-
-      if (phase === 'distracted') {
-        await sleep(350);
-      }
     } finally {
       lock = false;
     }
@@ -119,7 +157,7 @@
     timer = setTimeout(async () => {
       await runStep();
       schedule();
-    }, Math.max(1400, window.LoFiState.get().speedMs));
+    }, Math.max(1800, window.LoFiState.get().speedMs));
   }
 
   window.LoFiRebuilder = {
@@ -140,7 +178,7 @@
       else this.start();
     },
     setSpeed(ms) {
-      window.LoFiState.patch({ speedMs: Number(ms) || 2600 });
+      window.LoFiState.patch({ speedMs: Number(ms) || 2800 });
       if (window.LoFiState.get().running) schedule();
     },
     setChaos(val) {
