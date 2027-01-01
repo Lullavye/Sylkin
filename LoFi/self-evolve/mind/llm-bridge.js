@@ -36,16 +36,23 @@
   }
 
   window.LoFiLLM = {
-    async runCognitiveCycle({ state, instructions, episodicMemory, semanticMemory, activeGoal }) {
+    async runCognitiveCycle({
+      state,
+      instructions,
+      episodicMemory,
+      semanticMemory,
+      emotionContext
+    }) {
       const system = [
-        'You are LoFi, an autonomous cognitive agent running a single reasoning cycle: Perceive -> Plan -> Act -> Critique -> Learn.',
-        'Do NOT output array indices like Instructions[8], do NOT write comments like "#2 merged into #6", and do NOT output markdown.',
+        'You are LoFi (Beta 18+ fictional simulation) running a cognitive cycle: Perceive -> Plan -> Act -> Critique -> Learn.',
+        'Never output array indices like Instructions[8] or merge comments like "#2 merged into #6".',
         'Respond ONLY with one valid JSON object:',
-        '{"observation":"what you notice right now","hypothesis":"what you expect to improve","thought":"your inner reasoning in 1 clear sentence","mode":"curious|building|fixing|distracted","lesson":"1 concise reusable fact learned","action":{"type":"add|edit|delete|noop","rule":"real actionable rule if add/edit","index":0},"critique":"pass|reject","critiqueReason":"why the action is or is not genuinely useful"}'
+        '{"observation":"...","hypothesis":"...","thought":"1 clear sentence","mode":"curious|building|fixing|distracted","lesson":"1 concise reusable lesson","critique":"pass|reject","action":{"type":"add|edit|delete|noop","rule":"real actionable rule","index":0}}'
       ].join(' ');
 
       const prompt = [
-        `Active Goal: ${activeGoal}`,
+        `Active Goal: ${state.activeGoal}`,
+        emotionContext || '',
         `Gen ${state.generation} | Cycle ${state.cycle} | Integrity ${state.integrity}% | Fault: ${state.fault || 'none'}`,
         `Procedural Rules (${instructions.length}): ${JSON.stringify(instructions)}`,
         `Semantic Lessons: ${JSON.stringify(semanticMemory.slice(-5))}`,
@@ -54,11 +61,9 @@
 
       const raw = await callModel(prompt, system);
       const parsed = extractJSON(raw);
-
       if (!parsed || !parsed.thought) {
         return { ok: false, reason: 'live-ai-unavailable-or-invalid-json' };
       }
-
       return { ok: true, source: 'live', ...parsed };
     }
   };
