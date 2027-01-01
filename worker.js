@@ -59,140 +59,70 @@ async function logAudit(kv, action, target = "", details = {}) {
 // ============================================================
 // MULTI-MODEL DEEP THINKING PIPELINE FOR LOFI
 // ============================================================
-function classifyIntent(message, history = []) {
-  const text = (message || "").toLowerCase();
-  const recent = history.slice(-4).map((m) => (m.content || "").toLowerCase()).join(" ");
+// ---------- models: dead ones are skipped, and the live catalog is the last resort ----------
+const FAST = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/ibm-granite/granite-4.0-h-micro"];
+const SMART = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/zai-org/glm-5.3", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "@cf/qwen/qwen3.8-27b", "@cf/openai/gpt-oss-120b", ...FAST];
+const deadModels = new Set();
 
-  const codingKeywords = [
-    "code", "html", "css", "javascript", "js", "python", "worker", "api",
-    "bug", "error", "fix", "script", "function", "json", "regex", "sql",
-    "react", "tailwind", "wrangler", "kv", "endpoint", "debug", "syntax",
-    "deploy", "cloudflare", "firebase", "firestore", "```"
-  ];
-  if (codingKeywords.some((k) => text.includes(k))) return "coding";
-
-  const roleplayKeywords = [
-    "roleplay", "rp", "pretend", "act as", "in character", "story", "scene",
-    "scenario", "dialogue", "lore", "worldbuild", "character", "chapter",
-    "write a scene", "let's play", "once upon"
-  ];
-  if (roleplayKeywords.some((k) => text.includes(k) || recent.includes("roleplay"))) return "roleplay";
-
-  return "chat";
+function textOf(res) {
+  const text = res?.response || res?.choices?.[0]?.message?.content || res?.output_text ||
+    res?.output?.flatMap((o) => o.type === "message" ? o.content || [] : []).map((c) => c.text || "").join("") || "";
+  return String(text).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 }
 
-function isAdvancedTask(message) {
-  const text = (message || "").toLowerCase();
-  return (
-    text.length > 140 ||
-    /explain|plan|design|build|create|compare|analyze|step by step|how do i|why does|fix|write/.test(text)
-  );
+async function catalog(env) {
+  try {
+    const list = await env.AI.models({ task: "Text Generation", per_page: 100 });
+    return list.map((m) => m.name).filter((n) => !/guard|lora|-base/i.test(n));
+  } catch {
+    return [];
+  }
 }
 
 async function runFirstWorking(env, models, payload) {
   let lastErr = null;
-  for (const model of models) {
-    try {
-      const res = await env.AI.run(model, payload);
-      const text = res?.response || res?.choices?.[0]?.message?.content || "";
-      if (text && text.trim()) {
-        return { text: text.trim(), model };
+  const tried = new Set();
+  for (const list of [models, SMART, null]) {
+    for (const model of list || (await catalog(env))) {
+      if (tried.has(model) || deadModels.has(model)) continue;
+      tried.add(model);
+      try {
+        const text = textOf(await env.AI.run(model, payload));
+        if (text) return { text, model };
+      } catch (err) {
+        lastErr = err;
+        if (/5028|deprecated|410/.test(err.message)) deadModels.add(model);
       }
-    } catch (err) {
-      lastErr = err;
     }
   }
   throw lastErr || new Error("No AI model responded.");
 }
 
-async function runThinkingPipeline(env, mode, message, history, userMemory) {
+async function runThinkingPipeline(env, message, history, userMemory, clientSystem, level) {
+  const mode = /\b(code|html|css|javascript|python|bug|debug|script|function|json|regex|sql|worker)\b|```/i.test(message) ? "coding" : "chat";
+  const past = history.slice(-16).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "") }));
   const modelsUsed = [];
-  const advanced = isAdvancedTask(message) || mode === "coding";
-
-  // STAGE 1: Self-prompting / Deep Thinking
-  const plannerModels = [
-    "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-    "@cf/meta/llama-3.1-70b-instruct",
-    "@cf/meta/llama-3.1-8b-instruct"
-  ];
-
-  const plannerPrompt = advanced
-    ? `Think deeply step-by-step before answering. Break down the user's request, write internal sub-prompts to yourself, check for edge cases, and outline the best possible answer. Keep it structured and concise.\nUser request: "${message}"`
-    : `Briefly think through what the user is feeling or asking, what context from the conversation matters, and how to reply like a warm, chill, non-robotic friend.\nUser message: "${message}"`;
-
   let thoughts = "";
-  try {
-    const planRes = await runFirstWorking(env, plannerModels, {
-      messages: [
-        { role: "system", content: "You are LoFi's internal reasoning scratchpad. Think clearly and honestly to yourself. Do not address the user directly." },
-        ...history.slice(-6).map((m) => ({
-          role: m.role === "assistant" ? "assistant" : "user",
-          content: String(m.content || "")
-        })),
-        { role: "user", content: plannerPrompt }
-      ],
-      max_tokens: advanced ? 600 : 220,
-      temperature: 0.6
-    });
-    thoughts = planRes.text.replace(/<\/?think>/g, "").trim();
-    modelsUsed.push(planRes.model);
-  } catch {
-    thoughts = "Reviewed conversation context and selected the best response strategy.";
+  // only the Max thinking level pays for a second planning call
+  if (level === "Max") {
+    try {
+      const plan = await runFirstWorking(env, FAST, { messages: [{ role: "system", content: "Outline a correct, complete answer. Be brief. Do not address the user." }, ...past.slice(-6), { role: "user", content: message }], max_tokens: 500 });
+      thoughts = plan.text;
+      modelsUsed.push(plan.model);
+    } catch {}
   }
-
-  // STAGE 2: Final Response with Specialist Heavy Model
-  const finalQueues = {
-    coding: [
-      "@cf/qwen/qwen2.5-coder-32b-instruct",
-      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-      "@cf/meta/llama-3.1-8b-instruct"
-    ],
-    roleplay: [
-      "@cf/meta/llama-3.1-70b-instruct",
-      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-      "@cf/meta/llama-3.1-8b-instruct"
-    ],
-    chat: [
-      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-      "@cf/meta/llama-3.1-70b-instruct",
-      "@cf/meta/llama-3.1-8b-instruct"
-    ]
-  };
-
-  const memoryBlock = userMemory ? `\n\nThings the user asked you to remember:\n${userMemory}` : "";
-  const systemPrompt =
-    "You are LoFi, Sylkin's smart, chill, genuinely helpful AI assistant. " +
-    "Talk like a real, thoughtful person—natural, warm, concise, and never robotic. " +
-    "Use your internal thinking below to give a great answer, without mentioning the scratchpad itself." +
-    (mode === "coding"
-      ? "\nMode: CODING. Give clean, working, copy-paste-ready code with concise explanations."
-      : mode === "roleplay"
-        ? "\nMode: ROLEPLAY. Be expressive, vivid, and stay in character."
-        : "\nMode: CHAT. Be empathetic, practical, and directly helpful.") +
-    memoryBlock +
-    `\n\n[Internal Thinking]\n${thoughts}\n[/Internal Thinking]`;
-
-  const finalRes = await runFirstWorking(env, finalQueues[mode] || finalQueues.chat, {
-    messages: [
-      { role: "system", content: systemPrompt },
-      ...history.slice(-16).map((m) => ({
-        role: m.role === "assistant" ? "assistant" : "user",
-        content: String(m.content || "")
-      })),
-      { role: "user", content: message }
-    ],
-    max_tokens: mode === "coding" ? 1600 : 800,
-    temperature: mode === "roleplay" ? 0.85 : mode === "coding" ? 0.2 : 0.72
+  const system = "You are LoFi, Sylkin's AI assistant. Be helpful, natural and concise.\n" +
+    String(clientSystem || "").slice(0, 2500) +
+    (userMemory ? `\nThings the user asked you to remember:\n${userMemory}` : "") +
+    (thoughts ? `\nPrivate notes (never mention them):\n${thoughts}` : "") +
+    "\nAlways: never roleplay or play a character, never write actions like *smiles* or [sighs], and never narrate what you are doing. Just answer. If asked to roleplay, say LoFi does not do roleplay. Writing a story is fine.";
+  const final = await runFirstWorking(env, SMART, {
+    messages: [{ role: "system", content: system }, ...past, { role: "user", content: message }],
+    max_tokens: mode === "coding" ? 2400 : 1200,
+    temperature: mode === "coding" ? 0.2 : 0.7
   });
-
-  modelsUsed.push(finalRes.model);
-  return {
-    reply: finalRes.text,
-    thoughts,
-    mode,
-    model: finalRes.model,
-    modelsUsed
-  };
+  modelsUsed.push(final.model);
+  return { reply: final.text, thoughts, mode, model: final.model, modelsUsed };
 }
 
 const app = {
@@ -240,10 +170,10 @@ const app = {
       const savedHistory = (await readJson(kv, `chat:${uid}`, [])) || [];
       const baseHistory = Array.isArray(body.history) && body.history.length > 0 ? body.history : savedHistory;
       const userMemory = (await kv.get(`memory:${uid}`)) || "";
-      const mode = classifyIntent(message, baseHistory);
+      
 
       try {
-        const result = await runThinkingPipeline(env, mode, message, baseHistory, userMemory);
+        const result = await runThinkingPipeline(env, message, baseHistory, userMemory, body.system, body.thinking);
         const nextHistory = [
           ...savedHistory,
           { role: "user", content: message, at: Date.now() },
@@ -664,24 +594,114 @@ async function limitedAi(request, env, ctx, uid, owner) {
   // LoFi's hidden "which tool?" check: small model, not saved to chat, own limit
   if (message.startsWith(ROUTER)) {
     let reply = '{"command":null}';
-    if (owner || await takeUse(kv, `route:${uid}`, DAILY_LIMIT * 2)) {
+    if (!/Request: "owner\b/i.test(message) && (owner || await takeUse(kv, `route:${uid}`, DAILY_LIMIT * 2))) {
       try {
-        const res = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "user", content: message.slice(0, 9000) }], max_tokens: 200 });
-        reply = res?.response || reply;
+        reply = (await runFirstWorking(env, FAST, { messages: [{ role: "user", content: message.slice(0, 9000) }], max_tokens: 400 })).text;
       } catch {}
     }
     return json({ reply });
   }
 
-  if (owner || !message) return app.fetch(request, env, ctx);
-  const refund = await takeUse(kv, `usage:${uid}`, DAILY_LIMIT);
-  if (!refund) {
-    return new Response(JSON.stringify({ error: `You've used all ${DAILY_LIMIT} LoFi messages for today. It resets at midnight Pacific time.` }),
-      { status: 429, headers: { "Content-Type": "application/json", "X-LoFi-Limit": "1" } });
+  if (owner && /^owner\b/i.test(message)) return json({ reply: await ownerCommand(env, message), mode: "owner" });
+  if (!message) return app.fetch(request, env, ctx);
+
+  const cfg = (await readJson(kv, "lofi:settings", {})) || {};
+  const stop = (error) => new Response(JSON.stringify({ error }), { status: 429, headers: { "Content-Type": "application/json", "X-LoFi-Limit": "1" } });
+  let refund = null;
+  if (!owner) {
+    if ((cfg.blocked || []).some((w) => message.toLowerCase().includes(w))) return stop("That message contains a blocked word.");
+    if (cfg.slow) {
+      const last = Number(await kv.get(`slow:${uid}`)) || 0;
+      const wait = Math.ceil(cfg.slow - (Date.now() - last) / 1000);
+      if (wait > 0) return stop(`Slow mode: wait ${wait}s.`);
+      await kv.put(`slow:${uid}`, String(Date.now()), { expirationTtl: Math.max(60, cfg.slow) });
+    }
+    const max = cfg.limits?.[uid] ?? cfg.limit ?? DAILY_LIMIT;
+    if (max >= 0) {
+      refund = await takeUse(kv, `usage:${uid}`, max);
+      if (!refund) return stop(`You've used all ${max} LoFi messages for today. It resets at midnight Pacific time.`);
+    }
   }
-  const res = await app.fetch(request, env, ctx);
-  if (!res.ok) await refund();
-  return res;
+  const next = new Request(request, { body: JSON.stringify({ ...body, system: `${body.system || ""}\n${cfg.persona || ""}` }) });
+  const res = await app.fetch(next, env, ctx);
+  if (!res.ok) { await refund?.(); return res; }
+  const note = cfg.announce;
+  if (!note || (await kv.get(`seen:${uid}`)) === String(note.at)) return res;
+  const data = await res.json();
+  await kv.put(`seen:${uid}`, String(note.at));
+  return json({ ...data, reply: `Announcement: ${note.text}\n\n${data.reply}` });
+}
+
+// ---------- owner chat commands: type "owner help" in LoFi ----------
+async function ownerCommand(env, message) {
+  const kv = env.SYLKIN_KV;
+  const [, cmd = "help", rest = ""] = message.match(/^owner\s*(\S+)?\s*([\s\S]*)$/i) || [];
+  const arg = rest.trim();
+  const cfg = (await readJson(kv, "lofi:settings", {})) || {};
+  const save = async (done) => { await writeJson(kv, "lofi:settings", cfg); await logAudit(kv, `lofi_${cmd}`, arg.slice(0, 80)); return done; };
+  const users = async () => {
+    const { keys } = await kv.list({ prefix: "lofiuser:" });
+    return (await Promise.all(keys.map((k) => readJson(kv, k.name, null)))).filter(Boolean).sort((a, b) => b.lastSeen - a.lastSeen);
+  };
+  const find = async (q) => (await users()).find((u) => u.uid === q || u.email.toLowerCase() === q.toLowerCase());
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+  const used = async (u) => Number(await kv.get(`usage:${u.uid}:${day}`)) || 0;
+  const line = (u) => `${u.name || "No name"} · ${u.email} · ${u.uid}`;
+  const list = (a) => a.slice(0, 40).map(line).join("\n") || "Nobody found.";
+  const word = arg.toLowerCase();
+
+  switch (cmd.toLowerCase()) {
+    case "help": return "owner stats | users | find TEXT | usage | ban WHO | unban WHO | clear WHO | delete WHO | reset WHO | limit N | limit WHO N | limit WHO off | slow SECONDS | block WORD | unblock WORD | words | announce TEXT | announce off | persona TEXT | persona off | pause | resume | settings | models | audit\n(WHO is an email or user ID)";
+    case "stats": {
+      const all = await users();
+      const counts = await Promise.all(all.map(used));
+      return `Users: ${all.length}\nActive today: ${all.filter((u) => Date.now() - u.lastSeen < 864e5).length}\nLimited messages today: ${counts.reduce((a, b) => a + b, 0)}\nLoFi: ${(await kv.get("lofi:closed")) ? "paused" : "running"}`;
+    }
+    case "users": return list(await users());
+    case "find": return list((await users()).filter((u) => line(u).toLowerCase().includes(word)));
+    case "usage": {
+      const rows = await Promise.all((await users()).map(async (u) => [await used(u), u.email]));
+      return rows.filter((r) => r[0]).sort((a, b) => b[0] - a[0]).map((r) => `${r[1]}: ${r[0]}`).join("\n") || "No limited messages today.";
+    }
+    case "ban": case "unban": case "clear": case "delete": case "reset": {
+      const u = await find(arg);
+      if (!u) return "User not found. Try: owner users";
+      if ((cmd === "ban" || cmd === "delete") && isLofiOwner(u)) return "Owners can't be banned or deleted.";
+      if (cmd === "ban") await kv.put(`lofiban:${u.uid}`, "1");
+      if (cmd === "unban") await kv.delete(`lofiban:${u.uid}`);
+      if (cmd === "reset") await kv.delete(`usage:${u.uid}:${day}`);
+      if (cmd === "clear" || cmd === "delete") await kv.delete(`chat:${u.uid}`);
+      if (cmd === "delete") await Promise.all([kv.delete(`memory:${u.uid}`), kv.delete(`lofiuser:${u.uid}`)]);
+      await logAudit(kv, `lofi_${cmd}`, u.uid);
+      return `Done: ${cmd} ${u.email}`;
+    }
+    case "limit": {
+      const [a, b] = arg.split(/\s+/);
+      if (/^\d+$/.test(a) && !b) { cfg.limit = Number(a); return save(`Daily limit is now ${a}.`); }
+      const u = await find(a || "");
+      if (!u || !/^(\d+|off)$/.test(b || "")) return "Use: owner limit 60, or owner limit EMAIL 100, or owner limit EMAIL off";
+      cfg.limits = { ...cfg.limits, [u.uid]: b === "off" ? -1 : Number(b) };
+      return save(`Limit for ${u.email}: ${b === "off" ? "none" : b}`);
+    }
+    case "slow": cfg.slow = Math.max(0, Number(arg) || 0); return save(`Slow mode: ${cfg.slow}s`);
+    case "block": if (!word) return "Give a word."; cfg.blocked = [...new Set([...(cfg.blocked || []), word])]; return save("Blocked.");
+    case "unblock": cfg.blocked = (cfg.blocked || []).filter((w) => w !== word); return save("Unblocked.");
+    case "words": return (cfg.blocked || []).join(", ") || "No blocked words.";
+    case "announce": cfg.announce = !arg || word === "off" ? null : { text: arg.slice(0, 500), at: Date.now() }; return save(cfg.announce ? "Announcement set. Each user sees it once." : "Announcement removed.");
+    case "persona": cfg.persona = !arg || word === "off" ? "" : arg.slice(0, 800); return save(cfg.persona ? "Extra instructions set for everyone." : "Extra instructions removed.");
+    case "pause": await kv.put("lofi:closed", "1"); return save("LoFi is paused for everyone else.");
+    case "resume": await kv.delete("lofi:closed"); return save("LoFi is running.");
+    case "settings": return JSON.stringify(cfg, null, 2);
+    case "models": {
+      const results = await Promise.all(SMART.map(async (m) => {
+        try { return `${textOf(await env.AI.run(m, { messages: [{ role: "user", content: "Say ok" }], max_tokens: 200 })) ? "OK  " : "EMPTY"} ${m}`; }
+        catch (err) { return `FAIL ${m}: ${err.message.slice(0, 80)}`; }
+      }));
+      return results.join("\n");
+    }
+    case "audit": return ((await readJson(kv, "owner:audit", [])) || []).slice(0, 20).map((l) => `${new Date(l.at).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} ${l.action} ${l.target}`).join("\n") || "Empty.";
+    default: return "Unknown command. Type: owner help";
+  }
 }
 
 async function lofiOwnerApi(request, kv, url) {
@@ -733,7 +753,7 @@ export default {
       if (!user || user.firebase?.sign_in_provider === "anonymous") return block("Sign in to use LoFi.", 401);
       const owner = isLofiOwner(user);
       if (!owner) {
-        if (await kv.get(`lofiban:${user.sub}`) || await kv.get(`ban:${user.sub}`)) return block("Your account is banned from LoFi.", 403);
+        if (await kv.get(`lofiban:${user.sub}`) || await kv.get(`ban:${user.sub}`) || await kv.get(`ipban:${getClientIp(request)}`)) return block("Your account is banned from LoFi.", 403);
         if (await kv.get("lofi:closed")) return block("LoFi is paused by the owner. Try again later.", 403);
       }
       await writeJson(kv, `lofiuser:${user.sub}`, { uid: user.sub, email: user.email || "", email_verified: user.email_verified === true, name: user.name || "", lastSeen: Date.now() });
