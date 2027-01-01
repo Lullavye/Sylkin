@@ -92,21 +92,17 @@
   color: #f87171;
   border-color: rgba(248, 113, 113, 0.4);
 }
-.lfw-slider {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
+.lfw-slider,
 .lfw-toggle {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   font-size: 12px;
-  color: var(--text);
+  color: var(--muted);
   cursor: pointer;
-  padding: 0 4px;
+}
+.lfw-toggle {
+  color: var(--text);
 }
 
 .lfw-grid {
@@ -187,6 +183,7 @@
 }
 .lfw-cycle-top {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-size: 11px;
