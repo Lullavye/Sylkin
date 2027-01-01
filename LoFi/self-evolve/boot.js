@@ -7,37 +7,14 @@
   document.head.appendChild(css);
 
   const files = [
-    'core/event-bus.js',
-    'core/state.js',
-    'core/memory-store.js',
-    'core/sandbox.js',
-    'core/emotion-engine.js',
-    'mind/llm-bridge.js',
-    'mind/curiosity.js',
-    'mind/distraction.js',
-    'mind/monologue.js',
-    'mind/rebuilder.js',
-    'ui/watch-panel.js'
-  ];
-
-  function loadNext(i) {
-    if (i >= files.length) {
-      window.LoFiWatchUI?.mount();
-      return;
-    }
-    const s = document.createElement('script');
-    s.src = base + files[i];
-    s.onload = () => loadNext(i + 1);
-    s.onerror = () => {
-      console.warn('[LoFi self-evolve] Failed to load:', files[i]);
-      loadNext(i + 1);
-    };
-    document.body.appendChild(s);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => loadNext(0));
-  } else {
-    loadNext(0);
-  }
-})();
+  'core/event-bus.js',
+  'core/state.js',
+  'core/memory-store.js',
+  'core/sandbox.js',
+  'core/emotion-engine.js',
+  'core/beta-model.js',
+  'mind/llm-bridge.js',
+  'mind/rebuilder.js',
+  'ui/watch-panel.js',
+  'ui/beta-settings.js'
+];
