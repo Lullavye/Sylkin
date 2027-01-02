@@ -68,6 +68,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Sp
 @keyframes flare{0%{opacity:1;transform:scaleX(.1)}100%{opacity:0;transform:scaleX(1.4)}}
 .rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,transparent 0 9deg,rgba(210,222,255,.07) 11deg,transparent 14deg);-webkit-mask:radial-gradient(circle,#000,transparent 55%);mask:radial-gradient(circle,#000,transparent 55%);animation:turn 60s linear infinite;pointer-events:none}
 @keyframes turn{to{transform:rotate(360deg)}}
+@keyframes credit{0%{opacity:0;transform:scale(1.35);filter:blur(16px)}7%{opacity:1;transform:scale(1);filter:blur(0)}85%{opacity:1;filter:blur(0)}100%{opacity:0;transform:scale(1.08);filter:blur(10px)}}
+#cinema-intro .cinema-title,#cinema-intro .cinema-tagline{transition-delay:0s;transition-duration:.5s,4s,3.5s}
 </style>
 </head>
 <body>
@@ -81,6 +83,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Sp
   </div>
 </div>
 <div id="fade-overlay"></div>
+<audio id="score" src="LoFi.mp3" preload="auto"></audio>
 <video id="intro-video" playsinline preload="auto"><source src="mintfey.mp4" type="video/mp4"></video>
 <section id="cinema-intro">
   <div class="bar" style="top:0"></div>
@@ -106,7 +109,7 @@ const enterBtn = $('enter-btn'), verifyLayer = $('verify-layer'), human = $('hum
   video = $('intro-video'), cinemaIntro = $('cinema-intro');
 const targetUrl = 'https://Sylkin.cfd/LoFi';
 const HOLD = 5000;
-let entered = false, verified = false, elapsed = 0, audio, videoDone = false;
+let entered = false, verified = false, elapsed = 0, videoDone = false;
 const fog = { crowd: 0, intro: 0, density: 1, burst: 0 };
 
 // Edit the credits here: [small line, big line]
@@ -127,71 +130,9 @@ const CREDITS = [
   ['STARRING', 'You'],
   ['INTRODUCING', 'The Next Wave']
 ];
-const EACH = 3200;
-// Synthesised trailer audio: sub drop, impact, reverb tail and rumble
-let master, hall, drone;
-function noise(seconds, decay) {
-  const b = audio.createBuffer(2, audio.sampleRate * seconds, audio.sampleRate);
-  for (let c = 0; c < 2; c++) {
-    const d = b.getChannelData(c);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, decay);
-  }
-  return b;
-}
-function setupAudio() {
-  master = audio.createDynamicsCompressor();
-  master.connect(audio.destination);
-  hall = audio.createConvolver();
-  hall.buffer = noise(4, 3);
-  const wet = audio.createGain();
-  wet.gain.value = .5;
-  hall.connect(wet).connect(master);
-}
-function play(source, vol, length, cutoff, attack = .01) {
-  const t = audio.currentTime, g = audio.createGain(), f = audio.createBiquadFilter();
-  f.type = 'lowpass';
-  f.frequency.setValueAtTime(cutoff, t);
-  f.frequency.exponentialRampToValueAtTime(60, t + length);
-  g.gain.setValueAtTime(.001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + attack);
-  g.gain.exponentialRampToValueAtTime(.001, t + length);
-  source.connect(f).connect(g);
-  g.connect(master); g.connect(hall);
-  source.start(t); source.stop(t + length + .1);
-}
-function tone(type, from, to) {
-  const o = audio.createOscillator(), t = audio.currentTime;
-  o.type = type;
-  o.frequency.setValueAtTime(from, t);
-  o.frequency.exponentialRampToValueAtTime(to, t + 1.4);
-  return o;
-}
-function burstOf(seconds, decay) {
-  const n = audio.createBufferSource();
-  n.buffer = noise(seconds, decay);
-  return n;
-}
-function boom(vol = .8) {
-  if (!audio) return;
-  if (!master) setupAudio();
-  play(tone('sine', 110, 30), vol, 3, 400);          // sub drop
-  play(tone('sawtooth', 55, 36), vol * .35, 2.4, 900); // brassy growl
-  play(burstOf(.6, 4), vol * .9, .6, 2500);           // impact
-  play(burstOf(3.2, 1), vol * .6, 3.2, 180, .15);     // rumble
-}
-function startDrone() {
-  if (!audio) return;
-  if (!master) setupAudio();
-  drone = audio.createGain();
-  drone.gain.setValueAtTime(.001, audio.currentTime);
-  drone.gain.exponentialRampToValueAtTime(.14, audio.currentTime + 4);
-  drone.connect(master);
-  [36, 36.6, 54].forEach(hz => {
-    const o = audio.createOscillator();
-    o.frequency.value = hz;
-    o.connect(drone); o.start();
-  });
-}
+// Seconds into LoFi.mp3: one cue per credit, then the title on the biggest hit
+const CUES = [1.49, 5.18, 8.87, 12.56, 16.25, 19.97, 23.64, 27.35, 29.2, 31.02, 32.88, 34.71, 36.57, 38.41, 40.26];
+const TITLE_AT = 43.49, END_AT = 52;
 function impact() {
   cinemaIntro.classList.remove('hit'); void cinemaIntro.offsetWidth; cinemaIntro.classList.add('hit');
   cinemaIntro.animate([{translate: '0 0'}, {translate: '-9px 5px'}, {translate: '8px -5px'}, {translate: '-4px 2px'}, {translate: '0 0'}], 500);
@@ -200,38 +141,51 @@ function flash() {
   const f = $('flash');
   f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
 }
-let timers = [], titleShown = false;
-const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const score = $('score');
+let titleShown = false, finished = false, next = 0, silentStart = 0;
 function showTitle() {
   if (titleShown) return;
   titleShown = true;
-  timers.forEach(clearTimeout); timers = [];
   $('credit').remove(); $('skip').remove();
   cinemaIntro.classList.add('title-on');
-  flash(); impact(); boom(1);
-  later(() => cinemaIntro.classList.add('show-title'), 60);
-  later(() => {
+  flash(); impact();
+  requestAnimationFrame(() => cinemaIntro.classList.add('show-title'));
+}
+// The music is the clock, so the text stays in step even if loading stalls
+function follow(now) {
+  const t = silentStart ? (now - silentStart) / 1000 : score.currentTime;
+  if (!titleShown && t >= CUES[next]) {
+    while (next + 1 < CUES.length && t >= CUES[next + 1]) next++;
+    const el = $('credit'), [small, big] = CREDITS[next];
+    el.innerHTML = `<small>${small}</small><b>${big}</b>`;
+    el.style.animationDuration = ((CUES[next + 1] || TITLE_AT) - CUES[next]) + 's';
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    impact();
+    if (next > 3 && next % 3 === 0) flash();
+    next++;
+  }
+  if (t >= TITLE_AT) showTitle();
+  if (t >= END_AT || (score.ended && !silentStart)) {
+    finished = true;
     cinemaIntro.classList.add('fade-out');
     fadeOverlay.classList.add('visible');
     fog.density = 0;
-  }, 9000);
-  later(() => drone && drone.gain.setTargetAtTime(.001, audio.currentTime, .6), 8000);
-  later(() => { location.href = targetUrl; }, 10200);
+    setTimeout(() => { location.href = targetUrl; }, 1200);
+  }
+  if (!finished) requestAnimationFrame(follow);
 }
 function playCinemaIntro() {
   fadeOverlay.classList.remove('visible');
   cinemaIntro.classList.add('active');
   fog.intro = 1; fog.density = .8; fog.burst = 0;
-  const el = $('credit');
-  CREDITS.forEach(([small, big], i) => later(() => {
-    el.innerHTML = `<small>${small}</small><b>${big}</b>`;
-    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    boom(); impact();
-    if (i % 3 === 2) flash();
-  }, 1500 + i * EACH));
-  later(showTitle, 1500 + CREDITS.length * EACH);
-  startDrone();
-  $('skip').onclick = showTitle;
+  score.currentTime = 0;
+  score.play().catch(() => { silentStart = performance.now(); });
+  requestAnimationFrame(follow);
+  $('skip').onclick = () => {
+    if (silentStart) silentStart = performance.now() - TITLE_AT * 1000;
+    else score.currentTime = TITLE_AT;
+    showTitle();
+  };
 }
 function onVideoDone() {
   if (videoDone) return;
@@ -254,9 +208,6 @@ human.addEventListener('change', () => {
   if (!entered || verified) return;
   verified = true;
   human.disabled = true;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (AC) audio = new AC();
-  boom(.8);
   verifyLabel.textContent = 'Verifying...';
   const start = performance.now();
   (function tighten(now) {
@@ -276,6 +227,8 @@ enterBtn.addEventListener('click', () => {
   entered = true;
   video.play().catch(() => {});
   video.pause();
+  score.play().catch(() => {});
+  score.pause();
   enterBtn.style.opacity = '0';
   fog.crowd = 1;
   setTimeout(() => {
