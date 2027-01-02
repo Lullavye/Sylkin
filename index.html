@@ -2,220 +2,210 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Sylkin</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050608'/%3E%3Cpath d='M45 19C41 11 19 10 19 23C19 35 45 29 45 41C45 54 23 53 19 45' fill='none' stroke='%23dfe3ea' stroke-width='8.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNjQgNjQiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM5YWEzYjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZWYyZmEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzA1MDYwOCIvPjxwYXRoIGQ9Ik00NSAxOUM0MSAxMSAxOSAxMCAxOSAyM0MxOSAzNSA0NSAyOSA0NSA0MUM0NSA1NCAyMyA1MyAxOSA0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3MpIiBzdHJva2Utd2lkdGg9IjguNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+Cg==">
 <link rel="apple-touch-icon" href="sylkin-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Space+Grotesk:wght@300&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-html,body{height:100%;overflow:hidden;background:#000;color:#eef1f6;font-family:'Space Grotesk',sans-serif}
-body{display:flex;align-items:center;justify-content:center}
-#fog,#video,#cine,#core,#veil,#verify,#flash{position:fixed;inset:0;width:100%;height:100%}
-#fog{z-index:64;pointer-events:none}
-#enter{z-index:2;padding:19px 58px;border-radius:99px;border:1px solid #dce2eb80;background:linear-gradient(160deg,#2a2e35,#07080a 60%,#181b20);color:#fff;font:600 1.15rem 'Space Grotesk';letter-spacing:.3em;cursor:pointer;box-shadow:0 0 44px #c8d4e640}
-#verify{z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;visibility:hidden;transition:.6s}
-#verify.on{opacity:1;visibility:visible}
-.card{width:100%;max-width:390px;padding:28px;border-radius:20px;background:#0a0b0ee8;border:1px solid #dce2eb38;text-align:center}
-.card label{display:flex;gap:16px;align-items:center;margin-top:20px;padding:18px;border:1px solid #9aa1ac;border-radius:12px;font-size:1.25rem;cursor:pointer}
-.card input{width:28px;height:28px;accent-color:#c9cfd8}
-#veil{z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity .8s}
-#veil.on{opacity:1}
-#video{z-index:50;object-fit:cover;background:#000;opacity:0;pointer-events:none;transition:opacity .7s}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#eef1f6;font-family:'Space Grotesk',sans-serif;overscroll-behavior:none}
+canvas,video,.layer{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh}
+canvas{pointer-events:none}
+#sky{z-index:1}#dust{z-index:2}
+.layer{z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
+#gate{transition:opacity .6s,visibility .6s}
+#gate.off{opacity:0;visibility:hidden}
+[hidden]{display:none!important}
+#enter,.check{font:300 1.1rem 'Space Grotesk',sans-serif;letter-spacing:.2em;color:#fff;padding:18px 44px;border-radius:99px;border:1px solid #fff6;background:#0008;cursor:pointer;box-shadow:0 0 40px #cdd8f033}
+.check{display:flex;gap:14px;align-items:center}
+.check input{width:24px;height:24px;accent-color:#cfd6e2}
+#video{z-index:5;object-fit:cover;opacity:0;pointer-events:none;transition:opacity 1s;background:#000}
 #video.on{opacity:1}
-#cine{z-index:60;background:radial-gradient(ellipse at 50% 40%,#14171c,#040506 65%,#000);opacity:0;pointer-events:none;transition:opacity 1.6s;overflow:hidden}
-#cine.on{opacity:1}
-#cine:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 24vmax #000}
-.bar{position:absolute;left:0;right:0;height:9vh;background:#000;z-index:3;transition:height 2.5s}
-.open .bar{height:0}
-#line{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;text-shadow:0 0 14px #000,0 0 34px #b9c6e0}
-#line small{font:italic 300 clamp(1.2rem,4vw,2rem) 'Cormorant Garamond',serif;color:#b8c0cc}
-#line b{font:300 clamp(2.4rem,9vw,6.5rem)/1.1 'Cormorant Garamond',serif}
-#line.go{animation:mist var(--d) ease both}
-@keyframes mist{0%{opacity:0;filter:blur(22px);transform:translateY(24px) scale(.94)}18%,75%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(18px);transform:translateY(-20px) scale(1.08)}}
-#title{position:absolute;left:0;right:0;top:64%;z-index:2;text-align:center;padding:0 12px}
-#title>*{opacity:0;filter:blur(20px);transition:opacity 2s,filter 2.5s,letter-spacing 5s cubic-bezier(.16,1,.3,1)}
-#title h1{font:500 clamp(2.4rem,10vw,6.5rem) 'Space Grotesk';letter-spacing:.5em;white-space:nowrap;background:linear-gradient(100deg,#6f7681,#fff 30%,#9ea6b3 48%,#fff 66%,#6f7681);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
-@keyframes shine{to{background-position:-250% 0}}
-#title p{font:300 clamp(1.1rem,3.8vw,1.8rem) 'Cormorant Garamond',serif;letter-spacing:.3em;text-shadow:0 0 18px #dce6fa}
-#era{min-height:1.5em;margin-top:14px}
-.show #title>*{opacity:1;filter:blur(0)}
-.show #title h1{letter-spacing:.1em}
-#flash{z-index:2;background:radial-gradient(circle at 50% 38%,#fff,#aab8d8 35%,transparent 75%);opacity:0;pointer-events:none}
+#line{z-index:4;pointer-events:none}
+#line div{font:300 clamp(2.6rem,11vw,8rem)/1.05 'Cormorant Garamond',serif;text-shadow:0 0 18px #000,0 0 50px #bcce;animation:mist var(--d) ease both}
+#line small{display:block;font:italic 300 clamp(1.2rem,4vw,2.2rem) 'Cormorant Garamond',serif;color:#c3cad6}
+@keyframes mist{0%{opacity:0;filter:blur(22px);transform:translateY(24px) scale(1.12)}22%,76%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(18px);transform:translateY(-22px) scale(.97)}}
+#title{z-index:4;justify-content:flex-end;padding-bottom:calc(9vh + env(safe-area-inset-bottom));gap:10px;pointer-events:none}
+#title h1{font:300 clamp(3rem,14vw,8rem)/1.1 'Cormorant Garamond',serif;letter-spacing:.14em;text-indent:.14em;text-shadow:0 0 20px #dfe7ffaa,0 0 60px #aebde099}
+#title p{min-height:1.4em;letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 14px #000}
+#title>*{opacity:0;transform:translateY(20px);filter:blur(14px);transition:opacity 2s,transform 2.5s,filter 2.5s}
+#title.show>*{opacity:1;transform:none;filter:none}
+#title.show p{transition-delay:.9s}
+#veil{z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#veil.on{opacity:1}
 </style>
 </head>
 <body>
-<button id="enter">Enter</button>
-<div id="verify"><div class="card"><h2>Verify you are human</h2><label><input type="checkbox" id="human"><span id="status">I am human</span></label></div></div>
-<div id="veil"></div>
+<canvas id="sky"></canvas>
+<canvas id="dust"></canvas>
+<div id="gate" class="layer">
+  <button id="enter">Enter</button>
+  <label class="check" id="check" hidden><input type="checkbox" id="human"><span id="status">I am human</span></label>
+</div>
+<div id="line" class="layer"></div>
+<div id="title" class="layer"><h1>LoFi AI</h1><p>Łƴɲx INC</p><p id="era"></p></div>
+<video id="video" playsinline preload="auto"><source src="mintfey.mp4" type="video/mp4"></video>
 <audio id="score" src="LoFi.mp3" preload="auto"></audio>
-<video id="video" playsinline preload="auto" src="mintfey.mp4"></video>
-<section id="cine">
-  <canvas id="core"></canvas>
-  <div id="flash"></div>
-  <div id="line"></div>
-  <div id="title"><h1>LoFi AI</h1><p>Łƴɲx INC</p><p id="era"></p></div>
-  <div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
-</section>
-<canvas id="fog"></canvas>
+<div id="veil" class="layer"></div>
 <script>
 const $=id=>document.getElementById(id);
-const video=$('video'),score=$('score'),cine=$('cine'),core=$('core'),ctx=core.getContext('2d');
-const fog={crowd:0,intro:0,density:1,boom:0};
-const CUES=[[1.47,'Łƴɲx INC','Presents'],[3.3,'','Since the beginning'],[5.16,'humanity','Looked up'],[7,'','And wondered'],[8.85,'for decades we asked','Can a machine think?'],[12.5,'','That question is over'],[14.4,'','Now we ask'],[16.23,'','How far can we go?'],[18.09,'every era has','A turning point'],[19.95,'','Fire'],[20.87,'','Electricity'],[21.78,'','The internet'],[23.62,'','And now'],[25.5,'they are chasing','AGI'],[27.33,'','We are looking past it'],[29.4,'for the','Dreamers'],[30.33,'for the','Builders'],[31.23,'for the','Learners'],[32.21,'for the','Creators'],[33,'your ideas','Unleashed'],[33.79,'','Think'],[34.69,'','Create'],[35.65,'','Imagine'],[36.55,'beyond','AGI'],[37.48,'beyond','Limits'],[38.29,'beyond','Everything'],[39.15,'','Are you ready?'],[40.24,'','The AI'],[41.01,'','That defines'],[42.08,'','AI']];
-const DROP=43.47,ERA=46.93,END=54;
+const video=$('video'),score=$('score'),veil=$('veil'),line=$('line');
+const TARGET='https://Sylkin.cfd/LoFi',TITLE_AT=43.47,END_AT=53;
+const CUES=[[1.47,'Łƴɲx INC','Presents'],[3.3,'','Since the beginning'],[5.16,'Humanity','Looked up'],[7,'','And wondered'],[8.85,'For decades we asked','Can a machine think?'],[12.5,'','That question is over'],[14.4,'','Now we ask'],[16.23,'','How far can we go?'],[18.09,'Every era has','A turning point'],[19.95,'','Fire'],[20.87,'','Electricity'],[21.78,'','The internet'],[23.62,'','And now'],[25.5,'They are chasing','AGI'],[27.33,'','We are looking past it'],[29.4,'For the','Dreamers'],[30.33,'For the','Builders'],[31.23,'For the','Learners'],[32.21,'For the','Creators'],[33,'Your ideas','Unleashed'],[33.79,'','Think'],[34.69,'','Create'],[35.65,'','Imagine'],[36.55,'Beyond','AGI'],[37.48,'Beyond','Limits'],[38.29,'Beyond','Everything'],[39.15,'','Are you ready?'],[40.24,'','The AI'],[41.01,'','That defines'],[42.08,'','AI']];
+const BEATS=[1.47,8.85,15.79,16.23,18.09,19.95,21.78,23.62,26.4,27.33,28.08,28.8,29.4,30.33,31.23,32.21,33,33.79,34.69,35.65,36.55,37.48,38.29,39.15,40.24,41.01,42.08,43.47,44.4,46.93];
+const ramp=(t,a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
+const state={form:0,blast:-1,energy:0,hush:0,y:.5};
 
-/* LoFi logo, sampled into thousands of points of mist */
-const PATHS=[
- [1,700,'M354 200A154 154 0 1 1 46 200A154 154 0 1 1 354 200'],
- [2,650,'M80 156A126 126 0 0 1 312 146M320 244A126 126 0 0 1 88 254M106 164A98 98 0 0 1 286 156M294 236A98 98 0 0 1 114 244'],
- [0,200,'M152 152A64 64 0 0 1 248 152M152 248A64 64 0 0 0 248 248'],
- [0,650,'M48 200C78 240 108 232 132 196C150 168 174 166 200 200C226 234 250 232 268 200C250 168 226 166 200 200C174 234 150 232 132 200C108 164 78 160 48 200M268 200C292 164 322 168 352 200'],
- [3,350,'M132 200C150 166 176 166 200 200C224 234 250 234 268 200C250 166 224 166 200 200C176 234 150 234 132 200Z']];
-const P=[];
-PATHS.forEach(([g,n,d])=>{
-  // sample each stroke on its own so no dots land in the gaps
-  const parts=d.split(/(?=M)/).map(s=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',s);return[e,e.getTotalLength()]});
-  const total=parts.reduce((a,p)=>a+p[1],0);
-  parts.forEach(([e,len])=>{const c=Math.round(n*len/total);for(let i=0;i<c;i++){const q=e.getPointAtLength(len*i/c);P.push({g,u:i/c,x:q.x-200+Math.random()*5-2.5,y:q.y-200+Math.random()*5-2.5,a:Math.random()*6.283,r:Math.random(),s:Math.random()})}});
-});
-const puff=document.createElement('canvas');puff.width=puff.height=64;
-{const c=puff.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'rgba(215,225,245,.5)');g.addColorStop(1,'rgba(200,210,235,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}
-const dot=(x,y,s,a)=>{ctx.globalAlpha=a;ctx.drawImage(puff,x-s/2,y-s/2,s,s)};
-const ramp=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),ease=v=>v*v*(3-2*v),mix=(a,b,v)=>a+(b-a)*v;
-let hit=-9;
-function draw(t){
-  const d=Math.min(devicePixelRatio||1,1.5),W=innerWidth,H=innerHeight;
-  if(core.width!==Math.round(W*d)||core.height!==Math.round(H*d)){core.width=Math.round(W*d);core.height=Math.round(H*d)}
-  ctx.setTransform(d,0,0,d,0,0);
-  ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(0,0,W,H);
-  ctx.globalCompositeOperation='lighter';
-  const cx=W/2,cy=H*.38,M=Math.max(W,H),k=Math.min(W*.85,H*.52)/330;
-  const vortex=ease(ramp(t,23.6,39)),crush=Math.pow(ramp(t,39.15,DROP-.25),2),after=t>=DROP;
-  const burst=1-Math.pow(1-ramp(t,DROP,DROP+1),3),form=ease(ramp(t,DROP+.6,ERA)),pulse=Math.max(0,1-(t-hit)*1.6);
-  if(after){ // rays of light behind the logo
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.05);
-    const g=ctx.createRadialGradient(0,0,0,0,0,M*.8);g.addColorStop(0,`rgba(205,218,250,${.16+pulse*.15})`);g.addColorStop(1,'transparent');
-    ctx.fillStyle=g;
-    for(let i=0;i<14;i++){ctx.rotate(6.283/14);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,M,0,.08+.07*Math.sin(t+i*2));ctx.fill()}
-    ctx.restore();
-  }
-  // silk ribbons of mist
-  for(let b=0;b<5;b++)for(let x=-60;x<W+60;x+=28){
-    const y=H*(.25+b*.13)+Math.sin(x*.006+t*.9+b*1.7)*H*.09+Math.sin(x*.015-t*1.3+b)*H*.03;
-    dot(x,y,60+40*Math.sin(x*.01+t+b),(.025+pulse*.02)*(1-crush)+form*.012);
-  }
-  P.forEach((p,i)=>{
-    // drifting sea, then a tightening spiral, then a single point
-    const wx=(p.r*1.3*W+t*(12+p.s*30))%(W*1.3)-W*.15;
-    const wy=H*(.1+p.s*.8)+Math.sin(wx*.007+t+p.s*3)*H*.1;
-    const ang=p.a+t*(.35+(1-p.r)*.9)+vortex*(t-23.6)*.18;
-    const rad=(.04+p.r*.55)*M*(1-vortex*.5)*(1-crush)+4;
-    let x=mix(wx,cx+Math.cos(ang)*rad,vortex),y=mix(wy,cy+Math.sin(ang)*rad*.62,vortex);
-    let size=3+p.s*6+pulse*3,alpha=.16+ramp(t,2,16)*.2+crush*.3;
-    if(after){
-      let tx=p.x,ty=p.y;
-      if(p.g===1||p.g===2){const r=t*(p.g===1?.26:-.35),c=Math.cos(r),s=Math.sin(r);tx=p.x*c-p.y*s;ty=p.x*s+p.y*c}
-      const breathe=k*(1+.025*Math.sin(t*1.3)+pulse*.05);
-      const out=burst*(.15+p.r*.75)*M,a=p.a+burst*1.5;
-      x=mix(cx+Math.cos(a)*out,cx+tx*breathe+Math.sin(t*2+p.a)*2,form);
-      y=mix(cy+Math.sin(a)*out,cy+ty*breathe+Math.cos(t*1.7+p.a)*2,form);
-      const glint=p.g===3?Math.max(0,1-((p.u-t*.4)%1+1)%1*5):0;
-      size=mix(8+p.s*14,(6+p.s*6)*Math.max(.75,k)+glint*12,form);alpha=mix(.4,.34+glint*.6,form);
+/* LoFi logo: sharp strokes in red, soft halo in green */
+const art=document.createElement('canvas');art.width=art.height=1024;
+const a=art.getContext('2d',{willReadFrequently:true});
+const PATHS=['M46 200a154 154 0 1 0 308 0a154 154 0 1 0-308 0','M80 156A126 126 0 0 1 312 146','M320 244A126 126 0 0 1 88 254','M106 164A98 98 0 0 1 286 156','M294 236A98 98 0 0 1 114 244','M152 152A64 64 0 0 1 248 152','M152 248A64 64 0 0 0 248 248','M48 200C78 240 108 232 132 196C150 168 174 166 200 200C226 234 250 232 268 200C250 168 226 166 200 200C174 234 150 232 132 200C108 164 78 160 48 200M268 200C292 164 322 168 352 200'].map(d=>new Path2D(d));
+function strokes(c,dx){a.setTransform(2.05,0,0,2.05,102+dx,102);a.strokeStyle=c;a.lineWidth=10;a.lineCap=a.lineJoin='round';PATHS.forEach(p=>a.stroke(p))}
+a.fillStyle='#000';a.fillRect(0,0,1024,1024);
+a.globalCompositeOperation='lighter';
+a.shadowColor='#0f0';a.shadowBlur=60;a.shadowOffsetX=3000;strokes('#0f0',-3000);strokes('#0f0',-3000);
+a.shadowColor='transparent';strokes('#f00',0);
+const px=a.getImageData(0,0,1024,1024).data,seeds=[];
+for(let y=0;y<1024;y+=5)for(let x=0;x<1024;x+=5)if(px[(y*1024+x)*4]>128)seeds.push([x/1024-.5,y/1024-.5]);
+const motes=Array.from({length:innerWidth<700?1400:2600},()=>({to:seeds[Math.floor(Math.random()*seeds.length)],r:.2+Math.random(),q:Math.random()*6.283,s:Math.random()}));
+
+/* Volumetric silver mist */
+const sky=$('sky'),gl=sky.getContext('webgl');
+const u={};let quality=Math.min(devicePixelRatio||1,2)*.7;
+if(gl){
+const fs=`precision highp float;
+uniform vec2 res;uniform float time,form,blast,energy,hush,cy,size;uniform sampler2D logo;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+vec2 tex(vec2 p){if(max(abs(p.x),abs(p.y))>.5)return vec2(0);return texture2D(logo,p+.5).rg;}
+void main(){
+ vec2 f=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/res.y;
+ vec2 d=f-vec2(.5*res.x/res.y,cy);float r=length(d),t=time*.07;
+ float after=max(blast,0.),on=step(0.,blast);
+ vec2 p=f*2.2+d*hush*1.5;
+ vec2 q=vec2(fbm(p+t),fbm(p+vec2(5.2,1.3)-t));
+ vec2 w=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*1.5),fbm(p+3.*q+vec2(8.3,2.8)-t));
+ float m=fbm(p+3.*w);
+ float col=pow(m,2.6)*.75;
+ col+=.16*exp(-pow((f.y-.78-.09*sin(f.x*4.+time*.5+q.x*4.))*9.,2.))*w.x;
+ col+=.12*exp(-pow((f.y-.2-.07*sin(f.x*5.-time*.4+q.y*4.))*11.,2.))*w.y;
+ vec2 s=tex(d/size+(w-.5)*(.22*(1.-form)+.018));
+ col+=form*(s.r*(.45+.75*smoothstep(.2,.8,m))+s.g*(.35+energy*.45+w.y*.4));
+ float rays=0.;vec2 st=d/size;
+ for(int i=0;i<24;i++){st*=.94;rays+=tex(st).g*(1.-float(i)/24.);}
+ col+=rays*.055*form*(.4+energy*.6+on*exp(-after*.4)*2.)*(.5+q.x);
+ float ring=exp(-pow((r-after*.75)*(7.-min(after,3.)),2.));
+ col+=on*ring*exp(-after*.8)*(.5+w.x);
+ col+=on*exp(-after*2.2)*exp(-r*2.)*1.1;
+ col*=1.-hush*.7*smoothstep(0.,.5,r);
+ col*=1.-.55*smoothstep(.4,1.3,r);
+ col=col/(1.+col*.35)*1.15;
+ col+=(h(gl_FragCoord.xy+fract(time))-.5)/90.;
+ gl_FragColor=vec4(col*vec3(.9,.93,1.),1.);}`;
+const pr=gl.createProgram();
+[[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,fs]].forEach(([k,src])=>{const s=gl.createShader(k);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s)});
+gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,art);
+[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
+['res','time','form','blast','energy','hush','cy','size'].forEach(k=>u[k]=gl.getUniformLocation(pr,k));
+}
+
+const dust=$('dust'),d=dust.getContext('2d');
+let W,H;
+function resize(){
+  W=dust.clientWidth;H=dust.clientHeight;
+  const k=Math.min(devicePixelRatio||1,2);
+  dust.width=W*k;dust.height=H*k;d.setTransform(k,0,0,k,0,0);
+  const q=Math.min(quality,3840/Math.max(W,H));
+  sky.width=W*q;sky.height=H*q;
+  if(gl)gl.viewport(0,0,sky.width,sky.height);
+}
+addEventListener('resize',resize);resize();
+
+let playing=false,silent=0,cue=0,beat=0,last=0,slow=16,checked=0,done=false;
+function frame(now){
+  const dt=now-last;last=now;slow+=(Math.min(dt,100)-slow)*.05;
+  if(now-checked>2000){checked=now;
+    if(slow>24&&quality>.4){quality*=.8;resize()}
+    else if(slow<17.5&&quality<Math.min(devicePixelRatio||1,2)){quality*=1.12;resize()}}
+  state.energy*=.93;
+  let t=0;
+  if(playing){
+    t=silent?(now-silent)/1000:score.currentTime;
+    while(t>=BEATS[beat]){state.energy=1;beat++}
+    if(t<TITLE_AT&&t>=CUES[cue]?.[0]){
+      while(t>=CUES[cue+1]?.[0])cue++;
+      const [at,small,big]=CUES[cue++];
+      line.innerHTML=`<div style="--d:${(CUES[cue]?.[0]??TITLE_AT-.4)-at}s"><small>${small}</small>${big}</div>`;
     }
-    dot(x,y,size,alpha);
-    if(after&&i%24===0)dot(x+Math.sin(t*.6+p.a)*14,y-((t*9+p.s*60)%60),size*6,.05*form); // rising vapour
-  });
-  if(crush>0&&!after)dot(cx,cy,30+crush*120+Math.sin(t*30)*8*crush,crush);
-  for(const at of[DROP,ERA]){const w=ramp(t,at,at+1.8);if(w>0&&w<1){ctx.globalAlpha=1-w;ctx.strokeStyle='#e8eeff';ctx.lineWidth=2+14*(1-w);ctx.beginPath();ctx.arc(cx,cy,w*M,0,7);ctx.stroke()}}
-  ctx.globalAlpha=1;
-}
-const flash=(o,ms)=>$('flash').animate([{opacity:o},{opacity:0}],{duration:ms,easing:'ease-out'});
-const quake=n=>cine.animate([0,-n,n*.8,-n*.5,n*.3,0].map(v=>({translate:`${v}px ${-v/2}px`,scale:1+n/500})),600);
-let next=0,silent=0,dropped=false,era=false,done=false;
-function follow(now){
-  // the music is the clock
-  const t=silent?(now-silent)/1000:score.currentTime,line=$('line');
-  if(t<DROP&&t>=CUES[next]?.[0]){
-    while(t>=CUES[next+1]?.[0])next++;
-    const[at,small,big]=CUES[next];
-    line.innerHTML=`<small>${small}</small><b>${big}</b>`;
-    line.style.setProperty('--d',((CUES[next+1]?.[0]??DROP-.4)-at)+'s');
-    line.classList.remove('go');void line.offsetWidth;line.classList.add('go');
-    hit=at;
-    if(at>=16){quake(at>=33?9:4);flash(at>=29?.22:.12,500)}
-    next++;
+    state.form=.05+ramp(t,8,27)*.17+ramp(t,39,42.8)*.58+ramp(t,TITLE_AT,TITLE_AT+.6)*.2;
+    state.hush=t<TITLE_AT?ramp(t,39.15,43.1):0;
+    state.blast=t>=TITLE_AT?t-TITLE_AT:-1;
+    state.y=.5-.13*ramp(t,TITLE_AT+.6,TITLE_AT+3);
+    if(t>=TITLE_AT){
+      line.textContent='';$('title').classList.add('show');
+      $('era').textContent=t>=49?'Welcome to LoFi':t>=46.93?'Your new era begins':t>=44.4?'The AI that defines AI':'';
+    }
+    if(!done&&(t>=END_AT||(score.ended&&!silent))){done=true;veil.classList.add('on');setTimeout(()=>location.href=TARGET,1500)}
   }
-  fog.density=t<39.15?.4:t<DROP?.15:.25;
-  if(t>=DROP&&!dropped){dropped=true;hit=DROP;line.remove();cine.classList.add('open');flash(1,2200);quake(22);fog.boom=1;setTimeout(()=>fog.boom=0,900)}
-  if(t>=DROP+2.2)cine.classList.add('show');
-  if(t>=ERA&&!era){era=true;hit=ERA;flash(.55,1800);quake(8)}
-  $('era').textContent=t>=50?'Welcome to LoFi':era?'Your new era begins':t>=DROP+2.2?'The AI that defines AI':'';
-  draw(t);
-  if(!done&&(t>=END||(score.ended&&!silent&&t>DROP))){
-    done=true;$('veil').classList.add('on');cine.classList.remove('on');fog.density=0;
-    setTimeout(()=>location.href='https://Sylkin.cfd/LoFi',1800);
+  const size=Math.min(W*1.15,H*.72),cx=W/2,cy=H*state.y,time=now/1000;
+  if(gl){
+    gl.uniform2f(u.res,sky.width,sky.height);
+    const vals={time,form:state.form,blast:state.blast,energy:state.energy,hush:state.hush,cy:state.y,size:size/H};
+    for(const k in vals)gl.uniform1f(u[k],vals[k]);
+    gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  requestAnimationFrame(follow);
+  d.clearRect(0,0,W,H);d.globalCompositeOperation='lighter';
+  const gather=playing?ramp(t,27,43):0,b=state.blast,far=Math.max(W,H);
+  for(const m of motes){
+    const ang=m.q+time*(.03+m.s*.05)+gather*(1-gather)*5,rad=m.r*far*.6;
+    let x=cx+Math.cos(ang)*rad,y=cy+Math.sin(ang)*rad*.7+Math.sin(time*.6+m.q*3)*18;
+    x+=(cx+m.to[0]*size-x)*gather;y+=(cy+m.to[1]*size-y)*gather;
+    if(b>=0){const out=(1-Math.exp(-b*2))*Math.exp(-b*.7)*far*(m.s-.15);x+=Math.cos(m.q)*out;y+=Math.sin(m.q)*out}
+    const z=.6+m.s*1.6+state.energy;
+    d.fillStyle=`rgba(220,230,255,${.15+m.s*.4+state.energy*.2})`;
+    d.fillRect(x,y,z,z);
+  }
+  requestAnimationFrame(frame);
 }
-function playIntro(){
-  $('veil').classList.remove('on');cine.classList.add('on');fog.intro=1;fog.crowd=0;
-  score.currentTime=0;
-  score.play().catch(()=>silent=performance.now());
-  // if the track is shorter than the intro, keep the clock running
-  score.onended=()=>silent=performance.now()-score.duration*1000;
-  requestAnimationFrame(follow);
-}
-let entered=false,videoDone=false;
-function videoEnd(){if(videoDone)return;videoDone=true;video.classList.remove('on');$('veil').classList.add('on');setTimeout(playIntro,850)}
-$('enter').onclick=()=>{
-  if(entered)return;entered=true;
-  // unlock audio and video while we still have the tap
-  video.play().catch(()=>{});video.pause();score.play().catch(()=>{});score.pause();
-  $('enter').style.display='none';fog.crowd=1;$('verify').classList.add('on');
-};
-$('human').onchange=()=>{
-  $('human').disabled=true;$('status').textContent='Verified';fog.boom=1;
-  setTimeout(()=>{$('veil').classList.add('on');$('verify').classList.remove('on')},900);
-  setTimeout(()=>{fog.boom=0;fog.density=.35;fog.crowd=0;video.classList.add('on');video.play().catch(()=>{video.muted=true;video.play().catch(videoEnd)})},1700);
-};
-video.onended=videoEnd;
-video.onerror=()=>{if($('human').checked)videoEnd()};
+requestAnimationFrame(frame);
 
-/* Layered silver fog */
-(()=>{
-  const c=$('fog'),gl=c.getContext('webgl');if(!gl)return;
-  const prog=gl.createProgram();
-  [[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,`
-  precision highp float;uniform vec2 res;uniform float time,crowd,intro,density,boom;
-  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+1.7;a*=.5;}return v;}
-  void main(){
-    vec2 uv=(gl_FragCoord.xy-.5*res)/min(res.x,res.y);float r=length(uv);
-    uv.y+=sin(uv.x*3.+time*.8)*.07*intro;
-    vec2 p=uv*2.2*(1.-boom*.35)+vec2(time*.06,0.);
-    vec2 w=vec2(fbm(p+time*.08),fbm(p+5.2-time*.06));
-    float f=fbm(p+w*2.2);
-    float a=smoothstep(.35,.85,f)*.6+smoothstep(.5,.8,fbm(p*2.+w*3.))*.2;
-    a+=exp(-pow((r-.45-boom*.6)*5.,2.))*max(crowd,boom)*f;
-    a=clamp(a*mix(.45,1.,smoothstep(.1,.6,r))*density*(1.+boom),0.,.8);
-    gl_FragColor=vec4(vec3(.8,.84,.9)*(.6+f*.5)*a,a);
-  }`]].forEach(([type,src])=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(prog,s)});
-  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return;gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  const u=k=>gl.getUniformLocation(prog,k),cur={crowd:0,intro:0,density:0,boom:0},loc=Object.keys(cur).map(k=>[k,u(k)]),res=u('res'),time=u('time');
-  let last=0;
-  const size=()=>{c.width=innerWidth*.6;c.height=innerHeight*.6;gl.viewport(0,0,c.width,c.height)};
-  addEventListener('resize',size);size();
-  requestAnimationFrame(function loop(t){
-    const dt=Math.min(100,t-last);last=t;
-    loc.forEach(([k,l])=>{cur[k]+=(fog[k]-cur[k])*(1-Math.exp(-dt/350));gl.uniform1f(l,cur[k])});
-    gl.uniform2f(res,c.width,c.height);gl.uniform1f(time,t/1000);
-    gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(loop);
-  });
-})();
+$('enter').onclick=()=>{
+  const el=document.documentElement;
+  (el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{});
+  [video,score].forEach(m=>{m.play().catch(()=>{});m.pause()});
+  $('enter').hidden=true;$('check').hidden=false;
+  state.form=.12;
+};
+let videoDone=false;
+function startIntro(){
+  if(videoDone)return;videoDone=true;
+  veil.classList.add('on');
+  setTimeout(()=>{
+    video.classList.remove('on');video.pause();
+    state.form=0;playing=true;score.currentTime=0;
+    score.play().catch(()=>silent=performance.now());
+    veil.classList.remove('on');
+  },1300);
+}
+$('human').onchange=e=>{
+  e.target.disabled=true;$('status').textContent='Verified';
+  state.energy=1;
+  setTimeout(()=>$('gate').classList.add('off'),800);
+  setTimeout(()=>{
+    video.classList.add('on');
+    video.play().catch(()=>{video.muted=true;video.play().catch(startIntro)});
+  },1500);
+};
+video.onended=startIntro;
+video.addEventListener('error',()=>{if($('human').checked)startIntro()},true);
 </script>
 </body>
 </html>
