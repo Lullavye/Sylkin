@@ -6,7 +6,7 @@
   <title>Sylkin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -223,7 +223,7 @@
       background: #000;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.75s ease;
+      transition: opacity 0.8s ease;
       z-index: 40;
     }
 
@@ -232,7 +232,7 @@
       pointer-events: auto;
     }
 
-    /* Video player layered above black fade once ready */
+    /* Video player */
     #intro-video {
       position: fixed;
       inset: 0;
@@ -242,7 +242,7 @@
       background: #000;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.65s ease;
+      transition: opacity 0.7s ease;
       z-index: 50;
     }
 
@@ -252,6 +252,137 @@
 
     #intro-video.fade-out {
       opacity: 0;
+    }
+
+    /* Cinematic Movie Intro for LoFi AI */
+    #cinema-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 50%, #0d1616 0%, #030506 72%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      overflow: hidden;
+    }
+
+    #cinema-intro.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #cinema-intro.fade-out {
+      opacity: 0;
+    }
+
+    /* Letterbox cinema bars */
+    .letterbox-top,
+    .letterbox-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 12vh;
+      background: #000;
+      z-index: 62;
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letterbox-top { top: 0; transform: translateY(-100%); }
+    .letterbox-bottom { bottom: 0; transform: translateY(100%); }
+
+    #cinema-intro.active .letterbox-top,
+    #cinema-intro.active .letterbox-bottom {
+      transform: translateY(0);
+    }
+
+    /* Subtle film grain & light sweep */
+    .cinema-glow {
+      position: absolute;
+      width: 560px;
+      height: 240px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(110, 247, 198, 0.16), rgba(34, 211, 238, 0.05) 55%, transparent 75%);
+      filter: blur(28px);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 1.8s ease, transform 4.5s ease;
+    }
+
+    #cinema-intro.show-title .cinema-glow {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+
+    .cinema-stage {
+      position: relative;
+      z-index: 63;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    .cinema-kicker {
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.45em;
+      color: rgba(124, 250, 208, 0.78);
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.2s ease 0.25s, transform 1.4s ease 0.25s;
+    }
+
+    .cinema-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(2.6rem, 8vw, 5.6rem);
+      font-weight: 600;
+      letter-spacing: 0.36em;
+      text-indent: 0.36em;
+      color: #f4fffb;
+      text-shadow:
+        0 0 28px rgba(110, 247, 198, 0.32),
+        0 0 70px rgba(45, 232, 178, 0.16);
+      opacity: 0;
+      transform: scale(0.94);
+      transition:
+        opacity 1.5s ease 0.55s,
+        transform 4.2s cubic-bezier(0.16, 1, 0.3, 1) 0.55s,
+        letter-spacing 4.2s cubic-bezier(0.16, 1, 0.3, 1) 0.55s;
+    }
+
+    .cinema-rule {
+      width: 0;
+      height: 1px;
+      margin: 22px auto 16px;
+      background: linear-gradient(90deg, transparent, rgba(124, 250, 208, 0.85), transparent);
+      transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1) 1.05s;
+    }
+
+    .cinema-tagline {
+      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      color: rgba(226, 232, 240, 0.72);
+      opacity: 0;
+      transition: opacity 1.3s ease 1.35s;
+    }
+
+    #cinema-intro.show-title .cinema-kicker,
+    #cinema-intro.show-title .cinema-title,
+    #cinema-intro.show-title .cinema-tagline {
+      opacity: 1;
+    }
+
+    #cinema-intro.show-title .cinema-title {
+      transform: scale(1.04);
+      letter-spacing: 0.44em;
+      text-indent: 0.44em;
+    }
+
+    #cinema-intro.show-title .cinema-rule {
+      width: min(320px, 68vw);
     }
   </style>
 </head>
@@ -281,6 +412,18 @@
     <source src="mintfey.mp4" type="video/mp4" />
   </video>
 
+  <section id="cinema-intro" aria-hidden="true">
+    <div class="letterbox-top"></div>
+    <div class="letterbox-bottom"></div>
+    <div class="cinema-glow"></div>
+    <div class="cinema-stage">
+      <div class="cinema-kicker">Sylkin Presents</div>
+      <h1 class="cinema-title">LoFi AI</h1>
+      <div class="cinema-rule"></div>
+      <p class="cinema-tagline">Quiet Frequencies. Intelligent Calm.</p>
+    </div>
+  </section>
+
   <script>
     const enterBtn = document.getElementById('enter-btn');
     const verifyLayer = document.getElementById('verify-layer');
@@ -289,6 +432,7 @@
     const verifyLabel = document.getElementById('verify-label');
     const fadeOverlay = document.getElementById('fade-overlay');
     const video = document.getElementById('intro-video');
+    const cinemaIntro = document.getElementById('cinema-intro');
     const targetUrl = 'https://Sylkin.cfd/LoFi';
 
     const HOLD_DURATION = 5000;
@@ -299,12 +443,45 @@
     let elapsed = 0;
     let lastFrame = 0;
     let rafId = null;
+    let videoFinishedHandled = false;
     let redirected = false;
 
     function goToLoFi() {
       if (redirected) return;
       redirected = true;
       window.location.href = targetUrl;
+    }
+
+    function playLoFiCinemaIntro() {
+      cinemaIntro.classList.add('active');
+      cinemaIntro.setAttribute('aria-hidden', 'false');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          cinemaIntro.classList.add('show-title');
+        });
+      });
+
+      // Hold the movie title card, then fade to black and redirect to LoFi
+      setTimeout(() => {
+        cinemaIntro.classList.add('fade-out');
+        fadeOverlay.classList.add('visible');
+      }, 3900);
+
+      setTimeout(goToLoFi, 5000);
+    }
+
+    function onVideoDone() {
+      if (videoFinishedHandled) return;
+      videoFinishedHandled = true;
+
+      video.classList.remove('playing');
+      video.classList.add('fade-out');
+      fadeOverlay.classList.add('visible');
+
+      setTimeout(() => {
+        playLoFiCinemaIntro();
+      }, 850);
     }
 
     function playIntroVideo() {
@@ -314,8 +491,7 @@
       setTimeout(() => {
         video.classList.add('playing');
         video.play().catch(() => {
-          fadeOverlay.classList.add('visible');
-          setTimeout(goToLoFi, 750);
+          onVideoDone();
         });
       }, 800);
     }
@@ -341,7 +517,6 @@
         verifyBar.classList.add('complete');
         verifyLabel.textContent = 'Verified';
 
-        // Hold the bright sea-foam mint glow briefly, then fade to black and play mintfey.mp4
         setTimeout(() => {
           fadeOverlay.classList.add('visible');
           verifyLayer.classList.remove('active');
@@ -370,7 +545,6 @@
       cancelAnimationFrame(rafId);
       verifyBar.classList.remove('holding');
 
-      // Smoothly reset if released before 5 seconds
       const resetStart = performance.now();
       const startElapsed = elapsed;
 
@@ -403,16 +577,9 @@
     window.addEventListener('pointercancel', releaseHold);
     window.addEventListener('blur', releaseHold);
 
-    video.addEventListener('ended', () => {
-      video.classList.add('fade-out');
-      fadeOverlay.classList.add('visible');
-      setTimeout(goToLoFi, 750);
-    });
-
+    video.addEventListener('ended', onVideoDone);
     video.addEventListener('error', () => {
-      if (!verified) return;
-      fadeOverlay.classList.add('visible');
-      setTimeout(goToLoFi, 750);
+      if (verified) onVideoDone();
     });
   </script>
 </body>
