@@ -70,6 +70,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Sp
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes credit{0%{opacity:0;transform:scale(1.35);filter:blur(16px)}7%{opacity:1;transform:scale(1);filter:blur(0)}85%{opacity:1;filter:blur(0)}100%{opacity:0;transform:scale(1.08);filter:blur(10px)}}
 #cinema-intro .cinema-title,#cinema-intro .cinema-tagline{transition-delay:0s;transition-duration:.5s,4s,3.5s}
+#core{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stars,.rays{display:none}
+.cinema-stage,.credit{position:relative;z-index:1}
+.credit{position:absolute}
+.credit b{font-weight:600;text-transform:uppercase;text-shadow:0 0 12px #000,0 0 40px #aebfff}
+#era{margin-top:22px;min-height:1.5em;font-size:clamp(1rem,3.5vw,1.6rem);letter-spacing:.3em;text-transform:uppercase;opacity:0;transition:opacity .4s}
+#era.on{opacity:1}
 </style>
 </head>
 <body>
@@ -95,11 +102,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Sp
   <div id="flash"></div>
   <div id="credit" class="credit"></div>
   <button id="skip" type="button">Skip</button>
-  <div class="cinema-stage">
-    <div class="cinema-kicker">Sylkin Presents</div>
+  <canvas id="core"></canvas>
+  <div class="cinema-stage" id="stage">
+    <div class="cinema-kicker">Sylkin</div>
     <h1 class="cinema-title">LoFi AI</h1>
     <div class="cinema-rule"></div>
     <p class="cinema-tagline">Łƴɲx INC</p>
+    <p id="era"></p>
   </div>
 </section>
 <canvas id="fog" aria-hidden="true"></canvas>
@@ -112,27 +121,29 @@ const HOLD = 5000;
 let entered = false, verified = false, elapsed = 0, videoDone = false;
 const fog = { crowd: 0, intro: 0, density: 1, burst: 0 };
 
-// Edit the credits here: [small line, big line]
-const CREDITS = [
-  ['', 'In a world of noise'],
-  ['', 'One signal rises'],
-  ['PRESENTED BY', 'Łƴɲx INC'],
-  ['A PRODUCTION OF', 'Sylkin'],
-  ['', 'Built after midnight'],
-  ['DIRECTED BY', 'Sylkin'],
-  ['PRODUCED BY', 'Łƴɲx INC'],
-  ['DESIGN AND ENGINEERING', 'The Sylkin Team'],
-  ['EXPERIENCE DESIGN', 'Sylkin Studio'],
-  ['ORIGINAL SOUND', 'Sylkin Audio'],
-  ['', 'Every idea'],
-  ['', 'Every question'],
-  ['', 'One intelligence'],
-  ['STARRING', 'You'],
-  ['INTRODUCING', 'The Next Wave']
+// [seconds into LoFi.mp3, small line, big line]
+const CUES = [
+  [1.47, 'Łƴɲx INC', 'Presents'],
+  [5.16, 'For decades we asked', 'Can a machine think?'],
+  [8.85, '', 'That question is over'],
+  [12.5, '', 'A new one begins'],
+  [16.23, 'Every era has', 'A turning point'],
+  [19.95, '', 'This is ours'],
+  [23.62, 'They are chasing', 'AGI'],
+  [27.33, '', 'We are looking past it'],
+  [29.4, '', 'Think'],
+  [31, '', 'Reason'],
+  [32.49, '', 'Create'],
+  [33.79, '', 'Imagine'],
+  [34.69, '', 'Without limits'],
+  [36.55, '', 'Beyond AGI'],
+  [38.29, '', 'Beyond everything'],
+  [40.24, '', 'The AI'],
+  [41.01, '', 'That defines'],
+  [42.08, '', 'AI']
 ];
-// Seconds into LoFi.mp3: one cue per credit, then the title on the biggest hit
-const CUES = [1.49, 5.18, 8.87, 12.56, 16.25, 19.97, 23.64, 27.35, 29.2, 31.02, 32.88, 34.71, 36.57, 38.41, 40.26];
-const TITLE_AT = 43.49, END_AT = 52;
+const BEATS = [1.47,8.85,15.79,16,16.23,18.09,19.95,21.78,22.71,23.15,23.62,26.4,27.33,28.08,28.52,28.8,29.1,29.4,29.61,29.86,30.1,30.33,30.56,30.77,31,31.23,31.44,31.7,31.95,32.21,32.49,32.79,33,33.46,33.79,34.09,34.69,35.65,36.55,37.04,37.48,37.94,38.29,38.66,38.87,39.15,39.48,39.69,40.03,40.24,40.45,40.75,41.01,41.31,41.59,41.85,42.08,42.43,42.73,43.01,43.22,43.47,43.94,44.17,44.4,44.63,44.84,46.72,46.93];
+const TITLE_AT = 43.47, END_AT = 52;
 function impact() {
   cinemaIntro.classList.remove('hit'); void cinemaIntro.offsetWidth; cinemaIntro.classList.add('hit');
   cinemaIntro.animate([{translate: '0 0'}, {translate: '-9px 5px'}, {translate: '8px -5px'}, {translate: '-4px 2px'}, {translate: '0 0'}], 500);
@@ -142,7 +153,41 @@ function flash() {
   f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
 }
 const score = $('score');
-let titleShown = false, finished = false, next = 0, silentStart = 0;
+let titleShown = false, finished = false, next = 0, beat = 0, energy = 0, silentStart = 0;
+const core = $('core'), ctx = core.getContext('2d');
+const POINTS = Array.from({ length: 1600 }, (_, i) => {
+  const y = 1 - 2 * (i + .5) / 1600, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+  return { x: Math.cos(a) * r, y, z: Math.sin(a) * r, sx: Math.random() * 2 - 1, sy: Math.random() * 2 - 1, sz: Math.random() };
+});
+const ramp = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+// Warp-speed stars that assemble into an AI core, then detonate on the title
+function drawCore(t) {
+  const W = core.width = innerWidth, H = core.height = innerHeight, size = Math.min(W, H);
+  const form = ramp(t, 16.23, 24), blast = ramp(t, TITLE_AT, TITLE_AT + 1.6);
+  const spin = t * .35 + Math.pow(Math.max(0, Math.min(t, TITLE_AT) - 27), 2) * .012;
+  const radius = size * (.3 + energy * .06 + ramp(t, 40, TITLE_AT) * .06 + (1 - Math.pow(1 - blast, 3)) * .5);
+  ctx.globalCompositeOperation = 'lighter';
+  POINTS.forEach((p, i) => {
+    const depth = ((p.sz - t * .12) % 1 + 1) % 1 + .08;
+    const wx = W / 2 + p.sx * size * .22 / depth, wy = H / 2 + p.sy * size * .22 / depth;
+    const x = p.x * Math.cos(spin) - p.z * Math.sin(spin), z = p.x * Math.sin(spin) + p.z * Math.cos(spin);
+    const k = 2.6 / (2.6 + z), cx = W / 2 + x * radius * k, cy = H / 2 + p.y * radius * k;
+    const px = wx + (cx - wx) * form, py = wy + (cy - wy) * form;
+    const dot = (.6 + energy * 1.8) * (form ? k : 1.2 - depth * .7);
+    ctx.fillStyle = `rgba(215,228,255,${(.35 + energy * .5) * (1 - blast * .55)})`;
+    ctx.fillRect(px, py, dot, dot);
+    if (form < 1) {
+      ctx.fillRect(px - (px - W / 2) * .025 * (1 - form), py - (py - H / 2) * .025 * (1 - form), 1, 1);
+    }
+  });
+  // energy rings
+  ctx.strokeStyle = `rgba(200,218,255,${form * (.15 + energy * .5)})`;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H / 2, radius * (1.25 + i * .18), radius * (.22 + i * .08), spin * .3 + i * 1.05, 0, 7);
+    ctx.stroke();
+  }
+}
 function showTitle() {
   if (titleShown) return;
   titleShown = true;
@@ -151,33 +196,42 @@ function showTitle() {
   flash(); impact();
   requestAnimationFrame(() => cinemaIntro.classList.add('show-title'));
 }
-// The music is the clock, so the text stays in step even if loading stalls
+// The music is the clock, so every cue and beat stays in step
 function follow(now) {
   const t = silentStart ? (now - silentStart) / 1000 : score.currentTime;
-  if (!titleShown && t >= CUES[next]) {
-    while (next + 1 < CUES.length && t >= CUES[next + 1]) next++;
-    const el = $('credit'), [small, big] = CREDITS[next];
+  energy *= .9;
+  while (t >= BEATS[beat]) { energy = 1; beat++; }
+  if (!titleShown && t >= CUES[next]?.[0]) {
+    while (t >= CUES[next + 1]?.[0]) next++;
+    const el = $('credit'), [at, small, big] = CUES[next];
     el.innerHTML = `<small>${small}</small><b>${big}</b>`;
-    el.style.animationDuration = ((CUES[next + 1] || TITLE_AT) - CUES[next]) + 's';
+    el.style.animationDuration = ((CUES[next + 1]?.[0] ?? TITLE_AT) - at) + 's';
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     impact();
-    if (next > 3 && next % 3 === 0) flash();
+    if ([16.23, 23.62, 31, 40.24].includes(at)) flash();
     next++;
   }
   if (t >= TITLE_AT) showTitle();
-  if (t >= END_AT || (score.ended && !silentStart)) {
+  if (titleShown) {
+    $('era').classList.toggle('on', t >= 44.4);
+    $('era').textContent = t >= 46.93 ? 'The new era begins' : 'The AI that defines AI';
+  }
+  drawCore(t);
+  $('stage').style.scale = $('credit') ? 1 : 1 + energy * .04;
+  if ($('credit')) $('credit').style.scale = 1 + energy * .07;
+  if (!finished && (t >= END_AT || (score.ended && !silentStart))) {
     finished = true;
     cinemaIntro.classList.add('fade-out');
     fadeOverlay.classList.add('visible');
     fog.density = 0;
     setTimeout(() => { location.href = targetUrl; }, 1200);
   }
-  if (!finished) requestAnimationFrame(follow);
+  requestAnimationFrame(follow);
 }
 function playCinemaIntro() {
   fadeOverlay.classList.remove('visible');
   cinemaIntro.classList.add('active');
-  fog.intro = 1; fog.density = .8; fog.burst = 0;
+  fog.intro = 1; fog.density = .4; fog.burst = 0;
   score.currentTime = 0;
   score.play().catch(() => { silentStart = performance.now(); });
   requestAnimationFrame(follow);
