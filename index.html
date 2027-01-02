@@ -35,11 +35,29 @@ canvas{pointer-events:none}
 #title.show p{transition-delay:.9s}
 #veil{z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
 #veil.on{opacity:1}
+#logo{position:fixed;left:50%;z-index:3;transform:translate(-50%,-50%);overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px #fff9) drop-shadow(0 0 28px #b9c9ff88)}
+#logo path{stroke-dasharray:1 2;stroke-dashoffset:calc(1 - var(--draw,1))}
+#logo .comet{stroke-dasharray:.16 .84;stroke-width:9;opacity:var(--draw,1);animation:comet 3.4s linear infinite}
+@keyframes comet{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.spin,.beat{transform-origin:200px 200px;animation:turn 30s linear infinite}
+.back{animation-duration:22s;animation-direction:reverse}
+.beat{animation:beat 4s ease-in-out infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes beat{50%{transform:scale(1.07)}}
+.bar{position:fixed;left:0;right:0;height:0;background:#000;z-index:4;transition:height 2s cubic-bezier(.16,1,.3,1)}
+.cine .bar{height:10vh}
+#horizon{position:fixed;left:-30%;width:160%;top:88%;height:100vh;border-radius:50%;z-index:2;background:#000;border-top:1px solid #fff;box-shadow:0 -6px 30px #e8eeffcc,0 -30px 110px #8fa6e688,inset 0 24px 60px #9db0e044;opacity:0;transform:translateY(25vh);transition:opacity 2s,transform 7s cubic-bezier(.16,1,.3,1)}
+.climax #horizon{opacity:1;transform:none}
+#bloom{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fff,#dbe4ffaa 25%,#0000 70%)}
+.climax #bloom{animation:bloom 3.5s ease-out}
+@keyframes bloom{8%{opacity:.9}100%{opacity:0;transform:scale(1.8)}}
+#gate{justify-content:flex-end;padding-bottom:14vh}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <canvas id="dust"></canvas>
+<svg id="logo" viewBox="0 0 400 400" fill="none" stroke="url(#silver)" stroke-width="7" stroke-linecap="round" aria-label="LoFi logo"><defs><linearGradient id="silver" x1="40" y1="40" x2="360" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".3" stop-color="#8d96a8"/><stop offset=".52" stop-color="#fff"/><stop offset=".75" stop-color="#9aa4b8"/><stop offset="1" stop-color="#f4f7ff"/></linearGradient></defs><g class="spin"><path pathLength="1" d="M46 200a154 154 0 1 0 308 0a154 154 0 1 0-308 0"/><circle class="comet" pathLength="1" cx="200" cy="200" r="154" stroke="#fff"/></g><g class="spin back"><path pathLength="1" d="M80 156A126 126 0 0 1 312 146"/><path pathLength="1" d="M320 244A126 126 0 0 1 88 254"/><path pathLength="1" d="M106 164A98 98 0 0 1 286 156"/><path pathLength="1" d="M294 236A98 98 0 0 1 114 244"/></g><g class="beat"><path pathLength="1" d="M152 152A64 64 0 0 1 248 152"/><path pathLength="1" d="M152 248A64 64 0 0 0 248 248"/></g><path pathLength="1" d="M48 200C78 240 108 232 132 196C150 168 174 166 200 200C226 234 250 232 268 200C250 168 226 166 200 200C174 234 150 232 132 200C108 164 78 160 48 200M268 200C292 164 322 168 352 200"/><path class="comet" pathLength="1" stroke="#fff" d="M132 200C150 166 176 166 200 200C224 234 250 234 268 200C250 166 224 166 200 200C176 234 150 234 132 200Z"/></svg><div id="horizon"></div><div id="bloom"></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div>
 <div id="gate" class="layer">
   <button id="enter">Enter</button>
   <label class="check" id="check" hidden><input type="checkbox" id="human"><span id="status">I am human</span></label>
@@ -56,7 +74,7 @@ const TARGET='https://Sylkin.cfd/LoFi',TITLE_AT=43.47,END_AT=53;
 const CUES=[[1.47,'Łƴɲx INC','Presents'],[3.3,'','Since the beginning'],[5.16,'Humanity','Looked up'],[7,'','And wondered'],[8.85,'For decades we asked','Can a machine think?'],[12.5,'','That question is over'],[14.4,'','Now we ask'],[16.23,'','How far can we go?'],[18.09,'Every era has','A turning point'],[19.95,'','Fire'],[20.87,'','Electricity'],[21.78,'','The internet'],[23.62,'','And now'],[25.5,'They are chasing','AGI'],[27.33,'','We are looking past it'],[29.4,'For the','Dreamers'],[30.33,'For the','Builders'],[31.23,'For the','Learners'],[32.21,'For the','Creators'],[33,'Your ideas','Unleashed'],[33.79,'','Think'],[34.69,'','Create'],[35.65,'','Imagine'],[36.55,'Beyond','AGI'],[37.48,'Beyond','Limits'],[38.29,'Beyond','Everything'],[39.15,'','Are you ready?'],[40.24,'','The AI'],[41.01,'','That defines'],[42.08,'','AI']];
 const BEATS=[1.47,8.85,15.79,16.23,18.09,19.95,21.78,23.62,26.4,27.33,28.08,28.8,29.4,30.33,31.23,32.21,33,33.79,34.69,35.65,36.55,37.48,38.29,39.15,40.24,41.01,42.08,43.47,44.4,46.93];
 const ramp=(t,a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
-const state={form:0,blast:-1,energy:0,hush:0,y:.5};
+const state={form:0,blast:-1,energy:0,hush:0,y:.38};
 
 /* LoFi logo: sharp strokes in red, soft halo in green */
 const art=document.createElement('canvas');art.width=art.height=1024;
@@ -69,11 +87,12 @@ a.shadowColor='#0f0';a.shadowBlur=60;a.shadowOffsetX=3000;strokes('#0f0',-3000);
 a.shadowColor='transparent';strokes('#f00',0);
 const px=a.getImageData(0,0,1024,1024).data,seeds=[];
 for(let y=0;y<1024;y+=5)for(let x=0;x<1024;x+=5)if(px[(y*1024+x)*4]>128)seeds.push([x/1024-.5,y/1024-.5]);
+const stars=Array.from({length:600},()=>({a:Math.random()*6.283,z:Math.random(),r:.05+Math.random()}));
 const motes=Array.from({length:innerWidth<700?1400:2600},()=>({to:seeds[Math.floor(Math.random()*seeds.length)],r:.2+Math.random(),q:Math.random()*6.283,s:Math.random()}));
 
 /* Volumetric silver mist */
 const sky=$('sky'),gl=sky.getContext('webgl');
-const u={};let quality=Math.min(devicePixelRatio||1,2)*.7;
+const u={};let quality=Math.min(devicePixelRatio||1,2);
 if(gl){
 const fs=`precision highp float;
 uniform vec2 res;uniform float time,form,blast,energy,hush,cy,size;uniform sampler2D logo;
@@ -92,11 +111,11 @@ void main(){
  float col=pow(m,2.6)*.75;
  col+=.16*exp(-pow((f.y-.78-.09*sin(f.x*4.+time*.5+q.x*4.))*9.,2.))*w.x;
  col+=.12*exp(-pow((f.y-.2-.07*sin(f.x*5.-time*.4+q.y*4.))*11.,2.))*w.y;
- vec2 s=tex(d/size+(w-.5)*(.22*(1.-form)+.018));
- col+=form*(s.r*(.45+.75*smoothstep(.2,.8,m))+s.g*(.35+energy*.45+w.y*.4));
- float rays=0.;vec2 st=d/size;
- for(int i=0;i<24;i++){st*=.94;rays+=tex(st).g*(1.-float(i)/24.);}
- col+=rays*.055*form*(.4+energy*.6+on*exp(-after*.4)*2.)*(.5+q.x);
+ float ang=atan(d.y,d.x);
+ float beam=pow(n(vec2(ang*7.+time*.12,1.))*n(vec2(ang*17.-time*.2,5.)),1.5);
+ col+=beam*exp(-r*1.8)*form*(.7+energy*.5+on*exp(-after*.3)*1.8);
+ col+=form*exp(-r*r*14.)*(.12+energy*.14)*(.6+m);
+ col+=pow(max(0.,1.-abs(w.x-w.y)*5.),6.)*.13*(.5+m);
  float ring=exp(-pow((r-after*.75)*(7.-min(after,3.)),2.));
  col+=on*ring*exp(-after*.8)*(.5+w.x);
  col+=on*exp(-after*2.2)*exp(-r*2.)*1.1;
@@ -130,10 +149,11 @@ function resize(){
 addEventListener('resize',resize);resize();
 
 let playing=false,silent=0,cue=0,beat=0,last=0,slow=16,checked=0,done=false;
+const far0=()=>Math.max(W,H);
 function frame(now){
   const dt=now-last;last=now;slow+=(Math.min(dt,100)-slow)*.05;
   if(now-checked>2000){checked=now;
-    if(slow>24&&quality>.4){quality*=.8;resize()}
+    if(slow>30&&quality>1){quality*=.8;resize()}
     else if(slow<17.5&&quality<Math.min(devicePixelRatio||1,2)){quality*=1.12;resize()}}
   state.energy*=.93;
   let t=0;
@@ -148,7 +168,7 @@ function frame(now){
     state.form=.05+ramp(t,8,27)*.17+ramp(t,39,42.8)*.58+ramp(t,TITLE_AT,TITLE_AT+.6)*.2;
     state.hush=t<TITLE_AT?ramp(t,39.15,43.1):0;
     state.blast=t>=TITLE_AT?t-TITLE_AT:-1;
-    state.y=.5-.13*ramp(t,TITLE_AT+.6,TITLE_AT+3);
+    state.y=.5-.14*ramp(t,TITLE_AT+.6,TITLE_AT+3);
     if(t>=TITLE_AT){
       line.textContent='';$('title').classList.add('show');
       $('era').textContent=t>=49?'Welcome to LoFi':t>=46.93?'Your new era begins':t>=44.4?'The AI that defines AI':'';
@@ -163,6 +183,22 @@ function frame(now){
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   d.clearRect(0,0,W,H);d.globalCompositeOperation='lighter';
+  const speed=playing?.02+ramp(t,8,42)*.2:.015;
+  d.strokeStyle='#e6edff';
+  for(const k of stars){
+    k.z-=speed*Math.min(dt,50)/1000*(playing&&t>=TITLE_AT?.15:1);if(k.z<=0)k.z+=1;
+    const q=k.r*far0()*.12/(k.z+.08),q2=q*(1+speed*.5),cs=Math.cos(k.a),sn=Math.sin(k.a);
+    d.globalAlpha=(1-k.z)*.8;d.lineWidth=.5+(1-k.z)*1.3;
+    d.beginPath();d.moveTo(cx+cs*q,cy+sn*q);d.lineTo(cx+cs*q2+1,cy+sn*q2);d.stroke();
+  }
+  d.globalAlpha=1;
+  const L=$('logo'),draw=playing?ramp(t,27.33,42.8):1;
+  L.style.width=size*.8+'px';L.style.top=cy+'px';
+  L.style.setProperty('--draw',playing&&t>=TITLE_AT?1:draw);
+  L.style.opacity=!playing?1:t>=TITLE_AT?1:ramp(t,27.33,30)*.4;
+  L.style.scale=1+state.energy*.05+(playing?ramp(t,39.15,43.4)*(t<TITLE_AT)*-.18:0);
+  document.body.classList.toggle('cine',playing&&t<TITLE_AT);
+  document.body.classList.toggle('climax',playing&&t>=TITLE_AT);
   const gather=playing?ramp(t,27,43):0,b=state.blast,far=Math.max(W,H);
   for(const m of motes){
     const ang=m.q+time*(.03+m.s*.05)+gather*(1-gather)*5,rad=m.r*far*.6;
@@ -171,7 +207,7 @@ function frame(now){
     if(b>=0){const out=(1-Math.exp(-b*2))*Math.exp(-b*.7)*far*(m.s-.15);x+=Math.cos(m.q)*out;y+=Math.sin(m.q)*out}
     const z=.6+m.s*1.6+state.energy;
     d.fillStyle=`rgba(220,230,255,${.15+m.s*.4+state.energy*.2})`;
-    d.fillRect(x,y,z,z);
+    d.beginPath();d.arc(x,y,z*.6,0,7);d.fill();
   }
   requestAnimationFrame(frame);
 }
@@ -190,7 +226,7 @@ function startIntro(){
   veil.classList.add('on');
   setTimeout(()=>{
     video.classList.remove('on');video.pause();
-    state.form=0;playing=true;score.currentTime=0;
+    state.form=0;state.y=.5;playing=true;score.currentTime=0;
     score.play().catch(()=>silent=performance.now());
     veil.classList.remove('on');
   },1300);
