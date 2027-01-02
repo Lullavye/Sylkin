@@ -13,6 +13,7 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
@@ -36,7 +37,7 @@
       pointer-events: none;
     }
 
-    #lofi-btn {
+    #enter-btn {
       position: relative;
       z-index: 2;
       display: inline-flex;
@@ -59,11 +60,12 @@
       transition:
         transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.28s ease,
-        border-color 0.28s ease;
+        border-color 0.28s ease,
+        opacity 0.4s ease;
       overflow: hidden;
     }
 
-    #lofi-btn::before {
+    #enter-btn::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -73,7 +75,7 @@
       pointer-events: none;
     }
 
-    #lofi-btn:hover {
+    #enter-btn:hover {
       transform: translateY(-2px) scale(1.025);
       border-color: rgba(0, 229, 143, 0.85);
       box-shadow:
@@ -83,15 +85,15 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    #lofi-btn:hover::before {
+    #enter-btn:hover::before {
       transform: translateX(120%);
     }
 
-    #lofi-btn:active {
+    #enter-btn:active {
       transform: translateY(0) scale(0.985);
     }
 
-    #lofi-btn .dot {
+    #enter-btn .dot {
       width: 9px;
       height: 9px;
       border-radius: 50%;
@@ -100,19 +102,118 @@
       animation: pulse 2.2s ease-in-out infinite;
     }
 
-    #lofi-btn .arrow {
+    #enter-btn .arrow {
       color: #00e58f;
       font-size: 1.15rem;
       transition: transform 0.25s ease;
     }
 
-    #lofi-btn:hover .arrow {
+    #enter-btn:hover .arrow {
       transform: translateX(4px);
     }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.3); opacity: 0.65; }
+    }
+
+    /* Human verification hold bar modal */
+    #verify-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #verify-layer.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .verify-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 24px;
+      border-radius: 20px;
+      background: rgba(13, 17, 20, 0.94);
+      border: 1px solid rgba(0, 229, 143, 0.22);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .verify-title {
+      color: #f4f4f5;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .verify-sub {
+      color: #9ca3af;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    #verify-bar {
+      position: relative;
+      width: 100%;
+      height: 56px;
+      border-radius: 14px;
+      border: 1px solid rgba(110, 247, 198, 0.35);
+      background: #0a0f12;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      transition: border-color 0.25s ease, box-shadow 0.35s ease, transform 0.2s ease;
+    }
+
+    #verify-bar.holding {
+      border-color: rgba(110, 247, 198, 0.85);
+      transform: scale(0.99);
+    }
+
+    #verify-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399, #6ef7c6);
+      box-shadow: 0 0 18px rgba(72, 245, 190, 0.45);
+      transition: box-shadow 0.35s ease;
+    }
+
+    #verify-bar.complete {
+      border-color: #8affd8;
+      box-shadow:
+        0 0 28px rgba(72, 245, 190, 0.95),
+        0 0 64px rgba(45, 232, 178, 0.72),
+        inset 0 0 24px rgba(214, 255, 242, 0.75);
+    }
+
+    #verify-bar.complete #verify-fill {
+      width: 100% !important;
+      background: linear-gradient(90deg, #2ee6a8, #7cfad0, #d4fff0);
+      box-shadow: 0 0 38px rgba(124, 250, 208, 1);
+    }
+
+    .verify-label {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
     }
 
     /* Full-screen black fade layer */
@@ -122,7 +223,7 @@
       background: #000;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.7s ease;
+      transition: opacity 0.75s ease;
       z-index: 40;
     }
 
@@ -141,7 +242,7 @@
       background: #000;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.65s ease;
       z-index: 50;
     }
 
@@ -157,11 +258,22 @@
 <body>
   <div class="ambient-bg"></div>
 
-  <button id="lofi-btn" type="button" aria-label="Enter Sylkin LoFi">
+  <button id="enter-btn" type="button" aria-label="Enter">
     <span class="dot"></span>
-    <span>Enter LoFi</span>
+    <span>Enter</span>
     <span class="arrow">→</span>
   </button>
+
+  <div id="verify-layer" aria-hidden="true">
+    <div class="verify-card">
+      <div class="verify-title">Verify you are human</div>
+      <div class="verify-sub">Press and hold the bar for 5 seconds to continue.</div>
+      <div id="verify-bar" role="button" tabindex="0" aria-label="Press and hold to verify you are human">
+        <div id="verify-fill"></div>
+        <span id="verify-label" class="verify-label">Hold to Verify (5.0s)</span>
+      </div>
+    </div>
+  </div>
 
   <div id="fade-overlay"></div>
 
@@ -170,12 +282,23 @@
   </video>
 
   <script>
-    const btn = document.getElementById('lofi-btn');
+    const enterBtn = document.getElementById('enter-btn');
+    const verifyLayer = document.getElementById('verify-layer');
+    const verifyBar = document.getElementById('verify-bar');
+    const verifyFill = document.getElementById('verify-fill');
+    const verifyLabel = document.getElementById('verify-label');
     const fadeOverlay = document.getElementById('fade-overlay');
     const video = document.getElementById('intro-video');
     const targetUrl = 'https://Sylkin.cfd/LoFi';
 
-    let started = false;
+    const HOLD_DURATION = 5000;
+
+    let entered = false;
+    let verified = false;
+    let holding = false;
+    let elapsed = 0;
+    let lastFrame = 0;
+    let rafId = null;
     let redirected = false;
 
     function goToLoFi() {
@@ -184,26 +307,102 @@
       window.location.href = targetUrl;
     }
 
-    btn.addEventListener('click', () => {
-      if (started) return;
-      started = true;
-      btn.disabled = true;
-
-      // 1. Fade screen to black
+    function playIntroVideo() {
       fadeOverlay.classList.add('visible');
+      verifyLayer.classList.remove('active');
 
       setTimeout(() => {
-        // 2. Play mintfey.mp4
         video.classList.add('playing');
         video.play().catch(() => {
-          // Fallback if playback is blocked or file is missing
           fadeOverlay.classList.add('visible');
-          setTimeout(goToLoFi, 700);
+          setTimeout(goToLoFi, 750);
         });
-      }, 700);
+      }, 800);
+    }
+
+    function updateVerifyLoop(now) {
+      if (!holding || verified) return;
+
+      if (!lastFrame) lastFrame = now;
+      const dt = now - lastFrame;
+      lastFrame = now;
+      elapsed = Math.min(HOLD_DURATION, elapsed + dt);
+
+      const progress = elapsed / HOLD_DURATION;
+      verifyFill.style.width = `${(progress * 100).toFixed(2)}%`;
+
+      const remaining = Math.max(0, (HOLD_DURATION - elapsed) / 1000);
+      verifyLabel.textContent = `Verifying... ${remaining.toFixed(1)}s`;
+
+      if (elapsed >= HOLD_DURATION) {
+        verified = true;
+        holding = false;
+        verifyBar.classList.remove('holding');
+        verifyBar.classList.add('complete');
+        verifyLabel.textContent = 'Verified';
+
+        // Hold the bright sea-foam mint glow briefly, then fade to black and play mintfey.mp4
+        setTimeout(() => {
+          fadeOverlay.classList.add('visible');
+          verifyLayer.classList.remove('active');
+          setTimeout(playIntroVideo, 550);
+        }, 750);
+        return;
+      }
+
+      rafId = requestAnimationFrame(updateVerifyLoop);
+    }
+
+    function startHold(e) {
+      if (!entered || verified) return;
+      e.preventDefault();
+      holding = true;
+      lastFrame = 0;
+      verifyBar.classList.add('holding');
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateVerifyLoop);
+    }
+
+    function releaseHold() {
+      if (!entered || verified || !holding) return;
+      holding = false;
+      lastFrame = 0;
+      cancelAnimationFrame(rafId);
+      verifyBar.classList.remove('holding');
+
+      // Smoothly reset if released before 5 seconds
+      const resetStart = performance.now();
+      const startElapsed = elapsed;
+
+      function resetLoop(now) {
+        if (holding || verified) return;
+        const t = Math.min(1, (now - resetStart) / 300);
+        elapsed = startElapsed * (1 - t);
+        verifyFill.style.width = `${((elapsed / HOLD_DURATION) * 100).toFixed(2)}%`;
+        verifyLabel.textContent = `Hold to Verify (5.0s)`;
+        if (t < 1) requestAnimationFrame(resetLoop);
+      }
+      requestAnimationFrame(resetLoop);
+    }
+
+    enterBtn.addEventListener('click', () => {
+      if (entered) return;
+      entered = true;
+      enterBtn.style.opacity = '0';
+      enterBtn.style.pointerEvents = 'none';
+
+      setTimeout(() => {
+        enterBtn.style.display = 'none';
+        verifyLayer.classList.add('active');
+        verifyLayer.setAttribute('aria-hidden', 'false');
+      }, 280);
     });
 
-    // 3. Once video ends, fade to black and redirect to LoFi
+    verifyBar.addEventListener('pointerdown', startHold);
+    window.addEventListener('pointerup', releaseHold);
+    window.addEventListener('pointercancel', releaseHold);
+    window.addEventListener('blur', releaseHold);
+
     video.addEventListener('ended', () => {
       video.classList.add('fade-out');
       fadeOverlay.classList.add('visible');
@@ -211,7 +410,7 @@
     });
 
     video.addEventListener('error', () => {
-      if (!started) return;
+      if (!verified) return;
       fadeOverlay.classList.add('visible');
       setTimeout(goToLoFi, 750);
     });
