@@ -4,18 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sylkin</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Noto+Sans:wght@400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Inter,system-ui,sans-serif;color:#eef1f5;display:flex;align-items:center;justify-content:center}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Space Grotesk',sans-serif;color:#eef1f5;display:flex;align-items:center;justify-content:center}
 .ambient-bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,#1a1d22,#08090b 55%,#000)}
 #fog{position:fixed;inset:0;width:100%;height:100%;z-index:64;pointer-events:none}
-#enter-btn{position:relative;z-index:2;padding:19px 58px;border-radius:999px;border:1px solid rgba(220,226,235,.5);background:linear-gradient(160deg,#2a2e35,#07080a 60%,#181b20);color:#f4f6f9;font:600 1.15rem Cinzel,serif;letter-spacing:.3em;text-indent:.3em;cursor:pointer;box-shadow:0 0 34px rgba(200,212,230,.22),0 18px 45px #000,inset 0 1px 0 rgba(255,255,255,.3);transition:transform .3s,box-shadow .3s,opacity .4s}
+#enter-btn{position:relative;z-index:2;padding:19px 58px;border-radius:999px;border:1px solid rgba(220,226,235,.5);background:linear-gradient(160deg,#2a2e35,#07080a 60%,#181b20);color:#f4f6f9;font:600 1.15rem 'Space Grotesk',sans-serif;letter-spacing:.3em;text-indent:.3em;cursor:pointer;box-shadow:0 0 34px rgba(200,212,230,.22),0 18px 45px #000,inset 0 1px 0 rgba(255,255,255,.3);transition:transform .3s,box-shadow .3s,opacity .4s}
 #enter-btn:hover,#enter-btn:focus-visible{transform:translateY(-2px);box-shadow:0 0 60px rgba(215,226,245,.45),0 20px 50px #000}
 #verify-layer{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
 #verify-layer.active{opacity:1;visibility:visible}
 .verify-card{width:100%;max-width:390px;padding:26px;border-radius:20px;background:rgba(10,11,14,.9);border:1px solid rgba(220,226,235,.22);box-shadow:0 30px 80px #000;display:flex;flex-direction:column;gap:14px;text-align:center}
-.verify-title{font:600 1.05rem Cinzel,serif;letter-spacing:.08em}
+.verify-title{font:600 1.05rem 'Space Grotesk',sans-serif;letter-spacing:.08em}
 .verify-sub{color:#aab1bc;font-size:.85rem}
 #verify-bar{position:relative;height:60px;border-radius:14px;border:1px solid rgba(220,226,235,.4);background:#050607;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none;transition:box-shadow .35s,transform .2s}
 #verify-bar.holding{transform:scale(.985);box-shadow:0 0 26px rgba(215,225,240,.4)}
@@ -33,12 +33,35 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Int
 .bar{position:fixed;left:0;right:0;height:11vh;background:#000}
 .cinema-stage{text-align:center;padding:0 16px}
 .cinema-kicker{font-size:.85rem;letter-spacing:.35em;color:#b9c0cb;margin-bottom:16px;opacity:0;transition:opacity 1.2s .25s}
-.cinema-title{font:600 clamp(2.4rem,9vw,6rem) Cinzel,Georgia,serif;letter-spacing:.24em;text-indent:.24em;white-space:nowrap;background:linear-gradient(100deg,#7d848f 10%,#fff 30%,#aeb5c0 45%,#fff 62%,#6f7681 90%);background-size:220% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(215,225,245,.4));opacity:0;transform:scale(.94);transition:opacity 1.5s .5s,transform 4s cubic-bezier(.16,1,.3,1) .5s,background-position 3.5s .6s}
+.cinema-title{font:600 clamp(2.4rem,9vw,6rem) 'Space Grotesk',sans-serif;letter-spacing:.24em;text-indent:.24em;white-space:nowrap;background:linear-gradient(100deg,#7d848f 10%,#fff 30%,#aeb5c0 45%,#fff 62%,#6f7681 90%);background-size:220% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(215,225,245,.4));opacity:0;transform:scale(.94);transition:opacity 1.5s .5s,transform 4s cubic-bezier(.16,1,.3,1) .5s,background-position 3.5s .6s}
 .cinema-rule{width:0;height:1px;margin:20px auto 18px;background:linear-gradient(90deg,transparent,#e6ebf3,transparent);transition:width 1.5s 1s}
 .cinema-tagline{font:500 clamp(1.2rem,3.6vw,1.9rem) 'Noto Sans',sans-serif;letter-spacing:.26em;text-indent:.26em;text-shadow:0 0 18px rgba(220,230,250,.6),0 2px 6px #000;opacity:0;transition:opacity 1.2s 1.1s}
 .show-title .cinema-kicker,.show-title .cinema-tagline{opacity:1}
 .show-title .cinema-title{opacity:1;transform:scale(1.03);background-position:0 0}
 .show-title .cinema-rule{width:min(340px,70vw)}
+.cinema-title{font-size:clamp(1.7rem,8vw,5.5rem);letter-spacing:.08em;text-indent:.08em}
+.verify-title{font-size:1.7rem}
+.check{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid #9aa1ac;border-radius:12px;background:#050607;cursor:pointer;font:1.35rem 'Space Grotesk',sans-serif;letter-spacing:.08em}
+.check input{width:30px;height:30px;accent-color:#c9cfd8;cursor:pointer}
+.credit{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;opacity:0;pointer-events:none}
+.credit small{font:1rem 'Noto Sans',sans-serif;letter-spacing:.4em;color:#9ba2ad}
+.credit b{font:400 clamp(2.2rem,8vw,5rem) 'Space Grotesk',sans-serif;letter-spacing:.1em;text-shadow:0 0 30px #cfd8ea,0 8px 20px #000}
+.credit.on{animation:credit 2.4s ease both}
+@keyframes credit{0%{opacity:0;transform:scale(.85);filter:blur(14px)}25%,75%{opacity:1;filter:blur(0)}100%{opacity:0;transform:scale(1.15);filter:blur(10px)}}
+.cinema-stage{display:none}
+.title-on .cinema-stage{display:block}
+#flash{position:absolute;inset:0;background:#dfe6f5;opacity:0;pointer-events:none}
+#flash.on{animation:flash .7s}
+@keyframes flash{8%,30%{opacity:.75}18%,50%{opacity:.05}}
+#cinema-intro::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 22vmax #000;pointer-events:none}
+#skip{position:absolute;right:16px;bottom:3vh;z-index:2;background:none;border:0;color:#9ba2ad;font:1.1rem 'Space Grotesk',sans-serif;letter-spacing:.15em;cursor:pointer}
+.credit b{font-weight:300;letter-spacing:.04em}
+.cinema-title{font-weight:500}
+.stars{position:absolute;inset:0;transition:transform 24s linear}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+#cinema-intro.active .stars{transform:scale(1.7)}
+.horizon{position:absolute;left:-25%;width:150%;top:76%;height:90vh;border-radius:50%;border-top:2px solid #fff;box-shadow:0 -12px 60px rgba(210,225,255,.55),inset 0 30px 80px rgba(190,205,240,.25);opacity:0;transform:translateY(30vh);transition:opacity 2s,transform 5s cubic-bezier(.16,1,.3,1)}
+.title-on .horizon{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -47,11 +70,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Int
 <div id="verify-layer">
   <div class="verify-card">
     <div class="verify-title">Verify you are human</div>
-    <div class="verify-sub">Press and hold the bar for 5 seconds to continue.</div>
-    <div id="verify-bar" role="button" tabindex="0">
-      <div id="verify-fill"></div>
-      <span id="verify-label" class="verify-label">Hold to Verify (5.0s)</span>
-    </div>
+    <div class="verify-sub">Tick the box to continue.</div>
+    <label class="check"><input type="checkbox" id="human"><span id="verify-label">I am human</span></label>
   </div>
 </div>
 <div id="fade-overlay"></div>
@@ -59,6 +79,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Int
 <section id="cinema-intro">
   <div class="bar" style="top:0"></div>
   <div class="bar" style="bottom:0"></div>
+  <div class="stars" id="stars"></div>
+  <div class="horizon"></div>
+  <div id="flash"></div>
+  <div id="credit" class="credit"></div>
+  <button id="skip" type="button">Skip</button>
   <div class="cinema-stage">
     <div class="cinema-kicker">Sylkin Presents</div>
     <h1 class="cinema-title">LoFi AI</h1>
@@ -69,27 +94,74 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Int
 <canvas id="fog" aria-hidden="true"></canvas>
 <script>
 const $ = id => document.getElementById(id);
-const enterBtn = $('enter-btn'), verifyLayer = $('verify-layer'), verifyBar = $('verify-bar'),
-  verifyFill = $('verify-fill'), verifyLabel = $('verify-label'), fadeOverlay = $('fade-overlay'),
+const enterBtn = $('enter-btn'), verifyLayer = $('verify-layer'), human = $('human'), verifyLabel = $('verify-label'), fadeOverlay = $('fade-overlay'),
   video = $('intro-video'), cinemaIntro = $('cinema-intro');
 const targetUrl = 'https://Sylkin.cfd/LoFi';
 const HOLD = 5000;
-let entered = false, verified = false, holding = false, elapsed = 0, lastFrame = 0, rafId, videoDone = false;
+let entered = false, verified = false, elapsed = 0, audio, videoDone = false;
 const fog = { crowd: 0, intro: 0, density: 1, burst: 0 };
 
-function setProgress() { verifyFill.style.width = (elapsed / HOLD * 100) + '%'; }
-
-function playCinemaIntro() {
-  fadeOverlay.classList.remove('visible');
-  cinemaIntro.classList.add('active');
-  fog.intro = 1; fog.density = 1; fog.burst = 0;
-  requestAnimationFrame(() => requestAnimationFrame(() => cinemaIntro.classList.add('show-title')));
-  setTimeout(() => {
+// Edit the credits here: [small line, big line]
+const CREDITS = [
+  ['PRESENTED BY', 'Łƴɲx INC'],
+  ['A PRODUCTION OF', 'Sylkin'],
+  ['DESIGN AND ENGINEERING', 'The Sylkin Team'],
+  ['EXPERIENCE DESIGN', 'Sylkin Studio'],
+  ['ATMOSPHERE', 'Silver Fog'],
+  ['MADE FOR', 'You'],
+  ['INTRODUCING', 'The Next Wave']
+];
+for (let i = 0; i < 160; i++) {
+  const star = document.createElement('i');
+  star.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;opacity:${.15 + Math.random() * .7}`;
+  $('stars').appendChild(star);
+}
+// Deep synthesised boom, no audio file needed
+function boom(vol = .6, freq = 70) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(freq, t);
+  o.frequency.exponentialRampToValueAtTime(28, t + 2);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + 2.2);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + 2.3);
+}
+function flash() {
+  const f = $('flash');
+  f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+let timers = [], titleShown = false;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function showTitle() {
+  if (titleShown) return;
+  titleShown = true;
+  timers.forEach(clearTimeout); timers = [];
+  $('credit').remove(); $('skip').remove();
+  cinemaIntro.classList.add('title-on');
+  flash(); boom(1, 95);
+  later(() => cinemaIntro.classList.add('show-title'), 60);
+  later(() => {
     cinemaIntro.classList.add('fade-out');
     fadeOverlay.classList.add('visible');
     fog.density = 0;
-  }, 3900);
-  setTimeout(() => { location.href = targetUrl; }, 5000);
+  }, 5500);
+  later(() => { location.href = targetUrl; }, 6600);
+}
+function playCinemaIntro() {
+  fadeOverlay.classList.remove('visible');
+  cinemaIntro.classList.add('active');
+  fog.intro = 1; fog.density = .8; fog.burst = 0;
+  const el = $('credit');
+  CREDITS.forEach(([small, big], i) => later(() => {
+    el.innerHTML = `<small>${small}</small><b>${big}</b>`;
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    boom();
+    if (i % 2) flash();
+  }, 700 + i * 2400));
+  later(showTitle, 700 + CREDITS.length * 2400);
+  $('skip').onclick = showTitle;
 }
 function onVideoDone() {
   if (videoDone) return;
@@ -108,45 +180,27 @@ function playIntroVideo() {
     });
   }, 800);
 }
-function verifyLoop(now) {
-  if (!holding) return;
-  if (!lastFrame) lastFrame = now;
-  elapsed = Math.min(HOLD, elapsed + now - lastFrame);
-  lastFrame = now;
-  setProgress();
-  verifyLabel.textContent = `Verifying... ${((HOLD - elapsed) / 1000).toFixed(1)}s`;
-  if (elapsed >= HOLD) {
-    verified = true; holding = false;
-    verifyBar.classList.remove('holding');
-    verifyBar.classList.add('complete');
+human.addEventListener('change', () => {
+  if (!entered || verified) return;
+  verified = true;
+  human.disabled = true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) audio = new AC();
+  boom(.8);
+  verifyLabel.textContent = 'Verifying...';
+  const start = performance.now();
+  (function tighten(now) {
+    elapsed = Math.min(HOLD, Math.max(0, now - start) / 1500 * HOLD);
+    if (elapsed < HOLD) return requestAnimationFrame(tighten);
     verifyLabel.textContent = 'Verified';
     fog.burst = 1;
     setTimeout(() => {
       fadeOverlay.classList.add('visible');
       verifyLayer.classList.remove('active');
       setTimeout(playIntroVideo, 550);
-    }, 1100);
-    return;
-  }
-  rafId = requestAnimationFrame(verifyLoop);
-}
-function startHold(e) {
-  if (!entered || verified) return;
-  e.preventDefault();
-  if (holding) return;
-  holding = true; lastFrame = 0;
-  verifyBar.classList.add('holding');
-  rafId = requestAnimationFrame(verifyLoop);
-}
-function releaseHold() {
-  if (verified || !holding) return;
-  holding = false;
-  cancelAnimationFrame(rafId);
-  verifyBar.classList.remove('holding');
-  elapsed = 0;
-  setProgress();
-  verifyLabel.textContent = 'Hold to Verify (5.0s)';
-}
+    }, 900);
+  })(start);
+});
 enterBtn.addEventListener('click', () => {
   if (entered) return;
   entered = true;
@@ -159,11 +213,6 @@ enterBtn.addEventListener('click', () => {
     verifyLayer.classList.add('active');
   }, 280);
 });
-verifyBar.addEventListener('pointerdown', startHold);
-verifyBar.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') startHold(e); });
-verifyBar.addEventListener('keyup', releaseHold);
-verifyBar.addEventListener('contextmenu', e => e.preventDefault());
-['pointerup', 'pointercancel', 'blur'].forEach(n => window.addEventListener(n, releaseHold));
 video.addEventListener('ended', onVideoDone);
 video.addEventListener('error', () => { if (verified) onVideoDone(); }, true);
 
