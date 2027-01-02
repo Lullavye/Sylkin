@@ -2962,22 +2962,16 @@ Ghost Frequency|#070b0c|#eafffb|#9fd8d0|#48706c|◌°|-.4|-.35|20|spiral|wave`
 
   // ---------- terms and privacy ----------
   const style = el('style', { textContent: '#lf-legal{max-width:560px;width:90vw;max-height:80vh;border-radius:20px;padding:20px;background:var(--card);color:var(--text);border:1px solid var(--border);line-height:1.5}#lf-legal-links button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}' });
-  const TERMS = `Terms of service (December 2026)
+  const TERMS = `Terms of service (January 2027)
 
 LoFi is provided as is, with no guarantee that it is accurate, secure or always available. AI answers and tool results can be wrong, so check anything important. It is not medical, legal or financial advice.
 
-Don't use LoFi to break the law, harm or impersonate people, make sexual content involving minors, attack computer systems, or upload files you have no right to use. Outside services have their own terms. Access may be limited for misuse.
+Don't use LoFi to break the law, harm or impersonate people, make sexual content involving minors, attack computer systems, or upload files you have no right to use. Outside services have their own terms. Access may be limited for misuse.`;
+  const PRIVACY = `Privacy policy (2027)
 
-Contact: Mintfeyy@gmail.com`;
-  const PRIVACY = `Privacy policy (December 2026)
+Stored in your browser: a random user ID, chat history, settings, instructions and display name.
 
-Stored in your browser: a random user ID, chat history, settings, instructions and display name. Clearing site data removes them.
-
-Sent to the LoFi server: your messages, recent history, user ID and saved memory.
-
-Sent to outside services when a feature needs it: Puter (only if you turn it on), Pollinations, and AI Horde volunteer computers (image prompts, and chats when other AI fails), ElevenLabs (text read aloud), Wandbox (code you run), Open-Meteo, Wikipedia, dictionaryapi.dev, Frankfurter, GitHub, Open Library and Hacker News search (your lookups). Your browser's speech recognition may send audio to its maker. Code libraries and models download from jsDelivr, Hugging Face and similar hosts.
-
-Don't send passwords or private information. To ask for your server data to be deleted, contact: Mintfeyy@gmail.com`;
+Don't share passwords or private information.`;
   const dlg = el('dialog', { id: 'lf-legal' }), body = el('div');
   body.style.whiteSpace = 'pre-wrap';
   dlg.append(body, el('button', { textContent: 'Close', className: 'pill-btn', onclick: () => dlg.close() }));
