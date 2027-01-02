@@ -26,7 +26,6 @@
       justify-content: center;
     }
 
-    /* Subtle ambient background glow matching the Sylkin aesthetic */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -37,43 +36,9 @@
       pointer-events: none;
     }
 
-    .scene {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Subtle ground line visible when the fox lands */
-    .ground-line {
-      position: fixed;
-      top: calc(50% + 56px);
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent 5%, rgba(0, 229, 143, 0.16) 50%, transparent 95%);
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      pointer-events: none;
-    }
-    body.animating .ground-line {
-      opacity: 1;
-    }
-
-    /* Stage holding both the button and the perched fox */
-    .button-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-    }
-
-    /* The LoFi button */
     #lofi-btn {
       position: relative;
+      z-index: 2;
       display: inline-flex;
       align-items: center;
       gap: 12px;
@@ -94,8 +59,7 @@
       transition:
         transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.28s ease,
-        border-color 0.28s ease,
-        opacity 0.5s ease;
+        border-color 0.28s ease;
       overflow: hidden;
     }
 
@@ -146,252 +110,110 @@
       transform: translateX(4px);
     }
 
-    body.animating #lofi-btn {
-      pointer-events: none;
-      animation: btnPressAndSoften 0.65s ease forwards;
-    }
-
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.3); opacity: 0.65; }
     }
 
-    @keyframes btnPressAndSoften {
-      0% { transform: scale(1); opacity: 1; }
-      20% { transform: scale(0.94) translateY(3px); opacity: 1; }
-      55% { transform: scale(1.01) translateY(0); opacity: 0.85; }
-      100% { transform: scale(0.98); opacity: 0.35; }
-    }
-
-    /* Fox SVG container perched cleanly on top of the button */
-    #fox-stage {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% - 10px);
-      width: 84px;
-      height: 64px;
-      margin-left: -42px;
-      pointer-events: none;
-      z-index: 3;
-      transform-origin: center bottom;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
-    }
-
-    /* Idle tail wag and subtle ear/breathing motion */
-    .fox-body-group {
-      transform-origin: 42px 44px;
-      animation: foxBreathe 3.2s ease-in-out infinite;
-    }
-    .fox-tail {
-      transform-origin: 24px 39px;
-      animation: tailWag 2.6s ease-in-out infinite;
-    }
-    .fox-head {
-      transform-origin: 54px 28px;
-      animation: headTilt 4.2s ease-in-out infinite;
-    }
-    .leg-front-1, .leg-front-2, .leg-back-1, .leg-back-2 {
-      transform-origin: top center;
-    }
-    .leg-front-1 { transform-box: fill-box; }
-    .leg-front-2 { transform-box: fill-box; }
-    .leg-back-1 { transform-box: fill-box; }
-    .leg-back-2 { transform-box: fill-box; }
-
-    @keyframes foxBreathe {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-1.2px); }
-    }
-
-    @keyframes tailWag {
-      0%, 100% { transform: rotate(-6deg); }
-      50% { transform: rotate(8deg); }
-    }
-
-    @keyframes headTilt {
-      0%, 100% { transform: rotate(0deg); }
-      40% { transform: rotate(3deg); }
-      75% { transform: rotate(-2deg); }
-    }
-
-    /* Jump off the button, land on the ground line, then walk away */
-    body.animating #fox-stage {
-      animation:
-        foxJumpOff 0.72s cubic-bezier(0.22, 0.61, 0.36, 1) forwards,
-        foxWalkAway 2.1s linear 0.72s forwards;
-    }
-
-    body.animating .fox-tail {
-      animation: tailWalk 0.48s ease-in-out 0.72s infinite;
-    }
-
-    body.animating .fox-head {
-      animation: headWalk 0.48s ease-in-out 0.72s infinite;
-    }
-
-    body.animating .leg-front-1 {
-      animation: legSwingA 0.44s ease-in-out 0.72s infinite;
-    }
-    body.animating .leg-back-2 {
-      animation: legSwingA 0.44s ease-in-out 0.72s infinite;
-    }
-    body.animating .leg-front-2 {
-      animation: legSwingB 0.44s ease-in-out 0.72s infinite;
-    }
-    body.animating .leg-back-1 {
-      animation: legSwingB 0.44s ease-in-out 0.72s infinite;
-    }
-
-    @keyframes foxJumpOff {
-      0% {
-        transform: translate(0, 0) rotate(0deg) scale(1);
-      }
-      18% {
-        transform: translate(8px, 6px) rotate(-6deg) scale(1.06, 0.9);
-      }
-      52% {
-        transform: translate(58px, -46px) rotate(-14deg) scale(0.96, 1.05);
-      }
-      84% {
-        transform: translate(112px, 84px) rotate(12deg) scale(1.02, 0.94);
-      }
-      100% {
-        transform: translate(126px, 78px) rotate(0deg) scale(1);
-      }
-    }
-
-    @keyframes foxWalkAway {
-      0% {
-        transform: translate(126px, 78px) scale(1);
-        opacity: 1;
-      }
-      12% { transform: translate(164px, 75px) scale(1); }
-      24% { transform: translate(202px, 78px) scale(1); }
-      36% { transform: translate(240px, 75px) scale(1); }
-      48% { transform: translate(278px, 78px) scale(1); }
-      60% { transform: translate(316px, 75px) scale(1); opacity: 0.95; }
-      75% { transform: translate(365px, 78px) scale(0.98); opacity: 0.75; }
-      100% {
-        transform: translate(450px, 76px) scale(0.94);
-        opacity: 0;
-      }
-    }
-
-    @keyframes tailWalk {
-      0%, 100% { transform: rotate(-10deg); }
-      50% { transform: rotate(10deg); }
-    }
-
-    @keyframes headWalk {
-      0%, 100% { transform: rotate(-2deg) translateY(0); }
-      50% { transform: rotate(2deg) translateY(-1px); }
-    }
-
-    @keyframes legSwingA {
-      0%, 100% { transform: rotate(-24deg); }
-      50% { transform: rotate(24deg); }
-    }
-
-    @keyframes legSwingB {
-      0%, 100% { transform: rotate(24deg); }
-      50% { transform: rotate(-24deg); }
-    }
-
-    /* Full-screen fade to black */
+    /* Full-screen black fade layer */
     #fade-overlay {
       position: fixed;
       inset: 0;
       background: #000;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.9s ease;
-      z-index: 99;
+      transition: opacity 0.7s ease;
+      z-index: 40;
     }
 
-    body.fade-out #fade-overlay {
+    #fade-overlay.visible {
       opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Video player layered above black fade once ready */
+    #intro-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 50;
+    }
+
+    #intro-video.playing {
+      opacity: 1;
+    }
+
+    #intro-video.fade-out {
+      opacity: 0;
     }
   </style>
 </head>
 <body>
   <div class="ambient-bg"></div>
-  <div class="ground-line"></div>
 
-  <main class="scene">
-    <div class="button-wrap">
-      <!-- Fox perched on top of the button -->
-      <div id="fox-stage" aria-hidden="true">
-        <svg viewBox="0 0 84 64" width="84" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g class="fox-body-group">
-            <!-- Fluffy tail -->
-            <g class="fox-tail">
-              <path d="M25 38 C14 34, 8 24, 14 19 C19 15, 25 22, 28 32 Z" fill="#f97316"/>
-              <path d="M13 21 C11 23, 12 27, 15 29 C16 25, 16 22, 13 21 Z" fill="#fff7ed"/>
-            </g>
-
-            <!-- Back legs -->
-            <rect class="leg-back-2" x="27" y="42" width="4.5" height="14" rx="2.2" fill="#c2410c"/>
-            <rect class="leg-back-1" x="32" y="42" width="4.5" height="14" rx="2.2" fill="#ea580c"/>
-
-            <!-- Front legs -->
-            <rect class="leg-front-2" x="48" y="42" width="4.5" height="14" rx="2.2" fill="#c2410c"/>
-            <rect class="leg-front-1" x="53" y="42" width="4.5" height="14" rx="2.2" fill="#ea580c"/>
-
-            <!-- Torso -->
-            <ellipse cx="42" cy="40" rx="16" ry="9" fill="#f97316"/>
-            <path d="M36 45 C42 48, 50 47, 54 43 C49 43, 41 43, 36 45 Z" fill="#fff7ed"/>
-
-            <!-- Head & ears -->
-            <g class="fox-head">
-              <!-- Back ear -->
-              <path d="M52 24 L50 11 L59 20 Z" fill="#c2410c"/>
-              <!-- Front ear -->
-              <path d="M56 24 L59 10 L65 22 Z" fill="#f97316"/>
-              <path d="M58 22 L59.8 14 L63 21 Z" fill="#18181b"/>
-              <!-- Head shape -->
-              <path d="M48 29 C48 22, 56 19, 63 22 L72 28 C70 32, 62 35, 53 34 C49 33, 48 31, 48 29 Z" fill="#f97316"/>
-              <!-- White cheek -->
-              <path d="M54 32 C60 34, 67 32, 70 29 C65 28, 59 29, 54 32 Z" fill="#fff7ed"/>
-              <!-- Nose -->
-              <circle cx="71.2" cy="28" r="1.8" fill="#18181b"/>
-              <!-- Eye -->
-              <circle cx="60.5" cy="26" r="1.5" fill="#18181b"/>
-              <circle cx="61" cy="25.5" r="0.5" fill="#ffffff"/>
-            </g>
-          </g>
-        </svg>
-      </div>
-
-      <!-- The button -->
-      <button id="lofi-btn" type="button" aria-label="Enter Sylkin LoFi">
-        <span class="dot"></span>
-        <span>Enter LoFi</span>
-        <span class="arrow">→</span>
-      </button>
-    </div>
-  </main>
+  <button id="lofi-btn" type="button" aria-label="Enter Sylkin LoFi">
+    <span class="dot"></span>
+    <span>Enter LoFi</span>
+    <span class="arrow">→</span>
+  </button>
 
   <div id="fade-overlay"></div>
 
+  <video id="intro-video" playsinline preload="auto">
+    <source src="mintfey.mp4" type="video/mp4" />
+  </video>
+
   <script>
     const btn = document.getElementById('lofi-btn');
+    const fadeOverlay = document.getElementById('fade-overlay');
+    const video = document.getElementById('intro-video');
+    const targetUrl = 'https://Sylkin.cfd/LoFi';
+
     let started = false;
+    let redirected = false;
+
+    function goToLoFi() {
+      if (redirected) return;
+      redirected = true;
+      window.location.href = targetUrl;
+    }
 
     btn.addEventListener('click', () => {
       if (started) return;
       started = true;
+      btn.disabled = true;
 
-      document.body.classList.add('animating');
+      // 1. Fade screen to black
+      fadeOverlay.classList.add('visible');
 
-      // Start fading to black as the fox walks off screen
       setTimeout(() => {
-        document.body.classList.add('fade-out');
-      }, 2050);
+        // 2. Play mintfey.mp4
+        video.classList.add('playing');
+        video.play().catch(() => {
+          // Fallback if playback is blocked or file is missing
+          fadeOverlay.classList.add('visible');
+          setTimeout(goToLoFi, 700);
+        });
+      }, 700);
+    });
 
-      // Redirect after fade completes
-      setTimeout(() => {
-        window.location.href = 'https://Sylkin.cfd/LoFi';
-      }, 3000);
+    // 3. Once video ends, fade to black and redirect to LoFi
+    video.addEventListener('ended', () => {
+      video.classList.add('fade-out');
+      fadeOverlay.classList.add('visible');
+      setTimeout(goToLoFi, 750);
+    });
+
+    video.addEventListener('error', () => {
+      if (!started) return;
+      fadeOverlay.classList.add('visible');
+      setTimeout(goToLoFi, 750);
     });
   </script>
 </body>
