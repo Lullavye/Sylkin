@@ -3853,7 +3853,7 @@ onAuthStateChanged(auth,user=>{
   if(next!==now){localStorage.setItem('sylkin_uid',next);location.reload()}
 });
 const privacy=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
-privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nIf you sign in with Google, Google Firebase handles the login and LoFi receives your name, email, profile picture and a user ID. The LoFi owners can read your saved chats, clear them, and block your account.'});
+privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nIf you sign in with Google, Sylkin handles the login and LoFi receives your name, email, profile picture and a user ID.'});
 }catch(e){window.lofiAuthDone(null);window.lofiGate(false,'Sign-in could not load. Check your connection and reload.');console.warn(e)}
 </script>
 <!--/PATCH:v10-->
@@ -4805,7 +4805,7 @@ natural(/^(?:\/?commands|help|what can you do)\??$/i,'help',()=>'');
 // search results were inserted as HTML; show them as plain text instead
 window.renderSearch=(q='')=>{const box=$('search-results');const hits=chatHistory.filter(m=>m.role==='user'&&m.content.toLowerCase().includes(q.toLowerCase())).slice(-20).reverse();box.replaceChildren(...hits.map(m=>el('div',{className:'search-row'},el('span',{textContent:m.content.slice(0,60)}))));if(!hits.length)box.append(el('p',{textContent:'No matching chats yet.'}))};
 const privacy=[...document.querySelectorAll('#lf-legal-links button')].find(b=>b.textContent==='Privacy');
-privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nCommand tools send what you type to the service they name (weather, Wikipedia, iTunes, Stack Exchange, Open Food Facts and similar). Image prompts go to AI Horde volunteers or to an image server you set. On-device tools download models from Hugging Face and jsDelivr and then run in your browser.'});
+privacy?.addEventListener('click',()=>{document.getElementById('lf-legal').firstElementChild.textContent+='\n\nCommand'});
 window.lofiV12={CMDS,dispatch,compose,renderSong,wav,parseFiles};
 })();
 </script>
