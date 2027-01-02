@@ -95,7 +95,7 @@ const sky=$('sky'),gl=sky.getContext('webgl');
 const u={};let quality=Math.min(devicePixelRatio||1,2);
 if(gl){
 const fs=`precision highp float;
-uniform vec2 res;uniform float time,form,blast,energy,hush,cy,size;uniform sampler2D logo;
+uniform vec2 res;uniform float time,form,blast,energy,hush,cy,size;uniform float song;uniform sampler2D logo;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
@@ -121,6 +121,33 @@ void main(){
  col+=on*exp(-after*2.2)*exp(-r*2.)*1.1;
  col*=1.-hush*.7*smoothstep(0.,.5,r);
  col*=1.-.55*smoothstep(.4,1.3,r);
+ if(song>=0.&&blast<0.){
+  float asp=res.x/res.y,k=min(asp,1.);
+  col=pow(m,3.)*.5;
+  vec2 g=f*70.,id=floor(g),o=vec2(h(id+3.),h(id+7.))*.6+.2;
+  col+=step(.965,h(id))*smoothstep(.11,0.,length(fract(g)-o))*(.55+.45*sin(time*2.+h(id)*40.));
+  float sat=smoothstep(6.,13.,song)*(1.-smoothstep(29.,37.,song)),R=k*.16*(1.+song*.006);
+  vec2 sp=f-vec2(asp*.5+k*(.2-song*.008),.31);
+  sp=mat2(.93,.36,-.36,.93)*sp;
+  float pl=smoothstep(R,R-.004,length(sp));
+  vec2 nr=sp/R;
+  float lit=pow(clamp(dot(nr,vec2(-.6,-.8)),0.,1.),3.);
+  float rim=exp(-abs(length(sp)-R)*90.)*(.15+lit);
+  float e=length(vec2(sp.x,sp.y/.26))/R;
+  float ring=smoothstep(1.3,1.4,e)*smoothstep(2.35,2.2,e)*(.3+.7*n(vec2(e*22.,3.)))*(1.-.9*smoothstep(.03,0.,abs(e-1.93)));
+  ring*=mix(1.-pl,1.,step(0.,sp.y));
+  float fade=sat*(1.-.75*smoothstep(-.4,2.2,nr.y+(w.x-.5)*2.5));
+  col=mix(col,vec3(.012+lit*.3*(.7+.3*n(vec2(nr.y*9.,1.)))).r,pl*fade);
+  col+=(rim*.6+ring*.5)*fade;
+  float rise=smoothstep(15.,41.,song),base=1.-f.y;
+  float fl=fbm(vec2(f.x*5.+(q.x-.5)*3.,f.y*3.+time*(.9+rise))+w);
+  float hgt=.08+.38*rise+energy*.04;
+  col+=rise*pow(clamp(fl*2.1-base/hgt,0.,1.),1.7)*1.25;
+  col+=rise*exp(-base/hgt*2.)*.14;
+  col+=smoothstep(.45,1.,f.y)*w.y*w.y*.35;
+  col*=1.-hush*.65*smoothstep(0.,.55,r);
+  col*=1.-.5*smoothstep(.45,1.25,r);
+ }
  col=col/(1.+col*.35)*1.15;
  col+=(h(gl_FragCoord.xy+fract(time))-.5)/90.;
  gl_FragColor=vec4(col*vec3(.9,.93,1.),1.);}`;
@@ -133,7 +160,7 @@ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,art);
 [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-['res','time','form','blast','energy','hush','cy','size'].forEach(k=>u[k]=gl.getUniformLocation(pr,k));
+['res','time','form','blast','energy','hush','cy','size','song'].forEach(k=>u[k]=gl.getUniformLocation(pr,k));
 }
 
 const dust=$('dust'),d=dust.getContext('2d');
@@ -178,12 +205,12 @@ function frame(now){
   const size=Math.min(W*1.15,H*.72),cx=W/2,cy=H*state.y,time=now/1000;
   if(gl){
     gl.uniform2f(u.res,sky.width,sky.height);
-    const vals={time,form:state.form,blast:state.blast,energy:state.energy,hush:state.hush,cy:state.y,size:size/H};
+    const vals={song:playing?t:-1,time,form:state.form,blast:state.blast,energy:state.energy,hush:state.hush,cy:state.y,size:size/H};
     for(const k in vals)gl.uniform1f(u[k],vals[k]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   d.clearRect(0,0,W,H);d.globalCompositeOperation='lighter';
-  const speed=playing?.02+ramp(t,8,42)*.2:.015;
+  const speed=playing&&t>=TITLE_AT?.22:.012;
   d.strokeStyle='#e6edff';
   for(const k of stars){
     k.z-=speed*Math.min(dt,50)/1000*(playing&&t>=TITLE_AT?.15:1);if(k.z<=0)k.z+=1;
@@ -192,21 +219,21 @@ function frame(now){
     d.beginPath();d.moveTo(cx+cs*q,cy+sn*q);d.lineTo(cx+cs*q2+1,cy+sn*q2);d.stroke();
   }
   d.globalAlpha=1;
-  const L=$('logo'),draw=playing?ramp(t,27.33,42.8):1;
+  const L=$('logo'),draw=playing?ramp(t,40.24,43.3):1;
   L.style.width=size*.8+'px';L.style.top=cy+'px';
   L.style.setProperty('--draw',playing&&t>=TITLE_AT?1:draw);
-  L.style.opacity=!playing?1:t>=TITLE_AT?1:ramp(t,27.33,30)*.4;
+  L.style.opacity=!playing?1:t>=TITLE_AT?1:ramp(t,40.24,43)*.35;
   L.style.scale=1+state.energy*.05+(playing?ramp(t,39.15,43.4)*(t<TITLE_AT)*-.18:0);
   document.body.classList.toggle('cine',playing&&t<TITLE_AT);
   document.body.classList.toggle('climax',playing&&t>=TITLE_AT);
-  const gather=playing?ramp(t,27,43):0,b=state.blast,far=Math.max(W,H);
+  const gather=playing?ramp(t,40.5,43.4):0,b=state.blast,far=Math.max(W,H);
   for(const m of motes){
     const ang=m.q+time*(.03+m.s*.05)+gather*(1-gather)*5,rad=m.r*far*.6;
     let x=cx+Math.cos(ang)*rad,y=cy+Math.sin(ang)*rad*.7+Math.sin(time*.6+m.q*3)*18;
     x+=(cx+m.to[0]*size-x)*gather;y+=(cy+m.to[1]*size-y)*gather;
     if(b>=0){const out=(1-Math.exp(-b*2))*Math.exp(-b*.7)*far*(m.s-.15);x+=Math.cos(m.q)*out;y+=Math.sin(m.q)*out}
     const z=.6+m.s*1.6+state.energy;
-    d.fillStyle=`rgba(220,230,255,${.15+m.s*.4+state.energy*.2})`;
+    d.fillStyle=`rgba(220,230,255,${(.15+m.s*.4+state.energy*.2)*(playing&&t<40.5?.45:1)})`;
     d.beginPath();d.arc(x,y,z*.6,0,7);d.fill();
   }
   requestAnimationFrame(frame);
