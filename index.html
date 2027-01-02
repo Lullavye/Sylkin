@@ -62,6 +62,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Sp
 #cinema-intro.active .stars{transform:scale(1.7)}
 .horizon{position:absolute;left:-25%;width:150%;top:76%;height:90vh;border-radius:50%;border-top:2px solid #fff;box-shadow:0 -12px 60px rgba(210,225,255,.55),inset 0 30px 80px rgba(190,205,240,.25);opacity:0;transform:translateY(30vh);transition:opacity 2s,transform 5s cubic-bezier(.16,1,.3,1)}
 .title-on .horizon{opacity:1;transform:none}
+.credit.on{animation-duration:3.2s}
+.flare{position:absolute;left:-20%;width:140%;top:50%;height:2px;background:linear-gradient(90deg,transparent,#dfe8ff 50%,transparent);box-shadow:0 0 30px 6px rgba(190,210,255,.5);opacity:0;pointer-events:none}
+.hit .flare{animation:flare 1.8s ease-out}
+@keyframes flare{0%{opacity:1;transform:scaleX(.1)}100%{opacity:0;transform:scaleX(1.4)}}
+.rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,transparent 0 9deg,rgba(210,222,255,.07) 11deg,transparent 14deg);-webkit-mask:radial-gradient(circle,#000,transparent 55%);mask:radial-gradient(circle,#000,transparent 55%);animation:turn 60s linear infinite;pointer-events:none}
+@keyframes turn{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -81,6 +87,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'Sp
   <div class="bar" style="bottom:0"></div>
   <div class="stars" id="stars"></div>
   <div class="horizon"></div>
+  <div class="rays"></div>
+  <div class="flare"></div>
   <div id="flash"></div>
   <div id="credit" class="credit"></div>
   <button id="skip" type="button">Skip</button>
@@ -103,30 +111,90 @@ const fog = { crowd: 0, intro: 0, density: 1, burst: 0 };
 
 // Edit the credits here: [small line, big line]
 const CREDITS = [
+  ['', 'In a world of noise'],
+  ['', 'One signal rises'],
   ['PRESENTED BY', 'Łƴɲx INC'],
   ['A PRODUCTION OF', 'Sylkin'],
+  ['', 'Built after midnight'],
+  ['DIRECTED BY', 'Sylkin'],
+  ['PRODUCED BY', 'Łƴɲx INC'],
   ['DESIGN AND ENGINEERING', 'The Sylkin Team'],
   ['EXPERIENCE DESIGN', 'Sylkin Studio'],
-  ['ATMOSPHERE', 'Silver Fog'],
-  ['MADE FOR', 'You'],
+  ['ORIGINAL SOUND', 'Sylkin Audio'],
+  ['', 'Every idea'],
+  ['', 'Every question'],
+  ['', 'One intelligence'],
+  ['STARRING', 'You'],
   ['INTRODUCING', 'The Next Wave']
 ];
-for (let i = 0; i < 160; i++) {
-  const star = document.createElement('i');
-  star.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;opacity:${.15 + Math.random() * .7}`;
-  $('stars').appendChild(star);
+const EACH = 3200;
+// Synthesised trailer audio: sub drop, impact, reverb tail and rumble
+let master, hall, drone;
+function noise(seconds, decay) {
+  const b = audio.createBuffer(2, audio.sampleRate * seconds, audio.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, decay);
+  }
+  return b;
 }
-// Deep synthesised boom, no audio file needed
-function boom(vol = .6, freq = 70) {
+function setupAudio() {
+  master = audio.createDynamicsCompressor();
+  master.connect(audio.destination);
+  hall = audio.createConvolver();
+  hall.buffer = noise(4, 3);
+  const wet = audio.createGain();
+  wet.gain.value = .5;
+  hall.connect(wet).connect(master);
+}
+function play(source, vol, length, cutoff, attack = .01) {
+  const t = audio.currentTime, g = audio.createGain(), f = audio.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.setValueAtTime(cutoff, t);
+  f.frequency.exponentialRampToValueAtTime(60, t + length);
+  g.gain.setValueAtTime(.001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(.001, t + length);
+  source.connect(f).connect(g);
+  g.connect(master); g.connect(hall);
+  source.start(t); source.stop(t + length + .1);
+}
+function tone(type, from, to) {
+  const o = audio.createOscillator(), t = audio.currentTime;
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + 1.4);
+  return o;
+}
+function burstOf(seconds, decay) {
+  const n = audio.createBufferSource();
+  n.buffer = noise(seconds, decay);
+  return n;
+}
+function boom(vol = .8) {
   if (!audio) return;
-  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(freq, t);
-  o.frequency.exponentialRampToValueAtTime(28, t + 2);
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(.001, t + 2.2);
-  o.connect(g).connect(audio.destination);
-  o.start(t); o.stop(t + 2.3);
+  if (!master) setupAudio();
+  play(tone('sine', 110, 30), vol, 3, 400);          // sub drop
+  play(tone('sawtooth', 55, 36), vol * .35, 2.4, 900); // brassy growl
+  play(burstOf(.6, 4), vol * .9, .6, 2500);           // impact
+  play(burstOf(3.2, 1), vol * .6, 3.2, 180, .15);     // rumble
+}
+function startDrone() {
+  if (!audio) return;
+  if (!master) setupAudio();
+  drone = audio.createGain();
+  drone.gain.setValueAtTime(.001, audio.currentTime);
+  drone.gain.exponentialRampToValueAtTime(.14, audio.currentTime + 4);
+  drone.connect(master);
+  [36, 36.6, 54].forEach(hz => {
+    const o = audio.createOscillator();
+    o.frequency.value = hz;
+    o.connect(drone); o.start();
+  });
+}
+function impact() {
+  cinemaIntro.classList.remove('hit'); void cinemaIntro.offsetWidth; cinemaIntro.classList.add('hit');
+  cinemaIntro.animate([{translate: '0 0'}, {translate: '-9px 5px'}, {translate: '8px -5px'}, {translate: '-4px 2px'}, {translate: '0 0'}], 500);
 }
 function flash() {
   const f = $('flash');
@@ -140,14 +208,15 @@ function showTitle() {
   timers.forEach(clearTimeout); timers = [];
   $('credit').remove(); $('skip').remove();
   cinemaIntro.classList.add('title-on');
-  flash(); boom(1, 95);
+  flash(); impact(); boom(1);
   later(() => cinemaIntro.classList.add('show-title'), 60);
   later(() => {
     cinemaIntro.classList.add('fade-out');
     fadeOverlay.classList.add('visible');
     fog.density = 0;
-  }, 5500);
-  later(() => { location.href = targetUrl; }, 6600);
+  }, 9000);
+  later(() => drone && drone.gain.setTargetAtTime(.001, audio.currentTime, .6), 8000);
+  later(() => { location.href = targetUrl; }, 10200);
 }
 function playCinemaIntro() {
   fadeOverlay.classList.remove('visible');
@@ -157,10 +226,11 @@ function playCinemaIntro() {
   CREDITS.forEach(([small, big], i) => later(() => {
     el.innerHTML = `<small>${small}</small><b>${big}</b>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    boom();
-    if (i % 2) flash();
-  }, 700 + i * 2400));
-  later(showTitle, 700 + CREDITS.length * 2400);
+    boom(); impact();
+    if (i % 3 === 2) flash();
+  }, 1500 + i * EACH));
+  later(showTitle, 1500 + CREDITS.length * EACH);
+  startDrone();
   $('skip').onclick = showTitle;
 }
 function onVideoDone() {
