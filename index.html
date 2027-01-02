@@ -102,7 +102,10 @@ function playIntroVideo() {
   fog.crowd = 0; fog.density = .35;
   setTimeout(() => {
     video.classList.add('playing');
-    video.play().catch(onVideoDone);
+    video.play().catch(() => {
+      video.muted = true;
+      video.play().catch(onVideoDone);
+    });
   }, 800);
 }
 function verifyLoop(now) {
@@ -147,6 +150,8 @@ function releaseHold() {
 enterBtn.addEventListener('click', () => {
   if (entered) return;
   entered = true;
+  video.play().catch(() => {});
+  video.pause();
   enterBtn.style.opacity = '0';
   fog.crowd = 1;
   setTimeout(() => {
